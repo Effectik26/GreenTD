@@ -854,7 +854,7 @@ button.build {
   .build span {
     font-size: 9px;
   }
-  .game:has(.commands) .radar {
+  .game:has(.commands) .radar > :is(#map, .row) {
     display: none;
   }
 }

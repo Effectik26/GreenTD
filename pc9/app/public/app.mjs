@@ -15,7 +15,8 @@ import { scout, waveUI, ribbon } from "./wave-ui.mjs";
 import { gatesCard, clean } from "./lobby.mjs";
 import { front, soundLabel } from "./front.mjs";
 import { luckCrystal } from "./talent-art.mjs";
-import { talents,towerPrice } from "./progression.mjs";
+import { auras } from "./auras.mjs";
+import { talents, towerPrice } from "./progression.mjs";
 import { profileScreen, ascend, matchRank } from "./profile-ui.mjs";
 const initial = await window.vale.profile("init", clean(localStorage.valeName));
 let account = initial.profile,
@@ -430,11 +431,12 @@ function draw() {
                 : `<section class="commands"><button class="close" data-a="close">×</button><small>Сектор P${i + 1}　/　${(slotOf(id) + 1).toString().padStart(2, "0")}</small>` +
                   '<h3>Строительство</h3><div class="grid">' +
                   towers
-                    .map(
-                      ([v, c, p, r, , desc], j) => {
-                        const fee=towerPrice(s.talents[i],j===7?95:c); return
-                        `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} title="${desc} · ${j === 7 ? "от "+fee : fee} золота"><i style="background-image:url(/tower${j}.png)"></i><kbd>${keys[j]}</kbd><span>${j === 7 ? fee+"+" : fee}</span>${v}</button>`; },
-                    )
+                    .map(([name, cost, , , , desc], j) => {
+                      const support = j === 7;
+                      const base = support ? Math.min(...auras.map(a => a.cost)) : cost;
+                      const fee = towerPrice(s.talents[i], base);
+                      return `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} title="${desc} · ${support ? "от " : ""}${fee} золота"><i style="background-image:url(/tower${j}.png)"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
+                    })
                     .join("") +
                   '</div><div id="tip">Выберите башню или нажмите клавишу на её значке.</div>' +
                   "</section>");

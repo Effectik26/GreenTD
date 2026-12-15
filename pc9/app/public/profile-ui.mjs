@@ -175,11 +175,13 @@ export function matchRank(root, account, previous = account.xp) {
   const g = gauge(xp), old = gauge(previous);
   if (el.dataset.level !== String(g.level)) {
     el.innerHTML = engraving() + insignia(g.rank,learned===talents.length) +
-      '<b>Ур. ' + g.level + '</b>' + bar(0) + '<span class="wallet" title="Кристаллы уникальности">'+uniqueCrystal()+'<output></output></span>';
+      '<b>Ур. ' + g.level + '</b><span class="rankXP"></span><span class="wallet" title="Кристаллы уникальности">'+uniqueCrystal()+'<output></output></span>' + bar(0);
     el.dataset.level = g.level;
   }
   el.dataset.xp = xp+":"+gems;
   el.querySelector(".wallet output").textContent=Math.floor(gems/GEM);
+  const progress = g.need ? Math.floor(g.have) + " / " + g.need + " XP" : "МАКС.";
+  el.querySelector(".rankXP").textContent = progress;
   el.title = ranks[g.rank][1] + " · " +
     (g.need ? fmt(g.have) + " / " + g.need + " XP" : "Максимальный уровень");
   el.querySelector(".vein i").style.width = g.percent + "%";

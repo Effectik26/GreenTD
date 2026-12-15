@@ -488,12 +488,14 @@
 }
 
 .game .matchRank {
-  display:flex; align-items:center; gap:5px; padding:1px 3px 5px;
+  display:grid; grid-template-columns:auto auto 1fr auto; align-items:center;
+  gap:4px; padding:1px 0 8px;
   font:12px man; color:#eed399; white-space:nowrap;
   pointer-events:auto; cursor:help;
 }
 .matchRank .insignia { width:26px; height:24px; flex:none; }
-.matchRank .vein { margin:0; flex:1; height:7px; }
+.matchRank .rankXP { font:11px man; color:#a6f2db; text-align:center; }
+.matchRank .vein { grid-column:1/-1; margin:0; height:9px; }
 .matchRank .vein i { transition:width .4s ease-out; }
 
 .currency {display:inline-block; width:1.24em; height:1.24em; vertical-align:middle; pointer-events:none}
@@ -525,6 +527,15 @@
 @media(max-width:1160px) {
  .folio .chapters button{font-size:.92em}
  .branch button strong{font-size:1em}
- .game .matchRank {gap:2px;font-size:10px;padding-inline:0}
- .matchRank .insignia {width:19px}
+}
+
+@media (max-width: 1300px) {
+  .game .matchRank { gap:3px; font-size:11px; }
+  .matchRank .rankXP, .game .matchRank .wallet { font-size:10px; }
+  .matchRank .insignia { width:19px; height:20px; }
+}
+@media (max-width: 750px) {
+  .game .radar { width:176px; padding:6px; }
+  .game .matchRank { padding:0; }
+  .game .matchRank + #map { margin-top:5px; }
 }
