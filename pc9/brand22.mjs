@@ -17,7 +17,9 @@ pngs.forEach((png,i)=>{
  offset+=png.length
 })
 const ico=Buffer.concat([header,...pngs])
-const exe=PE.NtExecutable.from(fs.readFileSync('../pc7/win32/electron.exe'))
+const runtime=process.env.GREENTD_RUNTIME || '../pc7/win32'
+const version=JSON.parse(fs.readFileSync('app/package.json','utf8')).version.split('.').map(Number)
+const exe=PE.NtExecutable.from(fs.readFileSync(runtime+'/electron.exe'))
 const hash=x=>createHash('sha256').update(Buffer.from(x)).digest('hex')
 function sections(obj) {
  return obj.getAllSections().filter(s=>s.info.name!=='.rsrc').map(s=>[s.info.name,s.info.virtualAddress,s.info.virtualSize,s.data&&hash(s.data)])
@@ -27,8 +29,8 @@ const res=PE.NtExecutableResource.from(exe)
 const icons=R.Data.IconFile.from(ico)
 R.Resource.IconGroupEntry.replaceIconsForResource(res.entries,1,1033,icons.icons.map(v=>v.data))
 const vi=R.Resource.VersionInfo.fromEntries(res.entries)[0]
-vi.setFileVersion(0,22,0,0,1033)
-vi.setProductVersion(0,22,0,0,1033)
+vi.setFileVersion(...version,0,1033)
+vi.setProductVersion(...version,0,1033)
 vi.setStringValues({lang:1033,codepage:1200},{FileDescription:'GreenTD · Изумрудный рубеж',ProductName:'Изумрудный рубеж',OriginalFilename:'Vale.exe',InternalName:'Vale',CompanyName:'Vale TD'})
 vi.outputToResourceEntries(res.entries)
 res.outputResource(exe)

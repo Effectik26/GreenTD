@@ -1,14 +1,24 @@
-import zipfile, hashlib, json, struct, shutil, re
+import os, zipfile, hashlib, json, struct, shutil, re
 from pathlib import Path
-out=Path('/workspace/output')
-dest=out/'GreenTD-0.22.0-Win64.zip'
+ci=bool(os.getenv('GREENTD_RUNTIME'))
+version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
+out=Path('out' if ci else '/workspace/output')
+out.mkdir(exist_ok=True)
+dest=out/f'GreenTD-{version}-Win64.zip'
 assert not dest.exists()
 client=Path('release22/Vale')
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
 assert not any('profile.json' in n or 'testenv' in n for n in filelist)
-with zipfile.ZipFile(out/'GreenTD-21-Win64.zip') as old:
- missing=set(x.filename for x in old.infolist() if not x.is_dir())-set(filelist)
- assert not missing,missing
+if ci:
+ for folder,prefix in [(Path('app'),'Vale/resources/app/'),(Path(os.environ['GREENTD_RUNTIME']),'Vale/')]:
+  for path in folder.rglob('*'):
+   rel=path.relative_to(folder)
+   if path.is_file() and not (prefix=='Vale/' and rel.parts[0] in ('resources','electron.exe')):
+    assert prefix+rel.as_posix() in filelist,rel
+else:
+ with zipfile.ZipFile(out/'GreenTD-21-Win64.zip') as old:
+  missing=set(x.filename for x in old.infolist() if not x.is_dir())-set(filelist)
+  assert not missing,missing
 with zipfile.ZipFile(dest,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
  for name,p in sorted(filelist.items()):
   z.write(p,name,compress_type=zipfile.ZIP_STORED if p.suffix in ('.webp','.ogg','.jpg','.png','.blend','.woff2') else zipfile.ZIP_DEFLATED)
@@ -19,18 +29,22 @@ with zipfile.ZipFile(dest) as z:
    while chunk:=a.read(1048576):assert chunk==b.read(len(chunk))
    assert b.read()==b''
  def read(rel):return z.read('Vale/resources/app/'+rel)
- assert json.loads(read('package.json'))['version']=='0.22.0'
- assert b'0.22' in read('public/index.html')
+ assert json.loads(read('package.json'))['version']==version
+ exe=z.read('Vale/Vale.exe')
+ pe=struct.unpack_from('<I',exe,60)[0]
+ assert exe[:2]==b'MZ' and exe[pe:pe+6]==b'PE\0\0\x64\x86', 'Expected x64 PE'
+ del exe
+ assert read('public/map-catalog.mjs') and read('public/sfx.ogg') and read('public/valefortune.glb')
  assert read('art-source/HouseMaster.blend')
  for name in ('solo','duo','trio','pass','demo'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
  for name in ('public/vale15.glb','public/pass.webp','public/data.mjs','public/demo-curves.mjs','public/gear-ui.mjs','game.mjs','treasury.mjs','authority.mjs','profile-store.mjs','public/protocol.mjs'):
-  assert read(name)==(Path('release22/pre22')/name).read_bytes()
+  assert read(name)==(Path('app' if ci else 'release22/pre22')/name).read_bytes()
  for name in filelist:
   if name.endswith('.glb'):
    data=z.read(name)
    assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
    g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
-   if name.endswith('/valefortune.glb'):
+   if name.endswith('/valefortune.glb') and version=='0.22.0':
     assert len(g['skins'][0]['joints'])==7 and len(g['images'])==3
     assert all('bufferView' in i for i in g['images'])
     assert {'idle','cast'}==set(i['name'] for i in g['animations'])
