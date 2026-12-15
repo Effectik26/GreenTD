@@ -133,6 +133,22 @@ near(
   4439,
 );
 assert.equal(award(won, "siege", 10).xp, 11091750);
+// Live cumulative updates from the demo must survive reload and a repeated final frame.
+const demoCredit = packet({...tally(), seq:1, normal:2}, "normal", "demo");
+const freshDemo = openStore(join(dir,"demo")); const beforeDemo = freshDemo.init("Демо").xp;
+freshDemo.credit(demoCredit);
+assert.equal(freshDemo.view().xp, beforeDemo + 2*XP);
+const afterWave = {...demoCredit,c:{...demoCredit.c, seq:2, boss:1, waves:1, reach:1}};
+freshDemo.credit(afterWave);
+assert.equal(freshDemo.view().xp, beforeDemo + (2+25+15)*XP);
+const endDemo = {...afterWave,c:{...afterWave.c,seq:3,losses:1}};
+freshDemo.credit(endDemo);
+freshDemo.flush();
+const loaded = openStore(join(dir,"demo"));
+loaded.init("Другой");
+loaded.credit(endDemo);
+assert.equal(loaded.view().xp,beforeDemo + 42*XP);
+assert.equal(loaded.view().records["demo.normal"].best,1);
 const s = game(2, { map: "duo", talents: [10, 0] });
 s.weather = { gold: 1 };
 s.random = () => 0.032;

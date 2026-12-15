@@ -19,10 +19,10 @@ for (const n of [1, 2, 3, 4]) {
   for (let w = 1; w <= 40; w++) {
     const s = wave(n, w),
       p = preview(s, w);
-    assert.equal(p.total, n * count(w, n));
+    assert.equal(p.total, n * count(w, s.laneSize));
     assert.equal(invisible(w), [7, 21, 34, 38].includes(w));
-    for (let j = 1; j <= count(w, n); j++)
-      assert(p.entries.some((e) => e.k === kindAt(w, j, n)));
+    for (let j = 1; j <= count(w, s.laneSize); j++)
+      assert(p.entries.some((e) => e.k === kindAt(w, j, s.laneSize)));
     if (!invisible(w)) continue;
     assert.match(specialNotice({ phase: "fight", w: w - 1 })[1], /Обнаружение/);
     s.random = () => 0.999;

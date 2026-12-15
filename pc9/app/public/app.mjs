@@ -15,7 +15,7 @@ import { scout, waveUI, ribbon } from "./wave-ui.mjs";
 import { gatesCard, clean } from "./lobby.mjs";
 import { front, soundLabel } from "./front.mjs";
 import { talents } from "./progression.mjs";
-import { profileScreen, ascend } from "./profile-ui.mjs";
+import { profileScreen, ascend, matchRank } from "./profile-ui.mjs";
 const initial = await window.vale.profile("init", clean(localStorage.valeName));
 let account = initial.profile,
   selectedTalent = Math.min(account.learned, talents.length - 1),
@@ -127,7 +127,7 @@ async function leave(message) {
   postMatch = "";
   menuPage(
     next,
-    next ? null : oldRoom?.n > 1 ? ".gateway.coop" : ".gateway.solo",
+    next ? null : oldRoom?.lan ? ".gateway.coop" : ".gateway.solo",
   );
   worker.postMessage({ type: "init" });
   if (message) note(message);
@@ -151,7 +151,12 @@ function connect() {
         note(e.message);
         break;
       case "profile": {
+        const before = account.xp;
         account = e.profile;
+        if (s) {
+          const level = matchRank(ui, account.xp, before);
+          if (level) note(level);
+        }
         if (e.fresh.length) {
           const msg = document.createElement("div");
           msg.className = "questNotice";
@@ -315,7 +320,7 @@ function draw() {
     if (room.map === "demo") prepareDemo();
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${room.n === 1 ? "<small>Одиночная игра · без сети</small>" : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.lan && room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${!room.lan ? "<small>Одиночная игра · без сети</small>" : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
@@ -323,7 +328,7 @@ function draw() {
             `<div class="slot" style="color:${colors[j]}">P${j + 1} · ${l ? clean(l.name) + " · Ур. " + l.level : "Свободно"} ${i == j ? "(вы)" : ""}<span>${!room.players[j]?.online ? "Ожидание" : room.players[j].ready ? "✓ Готов" : "В лобби"}</span></div>`,
         )
         .join("") +
-      `<br><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.filter((p) => p.ready && p.online).length != room.n ? "disabled" : ""}>${i ? "Готов к бою" : "Начать матч"} · ${room.players.filter((p) => p.ready).length}/${room.n}</button><button class="wide" data-a="exit">Выйти</button>` +
+      `<br><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.some((p) => p.online && (!p.ready || p.gate < 0)) ? "disabled" : ""}>${i ? "Готов к бою" : "Начать матч"} · ${room.players.filter((p) => p.ready && p.online).length}/${room.players.filter((p) => p.online).length}</button><button class="wide" data-a="exit">Выйти</button>` +
       "</div>" +
       gatesCard(room, i) +
       "</div>";
@@ -408,7 +413,7 @@ function draw() {
    <section>${room.n === 1 ? "" : meter() + `<button class="team" data-a="team" title="Отряд">${room.players.map((p, j) => `<span style="color:${colors[j]}">P${j + 1} ${p.online ? "●" : "×"}</span>`).join(" ")}</button>`}${s.sync ? "" : `<button data-a="pause" title="Пауза · P">${s.paused ? "▶" : "Ⅱ"}</button>`}${speaker()}<button title="Выйти" aria-label="Выйти" data-a="exit">${icon("exit")}</button></section></header>
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
    ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
-   <section class="radar"><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
+   <section class="radar"><div class="matchRank"></div><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
    <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${10 + s.expanded[i]} / 20 · закрыто ${10 - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
    ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " Начать сейчас</button>") : '<span id="leftCount">Идёт бой</span>'}</aside>` +
       (["lost", "won"].includes(s.phase)
@@ -455,6 +460,7 @@ function draw() {
         }
       };
   }
+  matchRank(ui, account.xp);
   const gold = ui.querySelector(".balanceGold");
   if (gold) gold.textContent = s.gold[i];
   updateDial(ui, s);
@@ -514,6 +520,7 @@ ui.oninput = (e) => {
 };
 function menuHover(e) {
   const b = e.target.closest(".haven button,.title .lobby button");
+  if (e.type === "focusin" && !b?.matches(":focus-visible")) return;
   if (b && !b.disabled && !b.contains(e.relatedTarget)) cue("hover");
 }
 ui.addEventListener("pointerover", menuHover);
@@ -658,7 +665,7 @@ ui.onclick = async (e) => {
   }
   if (a == "exit") {
     const exit = () => worker.postMessage({ type: "leave" });
-    if (s || room?.n > 1) confirmExit(!me.i && room?.n > 1, exit);
+    if (s || room?.lan) confirmExit(!me.i && room?.lan, exit);
     else exit();
   } else if (a === "join")
     enterRoom(

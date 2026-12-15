@@ -2,7 +2,7 @@
 
 Все перечисленные записи опубликованы на OpenGameArt по [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Допускаются переработка, коммерческое использование и распространение в составе игры. Указаны страницы с лицензиями, авторы или имена загрузивших записи участников и использованные файлы.
 
-В `public/sfx.ogg` собраны фрагменты записей с подрезкой, фильтрацией, изменением высоты тона, динамики и наложением слоёв. Индекс находится в `public/audio-bank.mjs`. Для петель `day.ogg`, `night.ogg`, `blood.ogg`, `hall.ogg` использованы записи ветра, птиц, сверчков, воя, грозы, подземелья и костра с плавной склейкой. Музыка меню `theme.ogg` — Fantasy Orchestral Theme, перекодирована в Vorbis.
+В `public/sfx.ogg` собраны фрагменты записей с подрезкой, фильтрацией, изменением высоты тона, динамики и наложением слоёв. Индекс находится в `public/audio-bank.mjs`. Для петель `day.ogg`, `night.ogg`, `blood.ogg`, `hall.ogg` использованы записи ветра, птиц, сверчков, воя, грозы и подземелья с плавной склейкой. Музыка меню `theme.ogg` — Fantasy Orchestral Theme, перекодирована в Vorbis.
 
 ### [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) · [Kenney](https://kenney.nl/)
 
@@ -14,7 +14,7 @@
 
 ### [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck
 
-`blade_01.ogg`, `blade_02.ogg`, `blade_03.ogg`, `chain_01.ogg`, `chain_02.ogg`, `chain_03.ogg`, `creature_die_01.ogg`, `creature_roar_02.ogg`, `item_coins_01.ogg`, `item_coins_02.ogg`, `item_coins_03.ogg`, `item_coins_04.ogg`, `item_gem_01.ogg`, `item_gem_02.ogg`, `item_gem_03.ogg`, `spell_fire_01.ogg`, `spell_fire_02.ogg`, `spell_fire_03.ogg`, `spell_fire_04.ogg`, `spell_fire_05.ogg`, `spell_fire_06.ogg`
+`blade_01.ogg`, `blade_02.ogg`, `blade_03.ogg`, `chain_01.ogg`, `chain_02.ogg`, `chain_03.ogg`, `creature_die_01.ogg`, `creature_roar_02.ogg`, `item_coins_01.ogg`, `item_coins_02.ogg`, `item_coins_03.ogg`, `item_coins_04.ogg`, `item_gem_01.ogg`, `item_gem_02.ogg`, `item_gem_03.ogg`
 
 ### [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) · rubberduck
 
@@ -91,10 +91,6 @@
 ### [Rain + Long Thunder](https://opengameart.org/content/rain-long-thunder) · wuxiascrub
 
 `rain-thunder.ogg`
-
-### [Fire Crackling](https://opengameart.org/content/fire-crackling) · antumdeluge
-
-`fire-1_0.ogg`
 
 ### [Fantasy Orchestral Theme](https://opengameart.org/content/fantasy-orchestral-theme) · [Joth](https://opengameart.org/users/joth)
 

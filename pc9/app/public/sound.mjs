@@ -200,7 +200,8 @@ export function environment(key) {
   if (key === scene) return;
   scene = key;
   if (key === "hall") {
-    for (const v of voices) if (v.channel !== "ui") release(v, 0.15);
+    pending.clear();
+    for (const v of voices) release(v, 0.06);
   }
   if (enabled) wake();
 }
@@ -212,8 +213,8 @@ export function menuMusic(inHall) {
 const rules = {
   shot: ["combat", 1, 0.29, 0.098, 3],
   hit: ["combat", 2, 0.24, 0.114, 3],
-  hurt: ["combat", 1, 0.2, 0.27, 2],
-  death: ["combat", 3, 0.34, 0.22, 3],
+  hurt: ["combat", 1, 0.14, 0.39, 1],
+  death: ["combat", 3, 0.28, 0.29, 2],
   crit: ["combat", 4, 0.39, 0.19, 2],
   rock: ["combat", 1, 0.18, 0.23, 1],
   wall: ["combat", 2, 0.29, 0.19, 2],
@@ -249,8 +250,10 @@ function flush() {
   if (!enabled || document.hidden) return;
   for (const event of batch) startVoice(event);
 }
+const menuCues = new Set(["hover", "choose", "bell", "talent"]);
 const ordinary = ["ui", 4, 0.46, 0.14, 2];
 export function cue(key, pos, ally = false) {
+  if (scene === "hall" && !menuCues.has(key)) return;
   if (!enabled || document.hidden || !levels.master || !clips[key]) return;
   if (!ctx) wake();
   if (!ctx || ctx.state !== "running") return;
@@ -266,15 +269,16 @@ export function cue(key, pos, ally = false) {
   const family = key.replace(/\d+$/, ""),
     [channel, priority, amount, gap, limit] = rules[family] || ordinary;
   const now = ctx.currentTime;
-  if (!levels[channel] || now - last[key] < gap) return;
+  const group = family === "death" || family === "fall" ? family : key;
+  if (!levels[channel] || now - last[group] < gap) return;
   const [distance, pan] = perspective(pos, ally);
   if (distance < 0.035) return;
   const weight = priority + distance - (ally ? 0.8 : 0);
-  if (pending.get(key)?.weight >= weight) return;
+  if (pending.get(group)?.weight >= weight) return;
   if (!pending.size) queueMicrotask(flush);
-  pending.set(key, { key, channel, weight, distance, amount, pan, limit });
+  pending.set(group, { key, group, channel, weight, distance, amount, pan, limit });
 }
-function startVoice({ key, channel, weight, distance, amount, pan, limit }) {
+function startVoice({ key, group, channel, weight, distance, amount, pan, limit }) {
   const now = ctx.currentTime;
   let combat = 0,
     same = 0,
@@ -282,7 +286,7 @@ function startVoice({ key, channel, weight, distance, amount, pan, limit }) {
     quiet;
   for (const v of voices) {
     if (v.channel === "combat") combat++;
-    if (v.key === key) same++;
+    if (v.group === group) same++;
     if (!weakest || v.weight < weakest.weight) weakest = v;
     if (v.channel === "combat" && (!quiet || v.weight < quiet.weight))
       quiet = v;
@@ -313,10 +317,10 @@ function startVoice({ key, channel, weight, distance, amount, pan, limit }) {
         ? Math.floor(Math.random() * n)
         : (recent[key] + 1 + Math.floor(Math.random() * (n - 1))) % n;
   recent[key] = index;
-  last[key] = now;
+  last[group] = now;
   const [offset, duration] = variants[index],
     v = route(bank, channel, pan);
-  Object.assign(v, { key, weight, start });
+  Object.assign(v, { key, group, weight, start });
   voices.add(v);
   v.src.playbackRate.value =
     1 + (Math.random() - 0.5) * (channel === "alert" ? 0.032 : 0.094);

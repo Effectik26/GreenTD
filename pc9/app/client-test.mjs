@@ -72,6 +72,45 @@ try {
   solo.msg({ type: "leave" });
   await until(() => solo.left);
   console.log("Solo, no listening port, build + combat OK");
+  for (const n of [1,2,3,4]) {
+    const lead = await player("Хост"), group=[lead];
+    lead.act("create",{n: n===1 ? 1 : 4});
+    await until(()=>lead.m);
+    lead.act("settings",{map:"demo",difficulty:"normal"});
+    await until(()=>lead.m.map==="demo");
+    lead.act("gate",{gate:3});
+    await until(()=>lead.m.players[0].gate===3);
+    for(let j=1; j<(n===2 ? 3 : n); j++) {
+      const guest=await player("Гость"+j);
+      group.push(guest);
+      guest.act("join",{ip:host,port:+lead.welcome.addresses[0].url.split(":")[1],code:lead.m.code});
+      await until(()=>guest.m);
+      guest.act("clientReady");
+    }
+    if(n===2) {
+      const [gone]=group.splice(1,1);
+      gone.msg({type:"leave"});
+      await until(()=>gone.left && !lead.m.players[1].online);
+    }
+    await until(()=>lead.m.players.filter(p=>p.online && p.ready).length===n);
+    lead.act("start");
+    await until(()=>group.every(c=>c.m.s && !c.m.s.sync));
+    lead.act("wave");
+    await until(()=>group.every(c=>c.m.s.units.length>=n));
+    lead.act("pause");
+    await until(()=>group.every(c=>c.m.s.paused));
+    const gates = n===2 ? [3,1] : [3,0,1,2].slice(0,n);
+    for (const [i,c] of group.entries()) {
+      assert.equal(c.welcome.session.i,i);
+      assert.deepEqual(c.m.s.gates,gates);
+      assert.equal(c.m.s.gold.length,n);
+      assert.deepEqual(c.m.s,lead.m.s);
+      assert.deepEqual(c.m.s.units.slice(0,n).map(u=>u.originGate),gates);
+    }
+    for(const c of group.reverse()) c.msg({type:"leave"});
+    await until(()=>group.every(c=>c.left));
+    console.log("Demo active seats and sync OK",n);
+  }
   for (const n of [2, 3]) {
     const names = ["Рунный волк", "Лист", "Эльф"].slice(0, n),
       group = [];

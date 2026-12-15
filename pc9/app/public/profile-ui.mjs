@@ -12,7 +12,7 @@ import {
   award,
 } from "./progression.mjs";
 import { engraving, insignia, glyph } from "./talent-art.mjs";
-import { levels, fields, layouts } from "./data.mjs";
+import { levels, layouts } from "./data.mjs";
 import { price, life } from "./luck.mjs";
 const fmt = (n) => +n.toFixed(3);
 const bar = (percent) =>
@@ -55,7 +55,7 @@ const names = (ids) => ids.map((i) => talents[i].name).join(", ") || "—";
 function records(p) {
   return `<table><thead><tr><th>Карта</th>${Object.values(levels)
     .map((d) => "<th>" + d.name + "</th>")
-    .join("")}</tr></thead><tbody>${Object.entries(fields)
+    .join("")}</tr></thead><tbody>${Object.entries(layouts)
     .map(
       ([k, f]) =>
         `<tr><td title="${f.name}">${f.name.split(" —")[0]} · ${f.paths.length}P</td>${Object.keys(
@@ -153,4 +153,23 @@ export function ascend(ui, p, id) {
     };
   }
   step(b.level);
+}
+
+export function matchRank(root, xp, previous = xp) {
+  const el = root.querySelector(".matchRank");
+  if (!el || el.dataset.xp === String(xp)) return;
+  const g = gauge(xp), old = gauge(previous);
+  if (el.dataset.level !== String(g.level)) {
+    el.innerHTML = engraving() + insignia(g.rank) +
+      '<b>Ур. ' + g.level + '</b>' + bar(0);
+    el.dataset.level = g.level;
+  }
+  el.dataset.xp = xp;
+  el.title = ranks[g.rank][1] + " · " +
+    (g.need ? fmt(g.have) + " / " + g.need + " XP" : "Максимальный уровень");
+  el.querySelector(".vein i").style.width = g.percent + "%";
+  if (g.level <= old.level) return;
+  el.animate([{filter:"brightness(2.3)",transform:"scale(1.06)"}, {filter:"brightness(1)",transform:"scale(1)"}], {duration:1100,easing:"ease-out"});
+  const points = g.points-old.points;
+  return "Новый уровень · " + g.level + (points ? "　◆ Очки талантов +" + points : "");
 }

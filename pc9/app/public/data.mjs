@@ -165,12 +165,22 @@ export const fields = {
   },
 };
 // Keep the campaign catalogue separate from the experimental layout.
-const roads = [west, mirror(west), summit, mirror(summit)];
+// All four approaches meet tangentially on the north apron of the bridge.
+const junction = [0, 2.6];
+function approach(line) {
+  const [x,z] = line.at(-1);
+  return [...line, ...Array.from({length: 16}, (_, j) => {
+    const t = (j+1)/16;
+    return t === 1 ? junction : [x*(1-t)*(1-t)*(1+2*t), z+(junction[1]-z)*t];
+  })];
+}
+const roads = [west, mirror(west), summit, mirror(summit)].map(approach);
+const causeway = [junction, [0,9.5], [...fort]];
 const demo = {
   ...structuredClone(fields.pass),
   name: "Демо — 4 игрока",
-  paths: roads.map((line) => [...line, [line.at(-1)[0], 9.5], [...fort]]),
-  roads: [...roads, [[0, -1.5], [...fort]]],
+  paths: roads.map((line) => [...line, ...causeway.slice(1)]),
+  roads: [...roads, causeway],
   widths: [1, 1, 0.97, 0.97, 1.78],
   pads: [bankPads, mirror(bankPads), ridgePads, mirror(ridgePads)],
   walls: [],

@@ -1342,11 +1342,11 @@ export function radar(s) {
     '<circle cx="' + x + '" cy="' + z + '" r="' + r + '" fill="' + c + '"/>';
   map.innerHTML =
     `<svg viewBox="${viewBox}">${relief(s.map)}` +
-    fields[s.map].paths
+    (s.map === "demo" ? fields.demo.roads : fields[s.map].paths)
       .map(
         (a, i) =>
           '<polyline fill="none" stroke="' +
-          (s.gates.includes(i) ? "#a18856" : "#425551") +
+          (s.map === "demo" && i === 4 ? "#edcd88" : s.gates.includes(i) ? "#a18856" : "#425551") +
           '" stroke-width=".89" points="' +
           a.join(" ") +
           '"/>',

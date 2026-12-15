@@ -48,12 +48,18 @@ export async function authority(n) {
       if (!err && ws.pending) flush(ws);
     });
   }
+  // Lobby seats can be vacant. Compact before assigning simulation indices,
+  // keeping each connected player's gate, token, profile and socket together.
+  function compact(r) {
+    r.players = r.players.filter(q => q.ws);
+    r.players.forEach((q, j) => q.ws.assignIndex(j));
+  }
   function startRound(r) {
     bank(r);
     r.id = crypto.randomUUID();
     r.step = 0;
     r.round++;
-    r.s = game(r.n, {
+    r.s = game(r.players.length, {
       ...r,
       talents: r.players.map((q) => q.profile.learned),
       gates: r.players.map((q) => q.gate),
@@ -122,7 +128,8 @@ export async function authority(n) {
       seq: ++r.seq,
       round: r.round,
       code: r.code,
-      n: r.n,
+      n: r.s?.n ?? r.n,
+      lan: n > 1,
       map: r.map,
       difficulty: r.difficulty,
       matchId: r.id,
@@ -148,10 +155,10 @@ export async function authority(n) {
       flush(ws);
     }
   }
-  function validSettings(map, level) {
+  function validSettings(map, level, occupied = 1) {
     return (
       typeof map === "string" &&
-      available(map, n) &&
+      available(map, occupied) &&
       typeof level === "string" &&
       Object.hasOwn(levels, level)
     );
@@ -223,7 +230,7 @@ export async function authority(n) {
             round: 0,
             map,
             difficulty,
-            n: m.n,
+            n: n === 1 ? 1 : fields[map].paths.length,
             players: [],
             seq: 0,
             step: 0,
@@ -265,6 +272,11 @@ export async function authority(n) {
         p = r.players[i];
         let old = p.ws;
         p.ws = ws;
+        ws.assignIndex = (next) => {
+          if (next === i) return;
+          i = next;
+          send(ws, {op: "welcome", code: r.code, i, token: p.token});
+        };
         if (r.s) r.s.offline &= ~(1 << i);
         if (old && old !== ws) old.close(4001, "Session moved");
         if (!r.s && !i) p.ready = true;
@@ -302,10 +314,12 @@ export async function authority(n) {
       if (m.op === "settings") {
         if (i !== 0 || r.s)
           return error("Сменить настройки может хост в лобби");
-        if (!validSettings(m.map, m.difficulty))
+        if (!validSettings(m.map, m.difficulty, r.players.filter(q => q.ws).length))
           return error("Выберите карту для всего отряда и доступную сложность");
         if (r.map !== m.map || r.difficulty !== m.difficulty) {
+          compact(r);
           r.map = m.map;
+          r.n = n === 1 ? 1 : fields[r.map].paths.length;
           const indices = [...fields[r.map].paths.keys()];
           for (const q of r.players)
             if (q.gate >= indices.length)
@@ -338,8 +352,7 @@ export async function authority(n) {
         m.op === "start" &&
         !i &&
         !r.s &&
-        r.players.length === r.n &&
-        r.players.every(
+        r.players.filter(q => q.ws).every(
           (q) =>
             q.ws &&
             q.ready &&
@@ -347,6 +360,7 @@ export async function authority(n) {
             q.gate < fields[r.map].paths.length,
         )
       ) {
+        compact(r);
         startRound(r);
       } else if (m.op === "startAck" && r.id && r.id === m.matchId) {
         if (p.ack) return;
@@ -364,6 +378,7 @@ export async function authority(n) {
         r.id = null;
         r.step = 0;
         r.players.forEach((q, j) => {
+          if (!q.ws) q.gate = -1;
           q.ready = j === 0;
           q.ack = false;
         });
@@ -427,7 +442,10 @@ export async function authority(n) {
         if (r.s) r.s.offline |= 1 << i;
         p.reservedUntil = ws.explicitLeave ? 0 : Date.now() + 30000;
         p.ack = false;
-        if (!r.s) p.ready = false;
+        if (!r.s) {
+          p.ready = false;
+          if (i) p.gate = -1;
+        }
         snapshot(r);
       }
     });

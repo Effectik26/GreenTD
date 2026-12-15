@@ -76,20 +76,31 @@ for i in range(1,4):
  put('shot0',.52,('Bow',r),('swish_'+str(i+1),1.45,.62,.026))
  put('shot1',1.02,('cannon_fire_0',r), (steel,.77,.74),(stone,.67,.36,.08))
  put('shot2',.74,('coldsnap',r),('sfx100v2_glass_'+n,1.23,.88))
- put('shot3',.65,('magical_6_0',1.28*r),('spell_fire_'+n,1.6,.93),(th,1.75,.48))
+ put('shot3',.65,('magical_6_0',1.38*r),(th,1.78*r,.93))
  put('shot4',.58,('spit_'+n,1.1),('bubble_'+n,1.32,.85))
  put('shot5',.66,('blade_'+n,1.52),('cannon_fire_0',1.73*r,.84,.036),(w,1.6,.5))
  put('shot6',.74,('Bow',.67*r),('chain_'+n,1.35,.76),(wood,.73,.62),(w,.97,.65,.06))
- put('hit0',.3,(hit,1.2),(wood,1.28,.65))
+ put('hit0',.30,(hit,1.14),('cloth'+j,1.57,.31))
  put('hit1',1.05,(boom,r),(stone,.85,.78))
  put('hit2',.65,(shard,1.22),('ice',1.34,.6))
- put('hit3',.55,('spell_fire_0'+str(i+3),1.5),(th,1.4*r,.55))
+ put('hit3',.52,(th,1.64*r), (hit,1.17,.53))
  put('hit4',.42,('slime_'+n,1.23),('splash_'+n,1.35,.57))
  put('hit5',.46,(steel,1.12),(hit,.8,.93))
  put('hit6',.49,(f+'wood_hit_'+n,.67),(hit,.69,.85))
  put('crit',.74,('blade_'+n,.94),(hit,.63),(boom,1.26,.54,.01),('ding.'+j,1.45,.36))
  put('hurt',.44,('hurt_'+n,.91),(hit,1,.38))
- put('death',.95,('grunt_'+n,.74),('cloth'+j,.75,.51,.19),(wood,.62,.58,.34))
+ # Goblin, orc, skeleton, wolf, golem, harpy, spirit, troll, demon
+ voices=[
+  (('creature_die_01',1.31*r),('cloth'+j,1,.31,.19)),
+  (('grunt_'+n,.84),('chain_'+n,1,.4,.14)),
+  (('chain_'+n,1.44), (stone,1.6,.66,.09)),
+  (('howl',1.24*r),('hurt_'+n,1.05,.46)),
+  ((stone,.69),('bfh1_rock_falling_01',.74*r,.65,.16)),
+  (('scream_02',1.37*r),('swish_'+str(i+1),.9,.51,.12)),
+  (('magical_7_0',.78*r),('scream_02',.72,.28)),
+  (('troll_02',.77*r),('grunt_'+n,.65,.42,.09)),
+  (('monster_03',.8*r),('creature_die_01',.71,.7,.21))]
+ for k,layers in enumerate(voices):put('death'+str(k),1.18,*layers)
  put('build',.89,(wood,.86),('hammer_'+n,.88,.87,.16),(stone,.96,.5,.34))
  put('upgrade',1.2,(steel,.97),(gem,.97,.87,.11),('ding.'+j,1.24,.58,.18))
  put('sell',.77,(stone,1.53),(coin,1.1,.87,.12))
@@ -99,7 +110,7 @@ for i in range(1,4):
  put('miss',.66,('dice-throw-'+j,.87))
  put('gold',.47,(coin,1.3),('chips-collide-'+j,1.14,.39))
  put('crystal',.86,(gem,1.13),('ding.'+j,1.39,.53))
- put('hover',.16,('bookFlip'+j,1.8),('chip-lay-'+j,1.12,.36))
+ put('hover',.13,('bookFlip'+j,2.3))
  put('choose',.38,('metalClick',.82*r),('chips-stack-'+j,.96,.54),('bookFlip'+j,1,.34))
  put('wave',1.45,('drawKnife'+j,.78),(horn,1.48*r,.53,.14))
 for k,(voice,theme) in enumerate(zip(['roar_01','monster_03','howl','scream_02','troll_02','monster_06','roar_03','creature_roar_02'],['chain_02',boom,'ice',th,'wood_cracking_02','magical_4','theircoming_0','item_coins_04'])):
@@ -110,7 +121,7 @@ put('bell',1,'ding.2')
 put('treasure',2.54,'magical_3',('chips-collide-2',.96,.79,.23),('item_coins_02',1,.9,.49),('ding.3',1,.73,.6))
 put('jackpot',2.82,'castlefanfare_0',('item_coins_03',1,.83,.12),('item_gem_01',1,.87,.33),('chips-collide-3',1,.81,.62))
 put('talent',1.8,'bookOpen',('magical_1_0',1,.97,.13),('ding.4',1.12,.52,.28))
-put('level',2.62,('castlefanfare_0',1.24,.77,.18),'magical_4')
+put('level',1.26,('magical_4',1.2),('ding.2',1.23,.63,.09))
 put('won',3.4,('castlefanfare_0',.87),('magical_2',.85,.52,.35))
 put('lost',4.1,('theircoming_0',.68),('rain-thunder',.8,.54))
 put('moon',3.3,(horn,.82))
@@ -146,14 +157,29 @@ def loop(name,a,b,c,extra=None):
 loop('day','Wind','birds-isaiah658_0','Wind3')
 loop('night','Wind2','crickets_1','Wind3','howl')
 loop('blood','dungeon_ambient_1_0','rain-thunder','Wind2')
-loop('hall','Wind3','fire-1_0','Wind')
+# The short Wind3 and fire clips produced a regular thump in the hall.
+# Overlap windowed stretches on a circular timeline, with independent stereo pans.
+def hall():
+ rng=np.random.default_rng(23)
+ N=R*38
+ bed=np.zeros((N,2))
+ for j in range(30):
+  take=read(['Wind','Wind2'][j%2])
+  samples=np.interp(np.arange(0,len(take),rng.uniform(.74,1.07)),np.arange(len(take)),take)
+  samples=sosfilt(butter(3,[170,3800],fs=R,btype='bandpass',output='sos'),samples)
+  env=np.sqrt(np.maximum(1e-6,sosfilt(butter(1,4,fs=R,output='sos'),samples**2)))
+  samples=np.tanh(samples/(env+.017)*.47)*np.hanning(len(samples))
+  pan=rng.uniform(.25,.75)
+  bed[(int(N*j/30)+np.arange(len(samples)))%N]+=samples[:,None]*[pan,1-pan]
+ encode('hall',bed*(.047/np.std(bed)))
+hall()
 used['fantasy-orchestral-theme'][2].add('FantasyOrchestralTheme_1.mp3')
 with open('../app/AUDIO_LICENSES.md','w') as doc:
  print('''# GreenTD · Звук и музыка
 
 Все перечисленные записи опубликованы на OpenGameArt по [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Допускаются переработка, коммерческое использование и распространение в составе игры. Указаны страницы с лицензиями, авторы или имена загрузивших записи участников и использованные файлы.
 
-В `public/sfx.ogg` собраны фрагменты записей с подрезкой, фильтрацией, изменением высоты тона, динамики и наложением слоёв. Индекс находится в `public/audio-bank.mjs`. Для петель `day.ogg`, `night.ogg`, `blood.ogg`, `hall.ogg` использованы записи ветра, птиц, сверчков, воя, грозы, подземелья и костра с плавной склейкой. Музыка меню `theme.ogg` — Fantasy Orchestral Theme, перекодирована в Vorbis.
+В `public/sfx.ogg` собраны фрагменты записей с подрезкой, фильтрацией, изменением высоты тона, динамики и наложением слоёв. Индекс находится в `public/audio-bank.mjs`. Для петель `day.ogg`, `night.ogg`, `blood.ogg`, `hall.ogg` использованы записи ветра, птиц, сверчков, воя, грозы и подземелья с плавной склейкой. Музыка меню `theme.ogg` — Fantasy Orchestral Theme, перекодирована в Vorbis.
 ''',file=doc)
  for k,(a,t,items) in used.items():
   if items:print('### ['+t+'](https://opengameart.org/content/'+k+') · '+a+'\n\n'+', '.join('`'+p.replace('%20',' ')+'`' for p in sorted(items))+'\n',file=doc)

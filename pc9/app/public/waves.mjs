@@ -144,7 +144,7 @@ export function preview(s, w) {
     w,
     label,
     entries,
-    total: count(w, s.n) * s.n,
+    total: count(w, s.laneSize ?? s.n) * s.n,
     danger: w === GOLD_WAVE || entries.some((x) => ![0, 2].includes(x.k)),
   };
 }

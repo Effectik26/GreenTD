@@ -27,7 +27,8 @@ const close =
   '<button class="close" aria-label="Закрыть" data-a="close">×</button>';
 import { difficultyRate, elite } from "./progression.mjs";
 export function settings(room, i) {
-  const { map, difficulty, n } = room;
+  const { map, difficulty } = room;
+  const n = room.players?.filter(p => p.online !== false).length || 1;
   const choice = (id, label, items, current) =>
     `<label>${label}<select id="${id}" ${i ? "disabled" : ""}>${Object.entries(
       items,
@@ -42,7 +43,7 @@ export function settings(room, i) {
     layoutOf(map) === "pass"
       ? "На мосту башни атакуют все линии. Золото и кристаллы идут владельцу линии."
       : fields[map].description;
-  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor(room))}　Скорость ×${num(d.speed)}　Золото ${d.gold}　Трон ${throneHP(n)} HP<br>Опыт и кристаллы профиля ×${num(difficultyRate[difficulty])}</div></div>`;
+  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length}))}　Скорость ×${num(d.speed)}　Золото ${d.gold}　Трон ${throneHP(n)} HP<br>Опыт и кристаллы профиля ×${num(difficultyRate[difficulty])}</div></div>`;
 }
 export function towerCard(s, t, i) {
   const z = t.power && combatStats(s, t),

@@ -76,7 +76,6 @@ export function game(
     n < 1 ||
     n > 4 ||
     !Object.hasOwn(fields, map) ||
-    (map === "demo" && n !== 4) ||
     !Object.hasOwn(levels, difficulty)
   )
     throw Error("Некорректные параметры матча");
@@ -107,6 +106,7 @@ export function game(
     map,
     difficulty,
     lanes: n,
+    laneSize: fields[map].paths.length,
     countdown: durations.initial,
     receipts: [],
     payments: Array(n).fill(0),
@@ -179,7 +179,7 @@ export function command(s, i, m, fromPlayer = false) {
 
     s.phase = "fight";
     s.countdown = 0;
-    s.left = count(++s.w, s.n);
+    s.left = count(++s.w, s.laneSize);
     refreshSky(s);
     s.timer = 0;
     return true;
@@ -294,6 +294,30 @@ export function silence(s, u) {
   for (const v of s.units) if (v.dotTid === t.uid) v.dot = 0;
   effect(s, 14, t.pos, { source: u.pos, to: t.i });
 }
+// Reserve space from the throne outward. Never reorder the combat array
+// (target selection depends on it), move a unit backwards or change its lane.
+function mergeLimits(s, field, dt) {
+  const traffic = [];
+  for (const u of s.units) {
+    const end = field.lengths[u.originGate], left = end - u.d;
+    if (left < 24 && u.hp > 0) traffic.push({u, left});
+  }
+  if (traffic.length < 2) return;
+  traffic.sort((a,b) => a.left - b.left || a.u.id - b.u.id);
+  const limits = new Map(), queued = Array(s.n).fill(-Infinity);
+  let next = -Infinity;
+  for (const {u, left} of traffic) {
+    const radius = u.k === 9 ? .79 : .28;
+    const step = (u.stun || 0) > dt ? 0 : dt*u.speed*(1-enemyModifiers(s,u).slow);
+    // The approaches stay separate until they funnel into the central paving.
+    const bound = Math.max(queued[u.i]+radius, Math.min(u.k === 9 ? 16.7 : 13.5, next+radius));
+    const remaining = Math.min(left, Math.max(left-step, bound));
+    queued[u.i] = remaining+radius;
+    if (remaining > left-step) limits.set(u,Math.max(0,left-remaining));
+    next = remaining+radius;
+  }
+  return limits;
+}
 export function tick(s, dt = 0.05) {
   if (s.phase === "lost" || s.phase === "won") {
     s.finale = Math.min(5, s.finale + dt);
@@ -332,8 +356,8 @@ export function tick(s, dt = 0.05) {
 
   let w = s.w;
   if (s.left && (s.timer -= dt) <= 0) {
-    let k = kindAt(w, s.left, s.n),
-      boss = k === 9 ? bossAt(w, s.left, s.n) : undefined;
+    let k = kindAt(w, s.left, s.laneSize),
+      boss = k === 9 ? bossAt(w, s.left, s.laneSize) : undefined;
     s.left--;
     s.timer = w > 36 ? [3.55, 3.2, 2.9, 2.65][w - 37] : 0.77;
     for (let i = 0; i < s.lanes; i++) {
@@ -460,6 +484,7 @@ export function tick(s, dt = 0.05) {
     );
     if (p.age + 1e-6 < p.duration) return true;
     effect(s, p.k, p.to, {
+      source: p.source,
       y: p.end,
       radius: p.k === 2 ? p.traits.radius : undefined,
     });
@@ -526,6 +551,7 @@ export function tick(s, dt = 0.05) {
   for (const v of volleys)
     if (v.total && !flying.has(v))
       effect(s, 13, v.pos, { amount: +v.total.toFixed(3) });
+  const traffic = s.map === "demo" && s.n > 1 ? mergeLimits(s, field, dt) : null;
   s.units = s.units.filter((u) => {
     if (u.dot > 0) {
       if (!u.hidden)
@@ -541,6 +567,8 @@ export function tick(s, dt = 0.05) {
     if (u.hp <= 0) {
       effect(s, 9, u.pos, {
         type: u.k,
+        source: u.i,
+        boss: u.boss,
         coins: u.goldFactor || u.boss === MIDAS ? true : undefined,
       });
       if (u.boss === 6)
@@ -582,7 +610,7 @@ export function tick(s, dt = 0.05) {
         effect(s, s.walls[wall] ? 11 : 12, wallPosition(s.map, s.gates[wall]));
       }
     } else {
-      u.d += advance;
+      u.d += Math.min(advance, traffic?.get(u) ?? Infinity);
       delete u.attack;
     }
     u.slow = Math.max(0, u.slow - dt);

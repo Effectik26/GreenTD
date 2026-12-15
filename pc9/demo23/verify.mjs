@@ -21,7 +21,25 @@ for (const k of ["roads", "paths", "pads", "widths"])
 assert.deepEqual(demo.core, src.core);
 assert.deepEqual(demo.views, src.views);
 assert.deepEqual(demo.ogre, src.ogre);
-assert.throws(() => game(3, { map }));
+for (const line of demo.paths) assert.deepEqual(line.slice(-3),demo.roads.at(-1));
+for (const difficulty of ["easy","normal","hard","siege"]) {
+  for (const n of [1,2,3,4]) {
+    const gates = [3,0,2,1].slice(0,n);
+    const s = game(n,{map,gates,difficulty});
+    assert.equal(s.lanes,n);
+    assert(command(s,0,{op:"wave"}));
+    tick(s);
+    assert.equal(s.left+1,count(1,4));
+    assert.deepEqual(s.units.map(u=>u.originGate),gates);
+    assert.equal(s.gold.length,n);
+    const final = game(n,{map,gates,difficulty});
+    final.w=39;
+    assert(command(final,0,{op:"wave"}));
+    tick(final);
+    assert.equal(final.left,0);
+    assert.deepEqual(final.units.map(u=>[u.originGate,u.boss]),gates.map(g=>[g,6]));
+  }
+}
 let min = 100,
   space = 100,
   offset = 0;
@@ -70,9 +88,13 @@ for (let w = 1; w <= 40; w++) {
       if (d === undefined) {
         if (u.k === 9) bosses++;
         else creeps++;
-      } else assert(u.d > d || (u.boss === 6 && u.d === 0));
+      } else assert(u.d >= d);
       assert(distance(u.pos, point(u.originGate, u.d, map)) < 1e-6);
       seen.set(u.id, u.d);
+    }
+    const shared = s.units.filter(u => u.d >= demo.joinAt[u.originGate]).sort((a,b)=>a.pos[1]-b.pos[1]);
+    for (let j=1; j<shared.length; j++) {
+      assert(shared[j].pos[1]-shared[j-1].pos[1] > .55);
     }
     if (t === 2) {
       const r = decode(JSON.parse(encode({ s }))).s;

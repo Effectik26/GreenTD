@@ -62,7 +62,7 @@ export function updateDial(ui, s) {
           1 -
             ((s.left || 0) * s.n +
               s.units.reduce((n, u) => n + Math.min(1, u.hp / u.max), 0)) /
-              (s.n * count(s.w, s.n)),
+              (s.n * count(s.w, s.laneSize ?? s.n)),
         )
       : 1 - left / duration) +
     ")";

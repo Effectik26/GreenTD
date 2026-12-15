@@ -486,3 +486,12 @@
     width: 5.3em;
   }
 }
+
+.game .matchRank {
+  display:flex; align-items:center; gap:5px; padding:1px 3px 5px;
+  font:12px man; color:#eed399; white-space:nowrap;
+  pointer-events:auto; cursor:help;
+}
+.matchRank .insignia { width:26px; height:24px; flex:none; }
+.matchRank .vein { margin:0; flex:1; height:7px; }
+.matchRank .vein i { transition:width .4s ease-out; }

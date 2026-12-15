@@ -10,7 +10,7 @@ export function gatesCard(r, i) {
     who = (g) => r.players.findIndex((p) => p.gate === g),
     color = (g) => colors[who(g)] || "#b6a37c";
   return `<aside class="gate-card"><div class="mapTitle"><small>${r.map === "solo" ? "Ваша позиция" : "Выберите ворота"}</small><label><input type="checkbox" checked/> Схема</label></div><div class="terrain"><img src="/${r.map}.webp" alt="${f.name}"><svg viewBox="${viewBox}"><g opacity=".24">${relief(r.map)}</g><circle cx="${f.ogre[0]}" cy="${f.ogre[1]}" r=".93" fill="#df89ff" />
- ${f.paths.map((path, g) => `<polyline stroke-linecap="round" stroke-linejoin="round" fill="none" points="${path.join(" ")}" stroke="${color(g)}" opacity=".68" stroke-width=".58"/>`).join("")}
+ ${(r.map === "demo" ? f.roads : f.paths).map((path, g) => `<polyline stroke-linecap="round" stroke-linejoin="round" fill="none" points="${path.join(" ")}" stroke="${g === 4 ? "#ffe2a6" : color(g)}" opacity=".68" stroke-width=".58"/>`).join("")}
  ${f.pads.map((pads, g) => pads.map(([x, z]) => `<circle cx="${x}" cy="${z}" r=".32" fill="${color(g)}"/>`).join("")).join("")}
  <path d="M0 -1.8 L1.4 0 0 1.8 -1.4 0Z" transform="translate(${f.core.join(" ")})" fill="#62ffd7" stroke="#d4fcee" stroke-width=".25"/></svg>
  ${f.paths

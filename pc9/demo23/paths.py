@@ -13,12 +13,16 @@ def curve(start,*spans):
  return np.array(p).round(4)
 side=curve([-24,-1.5],[-21,-1.5,-21,-3.08,-18.2,-3.08],[-15.65,-3.08,-14.8,-.23,-12.05,-.23],[-9.57,-.23,-9.1,-2.2,-6.45,-2.2],[-3.65,-2.2,-1.27,-2.15,-1.27,.8])
 north=curve([-9,-19],[-9,-16.94,-10.18,-16.6,-10.18,-14.73],[-10.18,-12.02,-8.9,-10.1,-6.65,-10.1],[-4.96,-10.1,-4.22,-10.85,-3.1,-10.85],[-1.5,-10.85,-.43,-9.42,-.43,-7.96],[-.43,-6.28,-1.05,-6.01,-1.05,-4.65],[-1.05,-3.21,-.43,-2.3,-.43,-1.5])
-def route(p):return np.vstack([p,[p[-1,0],9.5],[0,12.3]])
+def approach(p):
+ x,z=p[-1]
+ return np.vstack([p,[[x*(1-t)*(1-t)*(1+2*t),z+(2.6-z)*t] for t in np.arange(1,16)/16], [0,2.6]])
+trunk=np.array([[0,2.6],[0,9.5],[0,12.3]])
+def route(p):return np.vstack([approach(p),trunk[1:]])
 def mirror(p):return p*[-1,1]
 def length(p):return np.linalg.norm(np.diff(p,axis=0),axis=1).sum()
 paths=[route(p) for p in (side,mirror(side),north,mirror(north))]
 # Join the central trunk with a gently flared blend.
-roads=[side,mirror(side),north,mirror(north),np.array([[0,-1.5],[0,12.3]])]
+roads=[p[:-2] for p in paths]+[trunk]
 widths=[1,1,.97,.97,1.78]
 centers=[];sizes=[]
 for line,w in zip(roads,widths):

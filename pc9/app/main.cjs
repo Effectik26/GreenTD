@@ -79,9 +79,13 @@ function boot() {
   current.on("message", (m) => {
     if (current !== worker) return;
     if (m.type === "progress") {
+      const before = profiles.view().xp;
       const fresh = profiles.credit(m.receipt);
-      if (fresh && (fresh.length || m.receipt.c.wins || m.receipt.c.losses))
-        emit({ type: "profile", profile: profiles.view(), fresh });
+      if (fresh) {
+        const profile = profiles.view();
+        if (before !== profile.xp || fresh.length || m.receipt.c.wins || m.receipt.c.losses)
+          emit({ type: "profile", profile, fresh });
+      }
       return;
     }
     if (m.type === "frame" && m.frame.s?.finale >= 5)

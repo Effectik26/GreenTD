@@ -4,4 +4,4 @@ export const catalog = layouts,
 export const layoutOf = (id) => (id === "demo" ? "pass" : id);
 export const available = (id, n) =>
   Object.hasOwn(catalog, id) &&
-  (id === "demo" ? n === 4 : catalog[id].paths.length >= n);
+  Number.isInteger(n) && n > 0 && catalog[id].paths.length >= n;

@@ -25,7 +25,7 @@ export const soundLabel = () => (soundOn() ? "Включён" : "Выключе�
 function content(page, n) {
   switch (page) {
     case "coop":
-      return `<div class="seats">${["Вдвоём", "Втроём", "Вчетвером"].map((v, i) => `<button data-a="size" data-j="${i + 2}" aria-pressed="${n === i + 2}">${v}</button>`).join("")}</div>
+      return `<div class="seats">${["До двух", "До трёх", "До четырёх"].map((v, i) => `<button data-a="size" data-j="${i + 2}" aria-pressed="${n === i + 2}">${v}</button>`).join("")}</div>
  <button class="wide main" data-a="create">Создать комнату</button><button class="wide" data-a="join">Подключиться по IP</button>`;
     case "options":
       return `<div class="config">${qualityPicker()}

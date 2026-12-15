@@ -15,7 +15,7 @@ import {
   loadout,
   talents,
 } from "./public/progression.mjs";
-import { fields } from "./public/data.mjs";
+import { layouts as fields } from "./public/data.mjs";
 
 const checksum = (payload) =>
   createHash("sha256").update(payload).digest("hex");

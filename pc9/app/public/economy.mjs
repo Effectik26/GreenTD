@@ -9,8 +9,8 @@ export const throneHP = (n) => [0, 32, 47, 62, 78][n];
 export const durations = { initial: 30, between: 15 };
 
 // Display and combat must use the same modifiers.
-export const enemyHealthFactor = ({ difficulty, n }) =>
-  levels[difficulty].hp * (1 + (n - 1) * 0.045);
+export const enemyHealthFactor = ({ difficulty, n, laneSize = n }) =>
+  levels[difficulty].hp * (1 + (laneSize - 1) * 0.045);
 export const wallDamage = (u, w) =>
   u.k === 5 || u.k === 6 ? 0 : u.k === 9 ? 120 : 12 + w + u.k;
 export const breachDamage = (u) => (u.k === 9 ? 8 : 1);

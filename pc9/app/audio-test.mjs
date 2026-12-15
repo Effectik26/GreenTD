@@ -87,4 +87,14 @@ s.effects.push({ id: ++s.event, k: 0, pos, age: 0 });
 const attack = snap();
 assert.deepEqual(sounds(dead, attack, 1), ["ally-shot0", "hit0"]);
 assert.deepEqual(sounds(attack, snap()), []);
+for (let type=0; type<9; type++) {
+  const before = snap();
+  s.effects.push({id: ++s.event, k:9, pos, type, source:1, age:0});
+  const after = snap();
+  assert.deepEqual(sounds(before,after),["ally-death"+type]);
+  assert.deepEqual(sounds(before,after,1),["death"+type]);
+  assert.equal(clips["death"+type].length,3);
+  assert.deepEqual(sounds(after,snap()),[]);
+}
+assert.deepEqual(sounds(attack,{s:null}),[]);
 console.log("Audio bank, combat, co-op and replay checks passed", spans.length);

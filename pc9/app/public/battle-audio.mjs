@@ -10,21 +10,6 @@ const effectNames = {
   16: "reveal",
 };
 
-// Death events only carry a type and position. On mixed siege waves the
-// nearest departed boss identifies the voice without altering the protocol.
-function departed(old, current, pos, type) {
-  let best,
-    dist = Infinity;
-  for (const u of old) {
-    if (u.k !== type || current.has(u.id)) continue;
-    const d = (pos[0] - u.pos[0]) ** 2 + (pos[1] - u.pos[1]) ** 2;
-    if (d < dist) {
-      best = u;
-      dist = d;
-    }
-  }
-  return best;
-}
 export function battleAudio(before, frame, i, play, environment) {
   const s = frame.s;
   if (!s) return;
@@ -64,36 +49,22 @@ export function battleAudio(before, frame, i, play, environment) {
     )
       play("shot" + t.k, t.pos, t.i !== i);
   }
-  const old = new Map(a.units.map((u) => [u.id, u])),
-    current = new Set();
+  const old = new Map(a.units.map((u) => [u.id, u]));
   for (const u of s.units) {
-    current.add(u.id);
     const prev = old.get(u.id);
     if (!prev && u.k === 9 && u.i === i) play("boss" + u.boss);
-    if (prev && !u.hidden && prev.hp / prev.max > u.hp / u.max + 1e-9)
+    if (prev && !u.hidden && [0,1,7].includes(u.k) && prev.hp / prev.max > u.hp / u.max + 1e-9)
       play("hurt", u.pos, u.i !== i);
   }
   for (const e of s.effects) {
     if (e.id <= a.event || e.age > 0.48) continue;
     if (e.k === 9) {
-      const u = departed(a.units, current, e.pos, e.type);
-      if (e.type === 9) {
-        if (!u || u.i === i) play("fall" + (u?.boss ?? bossId(s.w)));
-        else play("fall" + u.boss, e.pos, true);
-      } else play("death", e.pos, !!u && u.i !== i);
+      const ally = e.source != null && e.source !== i;
+      if (e.type === 9)
+        play("fall" + (e.boss ?? bossId(s.w)), ally ? e.pos : undefined, ally);
+      else play("death" + e.type, e.pos, ally);
     } else if (e.k <= 6) {
-      // Older shots still carry their owner. Match a hit to its closest arrival.
-      let nearest,
-        dist = 1;
-      for (const p of a.shots) {
-        if (p.k !== e.k) continue;
-        const d = (e.pos[0] - p.to[0]) ** 2 + (e.pos[1] - p.to[1]) ** 2;
-        if (d < dist) {
-          nearest = p;
-          dist = d;
-        }
-      }
-      play("hit" + e.k, e.pos, !!nearest && nearest.source !== i);
+      play("hit" + e.k, e.pos, e.source != null && e.source !== i);
     } else if (effectNames[e.k])
       play(effectNames[e.k], e.pos, e.to != null && e.to !== i);
   }

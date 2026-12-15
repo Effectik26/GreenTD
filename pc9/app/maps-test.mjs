@@ -132,7 +132,7 @@ for (const [index, [map, f]] of Object.entries(fields).entries()) {
     const s = game(n, { map, gates: active });
     for (let w = 1; w <= 40; w++) {
       assert(command(s, 0, { op: "wave" }));
-      const total = count(w, n);
+      const total = count(w, seats);
       for (let j = 0; j < total; j++) {
         s.timer = 0;
         tick(s);

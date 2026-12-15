@@ -5,7 +5,7 @@ const layouts = {
     "id i k max hp d pos slow dot speed armor res poison attack chill stun lock dotOwner dotGold dotTid originGate originOwner boss rolled hidden goldFactor spawnAt baseMax",
   shots:
     "k lane target from to origin end power age duration altitude source tid",
-  effects: "id k pos age y type material amount radius source to coins",
+  effects: "id k pos age y type material amount radius source to coins boss",
   built:
     "i k l pos spent cd cost power range delay boost income branch yaw uid aura slots disabledUntil baseRange firedAt",
 };
@@ -29,7 +29,7 @@ function transform(s, fn) {
     obj.built[id] = fn(t, layouts.built);
   return obj;
 }
-export const wireVersion = 14;
+export const wireVersion = 15;
 export function encode(msg) {
   if (!msg.s) return JSON.stringify(msg);
   return JSON.stringify({
