@@ -155,9 +155,19 @@ function connect() {
       case "profile": {
         const before = account.xp;
         account = e.profile;
-        if (s) {
-          const level = matchRank(ui, account, before);
-          if (level) note(level);
+        const announcement = s && matchRank(ui, account, before);
+        if (!announcement && !e.fresh.length) break;
+        let stack = document.getElementById("quests");
+        if (!stack) {
+          stack = document.createElement("div");
+          stack.id = "quests";
+          stack.setAttribute("role", "status");
+          document.body.append(stack);
+        }
+        if (announcement) {
+          stack.querySelector(".rankNotice")?.remove();
+          stack.prepend(announcement);
+          announcement.addEventListener("animationend", () => announcement.remove(), { once: true });
         }
         if (e.fresh.length) {
           const msg = document.createElement("div");
@@ -165,12 +175,6 @@ function connect() {
           msg.textContent =
             "Испытание выполнено · " +
             e.fresh.map((j) => talents[j].name).join(", ");
-          let stack = document.getElementById("quests");
-          if (!stack) {
-            stack = document.createElement("div");
-            stack.id = "quests";
-            document.body.append(stack);
-          }
           stack.append(msg);
           setTimeout(() => msg.remove(), 4500);
         }
@@ -298,6 +302,7 @@ let menuState;
 function draw() {
   const view = s ? "match" : book ? "atlas" : room ? "lobby" : page || "home";
   if (menuState !== view) {
+    if (menuState === "match") document.getElementById("quests")?.remove();
     menuState = view;
     menuMusic(!s && !book);
     ui.classList.add("entering");
@@ -407,6 +412,7 @@ function draw() {
         : boss
           ? bosses[boss.boss ?? bossId(s.w)]
           : "";
+    const rank = ui.querySelector(".matchRank");
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
     ui.innerHTML =
       `<header class="command ${room.n === 1 ? "alone" : "party"}">
@@ -440,6 +446,7 @@ function draw() {
                     .join("") +
                   '</div><div id="tip">Выберите башню или нажмите клавишу на её значке.</div>' +
                   "</section>");
+    if (rank) ui.querySelector(".matchRank").replaceWith(rank);
     if (s.finale >= 5) ascend(ui, account, room.matchId);
     signal();
     ui.querySelectorAll("#towerCard details").forEach(

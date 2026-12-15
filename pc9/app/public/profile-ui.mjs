@@ -175,7 +175,8 @@ export function matchRank(root, account, previous = account.xp) {
   const g = gauge(xp), old = gauge(previous);
   if (el.dataset.level !== String(g.level)) {
     el.innerHTML = engraving() + insignia(g.rank,learned===talents.length) +
-      '<b>Ур. ' + g.level + '</b><span class="rankXP"></span><span class="wallet" title="Кристаллы уникальности">'+uniqueCrystal()+'<output></output></span>' + bar(0);
+      `<b>Уровень ${g.level}</b><span class="wallet" title="Кристаллы уникальности">${uniqueCrystal()}<output></output></span>
+       <div class="vein"><i></i><span class="rankXP"></span></div>`;
     el.dataset.level = g.level;
   }
   el.dataset.xp = xp+":"+gems;
@@ -186,7 +187,13 @@ export function matchRank(root, account, previous = account.xp) {
     (g.need ? fmt(g.have) + " / " + g.need + " XP" : "Максимальный уровень");
   el.querySelector(".vein i").style.width = g.percent + "%";
   if (g.level <= old.level) return;
-  el.animate([{filter:"brightness(2.3)",transform:"scale(1.06)"}, {filter:"brightness(1)",transform:"scale(1)"}], {duration:1100,easing:"ease-out"});
-  const points = g.points-old.points;
-  return "Новый уровень · " + g.level + (points ? "　◆ Очки талантов +" + points : "");
+  el.animate([{filter:"brightness(1.9)"}, {filter:"brightness(1)"}], {duration:1100,easing:"ease-out"});
+  const points = g.points - old.points;
+  const panel = document.createElement("div");
+  panel.className = "rankNotice";
+  panel.innerHTML = `${insignia(g.rank, learned === talents.length)}
+    <div><strong>Новый уровень <em>${g.level}</em></strong>
+    <span>${ranks[g.rank][1]}</span>
+    ${points ? `<b>Очки талантов +${points}</b>` : ""}</div>`;
+  return panel;
 }

@@ -1,7 +1,7 @@
 {
   "name": "vale-td",
   "productName": "Изумрудный рубеж",
-  "version": "0.23.1",
+  "version": "0.23.2",
   "description": "Изумрудный рубеж · клиент для ПК",
   "main": "main.cjs",
   "private": true,
