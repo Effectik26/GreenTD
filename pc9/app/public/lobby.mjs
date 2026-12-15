@@ -1,0 +1,29 @@
+import { relief, viewBox } from "./cartography.mjs";
+import { catalog as fields } from "./map-catalog.mjs";
+export const colors = ["#67ebff", "#ffbc65", "#ed9cff", "#7fffa4"];
+export const clean = (n) =>
+  String(n || "")
+    .replace(/[^а-яёa-z0-9 _-]/gi, "")
+    .slice(0, 16);
+export function gatesCard(r, i) {
+  const f = fields[r.map],
+    who = (g) => r.players.findIndex((p) => p.gate === g),
+    color = (g) => colors[who(g)] || "#b6a37c";
+  return `<aside class="gate-card"><div class="mapTitle"><small>${r.map === "solo" ? "Ваша позиция" : "Выберите ворота"}</small><label><input type="checkbox" checked/> Схема</label></div><div class="terrain"><img src="/${r.map}.webp" alt="${f.name}"><svg viewBox="${viewBox}"><g opacity=".24">${relief(r.map)}</g><circle cx="${f.ogre[0]}" cy="${f.ogre[1]}" r=".93" fill="#df89ff" />
+ ${f.paths.map((path, g) => `<polyline stroke-linecap="round" stroke-linejoin="round" fill="none" points="${path.join(" ")}" stroke="${color(g)}" opacity=".68" stroke-width=".58"/>`).join("")}
+ ${f.pads.map((pads, g) => pads.map(([x, z]) => `<circle cx="${x}" cy="${z}" r=".32" fill="${color(g)}"/>`).join("")).join("")}
+ <path d="M0 -1.8 L1.4 0 0 1.8 -1.4 0Z" transform="translate(${f.core.join(" ")})" fill="#62ffd7" stroke="#d4fcee" stroke-width=".25"/></svg>
+ ${f.paths
+   .map((p, g) => {
+     let j = who(g);
+     return `<button class="mark" title="${f.sectors[g]} · ${j < 0 ? "Свободно" : clean(r.players[j].name)}${i === j && r.map !== "solo" ? " · снять выбор" : ""}" data-a="gate" data-j="${i === j ? -1 : g}" style="left:${50 + (p[0][0] * 100) / 64}%;top:${50 + (p[0][1] * 100) / 54}%;--t:${color(g)}" ${r.map === "solo" || (j >= 0 && i !== j) ? "disabled" : ""}>${j < 0 ? "+" : "P" + (j + 1)}<span>${j >= 0 ? clean(r.players[j].name) : "Свободно"}</span></button>`;
+   })
+   .join("")}</div>
+ ${f.sectors
+   .map((label, g) => {
+     const j = who(g);
+     return `<button class="station" style="color:${color(g)}" data-a="gate" data-j="${i === j ? -1 : g}" ${r.map === "solo" || (j >= 0 && i !== j) ? "disabled" : ""}>${label}<b>${r.map === "solo" ? "✓ Ваша позиция" : j === i ? "✓ Ваши · снять" : j < 0 ? "Выбрать" : clean(r.players[j].name)}</b></button>`;
+   })
+   .join("")}
+ </aside>`;
+}

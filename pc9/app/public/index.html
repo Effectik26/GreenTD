@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071c22" />
+    <link rel="icon" href="data:," />
+    <title>GreenTD · Изумрудный рубеж · ПК 0.22</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/luck.css" />
+    <link rel="stylesheet" href="/desktop.css" />
+    <link rel="stylesheet" href="/siege.css" />
+    <link rel="stylesheet" href="/regalia.css" />
+    <link rel="stylesheet" href="/blood.css" />
+    <link rel="stylesheet" href="/front.css" />
+    <link rel="stylesheet" href="/profile.css" />
+  </head>
+  <body class="title">
+    <dialog id="joinPanel">
+      <button class="close" type="button" aria-label="Закрыть">×</button>
+      <small>КООПЕРАТИВ　 /　 2–4 ИГРОКА</small>
+      <h2>Войти в отряд</h2>
+      <p>
+        Вставьте приглашение целиком или введите адрес ведущего и код из лобби.
+      </p>
+      <form>
+        <label
+          >Приглашение или IP с портом<input
+            id="address"
+            class="wide"
+            placeholder="26.12.34.56:3070#A1B2C"
+            spellcheck="false"
+            required
+            maxlength="56"
+            autocomplete="off"
+        /></label>
+        <label
+          >Код комнаты<input
+            id="code"
+            class="wide"
+            placeholder="A1B2C"
+            maxlength="5"
+            spellcheck="false"
+            autocomplete="off"
+            required
+        /></label>
+        <output id="connectState" role="status"></output>
+        <button type="submit" class="main wide">Подключиться</button>
+      </form>
+      <p class="joinHelp">Локальная сеть　·　Radmin VPN　·　Hamachi</p>
+    </dialog>
+    <dialog id="exitPanel">
+      <small>Изумрудный рубеж</small>
+      <h2>Покинуть отряд?</h2>
+      <p></p>
+      <div class="row">
+        <button class="stay">Остаться</button
+        ><button class="end">В меню</button>
+      </div>
+    </dialog>
+    <div id="core" hidden>
+      <div class="plate">
+        <span>Ядро</span><strong id="durability"></strong>
+      </div>
+      <div class="core-track"><i></i><b></b></div>
+    </div>
+    <div id="impact-labels"></div>
+    <dialog id="bank">
+      <form>
+        <button class="close" aria-label="Закрыть" type="button">×</button>
+        <small>Казна отряда</small>
+        <h2>Передать золото</h2>
+        <label>Получатель<select aria-label="Получатель"></select></label>
+        <label
+          >Сумма · у вас <output></output> зол.<input
+            type="number"
+            min="1"
+            step="1"
+            required
+            aria-label="Сумма"
+        /></label>
+        <div class="row">
+          <button type="button" data-qty="25">25</button
+          ><button type="button" data-qty="50">50</button
+          ><button type="button" data-qty="100">100</button>
+        </div>
+        <button class="main wide" type="submit">Передать</button>
+      </form>
+    </dialog>
+    <dialog id="network">
+      <button class="close" aria-label="Закрыть">×</button>
+      <small>Состояние сети</small>
+      <h2>Связь с хостом</h2>
+      <p class="host"></p>
+      <div class="netstats"></div>
+      <p>
+        В лобби новый снимок приходит только при изменениях. В бою его номер
+        растёт постоянно.
+      </p>
+      <button class="wide main">Переподключиться</button>
+    </dialog>
+    <div id="ui"></div>
+    <div id="toast"></div>
+    <script type="module" src="/boot.mjs"></script>
+  </body>
+</html>

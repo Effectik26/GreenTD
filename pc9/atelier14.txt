@@ -1,0 +1,161 @@
+ # Atelier. Metallic borders, layered heraldry and mobile secondary details.
+ boss=9<=k<=14
+ gild=['d49b46','b4905b','a8bcca','969dad','e3a44e','dcaa6a','88c8d5','c09b61','d69268','ffd977','e2883c','c9a4e7','bbdbff','deae57','ffb166','ffc24f'][k]
+ steel=['394555','3b423e','35445d','323751','2c3b51','6e3849','1e3451','51394a','3a1839','332044','351b28','281d38','344469','463435','340f21','4e193d'][k]
+ def inlay(b,c,K,w=.012,m=1):
+  tube(b,c,[(*p,w) for p in K],m,6)
+ def brooch(b,x,y,z,w,h,c=glow):
+  # raised bezel with a miniature beveled glass core
+  for col,m,r,depth in [(gild,1,1,0),(dark,1,.81,.016),(c,3,.58,.031)]:
+   if low and m==1 and r<1:continue
+   tube(b,col,[(x,y+r*h*v,z+depth,r*w*f,.033*f) for v,f in [(-1,.035),(-.13,.97),(.04,1),(1,.035)]],m,6)
+ def plate(b,x,y,z,w,h,c=steel):
+  tube(b,c,[(x,y+h*v,z+o,w*t,.061*t) for v,t,o in [(-1,.08,.028),(-.4,.69,.022),(.28,1,0),(.65,.87,-.01),(1,.25,-.03)]],1,9)
+  for d in [-1,1]:
+   inlay(b,gild,[(x,y-h,z+.044),(x+d*w*.935,y+h*.28,z+.031),(x+d*w*.81,y+h*.65,z+.017),(x,y+h,z-.011)],.012)
+  if not low:inlay(b,silver,[(x,y-h*.918,z+.048),(x,y,z+.071),(x,y+.91*h,z+.006)],.009)
+ def chain(b,K,count):
+  path=np.array(K)
+  if low:inlay(b,gild,K,.017);return
+  for i in range(count):
+   x,y,z=[np.interp((i+.5)/count,np.linspace(0,1,len(path)),row) for row in path.T]
+   # Interlocked links use two alternating planes.
+   ring=[(x+.031*cos(t),y+.022*sin(t),z+(.013 if i%2 else -.013)*sin(t)) for t in np.linspace(0,2*pi,10)]
+   inlay(b,gild if i%2 else bronze,ring,.0075)
+ def plume(b,C,xyz,end,w):
+  a,e=np.array(xyz),np.array(end);p=.58*a+.42*e
+  tube(b,C,[(*a,w*.38),(*(p+[0,.047,0]),w,w*.64),(*(.26*a+.74*e),w*.68,w*.52),(*e,.002)],2,7)
+ def curl(b,c,K,width,m=0):
+  tube(b,c,[(*p,r*width) for p,r in zip(K,[1,.88,.56,.018])],m,10)
+ if not low:
+  # Dark mouth seam, individual teeth, recessed brows, brow ornament.
+  front=hz+nose+(.207 if wolf else .117)
+  inlay(head,'210f20',[(-.139,hy-.157,front-.038),(0,hy-.178,front),(.139,hy-.157,front-.038)],.017,0)
+  for j in [-3,-2,-1,1,2,3]:
+   x=j*.029;z=front+.018-.02*abs(j)/3
+   thorn(head,boneC,(x,hy-.164,z),(x*.98,hy-.198-.018*(abs(j)==3),z+.011),.012,0)
+  for d in [-1,1]:
+   inlay(head,dark,[(d*.04,hy+.038,hz+.26),(d*.155,hy+.064,hz+.251),(d*.243,hy+.089,hz+.133)],.018,0)
+   thorn(head,gild if not wolf else trim,(d*.202,hy+.004,hz+.196),(d*.281,hy-.093,hz+.185),.035)
+   if not wolf and not skull:
+    inlay(head,trim,[(d*.21,hy+.04,hz+.059),(d*.308,hy+.084,hz-.006),(d*.456,hy+.147,hz-.097)],.019,2)
+   if skull:
+    curl(head,boneC,[(d*.08,hy-.053,hz+.25),(d*.205,hy-.04,hz+.23),(d*.208,hy-.112,hz+.19),(d*.123,hy-.217,hz+.208)],.042)
+ brooch(head,0,hy+.167,hz+.249,.053,.098 if not wolf else .072)
+ if wolf:
+  # Jointed tail and full ruff of swept guard hairs.
+  tail=bone('Pennant',(0,.776,-.704),hip)
+  for d in [-1,1]:
+   for j in range(3 if low else 8):
+    a=j/(2 if low else 7)
+    plume(head,skin if j%2 else steel,(d*.185,hy+.134-.216*a,hz+.025),(d*(.32+.102*a),hy+.232-.512*a,hz-.322),.088)
+   inlay(head,gild,[(d*.06,hy+.106,hz+.25),(d*.211,hy+.154,hz+.08),(d*.23,hy+.023,hz-.056)],.019)
+   for j in range(2 if low else 4):
+    plume(tail,trim if j%2 else skin,(d*.036,.84,-.84-j*.078),(d*.108,1.133+.037*j,-1.413-.087*j),.104)
+   for foot,z in [('Shin',-.49),('Forearm',.49)]:
+    leg=bones.index(foot+('L' if d<0 else 'R'))
+    for j in [-1,0,1]:
+     x=d*.201+j*.061
+     thorn(leg,boneC,(x,.094,z+.153),(x,.027,z+.284),.032,0)
+   if k==11:
+    for j in range(4):
+     curve=[(d*.224,.92,.55-j*.167),(d*.386,1.098,.411-j*.167),(d*.451,1.372-j*.055,.218-j*.167),(d*.41,1.593-j*.08,.072-j*.167)]
+     curl(chest,glow if j%2 else silver,curve,.099,3 if j%2 else 1)
+   else:chain(chest,[(0,.577,.744),(d*.271,.646,.592),(d*.348,.898,.318)],9)
+  brooch(chest,0,.638,.822,.091,.133)
+ else:
+  # A skinned, folded surcoat. The crest, central clasp and hem move with it.
+  apron=bone('Pennant',(0,.791,.214),hip)
+  width=.178*wide
+  for j in range(-2,3):
+   u=j/2;x=u*width;y=.211+abs(u)*.152
+   tube(apron,trim if j%2 else steel,[(x*1.33,y,.344,.026,.012),(x*1.17,y+.092,.331,.086,.032),(x,.686,.294,.074,.037),(x,.822,.211,.044,.032)],2,7)
+   if not low:inlay(apron,gild,[(x*1.31,y,.359),(x*1.16,y+.092,.368),(x,.697,.335)],.007)
+  brooch(apron,0,.612,.365,.073,.147)
+  if not low:
+   for d in [-1,1]:
+    inlay(apron,gild,[(0,.297,.388),(d*.094,.524,.384),(d*.141,.701,.344)],.008)
+  if k not in (4,10,13):
+   for j in range(-3,4):
+    if low and j%2:continue
+    x=j*.134*wide
+    tube(cape,trim if j%2 else steel,[(x*1.32,.137+.064*abs(j),-.529,.025,.018),(x*1.16,.36,-.482,.112,.056),(x,.911,-.328,.107,.076),(x*.73,1.408,-.198,.09,.038)],2,8)
+    if not low and abs(j)==3:inlay(cape,gild,[(x*1.32,.329,-.556),(x,1.048,-.36),(x*.75,1.381,-.241)],.014)
+  for d in [-1,1]:
+   side='L' if d<0 else 'R'
+   arm,fore,knee=[bones.index(n+side) for n in ['Arm','Forearm','Shin']]
+   x=d*.45*wide
+   # Layered lateral guards, wrist clasps and greaves
+   plate(arm,x,1.357,.235,.195,.196)
+   brooch(arm,x,1.372,.306,.061,.094)
+   plate(fore,d*.529*wide,.915,.285,.104,.133)
+   if not low:
+    plate(knee,d*.17*wide,.323,.166,.107,.138)
+    for j in range(3):
+     shape(arm,gild,x+d*(.073*j-.07),1.452,.291,.014,.014,.013,1,6)
+     thorn(fore,boneC if k in (5,8,12,14) else gild,(d*(.49*wide+(j-1)*.067),.668,.408),(d*(.506*wide+(j-1)*.074),.543,.398),.023,0)
+   if k not in (4,10,13,15):
+    for j in range(2 if low else 3):
+     y=.923+j*.099
+     inlay(chest,gild if j%2==0 else silver,[(0,y,.266),(d*.161*wide,y+.072,.239),(d*.298*wide,y+.143,.174)],.021)
+    chain(chest,[(0,1.212,.395),(d*.149*wide,1.246,.363),(x*.715,1.409,.31)],9)
+   if wing:
+    wb=bones.index('Wing'+side)
+    for j in range(5 if low else 12):
+     f=j/(4 if low else 11)
+     a=(d*(.54+.21*f),1.334+.432*f,-.311)
+     e=(d*(1.17+.254*f),.403+1.413*f,-.786)
+     plume(wb,[trim,steel,gild if k in (5,12) else '731c42'][j%3],a,e,.076)
+     if not low:inlay(wb,glow if j%3==1 else gild,[a,(d*(.909+.113*f),1.056+.819*f,-.423),e],.006,3 if j%3==1 else 1)
+   if k in (1,2,8,9,14):
+    plate(head,d*.216,hy-.026,hz+.144,.072,.206)
+    for j in range(3):
+     inlay(head,gild,[(d*.021,hy+.168+j*.037,hz+.226),(d*.149,hy+.165+j*.031,hz+.209),(d*.245,hy+.159+j*.026,hz+.092)],.01)
+   if k in (0,7,15):
+    # Coin hoops, pendant and individual strands
+    hoop=[(d*.353+.046*cos(a),hy-.035+.081*sin(a),hz-.044) for a in np.linspace(0,2*pi,14)]
+    inlay(head,gild,hoop,.013)
+    brooch(head,d*.354,hy-.128,hz-.037,.035,.056)
+    if not low:
+     for j in range(4):
+      plume(head,'402339' if j%2 else trim,(d*.155,hy+.154,hz-.029*j),(d*(.227+.026*j),hy-.251+.024*j,hz-.193),.047)
+   if k==0:
+    # Scout's bronze goggles and shoulder satchel
+    inlay(head,bronze,[(d*.105+.091*cos(a),hy+.011+.066*sin(a),hz+.248) for a in np.linspace(0,2*pi,15)],.012)
+    shape(hip,'77381e',d*.323,.678,.123,.102,.127,.102,2)
+    band(hip,gild,d*.323,.693,.123,.106,.014,.103)
+   if k in (2,9,6):
+    for j in range(3 if not low else 1):
+     plume(apron,steel if j%2 else trim,(d*(.177+.037*j),.784,.119),(d*(.25+.072*j),.05+.09*j,.24),.091)
+    if k==6:
+     for j in range(4):
+      curl(head,glow if j==1 else '5a9cc0',[(d*.176,hy+.161,hz+.147),(d*.287,hy+.253,hz+.039),(d*.206,hy+.431,hz-.072),(d*.321,hy+.553,hz-.219)],.041+j*.012,3 if j==1 else 2)
+   if k in (4,10,13):
+    # Broken armour, branching luminous veins and root crests
+    for j in range(3 if not low else 2):
+     y=.952+.134*j
+     inlay(chest,glow,[(0,y,.357),(d*.095,y+.046,.35),(d*.147,y+.014,.334),(d*.226,y+.091,.292)],.009,3)
+     inlay(fore,glow,[(d*.784,.621+j*.096,.379),(d*.845,.677+j*.095,.427),(d*.901,.655+j*.094,.391)],.01,3)
+     if k==13:
+      curl(arm,'7c5533',[(d*.533,1.47,-.064),(d*.642,1.764,-.073),(d*(.529+.12*j),1.995,-.13),(d*(.698+.14*j),2.206-.092*j,-.191)],.076)
+      for i in range(3):plume(arm,'84b647' if i%2 else '346348',(d*(.561+.132*j),1.932,-.1),(d*(.68+.146*j),2.07+i*.085,-.1+i*.064),.051)
+     if k==10:
+      thorn(arm,glow,(d*(.486+j*.096),1.754,.022),(d*(.576+j*.131),2.023+.085*j,-.101),.069,3)
+   if k in (1,7,8,14):
+    for i in range(3):
+     plume(head,trim if i%2 else gild,(d*.097,hy+.208,hz-.091),(d*(.144+i*.097),hy+.538-i*.079,hz-.315),.063)
+   if k==15:
+    chain(chest,[(0,.985,.424),(d*.296,1.16,.381),(d*.421,1.384,.203)],13)
+    for j in range(3):band(fore,gild,d*.625,.767+j*.056,.224,.151,.017,.153)
+  brooch(chest,0,1.233,.451 if og else .369,.111,.161)
+  if k in (2,6,9,12,15):
+   # Reliquary, bound to the casting hand.
+   x=.497*wide;hand=bones.index('ForearmR')
+   tube(hand,bronze,[(x,.13,.422,.015),(x,.332,.422,.039),(x,1.241,.422,.031),(x,1.34,.422,.081)],1)
+   for j in [.33,.509,.934,1.27]:band(hand,gild,x,j,.422,.061,.021,.061)
+   for d in [-1,1]:curl(hand,gild,[(x,1.28,.422),(x+d*.158,1.431,.422),(x+d*.147,1.578,.422),(x,1.724,.422)],.044,1)
+   brooch(hand,x,1.509,.421,.084,.138)
+  if k in (1,2,9):
+   x=-.497*wide;hand=bones.index('ForearmL')
+   plate(hand,x,.735,.436,.282,.388,trim)
+   brooch(hand,x,.751,.529,.111,.184)

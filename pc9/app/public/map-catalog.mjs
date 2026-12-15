@@ -1,0 +1,7 @@
+import { layouts } from "./data.mjs";
+export const catalog = layouts,
+  demo = layouts.demo;
+export const layoutOf = (id) => (id === "demo" ? "pass" : id);
+export const available = (id, n) =>
+  Object.hasOwn(catalog, id) &&
+  (id === "demo" ? n === 4 : catalog[id].paths.length >= n);

@@ -1,0 +1,99 @@
+// A single particle buffer for embers, smoke, spray and moving light.
+function lanterns(scene,time,unit){
+ const coords=[],params=[],color=[],tint=new T.Color();
+ let seed=73644;const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ function point(x,y,depth,r,c,strength,kind){
+  coords.push(...at(x,y,depth).toArray());
+  params.push(r*depth,rand(),kind,strength);
+  color.push(...tint.setHex(c,T.LinearSRGBColorSpace).toArray())
+ }
+ const lights=[[272,548,.43,1.6],[556,560,.61,1.15],[745,543,.72,.94],[873,555,.81,.75],[470,582,.58,.61],[1310,411,.85,.62],[1058,424,.85,.58],[210,644,.36,.67]]
+ for(let [x,y,d,h] of lights){
+  point(x,y-4,d,105*h,0xff8423,.73,0);
+  for(let j=0;j<18;j++){
+   point(x+(rand()-.5)*18*h,y,d,11*h,0xff8925,.9,1)
+   point(x+(rand()-.5)*18*h,y,d,(rand()*2.3+1.3)*h,0xffaa4c,.95,2)
+   if(j<7)point(x,y,d,43*h,0xbac5dc,.097,3)
+  }
+ }
+ for(let j=0;j<150;j++){
+  point(1180+rand()*176-88,419,.73,1.6+rand()*3.8,0x72ffff,.99,4)
+  point(1173+rand()*204-102,736,.76,1+rand()*4,0xb1ffff,.79,5)
+  if(j<34)point(1173+rand()*238-119,737,.76,43+rand()*53,0x4ddcee,.14,5)
+ }
+ point(1183,317,1.29,393,0x01ddff,.95,6)
+ point(1183,312,1.28,202,0x03ffe8,.8,6)
+ point(1183,417,.88,157,0x16ffff,.65,6)
+ for(let j=0;j<55;j++)point(48+rand()*1520,686+rand()*212,.25+rand()*.32,2.4+rand()*5.5,0xffad48,.69,7)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute("position",new T.Float32BufferAttribute(coords,3));
+ geo.setAttribute("params",new T.Float32BufferAttribute(params,4));
+ geo.setAttribute("tint",new T.Float32BufferAttribute(color,3));
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{time,unit},
+ vertexShader:`uniform float time,unit;attribute vec4 params;attribute vec3 tint;
+ varying vec3 light;varying float k,seed;
+ void main(){
+  k=params.z;seed=params.y;
+  float t=time, u=fract(seed+t*.43),strength=params.w,r=params.x,s=seed*144.;
+  vec3 p=position;
+  if(k==0.)strength*=.8+.14*sin(12.*t+s)+.13*sin(7.*t);
+  else if(k==1.){u=fract(seed+t*1.47);p.y+=r*u*(1.45+seed*1.22);p.x+=.31*r*sin(9.*t+s)*u;r*=1.-u*.68;strength*=1.-u*u;}
+  else if(k==2.){p.y+=u*55.*(.5+seed);p.x+=u*(sin(s+t)*14.+8.);strength*=sin(u*3.14);}
+  else if(k==3.){u=fract(seed+.21*t);p.y+=u*78.+13.;p.x+=u*(sin(1.8*t+s)*14.+32.);strength*=sin(u*3.14);r*=.67+1.1*u;}
+  else if(k==4.){u=fract(seed+t*.181);p.x+=sin(t*.85+s+u*3.)*24.;p.y+=u*152.;strength*=sin(u*3.14)*(.7+.3*sin(t*4.+s));}
+  else if(k==5.){p.x+=u*32.*sin(s);p.y+=u*(1.-u)*(.4+seed)*102.;strength*=sin(3.14*u);}
+  else if(k==6.){strength*=.92+.1*sin(t*1.7);p.y+=4.*sin(1.16*t);}
+  else{u=fract(seed+t*.093);p.x+=22.*sin(t*.59+s);p.y+=u*216.;strength*=sin(u*3.14);}
+  light=tint*strength;
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  gl_PointSize=max(1.,r*unit*(-1100./mv.z));
+  gl_Position=projectionMatrix*mv;
+ }`,
+ fragmentShader:`uniform float time;varying vec3 light;varying float k,seed;
+ ${noise}
+ void main(){
+ vec2 q=gl_PointCoord-.5;
+ if(k==1.||k==2.)q.x*=1.63;
+ float d=length(q)*2.;
+ if(d>=1.)discard;
+ float a=pow(1.-d,k==6.?2.1:1.65);
+ if(k==3.||k==5.)a*=1.52*fog(q*6.+vec2(seed*7.,time*.7));
+ gl_FragColor=vec4(light,a);
+ }`});
+ const lightsFX=new T.Points(geo,mat);lightsFX.frustumCulled=false;scene.add(lightsFX)
+}
+export function titleStage(renderer,soft){
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(2*Math.atan(H/(2*F))*180/Math.PI,W/H,10,3900)
+ const time={value:1},unit={value:1}
+ let last=-1,w=0,h=0,aimX=0,aimY=0,dx=0,dy=0,loaded=false,dirty=true,previous=''
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ addEventListener('pointermove',e=>{aimX=e.clientX/innerWidth-.5;aimY=.5-e.clientY/innerHeight},{passive:true})
+ bank(scene,time,()=>{loaded=true;dirty=true})
+ const move=shard(scene,time);lanterns(scene,time,unit)
+ return {
+  reset(){dirty=true;last=-1},
+  draw(ms,quality){
+    if(!loaded)return
+    const still=(localStorage.valeBackdrop??(reduced.matches?'still':'on'))==='still'
+    const mode=quality+'-'+still
+    if(w!==innerWidth||h!==innerHeight||mode!==previous)dirty=true
+    if(!dirty&&(still||ms-last<(soft?210:quality===0?49:32)))return
+    if(dirty){
+      previous=mode;dirty=false;w=innerWidth;h=innerHeight
+      const scale=Math.max(w/W,h/H)*1.016,fw=w/scale,fh=h/scale
+      cam.setViewOffset(W,H,(W-fw)*.62,(H-fh)*.48,fw,fh)
+      unit.value=scale*renderer.getPixelRatio()
+      renderer.setSize(w,h);
+    }
+    const dt=last<0?0:Math.min(.27,(ms-last)*.001);last=ms
+    if(!still)time.value+=dt
+    const t=time.value,blend=1-Math.exp(-dt*3.5)
+    dx+=(aimX-dx)*blend;dy+=(aimY-dy)*blend
+    cam.position.set(still?0:dx*9+4*Math.sin(t*.21),still?0:dy*5+1.9*Math.cos(t*.37),F)
+    cam.lookAt(0,0,0)
+    move(t)
+    renderer.autoClear=true
+    renderer.render(scene,cam)
+  }
+ }
+}

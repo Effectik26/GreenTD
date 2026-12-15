@@ -1,0 +1,15 @@
+authority.mjs
+public/app.mjs
+public/demo-landscape.mjs
+public/lobby.mjs
+public/map-catalog.mjs
+public/panels.mjs
+public/scene.mjs
+public/understory.glb
+public/vale-cliff-arm.webp
+public/vale-cliff-normal.webp
+public/vale-cliff.webp
+public/vale-relief.webp
+public/vale-soil.webp
+public/ward.mjs
+public/world.mjs

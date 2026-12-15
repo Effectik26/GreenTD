@@ -1,0 +1,48 @@
+// Each update is self-contained. Removing a frame never invalidates the next.
+// Keep full JS precision and supply the same game objects as the local simulation.
+const layouts = {
+  units:
+    "id i k max hp d pos slow dot speed armor res poison attack chill stun lock dotOwner dotGold dotTid originGate originOwner boss rolled hidden goldFactor spawnAt baseMax",
+  shots:
+    "k lane target from to origin end power age duration altitude source tid",
+  effects: "id k pos age y type material amount radius source to coins",
+  built:
+    "i k l pos spent cd cost power range delay boost income branch yaw uid aura slots disabledUntil baseRange firedAt",
+};
+for (const k in layouts) layouts[k] = layouts[k].split(" ");
+function pack(row, fields) {
+  const a = fields.map((f) => row[f]);
+  while (a.length && a.at(-1) === undefined) a.pop();
+  return a;
+}
+function unpack(a, fields) {
+  const row = {};
+  for (let i = 0; i < a.length; i++) if (a[i] != null) row[fields[i]] = a[i];
+  return row;
+}
+function transform(s, fn) {
+  const obj = { ...s };
+  for (const k of ["units", "shots", "effects"])
+    obj[k] = s[k].map((row) => fn(row, layouts[k]));
+  obj.built = {};
+  for (const [id, t] of Object.entries(s.built))
+    obj.built[id] = fn(t, layouts.built);
+  return obj;
+}
+export const wireVersion = 14;
+export function encode(msg) {
+  if (!msg.s) return JSON.stringify(msg);
+  return JSON.stringify({
+    ...msg,
+    wire: wireVersion,
+    s: transform(msg.s, pack),
+  });
+}
+export function decode(msg) {
+  if (msg.wire !== undefined) {
+    if (msg.wire !== wireVersion) throw Error("Сверьте версии игры");
+    msg.s = transform(msg.s, unpack);
+    delete msg.wire;
+  }
+  return msg;
+}

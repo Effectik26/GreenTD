@@ -1,0 +1,390 @@
+:root {
+  --frame: linear-gradient(
+    114deg,
+    #e4bc78,
+    #473729 14%,
+    #846337 45%,
+    #51402f 82%,
+    #ebc989
+  );
+  --enamel: linear-gradient(
+    163deg,
+    #2e2930fa,
+    #181923fa 31%,
+    #0d101afb 80%,
+    #181621fc
+  );
+  --seal:
+    radial-gradient(ellipse at 50% -35%, #73433773, transparent 77%),
+    repeating-linear-gradient(45deg, #ddab6906 0px 1px, transparent 1px 5px);
+}
+.game .command .waveTag,
+.game .commands .build {
+  background: linear-gradient(#292734, #14151c);
+  border-color: #725737;
+  color: #ffe4b2;
+}
+.game .command .waveTag.warning,
+.game .boss {
+  background: linear-gradient(#51232b, #1e1019);
+  border-color: #b87440;
+  color: #ffcd95;
+}
+.game .command {
+  box-shadow:
+    0 5px 22px #02030a9e,
+    inset 0 2px 1px #eddeba23,
+    inset 0 -12px 23px rgba(185, 34, 15, calc(var(--redMoon, 0) * 0.3));
+}
+.game .commands h3,
+.menu .left h2 {
+  color: #e9c48f;
+  letter-spacing: 0.08em;
+}
+.game .commands .build:not(:disabled):hover,
+.game .command button:hover {
+  background: linear-gradient(#593239, #261d24);
+  border-color: #ecca8a;
+}
+body.title {
+  background-image:
+    linear-gradient(107deg, #12111d, #462f43c9 43%, #bf79718a 72%, #292440d4),
+    url(/vale.png);
+  background-blend-mode: multiply;
+}
+.panorama
+  body.game
+  :is(#ui, .siegeLayer, #impact-labels, #core, #toast, #perf) {
+  display: none !important;
+}
+.game .command button:not(.waveTag),
+.game .radar button {
+  background: linear-gradient(#302a2d, #191820);
+  border-color: #6c5239;
+}
+.game .command button:not(.waveTag):hover,
+.game .radar button:hover {
+  background: linear-gradient(#653838, #291f29);
+  border-color: #b58958;
+}
+.game .command .waveTag {
+  position: relative;
+}
+.game .command .waveTag::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(at 37% 31%, #ffdda1, #fb582c 47%, #770a16 97%);
+  box-shadow:
+    0 0 14px #ff4c0a,
+    0 0 2px #ffdfab;
+  opacity: var(--redMoon, 0);
+  pointer-events: none;
+}
+.game .command .waveTag::after {
+  display: none;
+}
+.solar {
+  --sun: #ffd486;
+  position: absolute;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(115deg, #372922ef, #121620f7 43%, #11141af2);
+  border: 1px solid #957548;
+  border-top: 0;
+  box-shadow:
+    0 4px 14px #0009,
+    inset 0 0 0 2px #0008;
+  padding: 4px 16px 6px 11px;
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  gap: 0 12px;
+  color: var(--sun);
+  pointer-events: auto;
+  white-space: nowrap;
+  min-width: 202px;
+  border-radius: 0 0 9px 9px;
+  line-height: 1.18;
+  z-index: 2;
+}
+.solar.night {
+  --sun: #acd2ff;
+  background: linear-gradient(120deg, #152944f5, #0a101afa);
+  border-color: #627998;
+}
+.solar.blood {
+  --sun: #ff9f85;
+  background: linear-gradient(120deg, #40111df5, #180f19f7);
+  border-color: #a75545;
+}
+.solar svg {
+  grid-row: 1/3;
+  width: 36px;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.solar b {
+  font: 700 18px/19px legend;
+  letter-spacing: 0.03em;
+}
+.solar span {
+  grid-column: 2/4;
+  font-size: 11px;
+  color: #f1e4ce;
+}
+.solar time {
+  font:
+    700 13px/19px man,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.solar.blood time {
+  font-size: 10px;
+}
+.solar i {
+  position: absolute;
+  bottom: 0;
+  left: 3%;
+  width: 94%;
+  height: 2px;
+  background: var(--sun);
+  box-shadow: 0 0 5px currentColor;
+  transform-origin: 0 0;
+}
+.solar small {
+  display: none;
+  position: absolute;
+  top: 106%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #10141bf7;
+  border: 1px solid #957548;
+  color: #ffe6bb;
+  padding: 10px 14px;
+  font: 12px/1.55 sans-serif;
+  letter-spacing: 0;
+  text-align: center;
+}
+.solar:is(:hover, :focus-visible) small {
+  display: block;
+}
+.game .boss {
+  top: 101px;
+}
+.game .stopped {
+  top: max(148px, 19%);
+}
+.notices .dispatch.grand.omen {
+  background: linear-gradient(104deg, #2a0d1bf7, #52131cfa, #1a101cf7);
+  max-width: min(440px, 48vw);
+  padding: 14px 18px;
+  box-shadow: 0 0 22px #c52e2852;
+  animation: riseMoon 0.55s ease-out;
+  line-height: 1.5;
+  color: #ffd6b5;
+}
+@keyframes riseMoon {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  60% {
+    box-shadow: 0 0 40px #fb493997;
+  }
+}
+.terrain .mark:not(:disabled):hover {
+  border-color: #fff3b4;
+  box-shadow: 0 0 12px var(--t);
+}
+.terrain .mark:not(:disabled) {
+  background: #163435;
+}
+.terrain .mark:disabled {
+  background: #171724;
+}
+.terrain .mark span {
+  color: var(--t);
+}
+.gate-card .terrain {
+  aspect-ratio: 60/48;
+  margin: 26px 12px 30px;
+}
+.gate-card .terrain svg {
+  display: block;
+}
+/* Keep the field clear for bosses. Compact windows retain the second row. */
+.game .command .solar small {
+  height: auto;
+  line-height: 1.5;
+}
+.game .command .solar svg {
+  width: 34px;
+  height: 34px;
+}
+@media (min-width: 1190px) {
+  .game .command.alone .solar {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    border-radius: 4px;
+    min-width: 184px;
+  }
+  .game .command.alone ~ .boss {
+    top: 55px;
+  }
+  .game .command.alone .clockRow {
+    gap: 16px;
+  }
+}
+@media (min-width: 1450px) {
+  .game .command.party .solar {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    border-radius: 4px;
+    min-width: 184px;
+  }
+  .game .command.party ~ .boss {
+    top: 55px;
+  }
+  .game .command.party .clockRow {
+    gap: 16px;
+  }
+}
+.game .command .solar {
+  font-variant-numeric: tabular-nums;
+  padding: 3px 10px 6px;
+  gap: 1px 9px;
+  grid-template-columns: 31px 1fr auto;
+  text-align: left;
+}
+.game .command .solar b {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.game .command .solar time {
+  font-size: 11px;
+  color: #fff1d2;
+}
+.game .command .solar span {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  line-height: 14px;
+}
+.game .command .solar span strong {
+  font:
+    600 11px/14px man,
+    sans-serif;
+  background: none;
+  padding: 0;
+  border: 0;
+  display: inline;
+  box-shadow: none;
+}
+.game .command .solar .boon {
+  color: #96ebca;
+}
+.game .command .solar .curse {
+  color: #ffac91;
+}
+.critHit span {
+  display: block;
+  transform-origin: center;
+  letter-spacing: 0.015em;
+}
+.reel.landed:after {
+  filter: drop-shadow(0 0 6px var(--rare));
+}
+
+.menu .lobby {
+  width: clamp(430px, 36vw, 546px);
+}
+.lobby .scenario > div:first-child {
+  grid-template-columns: minmax(0, 1fr) 106px;
+}
+.lobby select#field {
+  font-size: 13px;
+  padding-inline: 6px;
+}
+.gate-card {
+  width: clamp(370px, min(42vw, 72vh), 624px);
+  padding: 18px 22px;
+}
+.gate-card .mapTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mapTitle label {
+  font: 13px man;
+  color: #eed29b;
+  cursor: pointer;
+}
+.mapTitle input {
+  vertical-align: middle;
+  accent-color: #e6bb65;
+}
+.gate-card .terrain {
+  aspect-ratio: 64/54;
+  margin: 12px 0 14px;
+  isolation: isolate;
+  background: #091c25;
+  box-shadow: 0 0 0 1px #b896574d;
+}
+.terrain img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.gate-card:has(input:not(:checked)) .terrain :is(svg, .mark) {
+  visibility: hidden;
+}
+.terrain .mark {
+  padding: 0;
+}
+.gate-card .station {
+  background: #0715188c;
+}
+.gate-card .station:not(:disabled):hover {
+  background: #263636;
+}
+@media (max-height: 730px) {
+  .gate-card {
+    width: clamp(320px, 69vh, 43vw);
+    padding: 13px 16px;
+  }
+  .gate-card .station {
+    padding: 7px;
+  }
+}
+@media (max-width: 950px) {
+  .menu:has(.lobby) {
+    padding-left: 2vw;
+  }
+  .menu .lobby {
+    width: 51vw;
+    padding-inline: 10px;
+  }
+  .gate-card {
+    margin-left: 1vw;
+    width: 44vw;
+    padding: 11px;
+  }
+  .lobby .scenario > div:first-child {
+    grid-template-columns: 1fr 93px;
+  }
+  .lobby select#field {
+    font-size: 12px;
+  }
+}

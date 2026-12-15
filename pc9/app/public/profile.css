@@ -1,0 +1,488 @@
+.sanctum {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  overflow: auto;
+  background: linear-gradient(105deg, #050b13dc, #0b151e80 62%, #05090cd9);
+  display: grid;
+  align-items: center;
+  backdrop-filter: blur(4px);
+}
+.folio,
+.report19 {
+  font:
+    clamp(12px, min(1.07vw, 1.78vh), 18px)/1.45 man,
+    system-ui;
+  color: #ccd4d8;
+  --brass: #aa8352;
+  --warm: #f8d697;
+}
+.folio {
+  margin: 1.1em auto;
+  width: min(94vw, 96em);
+  display: grid;
+  gap: 1em;
+}
+.folio section,
+.crestline {
+  background:
+    linear-gradient(115deg, #1e2e35bd, #070e17e8 60%),
+    url(/haven.png) 43% 63% / 220% auto;
+  border: 1px solid var(--brass);
+  position: relative;
+  box-shadow:
+    inset 0 0 0 3px #04090f,
+    inset 0 0 0 4px #9e855647,
+    0 8px 25px #0009;
+}
+.folio section:before,
+.crestline:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #efcb8b 0 6px, transparent 7px),
+    linear-gradient(-45deg, #efcb8b 0 6px, transparent 7px);
+}
+.folio button,
+.folio input {
+  padding: 0.5em 0.9em;
+  font: inherit;
+  border-radius: 2px;
+  transition: 0.2s ease;
+}
+.folio button:not(.branch button) {
+  background: linear-gradient(#24313a, #0a1119);
+  color: #ead6ac;
+}
+.folio button:not(:disabled):hover {
+  color: #fff1b2;
+  border-color: #f6d98c;
+  filter: brightness(1.24);
+}
+.folio small,
+.report19 small {
+  color: #cead75;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font:
+    0.82em man,
+    system-ui;
+}
+.folio h2,
+.folio h3,
+.report19 h2 {
+  font:
+    700 1.8em/1.18 legend,
+    serif;
+  letter-spacing: 0;
+  color: #ffe5b1;
+  margin: 0;
+  text-transform: none;
+}
+.folio h2 {
+  font-size: 2.15em;
+}
+.crestline,
+.vita,
+.rename,
+.purse,
+.profileTitle,
+.honour {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.crestline {
+  padding: 0.6em 1.5em 0.6em 0.75em;
+  justify-content: space-between;
+}
+.crestline .insignia,
+.honour .insignia {
+  width: 8em;
+  height: 7.1em;
+  filter: drop-shadow(0 3px 5px #000);
+}
+.rename {
+  gap: 0.55em;
+  margin-top: 0.45em;
+}
+.rename input {
+  background: #040c12aa;
+  color: #ffedce;
+  font-size: 1.3em;
+  width: 10em;
+  padding: 0.28em 0.4em;
+}
+.account {
+  width: 26%;
+  color: #ecdeb8;
+}
+.vein {
+  height: 0.78em;
+  overflow: hidden;
+  border: 1px solid #806843;
+  box-shadow:
+    0 1px 0 #f1dc9222,
+    inset 0 1px 4px #000;
+  background: #030a10;
+  margin: 0.55em 0;
+}
+.vein i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#cdfef0, #3aba9f 42%, #13756e);
+  box-shadow: 0 0 10px #5dffcf;
+}
+.purse {
+  gap: 0.45em;
+}
+.purse svg {
+  width: 3.4em;
+}
+.purse strong {
+  font: 700 2em/1.1 legend;
+  color: #e2c5ff;
+  display: block;
+}
+.forgeBox {
+  padding: 1em 2em;
+}
+.profileTitle {
+  gap: 2em;
+  color: #b0b8bb;
+}
+.profileTitle b,
+.folio .lineage b,
+.report19 .lineage b {
+  color: var(--warm);
+  font: inherit;
+}
+.profileTitle h2 {
+  margin-right: auto;
+}
+.branch {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  margin: 1.12em 0 0.82em;
+  position: relative;
+}
+.branch:before {
+  content: "";
+  position: absolute;
+  inset: 39% 4% auto;
+  height: 5px;
+  background: #31291d;
+  border-block: 1px solid #967747;
+  box-shadow: 0 2px 5px #000;
+}
+.folio .branch button,
+.folio .branch button:hover {
+  display: grid;
+  justify-items: center;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  position: relative;
+  gap: 0.5em;
+  color: #afa897;
+}
+.branch button i {
+  width: 5em;
+  aspect-ratio: 1;
+  display: block;
+  position: relative;
+  border: 2px solid #655a45;
+  box-shadow:
+    0 0 0 3px #070e14,
+    inset 0 0 0 2px #020405,
+    0 5px 11px black;
+  border-radius: 15%;
+  background: radial-gradient(#2c3a40, #080f15 72%);
+  transition: 0.2s;
+}
+.branch button svg {
+  width: 100%;
+  height: 100%;
+}
+.branch button.sealed:not(.inspected) svg {
+  filter: saturate(0.48) brightness(0.68);
+}
+.branch button:hover i {
+  transform: translateY(-3px);
+}
+.branch button.known i,
+.branch button.available i {
+  border-color: #ffcf63;
+  box-shadow:
+    0 0 13px #ffc34470,
+    inset 0 0 12px #ffa72c66;
+}
+.branch button.available i {
+  animation: beacon 1.85s ease-in-out infinite alternate;
+}
+.branch button.poor i {
+  border-color: #ee8356;
+}
+.branch button.poor span {
+  color: #ffa787;
+}
+.branch button:last-child i {
+  outline: 1px solid #ce9953;
+  outline-offset: 3px;
+  background: radial-gradient(#4a3266, #10101c);
+  border-color: #ecb45a;
+}
+.branch button:last-child i:before {
+  content: "";
+  position: absolute;
+  inset: -0.54em;
+  pointer-events: none;
+  background: conic-gradient(
+    #ecc785,
+    transparent,
+    #d7a961,
+    transparent,
+    #ecc785
+  );
+  mask: radial-gradient(
+    closest-side,
+    transparent 90%,
+    black 94% 96%,
+    transparent 100%
+  );
+  animation: orbit19 9s linear infinite;
+}
+.branch button.inspected i {
+  border-color: #76ffdb;
+  box-shadow:
+    0 0 17px #44d8bd99,
+    inset 0 0 16px #40d2b447;
+}
+.branch button.inspected span {
+  color: #a5ffe9;
+}
+.branch button.kindle svg {
+  animation: forge19 0.85s ease-out;
+}
+@keyframes beacon {
+  to {
+    box-shadow:
+      0 0 22px #ffdb75b3,
+      inset 0 0 18px #ffdf7699;
+  }
+}
+@keyframes orbit19 {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes forge19 {
+  30% {
+    transform: scale(1.4);
+    filter: brightness(3) drop-shadow(0 0 16px gold);
+  }
+}
+.inscription,
+.ledger,
+.payout19 {
+  display: grid;
+  align-items: center;
+  gap: 1em;
+}
+.inscription {
+  grid-template-columns: 29% 1fr 24%;
+  gap: 2em;
+  background: linear-gradient(90deg, #080f15ed, #0d1822cf, #06111bdb);
+  border-block: 1px solid #74603f;
+  padding: 0.8em 1.15em;
+  min-height: 8.8em;
+}
+.inscription > div + div {
+  border-left: 1px solid #85663388;
+  padding-left: 2em;
+}
+.inscription > div:last-child {
+  text-align: center;
+}
+.inscription button {
+  width: 100%;
+  margin-top: 0.58em;
+  min-height: 3em;
+}
+.folio .inscription button.main:enabled {
+  background: linear-gradient(#20745d, #0a392e);
+}
+.folio .inscription button:disabled {
+  opacity: 1;
+  color: #bfb6a6;
+  border-color: #665844;
+}
+.lineage {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7em;
+  align-items: center;
+  margin-top: 0.22em;
+}
+.lineage b {
+  text-align: right;
+}
+.inscription span,
+.account > span {
+  color: #a6b7c1;
+}
+.ledger {
+  grid-template-columns: 1fr 1.72fr 1fr;
+  align-items: stretch;
+}
+.ledger section {
+  padding: 1.15em 1.55em;
+}
+.ledger h3 {
+  margin-bottom: 0.28em;
+}
+.ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.66em;
+  font-size: 0.94em;
+}
+.ledger td,
+.ledger th {
+  text-align: center;
+  border-bottom: 1px solid #c9a15f36;
+  padding: 0.39em 0.25em;
+}
+.ledger td:first-child,
+.ledger th:first-child {
+  text-align: left;
+}
+.ledger th {
+  color: #dfc58b;
+}
+.novice {
+  color: #b8c5c7;
+  margin-top: 1em;
+  line-height: 1.75;
+}
+.summary.panel:has(.report19) {
+  width: min(94vw, 56em);
+  max-height: 96vh;
+  padding: 1.45em 2em;
+  background: linear-gradient(120deg, #14252efc, #060c15fa);
+  border: 1px solid #b4935a;
+}
+.honour {
+  justify-content: center;
+  margin-bottom: 0.6em;
+}
+.report19 h2 {
+  font-size: 2.7em;
+}
+.payout19 {
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5em;
+  border-block: 1px solid #91734a;
+  padding: 0.85em;
+  background: #0003;
+  margin-bottom: 0.85em;
+}
+.summary details {
+  margin: 1em auto;
+  cursor: pointer;
+  color: #ceb17c;
+}
+.summary > .flex {
+  justify-content: center;
+}
+#quests {
+  position: fixed;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 990;
+  pointer-events: none;
+}
+.questNotice {
+  text-align: center;
+  font: 18px man;
+  color: #ffe3a8;
+  padding: 1em 3em;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #07111df2 10% 90%,
+    transparent
+  );
+  border-block: 1px solid #ae8445;
+  animation: notice19 4.5s both;
+}
+@keyframes notice19 {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  82% {
+    opacity: 1;
+  }
+}
+@media (max-height: 720px), (max-width: 1150px) {
+  .folio {
+    gap: 0.65em;
+    margin: 0.65em auto;
+  }
+  .ledger section {
+    padding: 0.8em 1.12em;
+  }
+  .forgeBox {
+    padding: 0.7em 1.5em;
+  }
+  .branch button i {
+    width: 4.35em;
+  }
+  .crestline .insignia {
+    width: 6em;
+    height: 5.6em;
+  }
+  .profileTitle {
+    gap: 1em;
+  }
+  .inscription {
+    gap: 1em;
+  }
+  .inscription > div + div {
+    padding-left: 1em;
+  }
+}
+.folio .rename input {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  text-align: left;
+}
+.folio .purse svg {
+  height: 3.4em;
+}
+.folio .ledger section:nth-child(2) {
+  background-position: 95% 29%;
+}
+.folio .ledger section:nth-child(3) {
+  background-position: 8% 58%;
+}
+.folio .branch button.sealed:not(.inspected) svg {
+  filter: saturate(0.76) brightness(0.74);
+}
+.folio .branch button.known span {
+  color: var(--warm);
+}
+.lobby .balance br {
+  display: block;
+}
+@media (min-width: 1100px) and (min-height: 690px) {
+  .branch button i {
+    width: 5.3em;
+  }
+}

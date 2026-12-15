@@ -1,0 +1,2 @@
+import {play} from './app/run-match.mjs'
+for(const planStr of ['0120022220113337774444488888055599966666','0120022220113334444477788888055599966666','0120022220113337774444455588888099966666','0120022220113337774444455599988888066666']){let r=play({map:'duo',difficulty:'siege',siegePlan:true,planStr});console.log(planStr,r.w,r.hp,r.milestones)}

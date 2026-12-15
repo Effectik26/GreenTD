@@ -1,0 +1,15 @@
+{
+  "name": "vale-td",
+  "productName": "Изумрудный рубеж",
+  "version": "0.22.0",
+  "description": "Изумрудный рубеж · клиент для ПК",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "test": "node audio-test.mjs && node progression-test.mjs && node graphics-test.mjs && node dusk-test.mjs && node update-test.mjs && node special-test.mjs && node luck-test.mjs && node maps-test.mjs && node pass-test.mjs && node siege-test.mjs && node client-test.mjs",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}

@@ -1,0 +1,231 @@
+import { MIDAS } from "./public/special.mjs";
+import { randomInt } from "node:crypto";
+import { items } from "./public/items.mjs";
+import { limits as L } from "./public/limits.mjs";
+import {
+  boosts,
+  drops,
+  stake,
+  prizes,
+  draw,
+  cooldown,
+  duration,
+} from "./public/luck.mjs";
+import { invalidate } from "./public/modifiers.mjs";
+import { factor } from "./public/progression.mjs";
+import { recordKill } from "./career.mjs";
+function rng() {
+  return randomInt(600000) / 600000;
+}
+export function init(n) {
+  const list = (fn) => Array.from({ length: n }, fn);
+  return {
+    transfers: [],
+    incomeRemainder: list(() => 50),
+    aurumLoot: [],
+    spinId: 0,
+    permits: list(() => 0),
+    pending: list(() => null),
+    unlocked: {},
+    expanded: list(() => 0),
+    chat: [],
+    chatId: 0,
+    transferNo: 0,
+    items: {},
+    nextItem: 0,
+    bags: list(() => []),
+    crystals: list(() => 0),
+    buffs: list(() => ({})),
+    history: list(() => []),
+    pickups: list(() => null),
+    totals: list(() => ({
+      damage: 0,
+      kills: 0,
+      bosses: 0,
+      built: 0,
+      deployed: 0,
+      up: 0,
+      earned: 0,
+      spent: 0,
+      crystals: 0,
+      items: 0,
+      extra: 0,
+    })),
+  };
+}
+export function damage(s, v, power, i, gold) {
+  if (v.hp <= 0 || power <= 0) return;
+  s.totals[i].damage += Math.min(v.hp, power);
+  v.hp = Math.max(0, v.hp - power);
+  if (!v.hp) {
+    v.killer = i;
+    v.bounty = gold;
+  }
+}
+export function credit(s, i, amount) {
+  s.gold[i] += amount;
+  s.totals[i].earned += amount;
+}
+// Accumulate hundredths of a coin, so small modifiers also affect five-gold kills.
+export function income(s, i, amount, sky = true) {
+  const total =
+    s.incomeRemainder[i] +
+    Math.round(
+      amount *
+        (sky ? (s.weather?.gold ?? 1) : 1) *
+        10000 *
+        factor(s.talents?.[i], "gold"),
+    ) /
+      100;
+  const paid = Math.floor((total + 1e-7) / 100);
+  s.incomeRemainder[i] = Math.round((total - paid * 100) * 100) / 100;
+  credit(s, i, paid);
+  return paid;
+}
+export function loot(s, u, reward) {
+  const i = u.killer ?? u.i,
+    tot = s.totals[i],
+    boss = u.k === 9;
+  const paid = income(s, u.i, reward);
+  tot.kills++;
+  recordKill(s, u);
+  if (boss) tot.bosses++;
+  tot.extra +=
+    reward *
+    Math.min(L.gold, (u.bounty || 0) + (s.buffs[i].gold ? boosts.gold : 0));
+  const bonus = Math.floor(tot.extra + 1e-7);
+  income(s, i, bonus);
+  tot.extra -= bonus;
+  const { chance, amount: base } = drops[+boss],
+    special = u.boss === MIDAS;
+  const amount = base * (special ? 3 : 1);
+  const lane = u.originOwner ?? u.i;
+  if (
+    special ||
+    (s.random || rng)() <
+      Math.min(1, chance * factor(s.talents?.[lane], "drop"))
+  ) {
+    if (special)
+      s.aurumLoot.push({
+        id: u.id,
+        lane,
+        gold: paid,
+        crystals: amount,
+        at: s.elapsed,
+      });
+    s.crystals[lane] += amount;
+    s.totals[lane].crystals += amount;
+    s.pickups[lane] = { id: u.id, amount, pos: u.pos, at: s.elapsed };
+  }
+}
+export function spin(s, i, order) {
+  const h = s.history[i],
+    n = s.talents?.[i],
+    price = stake(n);
+  if (
+    s.pending[i] ||
+    order !== h.length + 1 ||
+    s.crystals[i] < price ||
+    (h.length && s.elapsed - h.at(-1).at < cooldown - 1e-6)
+  )
+    return false;
+  const result = draw(s.random || rng, n),
+    p = prizes[result.pid];
+  s.crystals[i] -= price;
+  if (s.career) {
+    s.career[i].spins++;
+    s.career[i].seq++;
+  }
+  const roll = {
+    ...result,
+    talents: n,
+    order,
+    player: i,
+    rollId: ++s.spinId,
+    at: s.elapsed,
+    duration: 2.8,
+    w: s.w || 1,
+    rank:
+      items[result.k]?.rank ??
+      (p.type === "jackpot" ? 5 : p.type === "permit" ? 2 : 0),
+  };
+  h.push(roll);
+  s.pending[i] = roll;
+  return true;
+}
+export function settle(s, clock = s.elapsed) {
+  for (let i = 0; i < s.n; i++) {
+    const result = s.pending[i];
+    if (!result || clock + 1e-6 < result.at + result.duration) continue;
+    const p = prizes[result.pid];
+    s.pending[i] = null;
+    result.done = true;
+    if (p.type === "permit") s.permits[i]++;
+    if (p.type === "refund")
+      s.crystals[i] += p.id === 2 ? stake(result.talents) : p.value;
+    if (["gold", "jackpot"].includes(p.type)) income(s, i, p.value, false);
+    if (p.type === "buff") {
+      s.buffs[i][p.value] = duration(result.talents);
+      invalidate(s);
+    }
+    if (p.type === "item") {
+      const id = ++s.nextItem;
+      s.items[id] = { id, k: result.k, owner: i };
+      s.bags[i].push(id);
+      s.totals[i].items++;
+      result.id = id;
+    }
+  }
+}
+export function inventory(s, i, { op, uid, to, dest, slot, expect }) {
+  const row = s.items[uid];
+  if (!Number.isSafeInteger(uid) || !row || row.owner !== i) return false;
+  const bag = s.bags[i];
+  const src = bag.includes(uid)
+    ? bag
+    : Object.values(s.built).find((t) => t.i === i && t.slots?.includes(uid))
+        ?.slots;
+  if (!src) return false;
+  const at = src.indexOf(uid);
+  function take() {
+    if (src === bag) src.splice(at, 1);
+    else src[at] = null;
+  }
+  if (op === "giveItem") {
+    if (!Number.isInteger(to) || to < 0 || to >= s.n || i === to) return false;
+    take();
+    row.owner = to;
+    s.bags[to].push(uid);
+    s.transfers.push({ from: i, to, w: s.w, k: row.k, no: ++s.transferNo });
+    if (s.transfers.length > 64) s.transfers.shift();
+  } else if (op === "sellItem") {
+    take();
+    credit(s, i, items[row.k].sale);
+    delete s.items[uid];
+  } else if (op === "moveItem") {
+    if (dest === -1) {
+      if (src === bag || expect !== null) return false;
+      take();
+      bag.push(uid);
+    } else {
+      if (!Number.isInteger(dest) || dest < 0 || dest >= 80) return false;
+      const target = s.built[dest];
+      if (
+        !Number.isInteger(dest) ||
+        target?.i !== i ||
+        !target.slots ||
+        !Number.isInteger(slot) ||
+        slot < 0 ||
+        slot >= L.slots ||
+        target.slots[slot] !== expect ||
+        expect === uid
+      )
+        return false;
+      if (expect) src[at] = expect;
+      else take();
+      target.slots[slot] = uid;
+    }
+  } else return false;
+  invalidate(s);
+  return true;
+}

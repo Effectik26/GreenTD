@@ -1,0 +1,428 @@
+[hidden] {
+  display: none !important;
+}
+#vault,
+#choose,
+#scout {
+  width: min(782px, 94vw);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid #b99056;
+  background: linear-gradient(138deg, #192f31fa, #0a141efa 60%, #161824fa);
+  font-size: 13px;
+}
+#choose {
+  width: min(690px, 94vw);
+}
+#scout {
+  width: min(500px, 94vw);
+}
+#vault h3,
+#choose h2,
+#scout h2 {
+  margin: 9px 0 13px;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+.flex,
+.metrics {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tabs {
+  margin: 16px 0;
+}
+.flex button {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.cols,
+.catalog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.cols > section {
+  min-width: 0;
+}
+.catalog {
+  gap: 6px;
+}
+#vault article,
+#scout article,
+.summary article,
+.rack {
+  border: 1px solid #ac874639;
+  margin: 6px 0;
+  padding: 9px 11px;
+  background: #060d11a6;
+  line-height: 1.58;
+  font-size: 12px;
+  color: #c4d0cd;
+}
+#vault article:has(.sigil) {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+#vault b,
+#scout strong,
+.summary b {
+  color: var(--gold);
+}
+.catalog button {
+  text-align: left;
+  padding: 14px 12px;
+  line-height: 1.6;
+  font-size: 12px;
+}
+.catalog button strong {
+  font-size: 15px;
+  color: var(--gold);
+}
+.catalog em {
+  float: left;
+  font-style: normal;
+  font-size: 28px;
+  line-height: 60px;
+  width: 42px;
+  text-align: center;
+  margin-right: 10px;
+}
+.metrics {
+  margin: 6px 0;
+  color: #91eac9;
+  gap: 16px;
+}
+#scout article p {
+  margin: 5px 0;
+}
+#vault .stat,
+#scout .stat {
+  padding: 4px;
+  font-size: 13px;
+}
+.ogre {
+  text-align: center;
+  border: 1px solid #9874397a;
+  padding: 14px;
+  background: radial-gradient(ellipse at top, #64446b88, transparent 70%);
+}
+.ogre img {
+  width: 148px;
+  margin: auto;
+  display: block;
+}
+.purple,
+.command .purple {
+  color: #dda0ff;
+  text-shadow: 0 0 10px #bb33ff;
+}
+.outcome {
+  display: grid;
+  align-content: center;
+  min-height: 125px;
+}
+.outcome small {
+  color: #cddeda;
+}
+.reveal {
+  animation: flipPrize 0.83s ease-out both;
+}
+.reveal.legendary {
+  animation:
+    flipPrize 0.9s,
+    glitter 1.6s;
+}
+.reveal.jack {
+  animation: jack 1.6s;
+}
+.reveal.empty {
+  animation: ash 1s;
+}
+@keyframes flipPrize {
+  0% {
+    transform: perspective(300px) rotateY(175deg);
+    opacity: 0;
+    filter: blur(12px);
+  }
+  75% {
+    transform: scale(1.06);
+    filter: brightness(1.9);
+  }
+}
+@keyframes glitter {
+  50% {
+    box-shadow:
+      0 0 64px #ff930a,
+      inset 0 0 40px #ffac47;
+    color: #f90;
+  }
+}
+@keyframes jack {
+  0% {
+    transform: scale(0.1);
+  }
+  55% {
+    transform: scale(1.15);
+    box-shadow:
+      0 0 95px 32px #fb4,
+      inset 0 0 66px #ff9;
+    filter: brightness(1.9);
+  }
+  80% {
+    box-shadow: 0 0 40px #ffe58b;
+  }
+}
+@keyframes ash {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  60% {
+    opacity: 0.5;
+    filter: grayscale(1);
+  }
+}
+.pockets,
+.stash {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 8px 0;
+}
+.stash small {
+  grid-column: 1/-1;
+}
+button.slot {
+  background: #0b1116;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid #8e774c76;
+  color: #5c685f;
+  font-size: 11px;
+  min-width: 0;
+}
+button.slot:hover,
+button.slot.picked {
+  border-color: #fff6c8;
+  box-shadow:
+    inset 0 0 8px #ebc288,
+    0 0 9px #b48547;
+}
+.sigil {
+  width: 50px;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  display: block;
+  color: var(--c);
+  background: radial-gradient(hsl(var(--h) 58% 31%), #0e131d 72%);
+  border: 1px solid;
+  box-shadow: 0 0 7px color-mix(in srgb, currentColor 42%, transparent);
+}
+.slot .sigil {
+  width: 100%;
+}
+button.slot[draggable="true"] {
+  cursor: grab;
+}
+#towerCard {
+  width: 300px;
+}
+#towerCard .stat {
+  padding: 3px 0;
+  font-size: 12px;
+}
+#towerCard .wide {
+  padding: 7px;
+  margin: 4px 0;
+}
+.tPortrait {
+  float: left;
+  width: 53px;
+  height: 53px;
+  object-fit: cover;
+  margin: 3px 10px 6px 0;
+  border: 1px solid var(--edge);
+}
+#towerCard h3 {
+  font-size: 19px;
+  margin: 6px 0;
+}
+#towerCard p {
+  clear: both;
+}
+#towerCard i {
+  font-style: normal;
+}
+.perks {
+  margin: 7px 0;
+  font-size: 12px;
+}
+.boosts {
+  color: #9bffe0;
+}
+.effectBar {
+  position: absolute;
+  left: 12px;
+  top: 58px;
+  background: #071720e8;
+  padding: 6px;
+  font-size: 12px;
+}
+.effectBar:empty {
+  display: none;
+}
+.summary.panel {
+  width: min(720px, 91vw);
+  max-height: 88vh;
+  overflow: auto;
+  text-align: left;
+  pointer-events: auto;
+}
+.summary h2 {
+  margin: 0;
+}
+.summary p {
+  margin: 5px 0;
+}
+.command section {
+  gap: 10px;
+}
+.command .waveTag {
+  display: grid;
+  text-align: center;
+  gap: 1px;
+  padding: 1px 10px;
+  background: none;
+  font-size: 13px;
+}
+.waveTag.special b {
+  color: #ffbd75;
+}
+.waveTag span {
+  font-size: 11px;
+  color: #bac7b8;
+}
+#graphics {
+  width: auto;
+  padding: 4px;
+  background: #0a1a1d;
+  border: none;
+  color: #dccaa8;
+}
+.graphics {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #d3cdba;
+}
+@media (max-width: 1120px) {
+  .command {
+    padding: 0 5px;
+  }
+  .command section {
+    gap: 4px;
+  }
+  .command .team {
+    font-size: 10px;
+  }
+  .command em {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  .command .team,
+  .command section > strong[title="Прочность баррикады"] {
+    display: none;
+  }
+  .command button,
+  .command strong {
+    font-size: 11px;
+  }
+  .command .waveTag {
+    font-size: 11px;
+  }
+  .command span {
+    font-size: 10px;
+  }
+}
+@media (max-width: 665px) {
+  .cols,
+  .catalog {
+    grid-template-columns: 1fr;
+  }
+  .command section {
+    gap: 1px;
+  }
+  .command .waveTag span,
+  .command .give span {
+    display: none;
+  }
+}
+
+.terrain svg {
+  stroke: none;
+}
+.sigil {
+  height: auto;
+}
+.lobby select#graphics {
+  width: auto;
+}
+#towerCard summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 12px;
+  padding: 5px 0;
+}
+.critical {
+  position: fixed;
+  pointer-events: none;
+  color: #ffe26d;
+  text-shadow: 1px 2px #5e1603;
+  font-size: 13px;
+  animation: burst 0.73s forwards;
+}
+@keyframes burst {
+  0% {
+    filter: brightness(3);
+    transform: scale(0.6);
+  }
+  40% {
+    transform: translateY(-12px) scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-33px);
+  }
+}
+.command .waveTag.warning {
+  background: linear-gradient(90deg, transparent, #813314bb, transparent);
+  animation: warning 0.9s ease-in-out alternate infinite;
+}
+@keyframes warning {
+  to {
+    filter: brightness(1.6);
+  }
+}
+.paused * {
+  animation-play-state: paused !important;
+}
+
+#choose .revealAura {
+  grid-column: 1 / -1;
+  background: linear-gradient(110deg, #123a44, #142932 68%, #17202c);
+  border-color: #568f94;
+}
+#choose .revealAura:not(:disabled):hover {
+  border-color: #6effed;
+  box-shadow: inset 0 0 19px #5af6fb26;
+}

@@ -1,0 +1,465 @@
+.systemRow,
+.systemRow .graphics,
+.systemRow .quit,
+.critChoice {
+  font-size: 11px;
+}
+.critChoice select {
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  color: var(--gold);
+  width: 61px;
+  padding: 4px 2px;
+}
+.critChoice option {
+  background: #14252c;
+}
+.left:not(.lobby) [data-a="size"] {
+  padding: 9px 2px;
+  font-size: 13px;
+}
+.lobby .slot {
+  padding: 5px 0;
+}
+.lobby {
+  max-height: 95vh;
+  overflow-y: auto;
+}
+.terrain .mark {
+  min-width: 27px;
+}
+.terrain .mark span {
+  max-width: 85px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.landStats,
+.effectBar {
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  font: 12px man;
+  color: #f3d9a1;
+  background: #071720e3;
+  border-left: 2px solid #b09151;
+  padding: 6px 10px;
+  pointer-events: none;
+}
+.effectBar {
+  top: 87px;
+  color: #85ffcf;
+  border-left-color: #72d6ad;
+}
+.effectBar:not(:empty):before {
+  content: "Усиление · ";
+}
+#toast {
+  z-index: 36;
+}
+.claim p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #d2ded9;
+}
+.claimBox h2 {
+  margin: 12px 0;
+  color: var(--gold);
+}
+.claimBox button {
+  padding: 10px;
+}
+.siegeLayer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+}
+.skyLabel,
+.strips {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+.landTip,
+.mutedTower {
+  border: 1px solid #ad9652;
+  color: #ffde9c;
+  background: #06131aef;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.mutedTower {
+  color: #edcaff;
+  border-color: #bd77ff;
+  background: #251133ed;
+  font-size: 13px;
+}
+.critHit {
+  font: 900 18px system-ui;
+  color: #ff5852;
+  -webkit-text-stroke: 3px #300507;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 5px #130307;
+}
+.strips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  z-index: 2;
+}
+.strips section {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 7px;
+  font-size: 10px;
+  background: linear-gradient(150deg, #271937f5, #09131bf5);
+  box-shadow:
+    0 3px 12px #0306128c,
+    inset 0 0 17px #46256976;
+  border: 1px solid var(--rare, #b78c5e);
+  color: var(--rare, #e9d8ef);
+  width: 167px;
+  height: 73px;
+  gap: 2px;
+}
+.strips section > span,
+.strips section > strong {
+  max-width: 152px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  line-height: 13px;
+}
+.reel {
+  width: calc(var(--cell) * 5);
+  height: calc(var(--cell) + 9px);
+  border-block: 1px solid #98774c;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #50385d69, #040e17);
+  margin: 8px auto;
+  box-shadow: inset 0 0 10px #0007;
+}
+.reel:before,
+.reel:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.reel:before {
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #091121e6,
+    transparent 24%,
+    transparent 76%,
+    #091121e6
+  );
+}
+.reel:after {
+  left: 40%;
+  width: 20%;
+  box-sizing: border-box;
+  border: 1px solid var(--rare, #ffdfa3);
+  box-shadow: 0 0 12px var(--rare, #a15fec);
+  background: #ffca5309;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.reel.mini {
+  margin: 0;
+  height: 36px;
+  min-height: 36px;
+}
+.reel > div {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  will-change: transform;
+}
+.reel > div > span {
+  flex: 0 0 var(--cell);
+  display: grid;
+  place-items: center;
+}
+.reel svg,
+.reel svg.sigil {
+  width: calc(var(--cell) * 0.84);
+  height: calc(var(--cell) * 0.84);
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+.reel.landed > div > span:nth-child(27) {
+  filter: drop-shadow(0 0 4px var(--rare));
+  transform: scale(1.09);
+}
+.reel.rare {
+  animation: rareGlow 0.55s ease-out 2 alternate;
+}
+.reel.glory,
+.goldRain {
+  animation: rareGlow 0.6s ease-in-out 5 alternate;
+  background: radial-gradient(ellipse, #844e10, #201b17 73%);
+}
+.reel.sealed > div > span:nth-child(27) {
+  animation: stamp 0.5s ease-out;
+}
+@keyframes stamp {
+  from {
+    transform: scale(1.95) rotate(-47deg);
+    filter: brightness(3);
+  }
+}
+@keyframes rareGlow {
+  50% {
+    box-shadow: 0 0 22px var(--rare);
+    filter: brightness(1.68);
+  }
+}
+.tokenInventory,
+.permit {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+.permit {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.permit svg {
+  width: 25px;
+  height: 25px;
+}
+#vault {
+  position: fixed;
+  z-index: 10;
+  margin: auto;
+  inset: 0;
+  padding: 18px 22px;
+  max-height: calc(100vh - 118px);
+  top: 40px;
+}
+#vault.isCasino {
+  width: min(710px, 85vw);
+  inset: 65px 15px auto auto;
+  margin: 0;
+  max-height: calc(100dvh - 84px);
+}
+#vault .ogre > img {
+  height: 108px;
+  width: 130px;
+  object-fit: contain;
+}
+#vault .stat {
+  font-size: 12px;
+}
+#vault .payout {
+  margin: 9px auto;
+  font-size: 15px;
+}
+#vault .tabs {
+  margin: 10px 0;
+}
+#vault .cols {
+  gap: 19px;
+}
+.notices {
+  position: fixed;
+  right: 16px;
+  bottom: 65px;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  z-index: 5;
+}
+.dispatch {
+  font-size: 13px;
+  color: var(--rare);
+  background: linear-gradient(100deg, #101927de, #080f19f2);
+  border-right: 3px solid var(--rare);
+  padding: 9px 15px;
+  text-shadow: 1px 1px #000;
+  animation: noteIn 0.22s ease-out;
+}
+.dispatch.grand {
+  font-size: 16px;
+  border: 1px solid var(--rare);
+  box-shadow: 0 0 19px #ffc7485c;
+}
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+.teamChat {
+  position: fixed;
+  left: 15px;
+  bottom: clamp(219px, 17vw, 300px);
+  width: min(325px, 36vw);
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 18;
+}
+.teamChat .line {
+  background: #050f1dd9;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+.teamChat:not(.typing) .old,
+.teamChat:not(.typing) input,
+body:not(.game) .teamChat {
+  display: none;
+}
+.teamChat input {
+  width: 100%;
+  background: #07151ef5;
+  border: 1px solid var(--gold);
+  padding: 10px;
+  color: white;
+  pointer-events: auto;
+  font: 13px man;
+}
+.triumph {
+  position: absolute;
+  top: 11vh;
+  text-align: center;
+  left: 0;
+  right: 0;
+  color: #ffeca2;
+  text-shadow:
+    0 3px 4px #140a00,
+    0 0 24px #ffaa2d;
+  animation: siegeRise 1.2s ease-out;
+}
+.triumph small {
+  letter-spacing: 0.32em;
+  color: #fff2c5;
+}
+.triumph strong {
+  display: block;
+  font: 700 clamp(56px, 9vw, 123px) legend;
+  letter-spacing: 0.08em;
+}
+@keyframes siegeRise {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+.summary {
+  z-index: 22;
+}
+@media (max-height: 806px) {
+  .lobby .wide {
+    padding: 8px;
+  }
+  .lobby h1 {
+    font-size: 32px;
+  }
+  .lobby .label {
+    display: none;
+  }
+  .scenario {
+    margin-top: 4px;
+  }
+  .gate-card .station {
+    padding-block: 7px;
+  }
+}
+@media (max-width: 1260px) {
+  .command section {
+    gap: 6px;
+  }
+  .command .team {
+    font-size: 11px;
+  }
+  .command .waveTag {
+    font-size: 12px;
+    max-width: 211px;
+  }
+  .command .ping svg {
+    display: none;
+  }
+  .systemRow .quit {
+    font-size: 10px;
+  }
+  .command .balanceGold {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1090px) {
+  .command .ping span,
+  .command .team span:not(:last-child) {
+    display: none;
+  }
+  .command .team:before {
+    content: "Отряд ";
+  }
+  .command .team span:last-child {
+    display: none;
+  }
+  .command {
+    padding: 0 7px;
+  }
+}
+
+#vault.isCasino {
+  width: min(410px, 39vw);
+  padding: 15px 17px;
+}
+#vault.isCasino .cols {
+  display: block;
+}
+#vault.isCasino .flex button {
+  padding: 8px 4px;
+  font-size: 12px;
+}
+#vault.isCasino .ogre {
+  padding: 0 6px;
+}
+#vault.isCasino .ogre p {
+  font-size: 12px;
+  margin: 8px 0;
+}
+#vault.isCasino .ogre img {
+  height: 114px;
+}
+#vault.isCasino .odds {
+  margin-top: 12px;
+  line-height: 1.4;
+}
+#vault.isCasino .odds summary {
+  cursor: pointer;
+  text-align: center;
+  padding: 9px;
+  background: #18424399;
+  color: #ffda8f;
+}
+#vault.isCasino #crys {
+  letter-spacing: 0.04em;
+}
+body:has(#vault.isCasino[open]) .notices {
+  right: min(438px, 41vw);
+}
+.notices .dispatch.grand {
+  background: linear-gradient(92deg, #312434f0, #352b0ff0);
+}
+@media (max-width: 1140px) {
+  #vault.isCasino {
+    width: 405px;
+  }
+  #vault.isCasino .flex button {
+    padding-inline: 2px;
+  }
+}

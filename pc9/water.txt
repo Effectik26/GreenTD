@@ -1,0 +1,86 @@
+export const flowTime = { value: 0 };
+export function waterSurface(pass,landMap) {
+ const material=new T.ShaderMaterial({
+ uniforms:{grain:{value:grain},clock:flowTime,pass:{value:pass},sunCycle:lightState,valeLights:radiance,land:{value:landMap}},
+ vertexShader:`varying vec2 p;void main(){
+ p=position.xy*vec2(1.,-1.);
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+ }`,
+ fragmentShader:`
+ varying vec2 p;
+ uniform sampler2D grain,valeLights,land;
+ uniform float clock;
+ uniform bool pass;
+ uniform vec3 sunCycle;
+ float n(vec2 u){return texture2D(grain,u).r;}
+ float hash(float v){return fract(sin(v*78.173)*3748.74);}
+ float cloud(vec2 u){return .54*n(u)+.31*n(u*2.1)+.15*n(u*5.33);}
+ vec3 horizon(vec2 uv,float m,float a){
+ float dusk=sunCycle.x,night=sunCycle.y,red=sunCycle.z;
+ vec3 lit=mix(vec3(.54,.44,.33),vec3(.98,.207,.061),dusk);
+ lit=mix(lit,vec3(.3,.46,.82),night);
+ lit=mix(lit,vec3(1.34,.095,.054),red);
+ vec3 col=vec3(.012,.028,.059)+lit*(.16+.39*dusk+.14*red)*exp(-m*.146);
+ float haze=cloud(uv*vec2(.048,.104)+vec2(clock*.002,0.));
+ float lunar=smoothstep(.971,1.012,m);
+ col*=.43+haze;
+ col+=lit*(.29*exp(-m*.57)+.28*exp(-m*.16));
+ col+=lit*(1.-lunar)*(1.9+.47*n(uv*.8));
+ col=mix(col,vec3(.026,.037,.065),smoothstep(.51,.79,haze)*.86);
+ float ridge=2.52+4.*(n(vec2(uv.x*.076,.67))-.45)+.54*sin(uv.x);
+ col=mix(col,vec3(.025,.041,.073)+lit*.038,smoothstep(ridge-.13,ridge+.1,uv.y));
+ float x=uv.x-.12,cell=floor(x/.37),seed=hash(cell),cx=abs(fract(x/.37)-.5);
+ float peak=1.11+abs(x)*.54-2.1*seed;
+ float keep=max(step(peak,uv.y)*step(cx,.317),step(peak+cx*3.-1.07,uv.y)*step(cx,.434));
+ keep*=step(abs(x),3.07);
+ float bridge=smoothstep(1.65,1.72,uv.y)*step(uv.y,2.03+3.*pow(abs(fract(x*.42)-.5),2.));
+ vec3 silhouette=vec3(.006,.009,.022);
+ silhouette+=lit*.56*step(.88,hash(cell+floor(uv.y*5.)))*step(cx,.061)*step(peak+.27,uv.y);
+ col=mix(col,silhouette,max(keep,bridge));
+ col+=vec3(.056,.091,.136)*(.57+.71*haze)*smoothstep(1.7,4.8,uv.y);
+ return col;
+ }
+ void main(){
+ float dusk=sunCycle.x,night=sunCycle.y,red=sunCycle.z;
+ float river=-1.7-.17*cos(p.x*1.4)-2.58*exp(-p.x*p.x/8.);
+ if(pass)river=6.66+.4*sin(.63*p.x)*min(1.,abs(p.x)/5.)+.67*pow(abs(sin(p.x*.25)),2.);
+ vec2 dir=p/vec2(30.,24.6);
+ float ph=atan(dir.y,dir.x);
+ float edge=1.+.043*sin(ph*11.)+.024*sin(7.*ph)+.018*cos(19.*ph)+.011*cos(41.*ph);
+ float coast=(length(dir)-edge)*26.;
+ float bank=p.y-river,d=abs(bank);
+ float inRiver=1.-smoothstep(.66,1.04,d);
+ float time=clock;
+ vec2 u=vec2(p.x,bank)*vec2(.099,.65);
+ float a=n(u+vec2(-time*.107,time*.019));
+ float b=n(vec2(.27,.48)*p+vec2(-time*.131,.026*time)+a*.41);
+ float c=n(vec2(.11,.42)*p+vec2(time*.051,.021*time));
+ vec2 ripple=vec2(b-.5,c-.5);
+ float dist=mix(coast,.79-d,inRiver);
+ float swell=sin(11.*dist-time*2.7+7.*b+3.*c);
+ float foam=(1.-smoothstep(.09,.92,dist+.31*swell))*(.17+.8*smoothstep(.47,.71,b))*(.27+abs(swell)*.73);
+ float wake=pow(abs(sin(12.*p.y+11.*b+6.*c+time)),7.)*smoothstep(.51,.7,c);
+ vec3 sea=mix(vec3(.002,.011,.029),vec3(.002,.143,.205),smoothstep(.24,.76,b*.66+a*.34)*(.46+inRiver*.54));
+ sea+=vec3(.22,.58,.66)*(foam*.64+wake*.38);
+ vec2 ref=p+ripple*vec2(.86,.44);
+ ref.y-=mix(1.37,1.53+2.*bank,inRiver);
+ vec2 shore=ref/64.+.5;
+ vec4 trees=texture2D(land,vec2(shore.x,1.-shore.y));
+ sea*=1.-trees.a*.36*smoothstep(.28,.61,b);
+ vec3 light=texture2D(valeLights,shore).rgb;
+ sea+=light*light*(.56+1.7*wake)*(.1+.9*b);
+ float radius=length(p-vec2(27.6,-20.8));
+ float mist=cloud(p*.05+vec2(.012*time,.004*time));
+ vec3 moon=mix(vec3(.28,.45,.77),vec3(1.,.036,.018),red);
+ sea+=moon*(.12+.6*dusk+.72*red)*exp(-abs(p.x-27.6+ripple.x*2.)*.7)*(.14+wake);
+ sea+=vec3(.075,.107,.143)*smoothstep(.52,.75,mist)*smoothstep(.15,3.46,coast);
+ float horizonMix=smoothstep(12.,19.,-p.y+mist*2.51);
+ if(horizonMix>.001)sea=mix(sea,horizon(p-vec2(27.6,-20.8),radius,.0),horizonMix);
+ gl_FragColor=vec4(sea,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`})
+ const sheet=new T.Mesh(new T.PlaneGeometry(196,174),material)
+ sheet.rotation.x=-Math.PI/2;sheet.position.y=-.27;sheet.userData.ocean=true
+ return sheet
+}

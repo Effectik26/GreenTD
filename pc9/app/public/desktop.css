@@ -1,0 +1,91 @@
+#joinPanel {
+  width: min(460px, 90vw);
+  padding: 29px 31px;
+}
+#joinPanel h2,
+#exitPanel h2 {
+  color: var(--gold);
+  font-size: 35px;
+  margin-bottom: 10px;
+}
+#joinPanel label {
+  display: block;
+  font-size: 13px;
+  line-height: 2;
+  color: #c4d8d0;
+}
+#joinPanel input {
+  margin-top: 4px;
+  text-align: left;
+  padding: 10px 12px;
+  background: #07171f;
+  line-height: 1.65;
+}
+#joinPanel #address {
+  letter-spacing: 0.025em;
+  text-transform: none;
+  font-size: 16px;
+}
+#joinPanel #code {
+  color: var(--gold);
+  letter-spacing: 0.32em;
+  font-size: 17px;
+}
+#joinPanel output {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+#joinPanel .joinHelp {
+  text-align: center;
+  opacity: 0.78;
+  font-size: 12px;
+  margin: 14px 0 0;
+}
+.systemRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.systemRow .graphics {
+  margin-top: 0;
+}
+.quit {
+  border: 0;
+  background: none;
+  font-size: 12px;
+  padding: 6px 0;
+  color: #c6cdc2;
+  box-shadow: none;
+}
+.party {
+  font-size: 15px;
+  background: linear-gradient(#193d42, #092630);
+  color: #b2f2df;
+  border-color: #719e91;
+}
+.library.wide {
+  margin-top: 6px;
+}
+#exitPanel .row button {
+  padding: 11px 7px;
+}
+#exitPanel .end {
+  color: #ffcb8c;
+}
+@media (max-height: 760px) {
+  .left:not(.lobby) h1 {
+    font-size: 47px;
+    margin: 9px 0;
+  }
+  .left:not(.lobby) p {
+    margin: 11px 0 14px;
+  }
+  .left:not(.lobby) .wide {
+    padding: 10px;
+  }
+  .edition {
+    display: none;
+  }
+}

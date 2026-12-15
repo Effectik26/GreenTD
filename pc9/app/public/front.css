@@ -1,0 +1,424 @@
+body.title {
+  background: #090f17 url(/south.png) 70% 48% / cover no-repeat fixed;
+  background-blend-mode: normal;
+}
+body.title canvas {
+  pointer-events: none;
+}
+body.title #ui {
+  box-shadow: none;
+}
+.haven {
+  position: absolute;
+  inset: 0;
+  --u: min(1vh, 0.68vw);
+  font:
+    calc(var(--u) * 1.83) man,
+    system-ui;
+  background:
+    linear-gradient(90deg, #03060870, transparent 49%),
+    radial-gradient(ellipse at 63% 47%, transparent 44%, #03060b75 98%);
+}
+.haven .west {
+  width: calc(57 * var(--u));
+  position: absolute;
+  top: 48.5%;
+  transform: translateY(-50%);
+  left: clamp(3vw, calc(20vw - var(--u) * 28.5), 10vw);
+  filter: drop-shadow(0 6px 14px #0008);
+}
+.valeMark {
+  width: 100%;
+  height: auto;
+  display: block;
+  stroke: none;
+  filter: drop-shadow(0 3px 3px #000b);
+  margin-bottom: calc(4.2 * var(--u));
+}
+.haven nav {
+  width: 87%;
+  display: grid;
+  gap: calc(1.15 * var(--u));
+  margin: auto;
+}
+.haven button {
+  font: inherit;
+}
+.haven .gateway,
+.haven .gateway:hover:not(:disabled) {
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 6.15;
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 9.4%;
+  gap: 8.2%;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #ebddbf;
+  transition:
+    transform 0.19s,
+    filter 0.25s,
+    color 0.25s;
+  outline: 0;
+  text-shadow: 0 2px 3px black;
+}
+.gateway i,
+.gateway .rim,
+.gateway i:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gateway i {
+  z-index: -1;
+  clip-path: polygon(0 50%, 5.3% 7%, 94.7% 7%, 100% 50%, 94.7% 93%, 5.3% 93%);
+  background:
+    linear-gradient(90deg, #0a0d10dc, #13181cde 38%, #0d1016da),
+    url(/mossy_rock-Diffuse.webp) center / cover;
+}
+.gateway i:after {
+  content: "";
+  opacity: 0;
+  transition: opacity 0.25s;
+  background:
+    radial-gradient(ellipse at 20% 75%, #b2742d6e, transparent 76%),
+    linear-gradient(#5e411de0, #2f2314b0 48%, #402910b0 80%, #956632c9);
+}
+.gateway .sign {
+  width: 9.5%;
+  height: auto;
+  stroke: none;
+  fill: url(#glint);
+  filter: drop-shadow(0 2px 2px #000);
+  flex: none;
+}
+.gateway .rim {
+  filter: brightness(0.87);
+  transition: filter 0.25s;
+}
+.gateway span {
+  font:
+    700 calc(3.42 * var(--u))/1 legend,
+    serif;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+  padding-bottom: 0.1em;
+}
+.gateway span:before {
+  content: "";
+  position: absolute;
+  top: 24%;
+  bottom: 24%;
+  left: 22.1%;
+  width: 1px;
+  background: linear-gradient(transparent, #a0804e, transparent);
+}
+.haven nav:not(:has(:hover, :focus-visible)) .solo,
+.haven .gateway:is(:focus-visible, :hover):not(:disabled) {
+  color: #ffe6ad;
+  filter: drop-shadow(0 0 0.52em #eca34f50);
+}
+.haven nav:not(:has(:hover, :focus-visible)) .solo i:after,
+.gateway:is(:focus-visible, :hover) i:after {
+  opacity: 1;
+}
+.haven nav:not(:has(:hover, :focus-visible)) .solo .rim,
+.gateway:is(:focus-visible, :hover) .rim {
+  filter: brightness(1.55) drop-shadow(0 0 3px #efb05688);
+}
+.haven .gateway:is(:focus-visible, :hover):not(:disabled) {
+  transform: translateX(0.32em);
+}
+.haven .gateway:active:not(:disabled) {
+  transform: scale(0.974);
+  transition-duration: 0.07s;
+}
+.haven button.captain,
+.haven button.captain:hover:not(:disabled) {
+  position: absolute;
+  top: 3.6vh;
+  right: 2.65vw;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  height: 4.1em;
+  padding: 0 1.1em 0 3.9em;
+  color: #ffe6b8;
+  border: 1px solid #94734a;
+  border-radius: 0;
+  background: linear-gradient(99deg, #11151bec, #090d13e6);
+  box-shadow:
+    0 4px 15px #0007,
+    inset 0 0 0 3px #0005;
+  font-size: 0.92em;
+  transition: filter 0.25s;
+}
+.haven .captain:hover,
+.haven .captain:focus-visible {
+  filter: brightness(1.25);
+}
+.haven .captain .insignia {
+  height: 146%;
+  width: auto;
+  position: absolute;
+  left: -2.9em;
+  filter: drop-shadow(0 3px 4px #000);
+}
+.pilot {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 1.15em;
+  row-gap: 0.42em;
+  align-items: baseline;
+  min-width: 9.3em;
+  text-align: left;
+}
+.pilot b {
+  font:
+    700 1.35em/1 legend,
+    serif;
+  color: #fff0d5;
+  letter-spacing: 0.018em;
+}
+.pilot small {
+  font: 0.83em man;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #dec395;
+  text-align: right;
+}
+.xpRail {
+  grid-column: span 2;
+  background: #030608;
+  height: 0.43em;
+  border: 1px solid #665639;
+}
+.xpRail i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#97f2d0, #2b9784);
+  box-shadow: 0 0 5px #37d39e57;
+}
+.jewelCount {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  color: #efe1ff;
+  border-left: 1px solid #6c5739;
+  padding-left: 0.9em;
+}
+.jewelCount svg {
+  width: 1.1em;
+  height: 1.5em;
+  stroke: none;
+}
+.captain em {
+  position: absolute;
+  bottom: -0.4em;
+  left: 1em;
+  background: #714221;
+  border: 1px solid #dab373;
+  color: #ffd575;
+  padding: 0.12em 0.45em;
+  font: 0.9em man;
+  box-shadow: 0 0 0.9em #fdae3a70;
+}
+.haven.sub {
+  display: grid;
+  place-items: center;
+  background: #04080e77;
+}
+.haven .slate,
+body.title .menu .left.lobby,
+body.title .gate-card,
+body.title dialog {
+  border: 1px solid #ac8752;
+  border-radius: 2px;
+  background:
+    linear-gradient(145deg, #1b2229f2, #0a0e15fa 50%, #111920f7),
+    url(/mossy_rock-Diffuse.webp) center / cover;
+  box-shadow:
+    0 10px 40px #000a,
+    inset 0 0 0 3px #0a0d12,
+    inset 0 0 0 4px #84613988;
+}
+.haven .slate {
+  width: 32em;
+  max-width: 90vw;
+  max-height: 94vh;
+  overflow: auto;
+  color: #e4d4b8;
+  padding: 2em 2.8em;
+  text-align: center;
+  pointer-events: auto;
+}
+.slate h2 {
+  font: 700 2.7em/1 legend;
+  color: #ffe2ab;
+  letter-spacing: 0.026em;
+  text-transform: none;
+  margin: 0 0 0.52em;
+}
+.slate h2:after {
+  content: "";
+  height: 1px;
+  display: block;
+  margin-top: 0.45em;
+  background: linear-gradient(90deg, transparent, #b58a4f, transparent);
+}
+.slate .wide,
+.slate .returnBtn {
+  display: block;
+  width: 100%;
+  margin: 0.65em auto 0;
+}
+.haven .slate button:not(.main),
+.haven .slate select,
+body.title .menu .lobby button:not(.main, .station, .mark),
+body.title dialog button:not(.main, .close) {
+  color: #efdab3;
+  border: 1px solid #80613f;
+  border-radius: 2px;
+  background: linear-gradient(#242932, #101419);
+  padding: 0.65em;
+}
+.haven .slate button:not(.main):hover,
+.haven .slate button[aria-pressed="true"],
+body.title .menu .lobby button:not(.main, .station, .mark):hover {
+  background: linear-gradient(#453427, #211913);
+  border-color: #e8bb71;
+  color: #fff4c6;
+}
+.slate .seats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55em;
+  margin: 1.6em 0 1.2em;
+}
+.slate .config {
+  display: grid;
+  gap: 0.67em;
+}
+.slate .config :is(label, div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  color: #efdbbf;
+  font: inherit;
+}
+.slate .config select,
+.slate .config div button {
+  width: 11.4em;
+  font: inherit;
+  background-color: #10141b;
+  pointer-events: auto;
+}
+.slate .config input {
+  flex: 1;
+  accent-color: #c39350;
+}
+.slate output {
+  width: 3em;
+}
+.slate details {
+  text-align: left;
+  padding: 0.55em 0;
+}
+.slate summary {
+  cursor: pointer;
+  color: #edcb91;
+}
+.slate details p {
+  font-size: 0.94em;
+  line-height: 1.85;
+}
+.haven :is(button:not(.gateway), select, input, summary):focus-visible {
+  outline: 1px solid #ffdf99;
+  outline-offset: 2px;
+}
+@keyframes veilOpen {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+body.title #ui.entering > :is(.haven, .menu, .sanctum),
+body.title dialog[open] {
+  animation: veilOpen 0.28s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .haven * {
+    transition: none !important;
+  }
+  body.title #ui.entering > * {
+    animation: none !important;
+  }
+}
+
+body.title #perf {
+  display: none;
+}
+body.title .crestline {
+  gap: 0.68em;
+}
+body.title .crestline button {
+  white-space: nowrap;
+}
+@media (max-aspect-ratio: 1.54) {
+  .haven {
+    --u: 0.594vw;
+  }
+  .haven .west {
+    left: 3.6vw;
+  }
+}
+@media (max-width: 1100px) {
+  body.title .crestline .vita {
+    gap: 0.35em;
+  }
+  body.title .crestline .account {
+    width: 23%;
+  }
+  body.title .crestline .rename input {
+    width: 9em;
+  }
+}
+.slate .mixer {
+  display: grid;
+  gap: 0.28em;
+  padding: 0.56em 0;
+  border-block: 1px solid #a482484d;
+  font-size: 0.93em;
+  text-align: left;
+}
+.slate .mixer span {
+  width: 11em;
+}
+.slate .mixer input {
+  min-width: 3em;
+  cursor: pointer;
+  margin: 0;
+}
+.slate .mixer output {
+  color: #e3b875;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-height: 810px) {
+  .haven .slate:has(.mixer) {
+    padding-block: 1.15em;
+  }
+  .slate .config:has(.mixer) {
+    gap: 0.4em;
+  }
+}

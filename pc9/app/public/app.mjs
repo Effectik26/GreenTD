@@ -1,0 +1,787 @@
+import { prepareDemo } from "./demo-landscape.mjs";
+import { phase as sunPhase } from "./sky.mjs";
+import { dial, updateDial } from "./sky-ui.mjs";
+import { feed, lockedCard, confirmLand, compose } from "./overlays.mjs";
+import { slotOf, isOpen, landPrice } from "./data.mjs";
+import {
+  changes,
+  openGear,
+  refreshGear,
+  chooseAura,
+  results,
+} from "./gear-ui.mjs";
+import { buffs } from "./panels.mjs";
+import { scout, waveUI, ribbon } from "./wave-ui.mjs";
+import { gatesCard, clean } from "./lobby.mjs";
+import { front, soundLabel } from "./front.mjs";
+import { talents } from "./progression.mjs";
+import { profileScreen, ascend } from "./profile-ui.mjs";
+const initial = await window.vale.profile("init", clean(localStorage.valeName));
+let account = initial.profile,
+  selectedTalent = Math.min(account.learned, talents.length - 1),
+  resetting = false,
+  flash = -1;
+let nick = account.name,
+  page = "",
+  postMatch = "",
+  partySize = 3;
+function menuPage(next, focus) {
+  resetting = false;
+  page = next;
+  draw();
+  const el = focus && ui.querySelector(focus);
+  el?.focus();
+  el?.select?.();
+}
+function menuBack() {
+  const old = page;
+  menuPage("", '[data-a="' + (old || "solo") + '"]');
+}
+import { signal, meter, setAddresses, invitation } from "./connection-ui.mjs";
+import { enterRoom, joining, joinResult, confirmExit } from "./desktop.mjs";
+const worker = { postMessage: (m) => window.vale.send(m) };
+window.vale.listen((data) => worker.onmessage?.({ data }));
+let connected = false;
+import { icon, speaker, library } from "./library.mjs";
+import {
+  soundOn,
+  toggleSound,
+  cue,
+  volume,
+  setVolume,
+  menuMusic,
+  environment,
+} from "./sound.mjs";
+import { battleAudio } from "./battle-audio.mjs";
+import { bosses, bossId } from "./creatures.mjs";
+import { names } from "./towers.mjs";
+import { setup, center, navigate, radar } from "./scene.mjs";
+import {
+  settings,
+  unitCard,
+  towerCard,
+  refreshUnit,
+  refreshBank,
+  openBank,
+  showNetwork,
+  report,
+} from "./panels.mjs";
+import {
+  towers,
+  stats,
+  monsters,
+  isSquad,
+  owner,
+  levels,
+  onCauseway,
+} from "./data.mjs";
+const ui = document.querySelector("#ui"),
+  toast = document.querySelector("#toast"),
+  colors = ["#67ebff", "#ffbc65", "#ed9cff", "#7fffa4"];
+let book = null,
+  keys = "QWEASDZXC";
+let me,
+  room,
+  s,
+  id = -1,
+  selectedUnit = null,
+  n = 3,
+  timeout,
+  last = "";
+function note(t) {
+  toast.textContent = t;
+  clearTimeout(timeout);
+  timeout = setTimeout(() => (toast.textContent = ""), 3500);
+}
+function send(op, data = {}) {
+  if (s?.paused && !["chat", "pause"].includes(op))
+    return note("Матч на паузе");
+  if (!connected && !["create", "join"].includes(op)) {
+    note("Соединяемся с ведущим…");
+    return;
+  }
+  if (["create", "join"].includes(op)) joining(op);
+  if (op === "pause") data.want = !s.paused;
+  worker.postMessage({
+    type: "action",
+    action: { op, name: nick, matchId: room?.matchId, ...data },
+  });
+}
+async function leave(message) {
+  const oldRoom = room;
+  connected = false;
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+
+  const { profile } = await window.vale.profile("init", nick);
+  account = profile;
+  selectedTalent = Math.min(account.learned, talents.length - 1);
+  me = room = s = book = null;
+  id = -1;
+  selectedUnit = null;
+  last = "";
+  feed(null, 0, send);
+  document.documentElement.classList.remove("panorama");
+  delete toast.dataset.network;
+  toast.textContent = "";
+  const next = postMatch;
+  postMatch = "";
+  menuPage(
+    next,
+    next ? null : oldRoom?.n > 1 ? ".gateway.coop" : ".gateway.solo",
+  );
+  worker.postMessage({ type: "init" });
+  if (message) note(message);
+}
+function connect() {
+  worker.onmessage = ({ data: e }) => {
+    if (
+      [
+        "stats",
+        "quality",
+        "open",
+        "offline",
+        "recovering",
+        "waiting",
+        "receiving",
+      ].includes(e.type)
+    )
+      report(e);
+    switch (e.type) {
+      case "profileWarning":
+        note(e.message);
+        break;
+      case "profile": {
+        account = e.profile;
+        if (e.fresh.length) {
+          const msg = document.createElement("div");
+          msg.className = "questNotice";
+          msg.textContent =
+            "Испытание выполнено · " +
+            e.fresh.map((j) => talents[j].name).join(", ");
+          let stack = document.getElementById("quests");
+          if (!stack) {
+            stack = document.createElement("div");
+            stack.id = "quests";
+            document.body.append(stack);
+          }
+          stack.append(msg);
+          setTimeout(() => msg.remove(), 4500);
+        }
+        break;
+      }
+      case "idle":
+        connected = true;
+        break;
+      case "failed":
+        connected = true;
+        joinResult(false, e.message);
+        const solo = ui.querySelector(".solo");
+        if (solo) solo.disabled = false;
+        note(e.message);
+        break;
+      case "left":
+        leave();
+        break;
+      case "expired":
+        leave(e.message);
+        break;
+      case "notice":
+        note(e.message);
+        break;
+      case "receiving":
+      case "quality":
+        signal(e);
+        if (connected && toast.dataset.network) {
+          toast.textContent = "";
+          delete toast.dataset.network;
+        }
+        break;
+      case "recovering":
+      case "waiting":
+      case "offline":
+        if (e.type === "offline") connected = false;
+        signal(e);
+        clearTimeout(timeout);
+        toast.dataset.network = "yes";
+        toast.textContent =
+          e.type === "offline"
+            ? "Связь потеряна · переподключение…"
+            : e.type === "recovering"
+              ? "Обновляем состояние матча…"
+              : "Ждём данные от хоста…";
+        break;
+      case "open":
+        connected = !e.restoring;
+        signal(e);
+        if (e.restoring) toast.textContent = "Восстановление состояния…";
+        break;
+      case "welcome":
+        me = e.session;
+        setAddresses(e.addresses);
+        joinResult(true);
+        document.querySelector("#network .host").textContent = e.host;
+        break;
+      case "frame": {
+        let applied = false;
+        try {
+          let m = e.frame;
+          if (e.profile) account = e.profile;
+          if (m.code !== me?.code || (room && m.round < room.round)) break;
+          if (connected && room && m.seq <= room.seq) break;
+          if (room && m.round !== room.round) {
+            last = "";
+            s = null;
+            id = -1;
+            selectedUnit = null;
+            document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+          }
+          if (m.s && !s) center(null, m.s, m.map);
+          const priorAudio = connected && s ? room : null;
+          changes(s, m.s, me.i, note);
+          if (!connected || toast.dataset.network) {
+            toast.textContent = "";
+            delete toast.dataset.network;
+          }
+          connected = true;
+          book = null;
+          if (s && m.s) {
+            for (const pay of m.s.receipts)
+              if (pay.order > s.payments[pay.from]) {
+                if (pay.to === me.i)
+                  note(
+                    clean(m.players[pay.from].name) +
+                      " передал вам " +
+                      pay.amount +
+                      " зол.",
+                  );
+                else if (pay.from === me.i)
+                  note(
+                    "Вы передали " +
+                      clean(m.players[pay.to].name) +
+                      " · " +
+                      pay.amount +
+                      " зол.",
+                  );
+              }
+            if (id >= 0 && owner(m.s, id) !== me.i && !m.s.built[id]) id = -1;
+          }
+          battleAudio(priorAudio, m, me.i, cue, environment);
+          room = m;
+          s = m.s;
+          if (s) s.step = m.step;
+          feed(room, me.i, send);
+          draw();
+          applied = true;
+        } finally {
+          worker.postMessage({
+            type: "drawn",
+            applied,
+            generation: e.generation,
+          });
+        }
+        break;
+      }
+    }
+  };
+
+  worker.postMessage({ type: "init" });
+  if (initial.message) note(initial.message);
+}
+let menuState;
+function draw() {
+  const view = s ? "match" : book ? "atlas" : room ? "lobby" : page || "home";
+  if (menuState !== view) {
+    menuState = view;
+    menuMusic(!s && !book);
+    ui.classList.add("entering");
+  } else ui.classList.remove("entering");
+  document.body.className = book ? "collection" : s ? "game" : "title";
+  if (book) {
+    ui.innerHTML = library(book);
+    return;
+  }
+
+  let i = me?.i;
+  if (!s) {
+    document.getElementById("core").hidden = true;
+    if (!room) {
+      ui.innerHTML =
+        page === "profile"
+          ? profileScreen(account, selectedTalent, resetting, flash)
+          : front(page, nick, partySize, account);
+      flash = -1;
+      return;
+    }
+    if (room.map === "demo") prepareDemo();
+    ui.innerHTML =
+      '<div class="menu"><div class="left lobby">' +
+      `<h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${room.n === 1 ? "<small>Одиночная игра · без сети</small>" : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      settings(room, i) +
+      Array.from({ length: room.n }, (_, j) => room.players[j])
+        .map(
+          (l, j) =>
+            `<div class="slot" style="color:${colors[j]}">P${j + 1} · ${l ? clean(l.name) + " · Ур. " + l.level : "Свободно"} ${i == j ? "(вы)" : ""}<span>${!room.players[j]?.online ? "Ожидание" : room.players[j].ready ? "✓ Готов" : "В лобби"}</span></div>`,
+        )
+        .join("") +
+      `<br><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.filter((p) => p.ready && p.online).length != room.n ? "disabled" : ""}>${i ? "Готов к бою" : "Начать матч"} · ${room.players.filter((p) => p.ready).length}/${room.n}</button><button class="wide" data-a="exit">Выйти</button>` +
+      "</div>" +
+      gatesCard(room, i) +
+      "</div>";
+    if (room) {
+      invitation(room.code);
+      const map = ui.querySelector("#field"),
+        level = ui.querySelector("#difficulty");
+      if (!i)
+        map.onchange = level.onchange = () =>
+          send("settings", { map: map.value, difficulty: level.value });
+    }
+    signal();
+    return;
+  }
+  let t = s.built[id],
+    prep = s.phase == "prep",
+    wave = s.w + (prep ? 1 : 0);
+  let boss = s.units.find((u) => u.k === 9 && u.i === i);
+  const unit = s.units.find((u) => !u.hidden && u.id === selectedUnit);
+  if (!unit) selectedUnit = null;
+  document.body.classList.toggle("paused", s.paused);
+  if (s.paused) document.querySelector(".claimBox[open]")?.close();
+  if (s.paused && document.querySelector("#bank[open]"))
+    document.querySelector("#bank").close();
+  if (s.sync || ["lost", "won"].includes(s.phase))
+    document
+      .querySelectorAll("dialog[open]:not(#network):not(#exitPanel)")
+      .forEach((d) => d.close());
+  refreshBank(room, i, connected && !s.paused);
+  refreshGear(room);
+
+  let key = JSON.stringify([
+    id,
+    selectedUnit,
+    t?.k,
+    t?.l,
+    t?.branch,
+    t?.slots,
+    t?.aura,
+    s.crystals[i],
+    s.bags[i].length,
+    s.finale >= 5,
+    s.expanded[i],
+    s.permits[i],
+    t?.disabledUntil,
+    s.pausedBy,
+    s.buffs.map((b) => Object.keys(b)),
+    t
+      ? Object.entries(s.built)
+          .filter(([k, b]) => b.k === 7)
+          .map(([k, b]) => [k, b.aura, b.boost, b.range])
+      : null,
+    s.sync,
+    s.paused,
+    s.hp,
+    id >= 0 ? s.gold[i] : 0,
+    s.phase,
+    sunPhase(s),
+    s.weather.key,
+    s.w,
+    s.walls,
+    room.players,
+    boss?.id,
+    soundOn(),
+  ]);
+  if (key !== last) {
+    const wasOpen = Array.from(ui.querySelectorAll("#towerCard details")).map(
+      (d) => d.open,
+    );
+    last = key;
+    let target =
+      boss?.boss === 6
+        ? "Вейрон · Хранитель затмения"
+        : boss
+          ? bosses[boss.boss ?? bossId(s.w)]
+          : "";
+    let scroll = ui.querySelector(".commands")?.scrollTop || 0;
+    ui.innerHTML =
+      `<header class="command ${room.n === 1 ? "alone" : "party"}">
+   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">♦ ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button></section>
+   <section class="clockRow">${dial(s)}${ribbon(s, wave)}</section>
+   <section>${room.n === 1 ? "" : meter() + `<button class="team" data-a="team" title="Отряд">${room.players.map((p, j) => `<span style="color:${colors[j]}">P${j + 1} ${p.online ? "●" : "×"}</span>`).join(" ")}</button>`}${s.sync ? "" : `<button data-a="pause" title="Пауза · P">${s.paused ? "▶" : "Ⅱ"}</button>`}${speaker()}<button title="Выйти" aria-label="Выйти" data-a="exit">${icon("exit")}</button></section></header>
+   ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
+   ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
+   <section class="radar"><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
+   <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${10 + s.expanded[i]} / 20 · закрыто ${10 - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
+   ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " Начать сейчас</button>") : '<span id="leftCount">Идёт бой</span>'}</aside>` +
+      (["lost", "won"].includes(s.phase)
+        ? results(room, i, account)
+        : unit
+          ? unitCard(s, unit)
+          : t
+            ? towerCard(s, t, i)
+            : id < 0
+              ? `<div class="guide">Нажмите на врага, башню или руну <b style="color:${colors[i]}">◆</b><br><span>Стрелки · камера　 ПКМ · наклон　 Колесо · масштаб</span></div>`
+              : !isOpen(s, id)
+                ? lockedCard(s, i, id)
+                : `<section class="commands"><button class="close" data-a="close">×</button><small>Сектор P${i + 1}　/　${(slotOf(id) + 1).toString().padStart(2, "0")}</small>` +
+                  '<h3>Строительство</h3><div class="grid">' +
+                  towers
+                    .map(
+                      ([v, c, p, r, , desc], j) =>
+                        `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < (j === 7 ? 95 : c) ? "disabled" : ""} title="${desc} · ${j === 7 ? "от 95" : c} золота"><i style="background-image:url(/tower${j}.png)"></i><kbd>${keys[j]}</kbd><span>${j === 7 ? "95+" : c}</span>${v}</button>`,
+                    )
+                    .join("") +
+                  '</div><div id="tip">Выберите башню или нажмите клавишу на её значке.</div>' +
+                  "</section>");
+    if (s.finale >= 5) ascend(ui, account, room.matchId);
+    signal();
+    ui.querySelectorAll("#towerCard details").forEach(
+      (d, j) => (d.open = !!wasOpen[j]),
+    );
+    if (ui.querySelector(".commands"))
+      ui.querySelector(".commands").scrollTop = scroll;
+    if (s.phase === "lost" || s.phase === "won")
+      ui.querySelectorAll(
+        ".command,.guide,.radar,.orders,.boss,.effectBar,.landStats",
+      ).forEach((el) => (el.hidden = true));
+    let map = ui.querySelector("#map");
+    if (map) radar(s, performance.now() / 1000);
+    if (map)
+      map.onpointerdown = (e) => {
+        const m = map.querySelector("svg")?.getScreenCTM();
+        if (m) {
+          const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+            m.inverse(),
+          );
+          navigate([p.x, p.y]);
+        }
+      };
+  }
+  const gold = ui.querySelector(".balanceGold");
+  if (gold) gold.textContent = s.gold[i];
+  updateDial(ui, s);
+  buffs(s);
+  if (["lost", "won"].includes(s.phase)) return;
+  scout(s);
+  if (unit) refreshUnit(s, unit);
+  const clock = ui.querySelector("#clock");
+  if (clock)
+    clock.textContent = "Волна через " + Math.ceil(s.countdown - 1e-6) + " с";
+  if (boss)
+    ui.querySelector(".boss div").style.width =
+      (100 * boss.hp) / boss.max + "%";
+  let count = ui.querySelector("#leftCount");
+  if (count && s.w === 40 && s.phase === "fight")
+    count.textContent =
+      "На линии · " +
+      (s.left + s.units.filter((u) => u.i === i).length) +
+      "　Всего · " +
+      (s.left * s.n + s.units.length);
+  else if (count)
+    count.textContent =
+      isSquad(s.map)
+        ? "Ваш путь · " +
+          (s.left + s.units.filter((u) => u.i === i).length) +
+          "　У ворот · " +
+          s.units.filter((u) => onCauseway(s, u)).length
+        : "На подходе · " + (s.left + s.units.filter((u) => u.i === i).length);
+}
+ui.onmouseover = (e) => {
+  let target = e.target.closest(".build"),
+    tip = ui.querySelector("#tip");
+  if (target && tip) {
+    const k = +target.dataset.j,
+      [name, , p, , , desc] = towers[k],
+      r = stats({ k, l: 1 }).range;
+    tip.innerHTML =
+      "<b>" +
+      name +
+      "</b> · " +
+      desc +
+      (p ? "<br>Урон " + p + "　 Дальность " + r : "");
+  }
+};
+import { changeQuality } from "./scene.mjs";
+ui.oninput = (e) => {
+  if (e.target.id === "crits") localStorage.valeCrit = e.target.value;
+  if (e.target.id === "graphics") changeQuality(+e.target.value);
+  if (e.target.id === "panSpeed") localStorage.valePan = e.target.value;
+  if (e.target.id === "menuFX") localStorage.valeBackdrop = e.target.value;
+  if (e.target.dataset.mix) {
+    const channel = e.target.dataset.mix;
+    setVolume(+e.target.value, channel);
+    const readout = e.target.parentElement.querySelector("output");
+    if (readout) readout.textContent = volume(channel) + "%";
+  }
+};
+function menuHover(e) {
+  const b = e.target.closest(".haven button,.title .lobby button");
+  if (b && !b.disabled && !b.contains(e.relatedTarget)) cue("hover");
+}
+ui.addEventListener("pointerover", menuHover);
+ui.addEventListener("focusin", menuHover);
+ui.onclick = async (e) => {
+  if (e.target.closest(".ping")) return showNetwork(worker);
+  let el = e.target.closest("button");
+  if (!el) return;
+  let a = el.dataset.a,
+    j = +el.dataset.j;
+  if (!s && !book) cue("choose");
+  if (!room && !book && !s) {
+    if (["options", "coop", "profile", "leave"].includes(a)) {
+      return menuPage(a);
+    }
+    if (a === "return") return menuBack();
+    if (page === "profile") {
+      if (a === "talent") {
+        selectedTalent = j;
+        resetting = false;
+        return draw();
+      }
+      if (a === "reset" || a === "cancelReset") {
+        resetting = a === "reset";
+        return draw();
+      }
+      if (a === "learn" || (a === "resetYes" && resetting)) {
+        el.disabled = true;
+        const previous = account.learned;
+        account = await window.vale.profile(
+          a === "learn" ? "learn" : "reset",
+          a === "learn" ? selectedTalent : true,
+        );
+        if (account.learned > previous) {
+          flash = previous;
+          cue("talent");
+        }
+        if (a === "resetYes") selectedTalent = 0;
+        resetting = false;
+        return draw();
+      }
+    }
+    if (a === "saveName") {
+      const input = ui.querySelector("#heroName"),
+        name = clean(input.value).trim();
+      if (!name || name !== input.value.trim()) {
+        note("Введите имя из букв, цифр, пробелов, дефисов или подчёркиваний.");
+        input.focus();
+        return;
+      }
+      account = await window.vale.profile("name", name);
+      nick = localStorage.valeName = account.name;
+      note("Имя сохранено");
+      return draw();
+    }
+    if (a === "size") {
+      partySize = j;
+      return menuPage("coop", '[data-j="' + j + '"]');
+    }
+    if (a === "solo") {
+      el.disabled = true;
+      n = 1;
+      return send("create", { n });
+    }
+    if (a === "create") {
+      n = partySize;
+      return send("create", { n });
+    }
+  }
+  if (
+    s &&
+    (s.sync || s.paused) &&
+    ![
+      "team",
+      "bag",
+      "scout",
+      "casino",
+      "close",
+      "lobby",
+      "exit",
+      "pause",
+      "sound",
+      "home",
+      "all",
+    ].includes(a)
+  )
+    return;
+  if (["bag", "casino", "team"].includes(a))
+    return openGear(a, room, me.i, send, id, +el.dataset.uid);
+  if (a === "land" || a === "token")
+    return confirmLand(s, me.i, id, a === "land" ? "gold" : "token", send);
+  if (a === "build" && j === 7) return chooseAura(s, me.i, id, send);
+  if (a === "full") return window.vale.window("fullscreen");
+  if (a === "quit") return window.vale.window("quit");
+  if (a === "gate") return send("gate", { gate: j });
+  if (a === "scout") return scout(s, true);
+  if (a === "give" && s.paused) return;
+  if (a === "give")
+    return openBank(
+      () => room,
+      me.i,
+      send,
+      () => connected,
+    );
+  if (a === "sound") {
+    toggleSound();
+    el.innerHTML =
+      page === "options" && !room
+        ? soundLabel()
+        : icon(soundOn() ? "sound" : "mute");
+    el.setAttribute("aria-pressed", soundOn());
+    return;
+  }
+  if (a === "book") {
+    book = { tab: 0, k: 0, l: 3 };
+    cue("bell");
+    draw();
+    return;
+  }
+  if (book) {
+    let count = book.tab === 2 ? 7 : 9;
+    if (a === "tab") {
+      book.tab = j;
+      book.k = 0;
+    }
+    if (a === "item") book.k = j;
+    if (a === "level") book.l = j;
+    if (a === "next" || a === "prev")
+      book.k = (book.k + count + (a === "next" ? 1 : -1)) % count;
+    if (a === "back") book = null;
+    draw();
+    return;
+  }
+  if (a === "wave" || a === "home" || a === "all") {
+    id = -1;
+    selectedUnit = null;
+    draw();
+  }
+  if ((a === "toProfile" || a === "toMenu") && s?.finale >= 5) {
+    if (a === "toProfile") postMatch = "profile";
+    return worker.postMessage({ type: "leave" });
+  }
+  if (a == "exit") {
+    const exit = () => worker.postMessage({ type: "leave" });
+    if (s || room?.n > 1) confirmExit(!me.i && room?.n > 1, exit);
+    else exit();
+  } else if (a === "join")
+    enterRoom(
+      (ip, port, code) => send("join", { ip, port, code }),
+      () => worker.postMessage({ type: "cancel" }),
+    );
+  else if (a == "home" || a == "all")
+    center(a == "home" ? s.gates[me.i] : null);
+  else if (a == "close") {
+    id = -1;
+    selectedUnit = null;
+    draw();
+  } else send(a, { id, k: j, branch: j, n });
+};
+onkeydown = (e) => {
+  if (
+    !s &&
+    room &&
+    e.key === "Escape" &&
+    !document.querySelector("dialog[open]")
+  )
+    return ui.querySelector('[data-a="exit"]')?.click();
+  if (!s && !book && !room && !document.querySelector("dialog[open]")) {
+    if (e.key === "Escape" && page) {
+      e.preventDefault();
+      return menuBack();
+    }
+    if (e.target.id === "heroName" && e.key === "Enter") {
+      e.preventDefault();
+      ui.querySelector('[data-a="saveName"]').click();
+      return;
+    }
+    if (!page && e.key === "Enter" && e.target === document.body && !e.altKey) {
+      e.preventDefault();
+      return ui.querySelector(".gateway.solo")?.click();
+    }
+    if (!page && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+      e.preventDefault();
+      const all = [...ui.querySelectorAll(".gateway")],
+        k = all.indexOf(document.activeElement);
+      all[
+        (k < 0
+          ? e.key === "ArrowDown"
+            ? 0
+            : all.length - 1
+          : k + all.length + (e.key === "ArrowDown" ? 1 : -1)) % all.length
+      ].focus();
+      return;
+    }
+  }
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  const popup = document.querySelector("dialog[open]");
+  if (popup && e.key === "Escape" && popup.id === "vault") {
+    popup.close();
+    return;
+  }
+  if (popup && popup.id !== "vault") return;
+  if (popup && e.code !== "KeyP" && e.code !== "Enter") return;
+  if (
+    s &&
+    s.n > 1 &&
+    e.code === "Enter" &&
+    !e.altKey &&
+    !e.target.closest(".ping") &&
+    !e.repeat
+  ) {
+    e.preventDefault();
+    compose();
+    return;
+  }
+  if (e.target.closest(".ping") && ["Enter", "Space"].includes(e.code)) {
+    e.preventDefault();
+    showNetwork(worker);
+    return;
+  }
+  if (!e.repeat && e.code === "KeyG" && s)
+    ui.querySelector('[data-a="give"]')?.click();
+
+  if (e.target.matches("input,select") || e.repeat) return;
+  if (s && !s.sync && !["lost", "won"].includes(s.phase) && e.code === "KeyP")
+    return send("pause");
+  if (s && (s.sync || ["lost", "won"].includes(s.phase))) return;
+  if (s && ["KeyI", "KeyR"].includes(e.code))
+    return openGear(e.code === "KeyI" ? "bag" : "casino", room, me.i, send, id);
+  if (s && e.code === "KeyV") return scout(s, true);
+  if (e.code === "KeyM") {
+    const b = ui.querySelector('[data-a="sound"]');
+    if (b) b.click();
+    else toggleSound();
+  }
+  if (book && e.code.startsWith("Arrow"))
+    ui.querySelector(
+      e.code === "ArrowLeft" ? '[data-a="prev"]' : '[data-a="next"]',
+    ).click();
+  if (s && id >= 0 && !s.built[id] && e.code.startsWith("Key"))
+    ui.querySelectorAll(".build")[keys.indexOf(e.code.slice(3))]?.click();
+  if (e.code === "Space" && s && e.target.tagName !== "BUTTON") {
+    e.preventDefault();
+    center(s.gates[me.i]);
+  }
+  if (!s && !book && !room && e.key === "Escape") return;
+  if (e.key == "Escape") {
+    book = null;
+    id = -1;
+    selectedUnit = null;
+    draw();
+  }
+};
+setup(
+  () => ({ s, id, book, selectedUnit, localPlayer: me?.i ?? 0 }),
+  (j) => {
+    if (!s || s.sync || ["lost", "won"].includes(s.phase)) return;
+    if (j === -1000000) return openGear("casino", room, me.i, send, id);
+    selectedUnit = j < -1 ? -j - 1 : null;
+    if (j < -1) j = -1;
+    if (j >= 0 && owner(s, j) !== me.i && !s.built[j]) {
+      note("Это территория другого сектора");
+      j = -1;
+    }
+    id = j;
+    draw();
+  },
+);
+waveUI(() => s);
+draw();
+connect();

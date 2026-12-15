@@ -1,0 +1,21 @@
+// Local presentation only. Host simulation parameters live in special.json.
+export const visual = {
+  exposure: 0.83,
+  bloom: 0.073,
+  bloomThreshold: 0.69,
+  sun: 1.51,
+  bloodFog: 3.6,
+  closeZoom: 1.45,
+  burst: 0.39,
+  mortarBurst: 0.57,
+  recoil: 0.23,
+  mortarRecoil: 0.37,
+  fall: 0.85,
+  beastFall: 0.74,
+  heavyExtra: 0.35,
+  settle: 0.2,
+  heavySettle: 0.36,
+  fade: 0.49,
+  heavyFade: 0.82,
+  wardenFadeStart: 0.765,
+};

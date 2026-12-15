@@ -1,0 +1,274 @@
+import { catalog, available, layoutOf } from "./map-catalog.mjs";
+import { combatStats, enemyModifiers } from "./modifiers.mjs";
+import { auras } from "./auras.mjs";
+import { pockets } from "./gear-ui.mjs";
+import { boostNames } from "./luck.mjs";
+import { regen } from "./waves.mjs";
+import { throneHP } from "./economy.mjs";
+import { items } from "./items.mjs";
+import {
+  layouts as fields,
+  levels,
+  towers,
+  monsters,
+  stats,
+  enemyHealthFactor,
+  wallDamage,
+  breachDamage,
+  reward,
+} from "./data.mjs";
+import { finalTiming } from "./waves.mjs";
+import { bosses, bossId } from "./creatures.mjs";
+import { names } from "./towers.mjs";
+
+const num = (x) => Number(x.toFixed(2)).toLocaleString("ru");
+const row = (a, b) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`;
+const close =
+  '<button class="close" aria-label="Закрыть" data-a="close">×</button>';
+import { difficultyRate, elite } from "./progression.mjs";
+export function settings(room, i) {
+  const { map, difficulty, n } = room;
+  const choice = (id, label, items, current) =>
+    `<label>${label}<select id="${id}" ${i ? "disabled" : ""}>${Object.entries(
+      items,
+    )
+      .map(
+        ([k, v]) =>
+          `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${v.name}</option>`,
+      )
+      .join("")}</select></label>`;
+  const d = levels[difficulty];
+  const desc =
+    layoutOf(map) === "pass"
+      ? "На мосту башни атакуют все линии. Золото и кристаллы идут владельцу линии."
+      : fields[map].description;
+  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor(room))}　Скорость ×${num(d.speed)}　Золото ${d.gold}　Трон ${throneHP(n)} HP<br>Опыт и кристаллы профиля ×${num(difficultyRate[difficulty])}</div></div>`;
+}
+export function towerCard(s, t, i) {
+  const z = t.power && combatStats(s, t),
+    a = auras[t.aura || 0];
+  const delta = (v, w) =>
+    num(v) +
+    (Math.abs(v - w) < 0.00001
+      ? ""
+      : ` <i style="color:${w > v ? "#78edb8" : "#fb9383"}">${w > v ? "+" : "−"} ${num(Math.abs(w - v))}</i>`);
+  const pct = (x) => num(100 * x) + "%";
+  const category =
+    t.k === 8
+      ? row("Базовый доход", "+" + t.income)
+      : t.k === 7
+        ? (a.key === "detect"
+            ? row("Цели", "Земля и воздух")
+            : row(a.text, t.boost + "%")) + row("Радиус ауры", num(t.range))
+        : `${row("Урон", delta(t.power, z.phys + z.magic) + (Math.abs(t.power - z.phys - z.magic) > 0.005 ? " = " + num(z.phys + z.magic) : ""))}
+ ${row("Физический / магия", num(z.phys) + " / " + num(z.magic))}
+ ${row("Атак/с · интервал", delta(1 / t.delay, 1 / z.delay) + " · " + num(z.delay) + " с")}
+ ${row("Дальность", delta(t.range, z.range))}
+ ${t.k === 2 ? row("Радиус льда", num(z.radius)) + row("Замедление", pct(z.chill) + " · " + num(z.frostTime) + " с") : ""}
+ ${t.disabledUntil > s.elapsed ? "<b>Печать тишины · атака отключена</b>" : ""}
+ ${row("Крит · множитель", pct(z.crit) + " · ×" + num(z.mult))}
+ ${row("Оглушение", pct(z.stun) + (z.stun ? " · " + num(z.duration) + " с" : ""))}
+ ${row("Цели", z.air ? "Земля и воздух" : "Земля")}
+ ${row("Урон/с до защиты", num((z.phys + z.magic) / z.delay))}
+ <details><summary>Свойства атаки</summary>
+ ${row("Пробитие брони / магии", pct(z.arpen) + " / " + pct(z.mpen))}
+ ${row("Замедление", pct(z.chill))}${row("Цепь · целей", z.jumps)}
+ ${row("Радиус взрыва", num(z.radius))}${row("Урон эффекта за 1 с", pct(z.poison))}
+ ${row("Тройной удар", pct(z.lucky))}${row("Сквозь иммунитет", pct(z.breach))}
+ ${row("Бонус золота", pct(z.gold))}</details>
+ <div class="perks">${
+   auras
+     .filter((a) => z.aura[a.key])
+     .map(
+       (a) =>
+         `<span style="color:#${a.color.toString(16)}">${a.icon} ${a.name} +${pct(z.aura[a.key])}</span>`,
+     )
+     .join(" · ") || "Нет активных аур"
+ } <span class="boosts" data-i="${t.i}"></span></div>
+ ${pockets(s, t, t.i === i)}
+ ${t.i === i ? '<button data-a="bag" class="wide">Снаряжение · I</button>' : ""}
+ ${t.slots.some(Boolean) ? "<details><summary>Эффекты снаряжения</summary>" + [...new Set(t.slots.filter(Boolean).map((x) => s.items[x].k))].map((k) => "<p>" + items[k].name + " · " + items[k].desc + "</p>").join("") + "</details>" : ""}`;
+  let upgrades =
+    t.l === 5
+      ? ""
+      : (t.l === 2
+          ? t.k === 8
+            ? ["Доход", "Выкуп 90%"]
+            : t.k === 7
+              ? a.key === "detect"
+                ? ["Расширить круг"]
+                : ["Усиление", "Радиус"]
+              : ["Сила", "Радиус и темп"]
+          : ["Улучшить"]
+        )
+          .map(
+            (v, j) =>
+              `<button class="main wide" data-a="up" data-j="${t.k === 7 && a.key === "detect" ? 2 : j + 1}" ${s.gold[i] < stats(t).cost ? "disabled" : ""}>${v} · ${stats(t).cost}</button>`,
+          )
+          .join("");
+  const owner = t.i === i;
+  return `<section class="commands details" id="towerCard">${close}<small>${owner ? "Ваша башня" : "Союзник"} · P${t.i + 1}</small>
+ <img src="/tower${t.k}.png" class="tPortrait"><h3>${t.k === 7 ? a.icon + " " + a.name : names[t.k]}</h3><small>${towers[t.k][0]} · уровень ${t.l} / 5</small>
+ <p>${t.k === 7 ? (a.key === "detect" ? "Раскрывает невидимых врагов для всего отряда" : a.enemy ? "Ослабляет врагов" : "Усиливает союзников") : towers[t.k][5]}</p>${category}
+ ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${Math.floor(t.spent * (t.k === 8 && t.branch === 2 ? 0.9 : 0.7))}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
+}
+export function unitCard(s, u) {
+  return `<section class="commands details" id="unitCard">${close}<small>${u.k === 9 ? "Босс" : elite(u) ? "Элита" : "Противник"} · P${u.i + 1} · ${fields[s.map].sectors[s.gates[u.i]]}</small><h3>${u.goldFactor ? "Золотой гоблин" : u.k === 9 ? bosses[u.boss ?? bossId(s.w)] : monsters[u.k]}</h3><div class="unit-hp"><i></i><strong></strong></div>
+ ${row("Броня", '<span id="armor"></span>')}${row("Сопротивление магии", '<span id="res"></span>')}
+ ${row("Скорость", '<span id="pace"></span>')}${row("Урон ядру", breachDamage(u) + " HP")}
+ ${s.walls.length ? row("Урон заслону", wallDamage(u, s.w) || "Обходит") : ""}
+ ${row("Базовая награда", reward(u) + " зол." + (u.boss === 7 ? " · 3 ♦" : ""))}
+ 
+ <p id="effects"></p></section>`;
+}
+export function refreshUnit(s, u) {
+  const hp = document.querySelector("#unitCard .unit-hp");
+  if (!hp) return;
+  hp.querySelector("strong").textContent =
+    Math.ceil(u.hp) + " / " + u.max + " HP";
+  hp.querySelector("i").style.width = (100 * u.hp) / u.max + "%";
+  const deb = enemyModifiers(s, u);
+  document.getElementById("armor").textContent =
+    Math.round(deb.armor * 100) + "%";
+  document.getElementById("res").textContent =
+    deb.res === 1 ? "Иммунитет" : Math.round(deb.res * 100) + "%";
+  const ritual =
+    u.boss === 6 &&
+    s.elapsed - u.spawnAt < finalTiming.intro + finalTiming.cast;
+  const attacking = u.attack != null;
+  document.getElementById("pace").textContent =
+    num(ritual || attacking || u.stun > 0 ? 0 : u.speed * (1 - deb.slow)) +
+    " ед/с";
+  const effects = [
+    ritual
+      ? s.elapsed - u.spawnAt < finalTiming.intro
+        ? "Явление"
+        : "Заклинание"
+      : attacking
+        ? "Атакует заслон"
+        : u.k === 5
+          ? "В полёте"
+          : u.k === 6 && s.walls.length
+            ? "Проходит сквозь заслон"
+            : "В пути",
+  ];
+  if (u.hidden === false) effects.push("Раскрыт аурой обнаружения");
+  if (u.goldFactor) effects.push("Золото ×" + u.goldFactor);
+  if (u.boss === 6)
+    effects.push("Хранитель затмения · Печать тишины один раз на 10 с");
+  else if (u.k === 9) effects.push("Печать тишины · шанс 5% при входе, 10 с");
+  if (deb.slow) effects.push("Замедление −" + num(deb.slow * 100) + "%");
+  if (u.stun > 0) effects.push("Оглушение · " + num(u.stun) + " с");
+  if (u.dot > 0) effects.push("Горение / яд · " + num(u.dot) + " с");
+  if (regen(u)) effects.push("Регенерация " + num(regen(u) * 100) + "% / с");
+  document.getElementById("effects").textContent = effects.join("  ·  ");
+}
+
+const bank = document.getElementById("bank"),
+  network = document.getElementById("network");
+let dest = bank.querySelector("select"),
+  amount = bank.querySelector("input");
+export function refreshBank(room, i, connected) {
+  if (!bank.open) return;
+  const s = room.s;
+  if (!["prep", "fight"].includes(s.phase)) return bank.close();
+  bank.querySelector("output").textContent = s.gold[i];
+  for (const opt of dest.options) {
+    const j = +opt.value;
+    opt.disabled = !room.players[j].online;
+    const line =
+      "P" +
+      (j + 1) +
+      " · " +
+      room.players[j].name +
+      " · " +
+      fields[s.map].sectors[s.gates[j]] +
+      " · " +
+      (opt.disabled ? "Вне сети" : s.gold[j] + " зол.");
+    if (opt.textContent !== line) opt.textContent = line;
+  }
+  amount.max = s.gold[i];
+  const ok =
+    Number.isSafeInteger(+amount.value) &&
+    +amount.value > 0 &&
+    +amount.value <= s.gold[i];
+  bank.querySelector("button.main").disabled =
+    !connected || !ok || !room.players[+dest.value]?.online;
+}
+export function openBank(getRoom, i, send, isOnline) {
+  const room = getRoom();
+  if (
+    !room?.s ||
+    room.n < 2 ||
+    bank.open ||
+    network.open ||
+    !["prep", "fight"].includes(room.s.phase)
+  )
+    return;
+  dest.replaceChildren();
+  for (let j = 0; j < room.n; j++) if (i !== j) dest.add(new Option("", j));
+  const first = room.players.findIndex((p, j) => j !== i && p.online);
+  if (first >= 0) dest.value = first;
+  amount.value = 50;
+  const refresh = () => refreshBank(getRoom(), i, isOnline());
+  bank.oninput = refresh;
+  bank.onchange = refresh;
+  bank.querySelector("form").onsubmit = (e) => {
+    e.preventDefault();
+    if (bank.querySelector("button.main").disabled) return;
+    send("gift", {
+      to: +dest.value,
+      amount: +amount.value,
+      order: room.s.payments[i] + 1,
+    });
+    bank.close();
+  };
+  bank.querySelectorAll("[data-qty]").forEach(
+    (el) =>
+      (el.onclick = () => {
+        amount.value = el.dataset.qty;
+        refresh();
+      }),
+  );
+  bank.showModal();
+  refresh();
+}
+for (const dialog of [network, bank])
+  dialog.querySelector(".close").onclick = () => dialog.close();
+let statsReport, quality;
+export function report(event) {
+  if (event?.type === "stats")
+    statsReport = { ...event, at: performance.now() };
+  else if (event) quality = event.type === "quality" ? event : null;
+  if (!network.open) return;
+  const m = statsReport;
+  const latency = (v) => (v == null ? "—" : Math.round(v) + " мс");
+  network.querySelector(".netstats").innerHTML =
+    row("Пинг", latency(quality?.rtt)) +
+    row("Медиана за 5 замеров", latency(quality?.median)) +
+    row(
+      "Последний пакет",
+      m ? latency(m.rx + performance.now() - m.at) + " назад" : "—",
+    ) +
+    row("Снимок матча", m?.seq || "—") +
+    row("Повторные запросы", m?.resyncs ?? 0) +
+    row("Переподключения", m?.reconnects ?? 0);
+}
+setInterval(() => {
+  if (network.open) report();
+}, 1000);
+export function showNetwork(worker) {
+  network.showModal();
+  report();
+  network.querySelector(".main").onclick = () => {
+    network.close();
+    worker.postMessage({ type: "recover" });
+  };
+}
+
+export function buffs(s) {
+  for (const el of document.querySelectorAll(".boosts"))
+    el.textContent = Object.entries(s.buffs[+el.dataset.i])
+      .map(([k, v]) => " " + boostNames[k] + " · " + Math.ceil(v) + " с")
+      .join(" ");
+}

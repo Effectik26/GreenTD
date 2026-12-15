@@ -1,0 +1,43 @@
+import zipfile, hashlib, json, struct, shutil, re
+from pathlib import Path
+out=Path('/workspace/output')
+dest=out/'GreenTD-0.22.0-Win64.zip'
+assert not dest.exists()
+client=Path('release22/Vale')
+filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
+assert not any('profile.json' in n or 'testenv' in n for n in filelist)
+with zipfile.ZipFile(out/'GreenTD-21-Win64.zip') as old:
+ missing=set(x.filename for x in old.infolist() if not x.is_dir())-set(filelist)
+ assert not missing,missing
+with zipfile.ZipFile(dest,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+ for name,p in sorted(filelist.items()):
+  z.write(p,name,compress_type=zipfile.ZIP_STORED if p.suffix in ('.webp','.ogg','.jpg','.png','.blend','.woff2') else zipfile.ZIP_DEFLATED)
+with zipfile.ZipFile(dest) as z:
+ assert len(z.namelist())==len(set(z.namelist()))==len(filelist)
+ for name,p in filelist.items():
+  with z.open(name) as a, p.open('rb') as b:
+   while chunk:=a.read(1048576):assert chunk==b.read(len(chunk))
+   assert b.read()==b''
+ def read(rel):return z.read('Vale/resources/app/'+rel)
+ assert json.loads(read('package.json'))['version']=='0.22.0'
+ assert b'0.22' in read('public/index.html')
+ assert read('art-source/HouseMaster.blend')
+ for name in ('solo','duo','trio','pass','demo'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
+ for name in ('public/vale15.glb','public/pass.webp','public/data.mjs','public/demo-curves.mjs','public/gear-ui.mjs','game.mjs','treasury.mjs','authority.mjs','profile-store.mjs','public/protocol.mjs'):
+  assert read(name)==(Path('release22/pre22')/name).read_bytes()
+ for name in filelist:
+  if name.endswith('.glb'):
+   data=z.read(name)
+   assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
+   g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+   if name.endswith('/valefortune.glb'):
+    assert len(g['skins'][0]['joints'])==7 and len(g['images'])==3
+    assert all('bufferView' in i for i in g['images'])
+    assert {'idle','cast'}==set(i['name'] for i in g['animations'])
+    assert all(len(i['channels'])==21 for i in g['animations'])
+    print('verified packed dealer',len(g['meshes']),len(g['images']))
+  if name.endswith(('.js','.mjs','.cjs')):
+   for rel in re.findall(r'''(?:from\s*|import\(\s*|require\(\s*)["'](\./[-\w./]+\.[cm]?js)["']''',z.read(name).decode()):
+    assert (Path(name).parent/rel).as_posix() in filelist,(name,rel)
+print(len(filelist),'files, CRC, byte comparison, modules, GLBs, maps OK',dest.stat().st_size)
+with dest.open('rb') as f:print(hashlib.file_digest(f,'sha256').hexdigest())

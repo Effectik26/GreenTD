@@ -1,0 +1,102 @@
+# GreenTD · Звук и музыка
+
+Все перечисленные записи опубликованы на OpenGameArt по [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Допускаются переработка, коммерческое использование и распространение в составе игры. Указаны страницы с лицензиями, авторы или имена загрузивших записи участников и использованные файлы.
+
+В `public/sfx.ogg` собраны фрагменты записей с подрезкой, фильтрацией, изменением высоты тона, динамики и наложением слоёв. Индекс находится в `public/audio-bank.mjs`. Для петель `day.ogg`, `night.ogg`, `blood.ogg`, `hall.ogg` использованы записи ветра, птиц, сверчков, воя, грозы, подземелья и костра с плавной склейкой. Музыка меню `theme.ogg` — Fantasy Orchestral Theme, перекодирована в Vorbis.
+
+### [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) · [Kenney](https://kenney.nl/)
+
+`bookFlip1.ogg`, `bookFlip2.ogg`, `bookFlip3.ogg`, `bookOpen.ogg`, `cloth1.ogg`, `cloth2.ogg`, `cloth3.ogg`, `drawKnife1.ogg`, `drawKnife2.ogg`, `drawKnife3.ogg`, `metalClick.ogg`
+
+### [54 Casino sound effects (cards, dice, chips)](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · [Kenney](https://kenney.nl/)
+
+`chip-lay-1.ogg`, `chip-lay-2.ogg`, `chip-lay-3.ogg`, `chips-collide-1.ogg`, `chips-collide-2.ogg`, `chips-collide-3.ogg`, `chips-handle-1.ogg`, `chips-handle-2.ogg`, `chips-handle-3.ogg`, `chips-stack-1.ogg`, `chips-stack-2.ogg`, `chips-stack-3.ogg`, `dice-shake-1.ogg`, `dice-shake-2.ogg`, `dice-shake-3.ogg`, `dice-throw-1.ogg`, `dice-throw-2.ogg`, `dice-throw-3.ogg`
+
+### [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck
+
+`blade_01.ogg`, `blade_02.ogg`, `blade_03.ogg`, `chain_01.ogg`, `chain_02.ogg`, `chain_03.ogg`, `creature_die_01.ogg`, `creature_roar_02.ogg`, `item_coins_01.ogg`, `item_coins_02.ogg`, `item_coins_03.ogg`, `item_coins_04.ogg`, `item_gem_01.ogg`, `item_gem_02.ogg`, `item_gem_03.ogg`, `spell_fire_01.ogg`, `spell_fire_02.ogg`, `spell_fire_03.ogg`, `spell_fire_04.ogg`, `spell_fire_05.ogg`, `spell_fire_06.ogg`
+
+### [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) · rubberduck
+
+`grunt_01.ogg`, `grunt_02.ogg`, `grunt_03.ogg`, `howl.ogg`, `hurt_01.ogg`, `hurt_02.ogg`, `hurt_03.ogg`, `monster_02.ogg`, `monster_03.ogg`, `monster_06.ogg`, `roar_01.ogg`, `roar_03.ogg`, `scream_02.ogg`, `spit_01.ogg`, `spit_02.ogg`, `spit_03.ogg`, `troll_02.ogg`
+
+### [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck
+
+`hammer_01.ogg`, `hammer_02.ogg`, `hammer_03.ogg`, `lock_open_01.ogg`, `metal_hit_01.ogg`, `metal_hit_02.ogg`, `metal_hit_03.ogg`, `metal_slam_01.ogg`, `wood_breaking_01.ogg`, `wood_cracking_02.ogg`, `wood_hit_01.ogg`, `wood_hit_02.ogg`, `wood_hit_03.ogg`
+
+### [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck
+
+`sfx100v2_glass_01.ogg`, `sfx100v2_glass_02.ogg`, `sfx100v2_glass_03.ogg`, `sfx100v2_thunder_01.ogg`
+
+### [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) · rubberduck
+
+`bfh1_glass_breaking_01.ogg`, `bfh1_glass_breaking_02.ogg`, `bfh1_glass_breaking_03.ogg`, `bfh1_hit_01.ogg`, `bfh1_hit_02.ogg`, `bfh1_hit_03.ogg`, `bfh1_rock_breaking_01.ogg`, `bfh1_rock_breaking_02.ogg`, `bfh1_rock_breaking_03.ogg`, `bfh1_rock_falling_01.ogg`, `bfh1_rock_falling_02.ogg`, `bfh1_wood_hit_01.ogg`, `bfh1_wood_hit_02.ogg`, `bfh1_wood_hit_03.ogg`
+
+### [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) · rubberduck
+
+`bubble_01.ogg`, `bubble_02.ogg`, `bubble_03.ogg`, `slime_01.ogg`, `slime_02.ogg`, `slime_03.ogg`, `splash_01.ogg`, `splash_02.ogg`, `splash_03.ogg`
+
+### [Battle Sound Effects](https://opengameart.org/content/battle-sound-effects) · ogrebane / artisticdude
+
+`Bow.wav`, `swish_2.wav`, `swish_3.wav`, `swish_4.wav`
+
+### [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) · artisticdude
+
+`swish-1.wav`, `swish-2.wav`, `swish-3.wav`
+
+### [Ice spells](https://opengameart.org/content/ice-spells) · bart, исходная запись Stephan (pdsounds)
+
+`coldsnap.wav`, `ice.wav`
+
+### [4 Metal Dings/Rings](https://opengameart.org/content/4-metal-dingsrings) · [starninjas](https://opengameart.org/users/starninjas)
+
+`ding.1.ogg`, `ding.2.ogg`, `ding.3.ogg`, `ding.4.ogg`
+
+### [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) · jaggedstone
+
+`magical_1_0.ogg`, `magical_2.ogg`, `magical_3.ogg`, `magical_4.ogg`, `magical_5.ogg`, `magical_6_0.ogg`, `magical_7_0.ogg`
+
+### [Cannon fire](https://opengameart.org/content/cannon-fire) · thimras
+
+`cannon_fire_0.ogg`
+
+### [Chunky Explosion](https://opengameart.org/content/chunky-explosion) · [Joth](https://opengameart.org/users/joth)
+
+`Chunky Explosion.mp3`
+
+### [Their Coming (generic horn sound)](https://opengameart.org/content/their-coming-generic-horn-sound) · stumpystrust
+
+`theircoming3_0.ogg`, `theircoming_0.ogg`
+
+### [Trumpet Fanfare](https://opengameart.org/content/trumpet-fanfare) · Graciano Choc · Bz.gamedev (gchoc)
+
+`castlefanfare_0.ogg`
+
+### [Wind](https://opengameart.org/content/wind) · ignasd
+
+`Wind.ogg`, `Wind2.ogg`, `Wind3.ogg`
+
+### [Ambient Bird Sounds](https://opengameart.org/content/ambient-bird-sounds) · isaiah658
+
+`birds-isaiah658_0.ogg`
+
+### [Crickets Ambient Noise - loopable](https://opengameart.org/content/crickets-ambient-noise-loopable) · Ted Kerr (wolfgang)
+
+`crickets_1.mp3`
+
+### [Loopable Dungeon Ambience](https://opengameart.org/content/loopable-dungeon-ambience) · jaggedstone
+
+`dungeon_ambient_1_0.ogg`
+
+### [Rain + Long Thunder](https://opengameart.org/content/rain-long-thunder) · wuxiascrub
+
+`rain-thunder.ogg`
+
+### [Fire Crackling](https://opengameart.org/content/fire-crackling) · antumdeluge
+
+`fire-1_0.ogg`
+
+### [Fantasy Orchestral Theme](https://opengameart.org/content/fantasy-orchestral-theme) · [Joth](https://opengameart.org/users/joth)
+
+`FantasyOrchestralTheme_1.mp3`
+

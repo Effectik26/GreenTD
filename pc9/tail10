@@ -1,0 +1,3 @@
+try{const h=await start(1);await wait(h,'[data-a=create]');await h.selectOption('#graphics','2');await click(h,'size');await click(h,'create');await wait(h,'[data-a=start]');await sleep(950);await click(h,'start')
+for(const [w,id] of [[1,'dawna'],[18,'duska'],[31,'nighta'],[36,'blooda']]){await h.evaluate(w=>globalThis.skyWave=w,w);await h.waitForFunction(w=>globalThis.captured===w,w,{timeout:90000});await shot(h,id);console.log('captured',id,errors.length)}
+}finally{for (const a of apps)a.process().kill('SIGKILL')}

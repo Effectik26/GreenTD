@@ -1,0 +1,218 @@
+/* Gilded edge, inset enamel and chamfered corners. */
+:root {
+  --bronze: #997547;
+  --frame: linear-gradient(
+    115deg,
+    #c39a55,
+    #514636 11%,
+    #a98852 48%,
+    #514636 89%,
+    #e9c27b
+  );
+  --enamel: linear-gradient(
+    170deg,
+    #1e3838f7 0%,
+    #102325fa 32%,
+    #09161dfc 75%,
+    #101821fa
+  );
+  --seal:
+    radial-gradient(ellipse at 50% -12%, #32635480, transparent 74%),
+    repeating-linear-gradient(45deg, #c3c0a305 0px 1px, transparent 1px 5px);
+}
+.game canvas {
+  filter: none;
+}
+.game :is(.command, .commands, .radar, .orders, .guide, .landStats),
+#vault,
+.menu .left,
+.summary {
+  background:
+    var(--seal),
+    var(--enamel) padding-box,
+    var(--frame) border-box;
+  border: 1px solid transparent;
+  box-shadow:
+    0 4px 17px #03050791,
+    inset 0 0 0 2px #020a0bd6,
+    inset 0 0 0 3px #efd49b29,
+    inset 0 0 17px #0008;
+}
+.game .command {
+  height: 49px;
+  box-shadow:
+    inset 0 -3px #050c0c,
+    inset 0 -4px #cc9a4754,
+    0 6px 22px #02050282;
+}
+.game .command section:first-child > * {
+  position: relative;
+}
+.game .command strong {
+  color: #e9debc;
+  font-variant-numeric: tabular-nums;
+}
+.game .command strong svg {
+  color: #d9b775;
+}
+.game .command strong#core-score,
+.game #core-score svg {
+  color: #6ce6bf;
+}
+.game .command button:not(.waveTag),
+.radar button {
+  background: linear-gradient(#263d3e, #102327);
+  border: 1px solid #947e514a;
+  box-shadow:
+    inset 0 1px #dbf8e32b,
+    0 1px 3px #0009;
+}
+.game .command button:hover,
+.radar button:hover {
+  color: #ffeac2;
+  background: #485040;
+  border-color: #efd08c;
+}
+.game .command .waveTag {
+  min-width: 185px;
+  background: radial-gradient(ellipse at 50% 0%, #615338, #202626 80%);
+  border-inline: 1px solid #9f8051;
+  box-shadow:
+    0 0 0 3px #050f14,
+    0 0 0 4px #8c6a3e;
+}
+.game .command .waveTag.warning {
+  background: #802521;
+}
+.game .boss {
+  font: 700 19px legend;
+  letter-spacing: 0.04em;
+  color: #ffedbe;
+  background: linear-gradient(90deg, #121317f0, #431f24fa, #121317f0);
+  border-color: #b48b59;
+  padding: 4px 15px 6px;
+  box-shadow:
+    0 3px 11px #10101790,
+    inset 0 0 0 2px #0b0e12;
+}
+.game .boss div {
+  background: linear-gradient(#ff8642, #c23b28 50%, #840e25);
+  height: 6px;
+  box-shadow: 0 0 7px #f8553866;
+}
+.boss:before,
+.boss:after,
+.radar:before,
+.commands:before,
+.guide:before,
+.guide:after {
+  content: "";
+  pointer-events: none;
+  width: 12px;
+  aspect-ratio: 1;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(
+    140deg,
+    #ffd591 8%,
+    #9f642c 32%,
+    #49351e 50%,
+    #e3aa52
+  );
+  box-shadow:
+    0 0 0 1px #221d13,
+    inset 0 0 0 1px #e5c07a;
+}
+.boss:after,
+.guide:after {
+  left: 100%;
+}
+.radar:before,
+.commands:before {
+  left: 50%;
+  top: 0;
+  background: linear-gradient(135deg, #86ffe6, #198372 55%, #0e322c);
+  box-shadow:
+    0 0 0 2px #ae8d53,
+    0 0 0 4px #142329;
+}
+.game .radar {
+  padding: 9px;
+}
+.radar #map {
+  border-color: #725633;
+  background: radial-gradient(ellipse at center, #29443d, #0b1a20 78%);
+  box-shadow:
+    inset 0 0 23px #0009,
+    0 1px #c6b57b4f;
+}
+.game .guide {
+  font: 700 17px legend;
+  color: #f7d598;
+  padding: 7px 25px;
+}
+.game .guide span {
+  font: 11px man;
+  color: #acbfb9;
+}
+.game .landStats,
+.game .orders {
+  padding: 8px 14px;
+  color: #efd8a7;
+}
+.game .commands h3 {
+  font: 700 25px legend;
+  color: #f3d597;
+}
+.game .commands .build {
+  background: linear-gradient(#233737, #0e1a20);
+  border-color: #7b6541;
+}
+.game .commands .build:not(:disabled):hover {
+  border-color: #efc967;
+  background: #29423d;
+}
+.game .commands .build i {
+  filter: drop-shadow(0 2px 4px #000a);
+}
+.menu .left {
+  border-left: 0;
+}
+@media (max-width: 1100px) {
+  .game .command .waveTag {
+    min-width: 130px;
+  }
+  .game .orders {
+    padding: 6px;
+  }
+  .game .landStats {
+    font-size: 11px;
+  }
+}
+
+#perf {
+  position: fixed;
+  bottom: 6px;
+  right: 12px;
+  padding: 4px 10px;
+  background: #07161af0;
+  color: #92e5be;
+  border: 1px solid #726244;
+  font: 12px monospace;
+  pointer-events: none;
+  z-index: 88;
+}
+body:not(.game):not(.collection) #perf {
+  display: none;
+}
+.menu .left {
+  padding: 13px 15px;
+  border-left: 1px solid #6f5a39;
+}
+@media (max-height: 750px) {
+  .menu .left {
+    padding: 8px;
+  }
+}

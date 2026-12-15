@@ -1,0 +1,147 @@
+import {casting} from "./forge.mjs";
+import {wardenRunes} from "./eclipse.mjs";
+// Perspective set with the light baked into the mountain cyclorama, gatehouse,
+// buttresses and causeway. Sampling in projector space keeps mortar joints straight.
+function gatehouse(scene,time,ready){
+ const land=new T.TextureLoader().load("/south.png",ready);
+ const geom=new T.PlaneGeometry(W,H,224,132),p=geom.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i)+W/2,y=H/2-p.getY(i);
+  const gate=smooth(800,920,x), horizon=3.17-.92*smooth(208,553,y);
+  let d=horizon+(1.18-horizon)*gate;
+  for(const pillar of [916,1020,1400,1511])d-=.108*(1-smooth(5,30,Math.abs(x-pillar)))*smooth(149,329,y);
+  d+=.11*rect(x,y,1090,433,254,297,60);
+  const parapet=smooth(817-.12*x,833-.12*x,y)*(1-smooth(1050,1120,x));
+  d+=(.32+.71*(x/1100)**2-d)*parapet;
+  const ground=.97*94/(Math.max(y,720)-626);
+  d+=(Math.min(d,ground)-d)*smooth(704,744,y);
+  d+= (.29-d)*smooth(1510,1700,x)*smooth(310,570,y);
+  d+= (.63-d)*(1-smooth(161,333,x))*smooth(53,460,y);
+  const v=at(x,y,d);p.setXYZ(i,v.x,v.y,v.z);
+ }
+ const mat=new T.ShaderMaterial({
+  uniforms:{land:{value:land},time},
+  vertexShader:`varying vec3 projector;
+  void main(){projector=vec3(position.xy,1.-position.z/1100.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D land;uniform float time;varying vec3 projector;
+  ${noise}
+  void main(){
+    vec2 uv=projector.xy/projector.z/vec2(1672.,941.)+.5;
+    vec2 p=vec2(uv.x,1.-uv.y)*vec2(1672.,941.);
+    vec3 c=texture2D(land,uv).rgb;
+    float sky=(1.-smoothstep(195.,368.,p.y))*(1.-smoothstep(768.,868.,p.x))*smoothstep(265.,465.,p.x);
+    if(sky>.001){
+      vec2 w=p*vec2(.004,.009)-vec2(time*.022,0.);
+      float drift=fog(w)+.35*fog(w*2.87)-.62;
+      c=mix(c,vec3(.21,.22,.27),sky*max(0.,drift)*.41);
+      c+=drift*sky*.046;
+    }
+    if(p.y>450.){
+      float shimmer=.5*sin(time*6.6)+.32*sin(time*12.1)+.16*cos(time*16.);
+      vec2 d=vec2(min(abs(p.x-944.),abs(p.x-1466.)),p.y-633.);
+      float light=max(0.,1.-length(d)*.0067);
+      float road=smoothstep(713.,790.,p.y)*max(0.,c.r-c.b);
+      c+=vec3(1.,.48,.19)*shimmer*(light*light*.14+road*.079);
+    }
+    gl_FragColor=vec4(c,1.);
+  }`
+ });
+ scene.add(new T.Mesh(geom,mat));
+ return land;
+}
+// A forked pennant hangs from a fixed crossbar. The selvage, gold thread
+// and cypress motif are shared by both flags.
+function standards(scene,time){
+ const c=document.createElement("canvas");c.width=192;c.height=720;
+ const g=c.getContext("2d");
+ g.fillStyle="#67141a";g.fillRect(0,0,192,720);
+ g.strokeStyle="#d4944a";g.lineWidth=4;
+ for(let i of [7,15]){
+ g.beginPath();g.moveTo(i,0);g.lineTo(i,545-i);g.lineTo(37,519-i);g.lineTo(96,706-i*2);g.lineTo(155,519-i);g.lineTo(192-i,545-i);g.lineTo(192-i,0);g.stroke();
+ }
+ g.beginPath();g.moveTo(96,477);g.lineTo(96,161);
+ for(let a of [-1,1]){
+  for(let j=0;j<12;j++){
+   const y=413-j*18,r=(12-j)*4.6*a;
+   g.moveTo(96,y);g.quadraticCurveTo(96+r*.38,y-36,96+r,y-58);g.lineTo(96+r*1.05,y-70);
+   g.moveTo(96+r*.67,y-41);g.lineTo(96+r*.66,y-58);
+  }
+ }
+ g.stroke();g.fillStyle="#ffcb6e";g.beginPath();g.moveTo(96,134);g.lineTo(105,158);g.lineTo(96,183);g.lineTo(87,158);g.fill();
+ const weave=new T.CanvasTexture(c);
+ const geo=new T.PlaneGeometry(1,1,32,38);
+ const mat=new T.ShaderMaterial({uniforms:{time,weave:{value:weave}},side:T.DoubleSide,
+ vertexShader:`varying vec2 v;varying float shade;uniform float time;
+ void main(){v=uv;float u=uv.x,y=1.-uv.y;
+ float tail=min(1.,min(u,1.-u)*5.);
+ float fork=.76+.24*max(0.,1.-abs(u-.5)*3.)-.043*tail;
+ float w=2.4*y+u*6.283+1.3*time+modelMatrix[3].x;
+ float pleat=sin(17.*u+1.5*y+.48*sin(w));
+ float sway=y*y*(sin(w*.75)+.59*sin(w*1.4));
+ vec3 p=vec3(58.*(u-.5)+sway*4.8,-225.*y*fork,1.8*pleat+7.*sway+6.*y);
+ shade=.62+.235*pleat+.15*sin(w)+.13*y;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+ fragmentShader:`varying vec2 v;varying float shade;uniform sampler2D weave;
+ void main(){gl_FragColor=vec4(texture2D(weave,v).rgb*shade,1.);}`
+ });
+ for(const [x,y] of [[976,359],[1452,354]]){
+  const flag=new T.Mesh(geo,mat);flag.position.copy(at(x,y,1.025));flag.scale.setScalar(1.025);flag.frustumCulled=false;scene.add(flag);
+ }
+ return weave;
+}
+// Use the same bind-pose geometry and normal maps as the final boss.
+// Never dispose shared GLB buffers when the title scene closes.
+function sentinel(scene){
+ const base=new T.Group(),d=.53;
+ base.position.copy(at(774,706,d));base.scale.setScalar(49*d);base.rotation.y=.58;
+ scene.add(base);
+ const ember=new T.MeshBasicMaterial({color:0x913419,toneMapped:false});
+ const bronze=new Map();
+ casting.source.traverse(o=>{
+  if(!o.isSkinnedMesh)return;
+  const name=o.material.name;
+  if(!bronze.has(name)){
+   const gold=/orichalcum|silver/.test(name);
+   const m=/Witchfire|Soul glass|Fissures/.test(name)?ember:new T.MeshStandardMaterial({
+    color:gold?0x986839:0x46424a,metalness:gold?.67:.46,roughness:.54,normalMap:o.material.normalMap||null,side:T.DoubleSide});
+   bronze.set(name,m);
+  }
+  const piece=new T.Mesh(o.geometry,bronze.get(name));piece.userData.borrowed=true;
+  base.add(piece);
+ });
+ const stone=new T.MeshStandardMaterial({color:0x4c4440,roughness:.87});
+ const edge=new T.MeshStandardMaterial({color:0x8d6136,metalness:.43});
+ for(const [y,w,h,m] of [[-.3,1.14,.34,stone],[-.18,1.18,.07,edge],[-.1,1.06,.11,stone],[-.026,1.1,.05,edge]]){
+   const step=new T.Mesh(new T.CylinderGeometry(w,w+.035,h,8),m);
+   step.position.y=y;base.add(step);
+ }
+ scene.add(new T.HemisphereLight(0xb2cfff,0x716158,1.32));
+ const rim=new T.DirectionalLight(0xffbb73,5.1);rim.position.set(4,5,-4);
+ const torch=new T.DirectionalLight(0xff8839,2.6);torch.position.set(4,-1,1);
+ scene.add(rim,torch);
+ const rune=new T.Mesh(new T.PlaneGeometry(202,202),new T.MeshBasicMaterial({
+   color:0xff371e,map:wardenRunes,blending:T.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false}));
+ rune.position.copy(at(1217,595,1.06));scene.add(rune);
+ return t=>{
+   // A forty-second motif echoes the final wave.
+   const pulse=Math.pow(.5+.5*Math.cos((t-6)*Math.PI/20),42);
+   rune.rotation.z=.065*t;rune.material.opacity=.58*pulse;
+   ember.color.setRGB(.23+pulse*.77,.039+pulse*.095,.011+pulse*.048);
+   torch.intensity=2.35+.24*Math.sin(8.1*t)+.11*Math.cos(13.4*t);
+ };
+}
+function mist(scene,time){
+ const fogMat=new T.ShaderMaterial({uniforms:{time},transparent:true,depthWrite:false,
+ vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 v;uniform float time;${noise}
+ void main(){
+   vec2 p=v*vec2(4.,3.)-vec2(.052*time,.018*time);
+   float a=.57*fog(p)+.3*fog(2.9*p+vec2(.14*time,0.))+.13*fog(p*6.);
+   float edge=sin(v.x*3.14159)*sin(v.y*3.14159);
+   gl_FragColor=vec4(mix(vec3(.45,.48,.54),vec3(.97,.66,.43),smoothstep(.16,.82,v.x)),max(0.,a-.23)*edge*edge*.35);
+ }`});
+ for(const [x,y,w,h,d] of [[1093,731,1040,115,.66],[522,561,846,210,1.34],[842,863,1580,191,.22]]){
+   const fog=new T.Mesh(new T.PlaneGeometry(w*d,h*d),fogMat);
+   fog.position.copy(at(x,y,d));scene.add(fog);
+ }
+}

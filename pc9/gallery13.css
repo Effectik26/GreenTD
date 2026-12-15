@@ -1,0 +1,190 @@
+.haven button.summon,
+.haven button.summon:hover:not(:disabled) {
+  position: absolute;
+  right: 2.6vw;
+  bottom: calc(9vh + 8.9em);
+  width: 23.5em;
+  color: #b7fff9;
+  border: 1px solid #c89d59;
+  background: linear-gradient(110deg, #06151bf7, #124353ed 60%, #0b151fec);
+  letter-spacing: 0.055em;
+  padding: 0.82em 1.22em;
+  box-shadow:
+    inset 0 0 0 3px #0a1217,
+    0 3px 20px #0009;
+  text-align: left;
+}
+.haven button.summon span {
+  font-size: 1.65em;
+  vertical-align: middle;
+  line-height: 0.95;
+  color: #ffdd97;
+  margin-right: 0.54em;
+}
+.haven button.summon:hover:not(:disabled) {
+  filter: brightness(1.5);
+}
+.eclipseLoad {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #060d14;
+  color: #ddc292;
+  font: 40px legend;
+}
+#eclipse {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  background:
+    radial-gradient(ellipse 74% 84% at 50% 44%, transparent 41%, #01040cc4),
+    linear-gradient(0deg, #020408e8, transparent 15%);
+  font-size: min(1.16vw, 1.86vh);
+  text-shadow: 0 2px 5px black;
+  color: #ffedc5;
+}
+#eclipse:active {
+  cursor: grabbing;
+}
+#eclipse .eTitle {
+  position: absolute;
+  top: 6%;
+  left: 4%;
+  text-align: center;
+  filter: drop-shadow(0 3px 12px #0009);
+}
+#eclipse .eTitle b {
+  display: block;
+  font: 5em/0.98 legend;
+  letter-spacing: 0.04em;
+  color: #ffedcc;
+}
+#eclipse .eTitle small {
+  color: #edc782;
+  letter-spacing: 0.32em;
+  font-size: 0.72em;
+  text-transform: uppercase;
+}
+#eclipse .eTitle div {
+  font: 1.48em legend;
+  color: #e1ddd4;
+  letter-spacing: 0.075em;
+  margin-top: 0.25em;
+}
+#eclipse .eTitle i {
+  display: block;
+  width: 100%;
+  margin: 0.7em 0;
+  background: linear-gradient(90deg, transparent, #ad8446, transparent);
+  height: 1px;
+}
+#eclipse .eTitle i:after {
+  content: "";
+  display: block;
+  margin: auto;
+  width: 0.48em;
+  height: 0.48em;
+  border: 1px solid #deb568;
+  transform: translateY(-50%) rotate(45deg);
+  background: #40d6d0;
+  box-shadow: 0 0 14px #20faf8;
+}
+#eclipse button {
+  padding: 0.8em 1.1em;
+  border-radius: 0;
+  border-color: #9975489c;
+  background: linear-gradient(#151e29ee, #080e17f5);
+  color: #d6d8df;
+  box-shadow: inset 0 0 0 2px #060811ae;
+  white-space: nowrap;
+}
+#eclipse button:hover,
+#eclipse button:focus-visible {
+  background: #1c303d;
+  color: white;
+  border-color: #edce88;
+}
+#eclipse button[aria-pressed="true"] {
+  background: linear-gradient(#0c1c24, #16414a);
+  border-color: #f6cf80;
+  color: #ffebb9;
+  box-shadow:
+    0 0 1.1em #2fe8ff35,
+    inset 0 -2px #71fff9;
+}
+#eclipse .eNav {
+  position: absolute;
+  top: 5.5%;
+  right: 3.5%;
+  display: flex;
+  gap: 0.6em;
+}
+#eclipse .eDock {
+  position: absolute;
+  bottom: 3.3%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.82em;
+}
+#eclipse .eClips,
+#eclipse .eTools {
+  display: flex;
+  align-items: center;
+  gap: 0.34em;
+}
+#eclipse .eClips {
+  padding: 0.34em;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #05090efa 9% 91%,
+    transparent
+  );
+  border-block: 1px solid;
+  border-image: linear-gradient(
+      90deg,
+      transparent,
+      #caa463 19% 81%,
+      transparent
+    )
+    1;
+}
+#eclipse .eClips button {
+  min-width: 8.28em;
+}
+#eclipse button span {
+  color: #dcb777;
+  font: 1.18em legend;
+  margin-right: 0.62em;
+}
+#eclipse .eTools {
+  gap: 1em;
+  font-size: 0.88em;
+}
+#eclipse .eTools button {
+  padding: 0.33em 0.8em;
+  color: #eee4d3;
+}
+#eclipse .eTools em {
+  font-style: normal;
+  color: #ddd;
+  white-space: nowrap;
+}
+#eclipse input {
+  width: 20vw;
+  padding: 0;
+  accent-color: #ecc17b;
+  cursor: pointer;
+}
+#eclipse.clean {
+  background: none;
+}
+#eclipse.clean > * {
+  display: none;
+}
