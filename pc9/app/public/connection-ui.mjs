@@ -1,3 +1,4 @@
+import { wireVersion } from "./protocol.mjs";
 let state = { type: "open" },
   addresses = [],
   selected;
@@ -61,5 +62,8 @@ export function invitation(code) {
     copy.textContent = done ? "Скопировано" : "Повторить";
     setTimeout(() => (copy.textContent = "Копировать"), 1750);
   };
-  box.append(picker, copy);
+  const protocol = document.createElement("small");
+  protocol.textContent = "TCP · протокол " + wireVersion;
+  protocol.title = "Для подключения нужен тот же клиент GreenTD";
+  box.append(picker, copy, protocol);
 }

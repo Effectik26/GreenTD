@@ -1,6 +1,6 @@
 import { parentPort } from "node:worker_threads";
 import { authority } from "./authority.mjs";
-import { dial } from "./transport.mjs";
+import { dial, connectionError } from "./transport.mjs";
 let server,
   opening,
   target,
@@ -277,16 +277,14 @@ function connect() {
           ? "Место открыто в другом клиенте"
           : code === 4003
             ? "Ведущий закрыл комнату"
-            : "Версии клиента не совпадают или указан неверный порт.";
+            : connectionError(ws, target, openAt);
       if (!session) return fail(message);
       leaving = true;
       emit("expired", { message });
       return;
     }
     if (!session)
-      return fail(
-        "Нет ответа. Проверьте IP и порт ведущего, подключение к сети и брандмауэр.",
-      );
+      return fail(connectionError(ws, target, openAt));
     disconnect();
   });
 }
@@ -373,7 +371,7 @@ setInterval(() => {
   if (!socket || leaving) return;
   const now = performance.now();
   if (!session && now - connectingAt > 8000)
-    return fail("Ведущий не подтвердил вход. Проверьте приглашение.");
+    return fail(server ? "Не удалось запустить локальную комнату." : connectionError(socket, target, openAt));
   if (!openAt) {
     if (now - connectingAt > 8000) disconnect();
     return;

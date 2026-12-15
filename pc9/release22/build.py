@@ -36,6 +36,9 @@ with zipfile.ZipFile(dest) as z:
  del exe
  assert read('public/map-catalog.mjs') and read('public/sfx.ogg') and read('public/valefortune.glb')
  assert read('art-source/HouseMaster.blend')
+ for module in ('main.cjs','preload.cjs','client.mjs','transport.mjs','authority.mjs','public/protocol.mjs','game.mjs'):
+  assert read(module)==(Path('app')/module).read_bytes(),module
+ print('LAN host, client, protocol and transport verified')
  for name in ('solo','duo','trio','pass','demo'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
  for name in ('public/vale15.glb','public/pass.webp','public/data.mjs','public/demo-curves.mjs','public/gear-ui.mjs','game.mjs','treasury.mjs','authority.mjs','profile-store.mjs','public/protocol.mjs'):
   assert read(name)==(Path('app' if ci else 'release22/pre22')/name).read_bytes()

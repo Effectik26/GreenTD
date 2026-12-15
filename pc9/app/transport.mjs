@@ -96,8 +96,9 @@ class Stream extends EventEmitter {
     tcp.setNoDelay(true);
     tcp.setKeepAlive(true, 4000);
     tcp.setTimeout(7500);
-    tcp.on("timeout", () => tcp.destroy());
-    tcp.on("error", () => tcp.destroy());
+    this.connected = host;
+    tcp.on("timeout", () => { this.failure = "ETIMEDOUT"; tcp.destroy(); });
+    tcp.on("error", (e) => { this.failure = e.code; tcp.destroy(); });
     tcp.on("close", () => {
       this.readyState = 3;
       this.emit("close", this.code);
@@ -108,7 +109,15 @@ class Stream extends EventEmitter {
         if (rest.length < magic.length) return;
         if (!rest.subarray(0, magic.length).equals(magic)) {
           this.code = 4010;
-          tcp.destroy();
+          const other = /^VTD(\d+)\n/.exec(rest.subarray(0,16).toString("ascii"));
+          if (other) this.remoteVersion = other[1];
+          // Reply in the existing preface format so even older clients can
+          // distinguish an incompatible build from an unreachable machine.
+          if (host && other) {
+            this.readyState = 2;
+            tcp.end(magic);
+            setTimeout(() => tcp.destroy(), 800).unref();
+          } else tcp.destroy();
           return;
         }
         rest = rest.subarray(magic.length);
@@ -140,7 +149,10 @@ class Stream extends EventEmitter {
         this.emit("message", body.toString("utf8"));
       }
     });
-    if (!host) tcp.once("connect", () => tcp.write(magic));
+    if (!host) tcp.once("connect", () => {
+      this.connected = true;
+      tcp.write(magic);
+    });
   }
   get bufferedAmount() {
     return this.raw.writableLength;
@@ -180,6 +192,20 @@ class Stream extends EventEmitter {
   terminate() {
     this.raw.destroy();
   }
+}
+export function connectionError(ws, {ip,port}, opened) {
+  const endpoint = ip + ":" + port;
+  if (ws.remoteVersion) return "Разные версии GreenTD. Протокол хоста " + ws.remoteVersion +
+    ", ваш " + wireVersion + ". Установите один и тот же клиент.";
+  if (ws.failure === "ECONNREFUSED")
+    return endpoint + " отклонил подключение. Проверьте, что комната открыта и порт совпадает с приглашением.";
+  if (["ENETUNREACH","EHOSTUNREACH","EADDRNOTAVAIL"].includes(ws.failure))
+    return "Нет маршрута до " + endpoint + ". Проверьте подключение к общей сети и адрес VPN.";
+  if (["EACCES","EPERM"].includes(ws.failure))
+    return "Система запретила соединение с " + endpoint + ". Проверьте разрешение для Vale.exe в вашей сети.";
+  if (!ws.connected) return "TCP-соединение с " + endpoint + " не установлено. Проверьте IP VPN, порт из лобби и правила входящих подключений хоста.";
+  if (!opened) return "TCP " + endpoint + " доступен, но GreenTD не подтвердил протокол " + wireVersion + ". Сверьте версии игры и порт.";
+  return "Связь с " + endpoint + " прервалась при входе. Проверьте, что комната ещё открыта.";
 }
 export function dial(ip, port) {
   if (!allowed(ip) || !Number.isInteger(port) || port < 1024 || port > 65535)

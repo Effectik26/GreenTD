@@ -63,6 +63,46 @@ try {
       solo.m.players[0].gate === 0 &&
       solo.m.players[0].ready,
   );
+  {
+  // Test the actual invitation IP through TCP before occupying the default port.
+  const leadLAN = await player("Ведущий"), peerLAN = await player("Гость");
+  leadLAN.act("create",{n:4});
+  await until(()=>leadLAN.m);
+  const [ip, rawPort] = leadLAN.welcome.addresses[0].url.split(":");
+  const port = Number(rawPort);
+  const {wireVersion} = await import("./public/protocol.mjs");
+  const ack = await new Promise((resolve,reject)=>{
+    const socket=net.connect(port,ip,()=>socket.write("VTD14\n"));
+    socket.on("error",reject);
+    let data="";
+    socket.on("data",b=>data+=b);
+    socket.setTimeout(3000,()=>socket.destroy(Error("handshake timeout")));
+    socket.on("close",()=>resolve(data));
+  });
+  assert.equal(ack,"VTD"+wireVersion+"\n");
+  peerLAN.act("join",{ip,port,code:leadLAN.m.code});
+  await until(()=>peerLAN.m);
+  peerLAN.act("gate",{gate:3});
+  await until(()=>leadLAN.m.players[1]?.gate===3);
+  peerLAN.act("clientReady");
+  await until(()=>leadLAN.m.players[1].ready);
+  leadLAN.act("start");
+  await until(()=>peerLAN.m.s&&!peerLAN.m.s.sync);
+  peerLAN.act("build",{id:60,k:0});
+  await until(()=>leadLAN.m.s.built[60]);
+  leadLAN.act("wave");
+  await until(()=>peerLAN.m.s.units.length>=2);
+  leadLAN.act("pause");
+  await until(()=>leadLAN.m.s.paused && peerLAN.m.s.paused);
+  assert.deepEqual(peerLAN.m.s,leadLAN.m.s);
+  assert.deepEqual(peerLAN.m.s.gates,[0,3]);
+  assert.equal(peerLAN.m.s.w,1);
+  console.log("LAN TCP",port,ip==="127.0.0.1"?"loopback":"interface", "partial match and protocol OK");
+  peerLAN.msg({type:"leave"});
+  await until(()=>peerLAN.left);
+  leadLAN.msg({type:"leave"});
+  await until(()=>leadLAN.left);
+  }
   await listen(busy, basePort);
   solo.act("start");
   await until(() => solo.m.s && !solo.m.s.sync);

@@ -29,7 +29,7 @@ function transform(s, fn) {
     obj.built[id] = fn(t, layouts.built);
   return obj;
 }
-export const wireVersion = 15;
+export const wireVersion = 16;
 export function encode(msg) {
   if (!msg.s) return JSON.stringify(msg);
   return JSON.stringify({
