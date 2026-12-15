@@ -1,5 +1,6 @@
 import { items, colors, rarities } from "./items.mjs";
-import { factor } from "./progression.mjs";
+import { luckCrystal } from "./talent-art.mjs";
+import { towerPrice, factor } from "./progression.mjs";
 import {
   odds,
   stake,
@@ -114,8 +115,8 @@ function casino(s, i) {
   return `<div class="cols"><section class="ogre"><img alt="Огр Грум" src="/ogre.svg"><h3>Грум · хранитель удачи</h3><p>«${p?.type === "permit" ? "Печать твоя! Выбирай участок." : p && quote === 4 && p.type !== "loss" ? "Удача сегодня на твоей стороне." : quotes[quote]}»</p>
  ${reel(r)}
  <div class="payout" style="color:${p ? shade(r) : "#c7dad7"}">${p ? (r.k != null ? tile(items[r.k]) : reward(r)) : r ? "Барабан вращается…" : "Выберите момент для розыгрыша"}</div>
- ${btn("spin", "Разыграть · " + price + " ♦", 'class="main wide"')}
- <p>Кристаллы получает владелец линии. Шанс за врага — ${percent(0)}%, за босса — ${percent(1)}%. За Аурекса — 3 ♦ гарантированно.</p>
+ ${btn("spin", s.freeSpin[i] ? "Фортуна · бесплатно" : "Разыграть · " + price + " "+luckCrystal(), 'class="main wide"')}
+ <p>Кристаллы фарта получает владелец линии. Шанс за врага — ${percent(0)}%, за босса — ${percent(1)}%. За Аурекса — 3 кристалла фарта гарантированно.</p>
  <p class="tokenInventory">${permit} Токены строительства · ${s.permits[i]}</p>
  <p>Токен открывает одну площадку. Строительство оплачивается отдельно. Предметы остаются до конца матча. Усиления длятся ${duration(n)} с.</p></section>
  <section><details class="odds"><summary>Шансы за один розыгрыш</summary>${prizes.map((p) => `<div class="stat"><span>${prizeName(p, n)}</span><b>${+(weight(p, n) / 100).toFixed(4)}%</b></div>`).join("")}<p>Сумма 100%. Уникальные предметы идут отдельной строкой. Внутри каждой группы шансы равны.</p></details></section></div>`;
@@ -172,7 +173,7 @@ export function refreshGear(room) {
               ? room.players
                   .map(
                     (p, j) =>
-                      `<article><b>P${j + 1}　${clean(p.name)} · Ур. ${p.level} · ${p.online ? "В сети" : "Нет связи"}</b>　${s.gold[j]} зол.　♦ ${s.crystals[j]}${s.walls.length ? `　Заслон ${s.walls[j]}` : ""}　Убийства ${s.totals[j].kills}</article>`,
+                      `<article><b>P${j + 1}　${clean(p.name)} · Ур. ${p.level} · ${p.online ? "В сети" : "Нет связи"}</b>　${s.gold[j]} зол.　${luckCrystal()} ${s.crystals[j]}${s.walls.length ? `　Заслон ${s.walls[j]}` : ""}　Убийства ${s.totals[j].kills}</article>`,
                   )
                   .join("")
               : `<h3>${s.n === 1 ? "Журнал" : "Журнал отряда"}</h3>${
@@ -198,7 +199,7 @@ export function refreshGear(room) {
     last = key;
   }
   dialog.querySelector("#crys").textContent =
-    "Кристаллы фарта · " + s.crystals[i];
+    "Кристаллы фарта · " + s.crystals[i] + (s.freeSpin[i] ? " · Фортуна" : "");
   const b = dialog.querySelector("[data-op=spin]");
   if (s.paused) {
     dialog
@@ -209,7 +210,7 @@ export function refreshGear(room) {
   if (b)
     b.disabled =
       s.paused ||
-      s.crystals[i] < stake(s.talents?.[i]) ||
+      (!s.freeSpin[i] && s.crystals[i] < stake(s.talents?.[i])) ||
       (h.length && s.elapsed - h.at(-1).at < cooldown - 1e-6);
 }
 function move(uid, el) {
@@ -269,7 +270,7 @@ export function chooseAura(s, i, id, send) {
   const d = document.createElement("dialog");
   d.id = "choose";
   document.body.append(d);
-  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < a.cost ? "disabled" : ""}><em style="color:#${a.color.toString(16)}">${a.icon}</em><strong>${a.name} · ${a.cost}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${a.key === "detect" ? s.special.detectionRadius : a.radius}</button>`).join("")}</div>`;
+  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < towerPrice(s.talents[i],a.cost) ? "disabled" : ""}><em style="color:#${a.color.toString(16)}">${a.icon}</em><strong>${a.name} · ${towerPrice(s.talents[i],a.cost)}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${a.key === "detect" ? s.special.detectionRadius : a.radius}</button>`).join("")}</div>`;
   d.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -301,7 +302,7 @@ export function results(room, i, account) {
           .map((r) => items[r.k])
           .filter(Boolean)
           .sort((a, b) => b.rank - a.rank)[0];
-      return `<article><b>P${j + 1} · ${clean(room.players[j].name)} · Ур. ${room.players[j].level}</b>　Урон ${Math.floor(t.damage).toLocaleString("ru")} · Убито ${t.kills} · Боссов ${t.bosses}<br>Башни ${t.built} · Улучшения ${t.up} · Заработано ${t.earned} · Потрачено ${t.spent}<br>Кристаллы ${t.crystals} · Розыгрыши ${h.length} · Площадок открыто ${s.expanded[j]} · Предметы ${t.items} · Лучший ${best ? best.name + " (" + rarities[best.rank] + ")" : "—"}<br>Награды · ${h.map(reward).join(", ") || "—"}</article>`;
+      return `<article><b>P${j + 1} · ${clean(room.players[j].name)} · Ур. ${room.players[j].level}</b>　Урон ${Math.floor(t.damage).toLocaleString("ru")} · Убито ${t.kills} · Боссов ${t.bosses}<br>Башни ${t.built} · Улучшения ${t.up} · Заработано ${t.earned} · Потрачено ${t.spent}<br>Кристаллы фарта ${t.crystals} · Розыгрыши ${h.length} · Площадок открыто ${s.expanded[j]} · Предметы ${t.items} · Лучший ${best ? best.name + " (" + rarities[best.rank] + ")" : "—"}<br>Награды · ${h.map(reward).join(", ") || "—"}</article>`;
     })
     .join(
       "",

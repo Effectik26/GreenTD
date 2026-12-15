@@ -132,7 +132,7 @@ export function feed(r, i, send) {
     s.aurumAt && (!first || s.elapsed - s.aurumAt < 5)
       ? ["aurum", "АУРЕКС · Золотой сфинкс вышел на каждой линии!", "#ffd366"]
       : null;
-  for (const notice of [moonNotice(s), specialNotice(s), treasure])
+  for (const notice of [moonNotice(s,i), specialNotice(s), treasure])
     if (notice && !shown.has(notice[0])) {
       shown.add(notice[0]);
       notify(notice[1], notice[2], true);

@@ -156,7 +156,7 @@ try {
       group = [];
     for (const name of names) group.push(await player(name));
     const lead = group[0];
-    lead.act("create", { n, profile: { xp: cap, learned: 10 } });
+    lead.act("create", { n, profile: { xp: cap, learned: 20 } });
     await until(() => lead.m);
     const join = {
       ip: host,
@@ -210,13 +210,13 @@ try {
         names,
       );
       assert.deepEqual(c.m.s, lead.m.s);
-      assert.equal(c.m.players[0].level, 30);
+      assert.equal(c.m.players[0].level, 60);
       assert.equal(c.m.players[1].level, 1);
-      assert.deepEqual(c.m.s.talents, [10, ...Array(n - 1).fill(0)]);
+      assert.deepEqual(c.m.s.talents, [20, ...Array(n - 1).fill(0)]);
       assert.equal(c.progress.receipt.id, lead.m.matchId);
       assert.equal(c.progress.receipt.c.reach, 1);
-      assert.equal(c.progress.receipt.n, c === lead ? 10 : 0);
-      assert.equal(c.m.s.gold[0], 203);
+      assert.equal(c.progress.receipt.n, c === lead ? 20 : 0);
+      assert.equal(c.m.s.gold[0], 236);
       assert.equal(c.m.s.gold[1], 157);
       assert.equal(c.m.s.built[20].i, 1);
     }
@@ -314,13 +314,14 @@ try {
   await timed("unlock", { id: 50, method: "gold", cost: 80 });
   await timed("build", { id: 50, k: 0 });
   await until(() => trio.every((c) => c.m.s.built[50] && !c.m.s.built[40]));
-  assert.equal(b.m.s.gold[2], 32);
+  // Builder paid 76 + 80, recovered floor(156 * .7), then paid 80 + 57.
+  assert.equal(b.m.s.gold[2], 36);
   h.act("wave");
   await until(() => trio.every((c) => c.m.s.units.length >= 3));
   d.act("pause");
   await until(() => trio.every((c) => c.m.s.paused));
   assert.deepEqual(a.m.s, b.m.s);
-  assert.deepEqual(b.m.s.gold, [200, 140, 32, 240]);
+  assert.deepEqual(b.m.s.gold, [200, 140, 36, 240]);
   assert.equal(h.m.s.pausedBy, 3);
   a.act("pause");
   await sleep(270);

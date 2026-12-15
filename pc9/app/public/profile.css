@@ -164,14 +164,14 @@
 }
 .branch {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  grid-template-columns: repeat(5, minmax(0,1fr));
   margin: 1.12em 0 0.82em;
   position: relative;
 }
 .branch:before {
   content: "";
   position: absolute;
-  inset: 39% 4% auto;
+  inset: 31% 10% auto;
   height: 5px;
   background: #31291d;
   border-block: 1px solid #967747;
@@ -229,13 +229,13 @@
 .branch button.poor span {
   color: #ffa787;
 }
-.branch button:last-child i {
+.branch button.legend i {
   outline: 1px solid #ce9953;
   outline-offset: 3px;
   background: radial-gradient(#4a3266, #10101c);
   border-color: #ecb45a;
 }
-.branch button:last-child i:before {
+.branch button.legend i:before {
   content: "";
   position: absolute;
   inset: -0.54em;
@@ -495,3 +495,36 @@
 .matchRank .insignia { width:26px; height:24px; flex:none; }
 .matchRank .vein { margin:0; flex:1; height:7px; }
 .matchRank .vein i { transition:width .4s ease-out; }
+
+.currency {display:inline-block; width:1.24em; height:1.24em; vertical-align:middle; pointer-events:none}
+.unique {filter:drop-shadow(0 0 4px #60ffe840)}
+.insignia.legendary {filter:drop-shadow(0 0 6px #ffd44a88)}
+.game .matchRank .wallet {display:flex;align-items:center;gap:.2em;color:#90eadb;font-size:11px}
+.chapter0 {--chapter:#80dbac}
+.chapter1 {--chapter:#86caff}
+.chapter2 {--chapter:#cf9aff}
+.chapter3 {--chapter:#ffd275}
+.chapters {display:grid;grid-template-columns:repeat(4,1fr);gap:.48em;margin:.88em 0 1.3em}
+.folio .chapters button {color:var(--chapter);font:inherit;border:1px solid #8c7e634d;background:#07121ba8;padding:.44em}
+.chapters b {font:1.14em legend,serif;margin-right:.5em}
+.folio .chapters [aria-pressed=true] {border-color:var(--chapter);box-shadow:inset 0 -2px var(--chapter); background:linear-gradient(0deg,color-mix(in srgb,var(--chapter) 18%,#091119),#0a111be0)}
+.branch:before {background:linear-gradient(90deg,#322816,var(--chapter),#322816);height:2px;opacity:.76}
+.branch button strong {color:#dbcef0;font:1.11em/1.3 legend,serif;margin-top:.48em;max-width:100%}
+.branch button.known i {border-color:#ffcf63}
+.branch button.known strong {color:var(--warm)}
+.branch button.sealed:not(.inspected) strong {color:#959ba7}
+.branch button.inspected i {outline:1px solid var(--chapter);outline-offset:.32em}
+.branch button.inspected strong {color:var(--chapter)}
+.branch button.legend i {border:3px double #ffdc83;transform:rotate(0deg);box-shadow:0 0 15px #edaf4f80,inset 0 0 12px #e3934059}
+.branch button.legend.kindle i {animation:coronation 1.7s ease-out}
+@keyframes coronation {35%{box-shadow:0 0 2em 1em #f0bd5d91;transform:scale(1.16);filter:brightness(1.8)}}
+.folio .ledger {align-items:stretch}
+.folio .sumTalents {max-height:25em;overflow:auto;scrollbar-color:#97794b #141b1f}
+.folio .sumTalents .lineage {font-size:.93em}
+.folio .inscription small {line-height:1.25;display:block}
+@media(max-width:1160px) {
+ .folio .chapters button{font-size:.92em}
+ .branch button strong{font-size:1em}
+ .game .matchRank {gap:2px;font-size:10px;padding-inline:0}
+ .matchRank .insignia {width:19px}
+}

@@ -4,12 +4,12 @@ import {
   renameSync,
   mkdirSync,
   existsSync,
-  copyFileSync,
+  copyFileSync, constants,
 } from "node:fs";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import {
-  createProfile,
+  createProfile, migrateV1, PROFILE_VERSION,
   applyReceipt,
   edit,
   loadout,
@@ -54,13 +54,26 @@ export function openStore(dir, warning = console.warn) {
       const { payload, sha256 } = JSON.parse(readFileSync(f, "utf8"));
       if (checksum(payload) !== sha256) throw Error();
       const row = JSON.parse(payload);
-      if (row.version > 1) {
+      if (row.version > PROFILE_VERSION) {
         protectedFormat = true;
         warning("Профиль создан более новой версией игры. Запись отключена.");
         break;
       }
-      if (!valid(row)) throw Error();
-      p = row;
+      const next = row.version === 1 ? migrateV1(row) : row;
+      if (!valid(next)) throw Error();
+      if (next !== row) {
+        try {
+          copyFileSync(f,join(dir,"profile.v1-"+sha256.slice(0,16)+".json"),constants.COPYFILE_EXCL);
+        } catch (err) {
+          if (err.code !== "EEXIST") {
+            protectedFormat = true;
+            warning("Не удалось сохранить копию профиля. Запись отключена.");
+          }
+        }
+        warning("Таланты обновлены · 20 талантов. Возврат очков — " + next.migration.points +
+          ", кристаллов уникальности — " + next.migration.returned + ".");
+      }
+      p = next;
       break;
     } catch {
       try {

@@ -61,7 +61,8 @@ const options = JSON.parse(
 );
 const special = validateSpecial(options),
   sky = skyConfig(options.sky, durations.between);
-import { career, participation, finishWave } from "./career.mjs";
+import { towerPrice, perks } from "./public/progression.mjs";
+import { career, commission, participation, finishWave } from "./career.mjs";
 export function game(
   n,
   {
@@ -116,7 +117,8 @@ export function game(
     maxHp: throneHP(n),
     damageByLane: Array(n).fill(0),
     w: 0,
-    gold: Array(n).fill(levels[difficulty].gold),
+    gold: Array.from({length:n}, (_, i)=>levels[difficulty].gold+(perks(talents[i]).start||0)),
+    guards: Array.from({length:n}, (_, i)=>perks(talents[i]).guard||0),
     phase: "prep",
     units: [],
     shots: [],
@@ -250,6 +252,7 @@ export function command(s, i, m, fromPlayer = false) {
       branch: t.l == 2 ? (detects(t) ? 2 : branch) : t.branch,
     };
   } else return false;
+  cost = towerPrice(s.talents[i],cost,op==="up"?"upgrade":"build");
   if (s.gold[i] < cost) return false;
   s.gold[i] -= cost;
   s.totals[i].spent += cost;
@@ -259,6 +262,7 @@ export function command(s, i, m, fromPlayer = false) {
     s.totals[i].deployed++;
   } else s.totals[i].up++;
   t.spent += cost;
+  commission(s,t,id,op);
   s.built[id] = Object.assign(t, stats(t));
   invalidate(s);
   if (detects(t)) refreshSight(s);
@@ -522,9 +526,8 @@ export function tick(s, dt = 0.05) {
       const strike =
         (z.phys * (1 - deb.armor * (1 - z.arpen)) + z.magic * magic) * factor;
       if (strike <= 0) continue;
-      if ((critical || lucky) && p.volley)
-        p.volley.total += Math.min(v.hp, strike);
-      damage(s, v, strike, p.source, z.gold);
+      const actual = damage(s, v, strike, p.source, z.gold);
+      if ((critical || lucky) && p.volley) p.volley.total += actual;
       if (z.chill && (p.k === 2 ? deb.res !== 1 : z.phys || deb.res !== 1)) {
         v.chill = v.slow > 0 ? Math.max(v.chill, z.chill) : z.chill;
         v.slow = Math.max(v.slow, z.frostTime ?? 1.7);
@@ -617,6 +620,11 @@ export function tick(s, dt = 0.05) {
     u.pos = point(s.gates[u.i], u.d, s.map);
     if (!u.pos) {
       // Counters survive frame coalescing and the switch to prep, even on the final leak.
+      const lane = u.originOwner ?? u.i;
+      if (s.hp > 0 && u.k !== 9 && s.guards[lane]) {
+        s.guards[lane]--;
+        return false;
+      }
       const leak = Math.min(s.hp, breachDamage(u));
       s.hp -= leak;
       s.damageByLane[u.i] += leak;

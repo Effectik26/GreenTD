@@ -26,10 +26,10 @@ function clock(n) {
     String(n % 60).padStart(2, "0")
   );
 }
-export function dial(s) {
+export function dial(s,i) {
   const { name, number, c } = skyTime(s),
     blood = name === "blood";
-  return `<div class="solar ${name}" tabindex="0" aria-label="${title[name]}"><svg viewBox="0 0 40 40">${disc[name]}</svg><b>${title[name]} ${blood ? "· " + s.w : "№" + number}</b><time></time><span><strong class="${name === "day" ? "boon" : "curse"}">${modifierText(s.weather)}</strong></span><i></i><small>День · ${c.day} с　 Ночь · ${c.night} с<br>${blood ? "Один штраф 10–20% до зачистки.<br>Полоса показывает прогресс волны.<br><output></output>" : "На каждую фазу один эффект 2–7%.<br>Днём он помогает, ночью мешает."}</small></div>`;
+  return `<div class="solar ${name}" tabindex="0" aria-label="${title[name]}"><svg viewBox="0 0 40 40">${disc[name]}</svg><b>${title[name]} ${blood ? "· " + s.w : "№" + number}</b><time></time><span><strong class="${name === "day" ? "boon" : "curse"}">${modifierText(s.weather,s.talents?.[i])}</strong></span><i></i><small>День · ${c.day} с　 Ночь · ${c.night} с<br>${blood ? "Один штраф 10–20% до зачистки.<br>Полоса показывает прогресс волны.<br><output></output>" : "На каждую фазу один эффект 2–7%.<br>Днём он помогает, ночью мешает."}</small></div>`;
 }
 export function updateDial(ui, s) {
   const el = ui.querySelector(".solar");

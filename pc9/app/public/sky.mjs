@@ -59,11 +59,12 @@ const labels = {
   gold: "Доход золота",
   health: "Здоровье врагов",
 };
-export function modifierText(weather) {
+import { personal } from "./progression.mjs";
+export function modifierText(weather,n) {
   const stat = Object.keys(labels).find((k) => (weather?.[k] ?? 1) !== 1);
-  return stat ? labels[stat] + " " + percent(weather[stat]) : "";
+  return stat ? labels[stat] + " " + percent(personal(n,weather,stat)) : "";
 }
-export function moonNotice(s) {
+export function moonNotice(s,i) {
   if (
     !s.paused &&
     !s.sync &&
@@ -79,7 +80,7 @@ export function moonNotice(s) {
   if (s.phase === "fight" && phase(s) === "blood" && s.weather) {
     return [
       "penalty" + s.w,
-      "БАГРОВАЯ НОЧЬ · " + modifierText(s.weather),
+      "БАГРОВАЯ НОЧЬ · " + modifierText(s.weather,s.talents?.[i]),
       "#ff8874",
     ];
   }

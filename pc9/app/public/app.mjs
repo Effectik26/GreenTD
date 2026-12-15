@@ -14,7 +14,8 @@ import { buffs } from "./panels.mjs";
 import { scout, waveUI, ribbon } from "./wave-ui.mjs";
 import { gatesCard, clean } from "./lobby.mjs";
 import { front, soundLabel } from "./front.mjs";
-import { talents } from "./progression.mjs";
+import { luckCrystal } from "./talent-art.mjs";
+import { talents,towerPrice } from "./progression.mjs";
 import { profileScreen, ascend, matchRank } from "./profile-ui.mjs";
 const initial = await window.vale.profile("init", clean(localStorage.valeName));
 let account = initial.profile,
@@ -154,7 +155,7 @@ function connect() {
         const before = account.xp;
         account = e.profile;
         if (s) {
-          const level = matchRank(ui, account.xp, before);
+          const level = matchRank(ui, account, before);
           if (level) note(level);
         }
         if (e.fresh.length) {
@@ -408,8 +409,8 @@ function draw() {
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
     ui.innerHTML =
       `<header class="command ${room.n === 1 ? "alone" : "party"}">
-   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">♦ ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button></section>
-   <section class="clockRow">${dial(s)}${ribbon(s, wave)}</section>
+   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button></section>
+   <section class="clockRow">${dial(s,i)}${ribbon(s, wave)}</section>
    <section>${room.n === 1 ? "" : meter() + `<button class="team" data-a="team" title="Отряд">${room.players.map((p, j) => `<span style="color:${colors[j]}">P${j + 1} ${p.online ? "●" : "×"}</span>`).join(" ")}</button>`}${s.sync ? "" : `<button data-a="pause" title="Пауза · P">${s.paused ? "▶" : "Ⅱ"}</button>`}${speaker()}<button title="Выйти" aria-label="Выйти" data-a="exit">${icon("exit")}</button></section></header>
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
    ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
@@ -430,8 +431,9 @@ function draw() {
                   '<h3>Строительство</h3><div class="grid">' +
                   towers
                     .map(
-                      ([v, c, p, r, , desc], j) =>
-                        `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < (j === 7 ? 95 : c) ? "disabled" : ""} title="${desc} · ${j === 7 ? "от 95" : c} золота"><i style="background-image:url(/tower${j}.png)"></i><kbd>${keys[j]}</kbd><span>${j === 7 ? "95+" : c}</span>${v}</button>`,
+                      ([v, c, p, r, , desc], j) => {
+                        const fee=towerPrice(s.talents[i],j===7?95:c); return
+                        `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} title="${desc} · ${j === 7 ? "от "+fee : fee} золота"><i style="background-image:url(/tower${j}.png)"></i><kbd>${keys[j]}</kbd><span>${j === 7 ? fee+"+" : fee}</span>${v}</button>`; },
                     )
                     .join("") +
                   '</div><div id="tip">Выберите башню или нажмите клавишу на её значке.</div>' +
@@ -460,7 +462,7 @@ function draw() {
         }
       };
   }
-  matchRank(ui, account.xp);
+  matchRank(ui, account);
   const gold = ui.querySelector(".balanceGold");
   if (gold) gold.textContent = s.gold[i];
   updateDial(ui, s);

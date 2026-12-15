@@ -4,7 +4,7 @@ import { auras } from "./auras.mjs";
 import { distance } from "./data.mjs";
 import { airTowers, magicTowers } from "./defense.mjs";
 import { limits as L } from "./limits.mjs";
-import { factor } from "./progression.mjs";
+import { factor, perks, personal } from "./progression.mjs";
 const cache = new WeakMap();
 export function invalidate(s) {
   cache.delete(s);
@@ -53,8 +53,8 @@ export function combatStats(s, t) {
     c.sky = sky;
   }
   const n = s.talents?.[t.i],
-    powerFactor = (sky?.damage ?? 1) * factor(n, "damage"),
-    rate = (sky?.speed ?? 1) * factor(n, "speed");
+    powerFactor = personal(n, sky, "damage") * factor(n, "damage"),
+    rate = personal(n, sky, "speed") * factor(n, "speed");
   if (c.attack.has(t)) return c.attack.get(t);
   const aura = bonuses(c.ally, t.pos),
     mods = itemBonuses(s, t),
@@ -88,7 +88,7 @@ export function combatStats(s, t) {
     magic: ((magic ? t.power : 0) + (mods.magicFlat || 0)) * arc * powerFactor,
     delay: Math.max(L.delay, t.delay / speed) / rate,
     range: t.range * factor(n, "range") + Math.min(L.range, mods.range || 0),
-    crit: Math.min(L.crit, (mods.crit || 0) + (aura.crit || 0)),
+    crit: Math.min(L.crit, (mods.crit || 0) + (aura.crit || 0) + (perks(n).crit||0)/100),
     mult: Math.min(L.critDamage, 1.65 + (mods.mult || 0)),
     stun: Math.min(L.stun, mods.stun || 0),
     duration: Math.min(L.stunTime, 0.57 + (mods.duration || 0)),

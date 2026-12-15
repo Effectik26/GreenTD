@@ -1,8 +1,8 @@
 import { brand, choice } from "./heraldry.mjs";
 import { volume, soundOn, channels } from "./sound.mjs";
 import { qualityPicker } from "./scene.mjs";
-import { gauge, GEM } from "./progression.mjs";
-import { insignia, engraving } from "./talent-art.mjs";
+import { gauge, GEM, talents } from "./progression.mjs";
+import { insignia, engraving, uniqueCrystal } from "./talent-art.mjs";
 const items = [
   ["solo", "Одиночная игра"],
   ["coop", "Кооператив"],
@@ -51,8 +51,8 @@ export function front(page, nick, n, account) {
   const g = gauge(account.xp),
     points = g.points - account.learned;
   return `<main class="haven"><div class="west">${brand}<nav aria-label="Главное меню">${items.map(choice).join("")}</nav></div>
- ${engraving()}<button class="captain" data-a="profile" aria-label="Открыть профиль игрока">${insignia(g.rank)}
+ ${engraving()}<button class="captain" data-a="profile" aria-label="Открыть профиль игрока">${insignia(g.rank,account.learned===talents.length)}
  <span class="pilot"><b>${nick}</b><small>Ур. ${g.level}</small><span class="xpRail"><i style="width:${g.percent}%"></i></span></span>
- <span class="jewelCount" title="Кристаллы фарта"><svg viewBox="0 0 24 32"><path fill="#766295" d="M12 1L22 11L18 24L12 31L4 23L2 11Z"/><path fill="#e5ceff" d="M2 11L12 1L8 12L12 31Z"/><path fill="#bfa3e5" d="M12 1L22 11L16 12L12 31Z"/><path fill="#745295" d="M8 12H16L12 31Z"/></svg>${Math.floor(account.gems / GEM)}</span>
+ <span class="jewelCount" title="Кристаллы уникальности">${uniqueCrystal()}${Math.floor(account.gems / GEM)}</span>
  ${points ? `<em title="Свободные очки талантов">+${points}</em>` : ""}</button></main>`;
 }

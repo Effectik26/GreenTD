@@ -12,8 +12,8 @@ import {
   duration,
 } from "./public/luck.mjs";
 import { invalidate } from "./public/modifiers.mjs";
-import { factor } from "./public/progression.mjs";
-import { recordKill } from "./career.mjs";
+import { factor, perks, personal, executeThreshold } from "./public/progression.mjs";
+import { recordKill, track } from "./career.mjs";
 function rng() {
   return randomInt(600000) / 600000;
 }
@@ -24,6 +24,7 @@ export function init(n) {
     incomeRemainder: list(() => 50),
     aurumLoot: [],
     spinId: 0,
+    freeSpin: list(()=>false),
     permits: list(() => 0),
     pending: list(() => null),
     unlocked: {},
@@ -54,17 +55,24 @@ export function init(n) {
   };
 }
 export function damage(s, v, power, i, gold) {
-  if (v.hp <= 0 || power <= 0) return;
-  s.totals[i].damage += Math.min(v.hp, power);
+  if (v.hp <= 0 || power <= 0) return 0;
+  const b=perks(s.talents?.[i]);
+  const conditional=(v.k===9 ? b.giant||0 : 0) + (v.hp < executeThreshold*v.max ? b.execute||0 : 0);
+  // The general damage bonus is already in the shot, including poison ticks.
+  if(conditional) power *= 1+conditional/(100+(b.damage||0));
+  const dealt=Math.min(v.hp,power);
+  s.totals[i].damage += dealt;
   v.hp = Math.max(0, v.hp - power);
   if (!v.hp) {
     v.killer = i;
     v.bounty = gold;
   }
+  return dealt;
 }
 export function credit(s, i, amount) {
   s.gold[i] += amount;
   s.totals[i].earned += amount;
+  track(s,i,"earned",amount);
 }
 // Accumulate hundredths of a coin, so small modifiers also affect five-gold kills.
 export function income(s, i, amount, sky = true) {
@@ -72,7 +80,7 @@ export function income(s, i, amount, sky = true) {
     s.incomeRemainder[i] +
     Math.round(
       amount *
-        (sky ? (s.weather?.gold ?? 1) : 1) *
+        (sky ? personal(s.talents?.[i],s.weather,"gold") : 1) *
         10000 *
         factor(s.talents?.[i], "gold"),
     ) /
@@ -121,7 +129,8 @@ export function loot(s, u, reward) {
 export function spin(s, i, order) {
   const h = s.history[i],
     n = s.talents?.[i],
-    price = stake(n);
+    free = s.freeSpin[i],
+    price = free ? 0 : stake(n);
   if (
     s.pending[i] ||
     order !== h.length + 1 ||
@@ -132,12 +141,17 @@ export function spin(s, i, order) {
   const result = draw(s.random || rng, n),
     p = prizes[result.pid];
   s.crystals[i] -= price;
+  const fortune=perks(n).fortune;
+  s.freeSpin[i]=Boolean(!free && fortune && (s.random||rng)()<fortune/100);
   if (s.career) {
     s.career[i].spins++;
     s.career[i].seq++;
   }
   const roll = {
     ...result,
+    free,
+    paid:price,
+    bonus:s.freeSpin[i],
     talents: n,
     order,
     player: i,
@@ -162,10 +176,11 @@ export function settle(s, clock = s.elapsed) {
     result.done = true;
     if (p.type === "permit") s.permits[i]++;
     if (p.type === "refund")
-      s.crystals[i] += p.id === 2 ? stake(result.talents) : p.value;
+      s.crystals[i] += p.id === 2 ? (result.paid ?? stake(result.talents)) : p.value;
     if (["gold", "jackpot"].includes(p.type)) income(s, i, p.value, false);
     if (p.type === "buff") {
       s.buffs[i][p.value] = duration(result.talents);
+      track(s,i,"effects");
       invalidate(s);
     }
     if (p.type === "item") {

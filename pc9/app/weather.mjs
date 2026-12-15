@@ -1,4 +1,5 @@
 // Only the authority rolls. Keep the ordinary clock running beneath the boss override.
+import { personal } from "./public/progression.mjs";
 import { bossWave } from "./public/sky.mjs";
 import { randomInt } from "node:crypto";
 // Only the selected stat differs from its base multiplier. Health benefits enemies.
@@ -31,7 +32,7 @@ export function refreshSky(s, pick = randomInt) {
   s.weather = next;
   if (prev.speed !== next.speed)
     for (const t of Object.values(s.built))
-      if (t.cd > 0) t.cd = (t.cd * prev.speed) / next.speed;
+      if (t.cd > 0) t.cd = (t.cd * personal(s.talents?.[t.i],prev,"speed")) / personal(s.talents?.[t.i],next,"speed");
   if (prev.health === next.health) return;
   for (const u of s.units) {
     if (!u.baseMax) continue;

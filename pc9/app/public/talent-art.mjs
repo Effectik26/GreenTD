@@ -63,7 +63,7 @@ const glyphs = [
     "M50 16L61 38L50 54L39 38ZM20 52L26 38L32 52ZM68 52L74 38L80 52ZM50 60L56 75L50 90L44 75Z",
   ],
 ];
-const hues = [
+const originalHues = [
   "#ff8e43",
   "#7fe7ff",
   "#ffcf43",
@@ -75,28 +75,59 @@ const hues = [
   "#ff4c43",
   "#61ffe7",
 ];
+const added = [
+  // Crenellated keep
+  ["M14 16H27V27H39V16H61V27H73V16H86V41L78 49V75L87 83H13L22 75V49L14 41Z","M16 40H84M23 52H77M29 43V52M62 43V52M21 65H37M63 65H79","M38 83V69Q50 48 62 69V83ZM43 30L50 19L57 30L50 39Z"],
+  // Hawk eye
+  ["M9 46Q50 4 91 46L78 46Q53 92 22 46ZM17 69L44 79L50 93L56 79L83 69L50 86Z","M15 45Q49 21 85 45M21 49Q50 73 79 49","M49 27L65 45L50 66L35 45ZM48 35L46 47L51 54L54 43Z","M48 40L52 44L49 48L45 44Z"],
+  // Giant skull
+  ["M32 28L12 12L14 42L27 51L21 64L33 70L38 85H62L67 70L79 64L73 51L86 42L88 12L68 28Q50 14 32 28Z","M28 53L40 57L44 67M72 53L60 57L56 67M43 76V85M57 76V85","M26 38L45 46L41 53L30 49ZM74 38L55 46L59 53L70 49ZM50 55L56 66H44Z"],
+  // Ratchet and rising chevrons
+  ["M18 38L27 22L37 25L44 13H56L63 25L73 22L82 38L76 46L89 56L80 73L68 70L60 86H40L32 70L20 73L11 56L24 46Z","M50 25A25 25 0 1 1 49 25ZM29 66L39 73M71 66L61 73","M32 47L50 29L68 47V56L50 41L32 56ZM33 63L50 49L67 63L50 59Z"],
+  // Vault
+  ["M14 38Q14 15 50 15Q86 15 86 38L90 79H10ZM19 40H81V48H19Z","M26 21V74M74 21V74M15 68H85M39 20V37M61 20V37","M36 40H64V56L50 70L36 56ZM47 74L50 70L53 74L50 78Z","M50 43L57 50L50 60L43 50Z"],
+  // Alembic
+  ["M34 14H66V24H60V39Q98 74 66 84H34Q2 74 40 39V24H34Z","M39 25H61M37 45L23 65M61 43L76 66","M26 61Q36 49 52 59Q65 65 71 58Q90 79 52 78Q12 80 26 61ZM47 48L51 41L56 48L51 54ZM73 34L77 26L81 34L77 40Z"],
+  // Hood of judgement
+  ["M50 10L71 25L88 75L68 68L50 90L32 68L12 75L29 25ZM31 60L50 28L69 60L50 78Z","M20 66L33 30L50 17L67 30L80 66M38 67L50 80L62 67","M35 50L48 55L44 61L37 58ZM65 50L52 55L56 61L63 58ZM50 12L56 21L50 30L44 21Z"],
+  // Four leaves and a star
+  ["M50 42C14 23 40 2 50 16C64 1 86 28 57 43C78 17 99 50 83 54C93 68 63 79 53 58Q52 80 70 89L55 87L47 60C26 85 6 62 18 53C0 39 27 21 43 46Z","M50 23V49L26 48M74 48H52L64 62M48 51L33 63","M50 29L57 43L72 48L57 54L50 68L43 54L28 48L43 43Z"],
+  // Oath shield
+  ["M50 10L84 23L79 59L68 73L50 90L32 73L21 59L16 23Z","M50 18L77 29L71 58L50 79L29 58L23 29ZM50 60V78","M33 34L44 42L50 26L56 42L67 34L63 54L50 65L37 54Z"],
+  // Solar eclipse
+  ["M50 6L58 19L73 13L75 28L91 34L82 48L92 62L76 68L72 86L56 78L48 94L39 79L24 85L23 68L7 62L18 48L8 34L25 28L27 13L42 19ZM50 25A24 24 0 1 0 51 25Z","M50 19A30 30 0 1 0 51 19","M55 28Q22 52 67 62Q42 83 30 53Q27 35 55 28ZM62 30L67 42L79 46L67 50L62 61L57 50L46 46L57 42Z"],
+];
+const order=[0,1,2,3,4,5,10,6,11,7,12,13,14,15,16,17,18,19,8,9];
+const art=[...glyphs,...added];
+const hues=order.map((k,i)=>originalHues[k] || ["#66efa5","#78cbff","#cd91ff","#ffd568"][Math.floor(i/5)]);
+export function uniqueCrystal() {
+  return '<svg class="currency unique" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 13L10 19L16 28L22 19L30 13L27 25L16 31L5 25Z" fill="#cd9753" stroke="#ffe6a3"/><path d="M16 1L25 12L16 26L7 12Z" fill="#19bbb9" stroke="#bff"/><path fill="#f4fffd" d="M16 1L14 13L7 12Z"/><path fill="#175478" d="M14 13L25 12L16 26Z"/></svg>';
+}
+export function luckCrystal() {
+  return '<svg class="currency luck" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10L10 3H22L28 10L16 30Z" fill="#9862d6" stroke="#dfb6ff"/><path d="M4 10L16 3L11 11L16 30Z" fill="#eadbff"/><path d="M11 11L28 10L16 30Z" fill="#613493"/><path d="M16 3L21 11H11Z" fill="#ffcaff"/></svg>';
+}
 export function engraving() {
   return '<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs><linearGradient id="forge" x2=".38" y2="1"><stop stop-color="#fffbe3"/><stop offset=".34" stop-color="#b77e40"/><stop offset=".48" stop-color="#ffe7a3"/><stop offset=".72" stop-color="#805128"/><stop offset="1" stop-color="#edbc66"/></linearGradient><radialGradient id="light"><stop stop-color="#fefff5"/><stop offset=".32" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".44"/></radialGradient></defs></svg>';
 }
 export function glyph(i) {
-  const [base, lines, jewel, facets = ""] = glyphs[i];
+  const [base, lines, jewel, facets = ""] = art[order[i]];
   return `<svg class="rune" style="color:${hues[i]}" viewBox="0 0 100 100" aria-hidden="true"><g stroke-linejoin="round" stroke-width="2">
  <path d="${base}" fill="url(#forge)" stroke="#231913" fill-rule="evenodd"/>
  <path d="${lines}" stroke="#ffedba" fill="none"/>
  <path d="${jewel}" fill="url(#light)" stroke="currentColor" style="filter:drop-shadow(0 0 5px currentColor)"/>
  <path d="${facets}" fill="#071322" stroke="#eefaff" stroke-width="1"/></g></svg>`;
 }
-export function insignia(rank) {
+export function insignia(rank, legendary=false) {
   const hue = [
     "#55daaf",
     "#81dfff",
     "#bdaaff",
     "#fe8162",
     "#ffc747",
-    "#79ffed",
+    "#79ffed","#81baff","#c3a5ff","#e586ff","#ff8a56","#ffdf82",
   ][rank];
-  const emblem = [3, 5, 1, 8, 9, 9][rank];
-  return `<svg viewBox="0 0 140 124" class="insignia" style="color:${hue}" aria-hidden="true">
+  const emblem = legendary ? 19 : [3,5,1,18,6,10,11,12,16,17,18][rank];
+  return `<svg viewBox="0 0 140 124" class="insignia${legendary ? " legendary" : ""}" style="color:${hue}" aria-hidden="true">
  ${[1, -1]
    .map(
      (
@@ -112,5 +143,6 @@ export function insignia(rank) {
  <path d="M70 18L104 31L98 73L70 101L42 73L36 31Z" fill="url(#light)" opacity=".32"/>
  <g transform="translate(34 17) scale(.72)">${glyph(emblem).replace('class="rune"', 'width="100" height="100"').replace(hues[emblem], hue)}</g>
  <path d="M70 84L77 94L70 104L63 94Z" fill="currentColor" stroke="#ffefb5"/>
- ${rank === 5 ? '<circle cx="70" cy="60" r="57" stroke="currentColor" fill="none" stroke-dasharray="1 5" stroke-width="5"/>' : ""}</svg>`;
+ ${legendary ? '<path d="M70 2L81 16L111 6L108 24L137 28L115 45L96 27L70 18L44 27L25 45L3 28L32 24L29 6L59 16Z" fill="url(#forge)" stroke="#fff3ac"/><path d="M70 1L77 11L70 23L63 11Z" fill="#77fff0"/>' : ""}
+ ${rank >= 5 ? '<circle cx="70" cy="60" r="57" stroke="currentColor" fill="none" stroke-dasharray="1 5" stroke-width="5"/>' : ""}</svg>`;
 }

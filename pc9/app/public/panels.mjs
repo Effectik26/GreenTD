@@ -25,7 +25,7 @@ const num = (x) => Number(x.toFixed(2)).toLocaleString("ru");
 const row = (a, b) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`;
 const close =
   '<button class="close" aria-label="Закрыть" data-a="close">×</button>';
-import { difficultyRate, elite } from "./progression.mjs";
+import { difficultyRate, elite, towerPrice } from "./progression.mjs";
 export function settings(room, i) {
   const { map, difficulty } = room;
   const n = room.players?.filter(p => p.online !== false).length || 1;
@@ -41,9 +41,9 @@ export function settings(room, i) {
   const d = levels[difficulty];
   const desc =
     layoutOf(map) === "pass"
-      ? "На мосту башни атакуют все линии. Золото и кристаллы идут владельцу линии."
+      ? "На мосту башни атакуют все линии. Золото и кристаллы фарта идут владельцу линии."
       : fields[map].description;
-  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length}))}　Скорость ×${num(d.speed)}　Золото ${d.gold}　Трон ${throneHP(n)} HP<br>Опыт и кристаллы профиля ×${num(difficultyRate[difficulty])}</div></div>`;
+  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length}))}　Скорость ×${num(d.speed)}　Золото ${d.gold}　Трон ${throneHP(n)} HP<br>Опыт и кристаллы уникальности ×${num(difficultyRate[difficulty])}</div></div>`;
 }
 export function towerCard(s, t, i) {
   const z = t.power && combatStats(s, t),
@@ -104,7 +104,7 @@ export function towerCard(s, t, i) {
         )
           .map(
             (v, j) =>
-              `<button class="main wide" data-a="up" data-j="${t.k === 7 && a.key === "detect" ? 2 : j + 1}" ${s.gold[i] < stats(t).cost ? "disabled" : ""}>${v} · ${stats(t).cost}</button>`,
+              `<button class="main wide" data-a="up" data-j="${t.k === 7 && a.key === "detect" ? 2 : j + 1}" ${s.gold[i] < towerPrice(s.talents?.[t.i],stats(t).cost,"upgrade") ? "disabled" : ""}>${v} · ${towerPrice(s.talents?.[t.i],stats(t).cost,"upgrade")}</button>`,
           )
           .join("");
   const owner = t.i === i;
@@ -118,7 +118,7 @@ export function unitCard(s, u) {
  ${row("Броня", '<span id="armor"></span>')}${row("Сопротивление магии", '<span id="res"></span>')}
  ${row("Скорость", '<span id="pace"></span>')}${row("Урон ядру", breachDamage(u) + " HP")}
  ${s.walls.length ? row("Урон заслону", wallDamage(u, s.w) || "Обходит") : ""}
- ${row("Базовая награда", reward(u) + " зол." + (u.boss === 7 ? " · 3 ♦" : ""))}
+ ${row("Базовая награда", reward(u) + " зол." + (u.boss === 7 ? " · 3 кристалла фарта" : ""))}
  
  <p id="effects"></p></section>`;
 }
