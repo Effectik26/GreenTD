@@ -1,0 +1,1082 @@
+[
+ {
+  "mesh": "Kestrel_T1",
+  "triangles": 2862,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Kestrel_T1_FX_Impact",
+   "Kestrel_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T0 · 1",
+  "name": "Лучник",
+  "level": 1
+ },
+ {
+  "mesh": "Kestrel_T2",
+  "triangles": 3778,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Kestrel_T2_FX_Impact",
+   "Kestrel_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T0 · 2",
+  "name": "Лучник",
+  "level": 2
+ },
+ {
+  "mesh": "Kestrel_T3",
+  "triangles": 4720,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Kestrel_T3_FX_Impact",
+   "Kestrel_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T0 · 3",
+  "name": "Лучник",
+  "level": 3
+ },
+ {
+  "mesh": "Kestrel_T4",
+  "triangles": 5372,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Kestrel_T4_FX_Impact",
+   "Kestrel_T4_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T0 · 4",
+  "name": "Лучник",
+  "level": 4
+ },
+ {
+  "mesh": "Kestrel_T5",
+  "triangles": 6040,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Kestrel_T5_FX_Impact",
+   "Kestrel_T5_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T0 · 5",
+  "name": "Лучник",
+  "level": 5
+ },
+ {
+  "mesh": "Redoubt_T1",
+  "triangles": 2908,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Redoubt_T1_FX_Impact",
+   "Redoubt_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T1 · 1",
+  "name": "Пушка",
+  "level": 1
+ },
+ {
+  "mesh": "Redoubt_T2",
+  "triangles": 3824,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Redoubt_T2_FX_Impact",
+   "Redoubt_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T1 · 2",
+  "name": "Пушка",
+  "level": 2
+ },
+ {
+  "mesh": "Redoubt_T3",
+  "triangles": 5812,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Redoubt_T3_FX_Impact",
+   "Redoubt_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T1 · 3",
+  "name": "Пушка",
+  "level": 3
+ },
+ {
+  "mesh": "Redoubt_T4",
+  "triangles": 6418,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Redoubt_T4_FX_Impact",
+   "Redoubt_T4_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T1 · 4",
+  "name": "Пушка",
+  "level": 4
+ },
+ {
+  "mesh": "Redoubt_T5",
+  "triangles": 7126,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Redoubt_T5_FX_Impact",
+   "Redoubt_T5_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T1 · 5",
+  "name": "Пушка",
+  "level": 5
+ },
+ {
+  "mesh": "Rime_T1",
+  "triangles": 2452,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rime_T1_FX_Impact",
+   "Rime_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T2 · 1",
+  "name": "Лёд",
+  "level": 1
+ },
+ {
+  "mesh": "Rime_T2",
+  "triangles": 2980,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rime_T2_FX_Impact",
+   "Rime_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T2 · 2",
+  "name": "Лёд",
+  "level": 2
+ },
+ {
+  "mesh": "Rime_T3",
+  "triangles": 3968,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rime_T3_FX_Impact",
+   "Rime_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T2 · 3",
+  "name": "Лёд",
+  "level": 3
+ },
+ {
+  "mesh": "Rime_T4",
+  "triangles": 4736,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rime_T4_FX_Impact",
+   "Rime_T4_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T2 · 4",
+  "name": "Лёд",
+  "level": 4
+ },
+ {
+  "mesh": "Rime_T5",
+  "triangles": 5416,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rime_T5_FX_Impact",
+   "Rime_T5_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T2 · 5",
+  "name": "Лёд",
+  "level": 5
+ },
+ {
+  "mesh": "Tempest_T1",
+  "triangles": 2648,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Tempest_T1_FX_Projectile",
+   "Tempest_T1_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T3 · 1",
+  "name": "Молния",
+  "level": 1
+ },
+ {
+  "mesh": "Tempest_T2",
+  "triangles": 4116,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Tempest_T2_FX_Projectile",
+   "Tempest_T2_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T3 · 2",
+  "name": "Молния",
+  "level": 2
+ },
+ {
+  "mesh": "Tempest_T3",
+  "triangles": 5856,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Tempest_T3_FX_Projectile",
+   "Tempest_T3_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T3 · 3",
+  "name": "Молния",
+  "level": 3
+ },
+ {
+  "mesh": "Tempest_T4",
+  "triangles": 5996,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Tempest_T4_FX_Projectile",
+   "Tempest_T4_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T3 · 4",
+  "name": "Молния",
+  "level": 4
+ },
+ {
+  "mesh": "Tempest_T5",
+  "triangles": 6616,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Tempest_T5_FX_Projectile",
+   "Tempest_T5_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T3 · 5",
+  "name": "Молния",
+  "level": 5
+ },
+ {
+  "mesh": "Viper_T1",
+  "triangles": 3032,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Viper_T1_FX_Projectile",
+   "Viper_T1_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T4 · 1",
+  "name": "Яд",
+  "level": 1
+ },
+ {
+  "mesh": "Viper_T2",
+  "triangles": 3416,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Viper_T2_FX_Projectile",
+   "Viper_T2_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T4 · 2",
+  "name": "Яд",
+  "level": 2
+ },
+ {
+  "mesh": "Viper_T3",
+  "triangles": 4240,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Viper_T3_FX_Projectile",
+   "Viper_T3_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T4 · 3",
+  "name": "Яд",
+  "level": 3
+ },
+ {
+  "mesh": "Viper_T4",
+  "triangles": 4400,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Viper_T4_FX_Projectile",
+   "Viper_T4_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T4 · 4",
+  "name": "Яд",
+  "level": 4
+ },
+ {
+  "mesh": "Viper_T5",
+  "triangles": 5632,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Viper_T5_FX_Projectile",
+   "Viper_T5_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "T4 · 5",
+  "name": "Яд",
+  "level": 5
+ },
+ {
+  "mesh": "Vigil_T1",
+  "triangles": 5082,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Vigil_T1_FX_Impact",
+   "Vigil_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T5 · 1",
+  "name": "Снайпер",
+  "level": 1
+ },
+ {
+  "mesh": "Vigil_T2",
+  "triangles": 5650,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Vigil_T2_FX_Impact",
+   "Vigil_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T5 · 2",
+  "name": "Снайпер",
+  "level": 2
+ },
+ {
+  "mesh": "Vigil_T3",
+  "triangles": 7790,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Vigil_T3_FX_Impact",
+   "Vigil_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T5 · 3",
+  "name": "Снайпер",
+  "level": 3
+ },
+ {
+  "mesh": "Vigil_T4",
+  "triangles": 8484,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Vigil_T4_FX_Impact",
+   "Vigil_T4_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T5 · 4",
+  "name": "Снайпер",
+  "level": 4
+ },
+ {
+  "mesh": "Vigil_T5",
+  "triangles": 9280,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Vigil_T5_FX_Impact",
+   "Vigil_T5_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T5 · 5",
+  "name": "Снайпер",
+  "level": 5
+ },
+ {
+  "mesh": "Harrier_T1",
+  "triangles": 2176,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Harrier_T1_FX_Impact",
+   "Harrier_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T6 · 1",
+  "name": "Баллиста",
+  "level": 1
+ },
+ {
+  "mesh": "Harrier_T2",
+  "triangles": 3028,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Harrier_T2_FX_Impact",
+   "Harrier_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T6 · 2",
+  "name": "Баллиста",
+  "level": 2
+ },
+ {
+  "mesh": "Harrier_T3",
+  "triangles": 4072,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Harrier_T3_FX_Impact",
+   "Harrier_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T6 · 3",
+  "name": "Баллиста",
+  "level": 3
+ },
+ {
+  "mesh": "Harrier_T4",
+  "triangles": 4736,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Harrier_T4_FX_Impact",
+   "Harrier_T4_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T6 · 4",
+  "name": "Баллиста",
+  "level": 4
+ },
+ {
+  "mesh": "Harrier_T5",
+  "triangles": 5028,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Harrier_T5_FX_Impact",
+   "Harrier_T5_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T6 · 5",
+  "name": "Баллиста",
+  "level": 5
+ },
+ {
+  "mesh": "Dawn_T1",
+  "triangles": 2104,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Dawn_T1_FX_Impact",
+   "Dawn_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T7 · 1",
+  "name": "Аура",
+  "level": 1
+ },
+ {
+  "mesh": "Dawn_T2",
+  "triangles": 2544,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Dawn_T2_FX_Impact",
+   "Dawn_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T7 · 2",
+  "name": "Аура",
+  "level": 2
+ },
+ {
+  "mesh": "Dawn_T3",
+  "triangles": 3208,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Dawn_T3_FX_Impact",
+   "Dawn_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T7 · 3",
+  "name": "Аура",
+  "level": 3
+ },
+ {
+  "mesh": "Dawn_T4",
+  "triangles": 4208,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Dawn_T4_FX_Impact",
+   "Dawn_T4_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T7 · 4",
+  "name": "Аура",
+  "level": 4
+ },
+ {
+  "mesh": "Dawn_T5",
+  "triangles": 5032,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Dawn_T5_FX_Impact",
+   "Dawn_T5_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T7 · 5",
+  "name": "Аура",
+  "level": 5
+ },
+ {
+  "mesh": "Mint_T1",
+  "triangles": 2154,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Mint_T1_FX_Impact",
+   "Mint_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T8 · 1",
+  "name": "Шахта",
+  "level": 1
+ },
+ {
+  "mesh": "Mint_T2",
+  "triangles": 2694,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Mint_T2_FX_Impact",
+   "Mint_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T8 · 2",
+  "name": "Шахта",
+  "level": 2
+ },
+ {
+  "mesh": "Mint_T3",
+  "triangles": 3412,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Mint_T3_FX_Impact",
+   "Mint_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T8 · 3",
+  "name": "Шахта",
+  "level": 3
+ },
+ {
+  "mesh": "Mint_T4",
+  "triangles": 3946,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Mint_T4_FX_Impact",
+   "Mint_T4_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T8 · 4",
+  "name": "Шахта",
+  "level": 4
+ },
+ {
+  "mesh": "Mint_T5",
+  "triangles": 5178,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Mint_T5_FX_Impact",
+   "Mint_T5_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "T8 · 5",
+  "name": "Шахта",
+  "level": 5
+ },
+ {
+  "mesh": "Meridian_T1",
+  "triangles": 3672,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Meridian_T1_FX_Impact",
+   "Meridian_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 1",
+  "name": "Меридиан",
+  "level": 1
+ },
+ {
+  "mesh": "Meridian_T2",
+  "triangles": 4984,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Meridian_T2_FX_Impact",
+   "Meridian_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 2",
+  "name": "Меридиан",
+  "level": 2
+ },
+ {
+  "mesh": "Meridian_T3",
+  "triangles": 6244,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Meridian_T3_FX_Impact",
+   "Meridian_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 3",
+  "name": "Меридиан",
+  "level": 3
+ },
+ {
+  "mesh": "Crucible_T1",
+  "triangles": 2204,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Crucible_T1_FX_Projectile",
+   "Crucible_T1_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 1",
+  "name": "Горнило",
+  "level": 1
+ },
+ {
+  "mesh": "Crucible_T2",
+  "triangles": 2576,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Crucible_T2_FX_Projectile",
+   "Crucible_T2_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 2",
+  "name": "Горнило",
+  "level": 2
+ },
+ {
+  "mesh": "Crucible_T3",
+  "triangles": 3760,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Crucible_T3_FX_Projectile",
+   "Crucible_T3_FX_Impact"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 3",
+  "name": "Горнило",
+  "level": 3
+ },
+ {
+  "mesh": "Requiem_T1",
+  "triangles": 2138,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Requiem_T1_FX_Impact",
+   "Requiem_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 1",
+  "name": "Реквием",
+  "level": 1
+ },
+ {
+  "mesh": "Requiem_T2",
+  "triangles": 3154,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Requiem_T2_FX_Impact",
+   "Requiem_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 2",
+  "name": "Реквием",
+  "level": 2
+ },
+ {
+  "mesh": "Requiem_T3",
+  "triangles": 3970,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Requiem_T3_FX_Impact",
+   "Requiem_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 3",
+  "name": "Реквием",
+  "level": 3
+ },
+ {
+  "mesh": "Wildwood_T1",
+  "triangles": 2492,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Wildwood_T1_FX_Impact",
+   "Wildwood_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 1",
+  "name": "Древолесье",
+  "level": 1
+ },
+ {
+  "mesh": "Wildwood_T2",
+  "triangles": 3512,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Wildwood_T2_FX_Impact",
+   "Wildwood_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 2",
+  "name": "Древолесье",
+  "level": 2
+ },
+ {
+  "mesh": "Wildwood_T3",
+  "triangles": 4444,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Wildwood_T3_FX_Impact",
+   "Wildwood_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 3",
+  "name": "Древолесье",
+  "level": 3
+ },
+ {
+  "mesh": "Rift_T1",
+  "triangles": 2024,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rift_T1_FX_Impact",
+   "Rift_T1_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 1",
+  "name": "Разлом",
+  "level": 1
+ },
+ {
+  "mesh": "Rift_T2",
+  "triangles": 2760,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rift_T2_FX_Impact",
+   "Rift_T2_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 2",
+  "name": "Разлом",
+  "level": 2
+ },
+ {
+  "mesh": "Rift_T3",
+  "triangles": 3944,
+  "materials": 1,
+  "animations": [
+   "Idle",
+   "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+   "Rift_T3_FX_Impact",
+   "Rift_T3_FX_Projectile"
+  ],
+  "cat": "towers",
+  "code": "Эскиз · 3",
+  "name": "Разлом",
+  "level": 3
+ }
+]
