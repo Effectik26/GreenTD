@@ -1,0 +1,122 @@
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width"><title>Страж чащи • GreenTD</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8eaca;background:#0c1118;font:14px system-ui;overflow:hidden}
+#frame{position:absolute;inset:0;background:radial-gradient(ellipse closest-side at 50% 40%,#414f53,#222c37 69%,transparent 155%),linear-gradient(#0b1019,#11161f 76%,#172024)}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,nav,aside{position:fixed;display:flex;gap:8px}header{left:3.5%;top:5%;flex-direction:column;pointer-events:none}small{font:11px system-ui;letter-spacing:3px;color:#ccae71;text-transform:uppercase}
+h1{margin:0;font:clamp(25px,3.1vw,53px) Georgia,serif;text-shadow:0 2px 9px #011}nav{top:5%;right:3%}
+aside{bottom:4%;width:100%;align-items:center;justify-content:center;flex-wrap:wrap}
+button,select{color:#e4d6b4;font:14px system-ui;background:#10171ee6;border:1px solid #73634a;padding:10px 15px;cursor:pointer;transition:.2s}
+button:hover,select:hover{border-color:#efc475;background:#313535}button.active{background:#19392d;border-color:#dcb974;color:#ffe3ac}
+#help{color:#bbc9ca;font-size:12px;line-height:1.7}#loading{position:absolute;top:45%;width:100%;text-align:center}
+@media(max-width:980px){button,select{padding:6px;font-size:12px}#help{display:none}aside{bottom:1%}nav{top:2%}}
+</style>
+<div id="frame"></div><header><small>GreenTD &nbsp; / &nbsp; Бестиарий</small><h1>Страж чащи</h1><div id="help">Перетаскивание — поворот<br>Колесо — масштаб<br>Пробел — пауза</div></header>
+<nav><select id="perspective" aria-label="Ракурс"><option value="hero">Портрет</option><option value="front">Спереди</option><option value="side">Профиль</option><option value="back">Со спины</option><option value="mask">Маска</option><option value="heart">Ядро</option><option value="game">С высоты</option></select><button id="wire">Сетка</button></nav>
+<div id="loading">Пробуждение…</div><aside id="clips"></aside>
+<script type="importmap">MODULES</script>
+<script type="module">
+import * as T from 'three'
+import {GLTFLoader} from 'loader'
+const $=id=>document.getElementById(id),stage=$("frame")
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+stage.append(r.domElement)
+const cam=new T.OrthographicCamera(-4,4,4,-4,.1,100),scene=new T.Scene()
+const light=(x,y,z,c,p)=>{
+ const l=new T.DirectionalLight(c,p);l.position.set(x,y,z);l.target.position.set(0,3.5,0);scene.add(l,l.target);return l
+}
+const key=light(-5,11,7,0xffdfaf,2.45)
+key.castShadow=true
+Object.assign(key.shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.5,far:24})
+key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.00023;key.shadow.normalBias=.013
+light(5,6,4,0xb0ccff,1.24)
+light(2,8,-5,0xeafff0,3.39)
+light(-6,4,-3,0xffc570,1.4)
+scene.add(new T.HemisphereLight(0xfff0e0,0xb1a598,1.06))
+const floor=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.24,color:0x060c11,transparent:true}))
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor)
+const data=new Float32Array(256*128*4)
+for(let j=0;j<128;j++)for(let i=0;i<256;i++){
+ const u=i/256,v=j/128
+ const l=.067+.24*v+3.2*Math.exp(-(((u-.82)*11)**2+((v-.71)*7)**2))+2.3*Math.exp(-(((u-.15)*9)**2+((v-.56)*6)**2))
+ data.set([l,l*.911,l*.806,1],4*(256*j+i))
+}
+const env=new T.DataTexture(data,256,128,T.RGBAFormat,T.FloatType)
+env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
+scene.environment=env;scene.environmentIntensity=.52
+const canvas=document.createElement('canvas');canvas.width=canvas.height=128
+const ctx=canvas.getContext('2d'),gradient=ctx.createRadialGradient(64,64,0,64,64,64)
+gradient.addColorStop(0,'rgba(0,0,0,.83)');gradient.addColorStop(.42,'rgba(0,0,0,.56)');gradient.addColorStop(1,'rgba(0,0,0,0)')
+ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
+const shadow=new T.Mesh(new T.PlaneGeometry(8,4.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false}))
+shadow.position.y=.001;shadow.rotation.x=-Math.PI/2;scene.add(shadow)
+const views={front:[0,5,3.65,8.04,0],side:[90,4,3.65,8.04,0],back:[180,5,3.65,8.04,0],angle:[45,7,3.67,8.05,0],mask:[13,5,6.173,2.59,.79],heart:[-16,8,4.706,2.47,.86],hero:[24,7,3.66,7.98,0],game:[22,55,3.6,7.73,0]}
+let az,alt,h,size,depth,zoom,paused=false,action,mixer,model,asset
+const control=r.domElement
+function view(id){[az,alt,h,size,depth]=views[id];zoom=1}
+function draw(){
+ const ar=control.width/control.height,shot=location.hash==='#studio'
+ const clip=action.getClip(),k=clip.name,t=action.time/clip.duration
+ const wide=k==='attack'||k==='cast'
+ const bowed=k==='death'?T.MathUtils.smoothstep(t,.22,.91):k==='spawn'?1-T.MathUtils.smoothstep(t,0,.77):0
+ const lift=k==='attack'?T.MathUtils.smoothstep(t,0,.28)*(1-T.MathUtils.smoothstep(t,.33,.58)):0
+ const extent=size<6?size:size+(shot?0:1.3)+.84*lift+(wide?.45:0)+bowed*.5
+ const s=extent/zoom*Math.max(1,(size>6?(wide?1.23:.98):1.23)/ar)
+ cam.top=s/2;cam.bottom=-s/2;cam.left=-s*ar/2;cam.right=-cam.left;cam.updateProjectionMatrix()
+ const a=az*Math.PI/180,b=alt*Math.PI/180
+ const focus=new T.Vector3(0,h-bowed*1.03+lift*.26,depth+bowed*1.73)
+ if(size<6){
+  const mask=h>6
+  model.getObjectByName(mask?'Crown':'Trunk').localToWorld(focus.set(0,mask?.71:1.49,mask?.34:.96))
+ }
+ cam.position.set(24*Math.sin(a)*Math.cos(b),24*Math.sin(b),24*Math.cos(a)*Math.cos(b)).add(focus)
+ cam.lookAt(focus);r.render(scene,cam)
+}
+window.onresize=()=>{r.setPixelRatio(Math.min(1.7,devicePixelRatio));r.setSize(innerWidth,innerHeight)}
+window.onresize();view('hero');$('perspective').onchange=e=>view(e.target.value)
+control.onpointerdown=e=>control.setPointerCapture(e.pointerId)
+control.onpointermove=e=>{if(control.hasPointerCapture(e.pointerId)){az-=e.movementX*.394;alt=Math.min(84,Math.max(-12,alt+e.movementY*.29))}}
+control.onwheel=e=>zoom=Math.max(.45,Math.min(4,zoom*Math.exp(-e.deltaY*.001)))
+$('wire').onclick=e=>{e.currentTarget.classList.toggle('active');model.traverse(o=>{if(o.isMesh)o.material.wireframe=$('wire').classList.contains('active')})}
+const pause=document.createElement('button')
+function stop(x){paused=x;pause.textContent=x?'Продолжить':'Пауза'}
+pause.onclick=()=>stop(!paused)
+window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();stop(!paused)}}
+const names={idle:'Ожидание',walk:'Шаг',attack:'Удар',hit:'Попадание',death:'Падение',spawn:'Появление',cast:'Заклинание'}
+function play(name,fade=.17){
+ const clip=asset.animations.find(a=>a.name===name),next=mixer.clipAction(clip)
+ next.reset().play()
+ if(!['idle','walk'].includes(name)){next.setLoop(T.LoopOnce,1);next.clampWhenFinished=true}
+ if(action&&next!==action&&fade){action.fadeOut(fade);next.fadeIn(fade)}
+ action=next;stop(false)
+ for(const el of $('clips').children)el.classList.toggle('active',el.id===name)
+}
+async function boot(){
+ const bytes=Uint8Array.from(atob('MODEL64'),a=>a.charCodeAt(0))
+ asset=await new GLTFLoader().parseAsync(bytes.buffer,'')
+ model=asset.scene;scene.add(model)
+ model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.material.emissiveIntensity=2.75;o.material.map.anisotropy=4;o.material.emissiveMap.minFilter=T.LinearFilter}})
+ const heart=new T.PointLight(0x11fe4d,1.28,1.4);heart.position.set(0,1.49,.53);model.getObjectByName('Trunk').add(heart)
+ mixer=new T.AnimationMixer(model)
+ for(const [k,n] of Object.entries(names)){
+ const el=document.createElement("button");el.textContent=n;el.id=k;el.onclick=()=>play(k);$('clips').append(el)
+ }
+ $('clips').append(pause);$('loading').hidden=true
+ play('idle',0);mixer.update(0);draw()
+ if(location.hash==='#studio'){
+  window.pose=(id,w,y,k,t)=>{
+   view(id);r.setPixelRatio(1);r.setSize(w,y);mixer.stopAllAction()
+   play(k,0);mixer.update(t*action.getClip().duration);draw()
+  }
+  document.querySelectorAll('nav,header,aside').forEach(o=>o.hidden=true)
+  document.querySelectorAll('nav,header,aside').forEach(o=>o.style.display='none')
+  return
+ }
+ let then=performance.now()
+ requestAnimationFrame(function loop(now){requestAnimationFrame(loop);if(now-then<22)return
+ if(!paused)mixer.update(Math.min(.12,(now-then)*.001));then=now;draw()})
+}
+boot().catch(e=>{$('loading').textContent='Ошибка · '+e.message;console.error(e)})
+</script></html>
