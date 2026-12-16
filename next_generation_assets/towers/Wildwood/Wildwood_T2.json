@@ -1,0 +1,14 @@
+{
+  "mesh": "Wildwood_T2",
+  "triangles": 3512,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Wildwood_T2_FX_Impact",
+    "Wildwood_T2_FX_Projectile"
+  ]
+}
