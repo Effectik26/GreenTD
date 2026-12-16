@@ -1,0 +1,21 @@
+{
+  "triangles": 25896,
+  "bones": 24,
+  "clips": {
+    "idle": 4.5,
+    "walk": 2.0416666666666665,
+    "attack": 1.375,
+    "hit": 0.875,
+    "spawn": 2.8333333333333335,
+    "death": 3.2916666666666665,
+    "aura": 3.6666666666666665
+  },
+  "images": [
+    "Light",
+    "NormalGL",
+    "ORM",
+    "BaseColor"
+  ],
+  "errors": 0,
+  "warnings": 0
+}
