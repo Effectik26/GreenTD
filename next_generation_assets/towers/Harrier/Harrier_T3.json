@@ -1,0 +1,14 @@
+{
+  "mesh": "Harrier_T3",
+  "triangles": 4072,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Harrier_T3_FX_Impact",
+    "Harrier_T3_FX_Projectile"
+  ]
+}
