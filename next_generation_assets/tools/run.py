@@ -54,6 +54,7 @@ def make(idx,draft=False):
    bpy.ops.export_scene.gltf(filepath=str(dst/(tag+'.glb')),use_selection=True,export_extras=True,export_tangents=True,export_animation_mode='NLA_TRACKS',export_force_sampling=False,export_image_format='JPEG',export_jpeg_quality=77,export_frame_range=False,export_optimize_animation_size=True)
    sys.path.insert(0,str(folder));from pack import encode
    file=dst/(tag+'.glb');encode(file,file,True)
+   from pivots import rest;rest(file)
   root.location.x=(l-(count+1)/2)*2.48
   root.rotation_euler.z=-.37
  studio();view(0,24,2.56*count,530*count,880)

@@ -96,6 +96,15 @@ def artillery(L,vigil):
  h=(1.16 if vigil else .58)+L*.152
  keep(L,h,RED if not vigil else BLUE,COPPER)
  if vigil or L>=2:parapet(h+.158,.66,STEEL,6)
+ if vigil:
+  for a in [pi/2,-pi/2]:
+   blade(a,[(.18,.68,.114),(.451,.699,.082),(h-.413,.636,.09),(h+.287,.764,.103),(h+.816,.829,.004,.003)],BLUE,.172)
+   for i in range(L):
+    gem(polar(a,.734,.512+i*.24),.055,.202,CYAN)
+  crownRoof(h-.446,.704,.422,BLUE,10)
+  for s in [-1,1]:
+   for j in range(2+int(L>2)):
+    strand([(s*.427,.232,h+.446),(s*.524,.298,h+.823),(s*(.61+.1*j),.38,h+1.268-.134*j)],[.067,.092,.004],MARBLE if j%2 else GOLD)
  if L>=3:
   for i in [-1,1]:
    a=i*2.48
