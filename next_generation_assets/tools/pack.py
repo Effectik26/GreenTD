@@ -10,7 +10,13 @@ def encode(path,target,shared):
   drop=set()
   for im in data['images']:
    i=im.pop('bufferView');drop.add(i)
-   im['uri']='../../textures/'+im['name']+'.jpg'
+   if path.parent.parent.name=='towers':im['uri']='../../textures/'+im['name']+'.jpg'
+   else:
+    import hashlib
+    b=blobs[i];ext='.png' if im['mimeType']=='image/png' else '.jpg'
+    name=hashlib.sha256(b).hexdigest()[:16]+ext;root=path.parents[1]/'textures'
+    if not (root/name).exists():(root/name).write_bytes(b)
+    im['uri']='../textures/'+name
   for a in data['accessors']:
    i=a['bufferView'];a['bufferView']=i-sum(j<i for j in drop)
   views=data['bufferViews']=[v for i,v in enumerate(views) if i not in drop]

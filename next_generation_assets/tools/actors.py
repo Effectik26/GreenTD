@@ -161,3 +161,87 @@ def hero(code):
   weight('Pelvis')
   for a in angles(8):
    blade(a,[(.106,.433,.006,.005),(.35,.377,.051),(.722,.263,.071),(.882,.252,.043)],fx if code=='E6' and cos(a)>.31 else k,.091)
+def sculpt(obj,code):
+ # Proportional editing of the imported rest mesh around rig landmarks.
+ import math
+ wolf=code in ['E3','B2','B7']
+ shoulder={'E0':.92,'E0G':.91,'E1':1.17,'E2':.88,'E4':1.15,'E5':.91,'E6':.88,'E7':1.09,'E8':1.1,'B0':1.18,'B1':1.23,'B3':.95,'B4':1.14,'B5':1.11,'B6':1.064,'House':1.061}.get(code,1)
+ for v in obj.data.vertices:
+  x,y,z=v.co
+  if wolf:
+   stretch={'E3':1.04,'B2':1.136,'B7':1.21}[code]
+   v.co.x*=1+(stretch-1)*math.exp(-((y+.31)/.7)**2)
+   v.co.z+=.091*math.exp(-((y+.34)/.371)**2)*max(z-.66,0)
+   if code=='B7' and y<-.991:v.co.y=-.991+(y+.991)*.84
+  else:
+   q=2.91 if code=='B6' else 1
+   fall=math.exp(-((z/q-1.318)/.231)**2)
+   v.co.x*=1+(shoulder-1)*fall
+   v.co.y*=1+.34*(shoulder-1)*fall
+   if code in ('E0','E0G','E7','B0','E1') and z>1.41 and y<-.29:
+    v.co.y-=.048*math.exp(-((z-1.559)/.088)**2)*math.exp(-(x/.155)**2)
+   if code in ('E6','B3'):v.co.z+=max(0,z-.682)*.038
+ obj.data.update()
+def simplify(obj,target):
+ bpy.ops.object.select_all(action='DESELECT')
+ obj.select_set(True);bpy.context.view_layer.objects.active=obj
+ mesh=obj.data
+ if mesh.has_custom_normals:bpy.ops.mesh.customdata_custom_splitnormals_clear()
+ m=bmesh.new();m.from_mesh(mesh)
+ bmesh.ops.remove_doubles(m,verts=m.verts[:],dist=.000015)
+ m.to_mesh(mesh);m.free();mesh.update();mesh.calc_loop_triangles()
+ total=len(mesh.loop_triangles)
+ if total>target:
+  mod=obj.modifiers.new('Silhouette','DECIMATE');mod.ratio=target/total;mod.use_collapse_triangulate=True
+  bpy.ops.object.modifier_move_to_index(modifier=mod.name,index=0)
+  bpy.ops.object.modifier_apply(modifier=mod.name)
+def emit(path):
+ bpy.ops.export_scene.gltf(filepath=str(path),use_selection=True,export_tangents=True,export_image_format='AUTO',export_animation_mode='NLA_TRACKS',export_force_sampling=True,export_frame_range=False,export_anim_slide_to_zero=True,export_optimize_animation_size=True)
+ encode(path,path,True)
+def main(code):
+ global slots,arm,root,collection,meshes,origins,tag,mat
+ tag=code;blank()
+ category='characters' if code=='House' else 'bosses' if code[0]=='B' else 'enemies'
+ beast=category=='enemies'
+ source={'House':'valefortune','B6':'veyron','B7':'vale3','E0G':'vale0'}.get(code)
+ if not source:source='vale'+str(int(code[1])+(0 if beast else 9))
+ bpy.ops.import_scene.gltf(filepath=str(Path(os.environ['G'])/(source+'.glb')))
+ obj=max((o for o in sc.objects if o.type=='MESH'),key=lambda m:len(m.data.vertices))
+ obj.name=code+'_Body';arm=obj.parent
+ for im in bpy.data.images:
+  if not im.packed_file:continue
+  b=im.packed_file.data;file=ROOT/'textures'/(hashlib.sha256(b).hexdigest()[:16]+('.png' if b[:4]==b'\x89PNG' else '.jpg'))
+  if not file.exists():file.write_bytes(b)
+  im.name=file.stem;im.filepath=str(file);im.unpack(method='REMOVE');im.filepath=str(file)
+ material();slots={};meshes={};origins={arm:V((0,0,0))};root=arm;collection=sc.collection
+ arm.animation_data.action=None
+ for layer in arm.animation_data.nla_tracks:
+  layer.mute=layer.name!='idle'
+  if layer.name=='death' and code!='B6':
+   layer.strips[0].scale=1.54 if beast else 2.02
+ sc.frame_set(1)
+ sculpt(obj,code)
+ hero(code);finish()
+ bpy.ops.object.select_all(action='DESELECT')
+ for bone,p in slots.items():
+  p.vertex_groups.new(name=bone).add(list(range(len(p.data.vertices))),1,'REPLACE')
+  p.select_set(True)
+ bpy.context.view_layer.objects.active=active
+ if len(slots)>1:bpy.ops.object.join()
+ bm=bmesh.new();bm.from_mesh(active.data);bmesh.ops.triangulate(bm,faces=bm.faces[:]);bm.to_mesh(active.data);bm.free();active.data.update()
+ active.name=code+'_Regalia';mod=active.modifiers.new('Rig','ARMATURE');mod.object=arm
+ dst=ROOT/category;dst.mkdir(exist_ok=True)
+ target=6300 if beast and code!='E8' else 10700 if beast else 25600 if code=='B6' else 41400 if code=='House' else 17200
+ simplify(obj,target)
+ def choose():
+  bpy.ops.object.select_all(action='DESELECT')
+  for o in [arm,obj,active]:o.select_set(True)
+  bpy.context.view_layer.objects.active=arm
+  sc.frame_set(1);bpy.context.view_layer.update()
+ choose();sc.frame_end=max(int(t.strips[0].frame_end+.999) for t in arm.animation_data.nla_tracks)
+ bpy.ops.wm.save_as_mainfile(filepath=str(dst/(code+'.blend')),compress=True,relative_remap=True)
+ emit(dst/(code+'.glb'))
+ if beast:
+  simplify(obj,2780);simplify(active,701);choose()
+  emit(dst/(code+'_LOD.glb'))
+for code in sys.argv[sys.argv.index('--')+1:]:main(code)

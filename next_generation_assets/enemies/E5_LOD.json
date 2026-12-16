@@ -1,0 +1,18 @@
+{
+  "mesh": "E5_LOD",
+  "triangles": 3328,
+  "materials": 2,
+  "animations": [
+    "hit",
+    "fly",
+    "death",
+    "stun",
+    "cast",
+    "attack",
+    "run",
+    "walk",
+    "idle"
+  ],
+  "skins": 1,
+  "fx": []
+}
