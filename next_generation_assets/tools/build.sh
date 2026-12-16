@@ -9,4 +9,4 @@ for id in "$@"; do
  git commit -qm "Башни · $name — модели и анимация"
  echo "$name ok"
 done
-git push
+git push -q

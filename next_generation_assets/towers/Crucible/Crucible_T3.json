@@ -1,0 +1,14 @@
+{
+  "mesh": "Crucible_T3",
+  "triangles": 3760,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Crucible_T3_FX_Projectile",
+    "Crucible_T3_FX_Impact"
+  ]
+}
