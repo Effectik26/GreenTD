@@ -1,0 +1,14 @@
+{
+  "mesh": "Mint_T1",
+  "triangles": 2154,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Mint_T1_FX_Impact",
+    "Mint_T1_FX_Projectile"
+  ]
+}
