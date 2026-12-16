@@ -1,0 +1,14 @@
+{
+  "mesh": "Rift_T2",
+  "triangles": 2760,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Rift_T2_FX_Impact",
+    "Rift_T2_FX_Projectile"
+  ]
+}
