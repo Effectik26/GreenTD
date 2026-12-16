@@ -1,0 +1,447 @@
+{
+  "bosses/B0.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "bosses/B1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "bosses/B2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "bosses/B3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "bosses/B4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "bosses/B5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "bosses/B6.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "bosses/B7.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "characters/House.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E0.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E0G.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E0G_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E0_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E1_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E2_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E3_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E4_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E5_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E6.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E6_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E7.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E7_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E8.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "enemies/E8_LOD.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Crucible/Crucible_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Crucible/Crucible_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Crucible/Crucible_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Dawn/Dawn_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Dawn/Dawn_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Dawn/Dawn_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Dawn/Dawn_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Dawn/Dawn_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Harrier/Harrier_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Harrier/Harrier_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Harrier/Harrier_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Harrier/Harrier_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Harrier/Harrier_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Kestrel/Kestrel_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Kestrel/Kestrel_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Kestrel/Kestrel_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Kestrel/Kestrel_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Kestrel/Kestrel_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Meridian/Meridian_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Meridian/Meridian_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Meridian/Meridian_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Mint/Mint_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Mint/Mint_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Mint/Mint_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Mint/Mint_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Mint/Mint_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Redoubt/Redoubt_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Redoubt/Redoubt_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Redoubt/Redoubt_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Redoubt/Redoubt_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Redoubt/Redoubt_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Requiem/Requiem_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Requiem/Requiem_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Requiem/Requiem_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rift/Rift_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rift/Rift_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rift/Rift_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rime/Rime_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rime/Rime_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rime/Rime_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rime/Rime_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Rime/Rime_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Tempest/Tempest_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Tempest/Tempest_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Tempest/Tempest_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Tempest/Tempest_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Tempest/Tempest_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Vigil/Vigil_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Vigil/Vigil_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Vigil/Vigil_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Vigil/Vigil_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Vigil/Vigil_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Viper/Viper_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Viper/Viper_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Viper/Viper_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Viper/Viper_T4.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Viper/Viper_T5.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Wildwood/Wildwood_T1.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Wildwood/Wildwood_T2.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  },
+  "towers/Wildwood/Wildwood_T3.glb": {
+    "errors": 0,
+    "warnings": 0,
+    "details": []
+  }
+}

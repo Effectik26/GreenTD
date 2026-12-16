@@ -48,9 +48,16 @@ def hound(n):
   horns(1.298,-.83,.28,.58,BLACK,[(.64,0,0),(1.1,.07,.16),(1.44,.33,.53),(1.37,.66,.836),(1.119,.868,1)])
   gem((0,-1.019,1.307),.097,.322,VIOLET,rot(.74,'X'))
  if n==2:
-  for j in range(5):
-   turn([(1.19+j*.096,.395-j*.028),(1.31+j*.096,.355-j*.031) ],BLUE if j%2 else GOLD,9,(0,-.767,0))
-  gem((0,-1.06,1.493),.098,.311,SUN)
+  # Royal diadem, brows and articulated cheek guards.
+  for j in range(4):
+   turn([(1.278+j*.063,.36-j*.028),(1.344+j*.063,.342-j*.028)],BLUE if j%2 else GOLD,12,(0,-.806,0))
+  for a in angles(9):
+   gem(polar(a,.216,1.51)+V((0,-.779,0)),.081,.412 if cos(a)>.9 else .259,GOLD,rot(a)@rot(.383,'X'))
+  kite(0,1.184,1.398,.176,.318,GOLD)
+  kite(0,1.211,1.398,.106,.22,CYAN)
+  for s in [-1,1]:
+   strand([(s*.217,-1.03,1.245),(s*.259,-1.091,1.103),(s*.165,-1.154,.898)],[.072,.079,.008],GOLD)
+   gem((s*.12,-1.119,1.196),.042,.158,CYAN,rot(s*1.18,'Y'))
   hoop((0,-.695,1.576),.419,.046,GOLD,rot(pi/2,'X'))
   for s in [-1,1]:
    for j in range(6):
@@ -61,11 +68,23 @@ def hound(n):
   for s in [-1,1]:
    strand([(0,y,1.24),(s*.217,y+.054,1.204),(s*.342,y+.135,1.045),(s*.389,y+.193,.805)],[.066,.104,.085,.004],[GOLD,BLUE if n==2 else STEEL,GOLD if n==2 else BLACK],5)
  if n==2:
-  for j in range(2):feathers(.206,-.27+j*.22,1.244,7,1.125-.127*j,GOLD if not j else BLUE)
+  for j in range(2):feathers(.206,-.27+j*.22,1.193,8,1.035-.127*j,GOLD if not j else BLUE)
+  for s in [-1,1]:
+   for j in range(6):
+    a=pi/2*s
+    badge(a,.346,.976+.064*sin(j),BLUE,SUN,.113) if j==0 else None
+    strand([(s*.192,-.456+j*.176,1.184),(s*.397,-.481+j*.176,.939),(s*.437,-.436+j*.176,.613)],[.073,.091,.007],[GOLD,BLUE if j%2 else GOLD])
+   for j in range(4):
+    strand([(s*.171,-.403,1.268),(s*.409,-.466,1.418),(s*(.675+j*.118),-.491,1.906-j*.138)],[.091,.069,.002],[BLUE,GOLD])
+  badge(0,.855,.851,BLUE,CYAN,.157)
   for s in [-1,1]:
    for j in range(3):
     hoop((s*.269,j*.3-.334,1.21),.116,.043,GOLD,rot(pi/2,'Y'),10)
  elif n==1:
+  for s in [-1,1]:
+   for j in range(5):
+    strand([(s*.172,-.333+j*.163,1.153),(s*.352,-.293+j*.163,.986),(s*.43,-.139+j*.163,.655)],[.091,.086,.005],[STEEL,BLACK])
+    gem((s*.38,-.249+j*.163,.954),.044,.145,VIOLET)
   for j in range(6):
    strand([(0,-.514+j*.156,1.159),(0,-.419+j*.156,1.424),(0,-.257+j*.156,1.568-j*.051)],[.123,.079,.006],[STEEL,VIOLET])
 def hero(code):
@@ -108,8 +127,14 @@ def hero(code):
   if code=='E0G':
    weight('Spine')
    turn([(.716,.078),(.817,.321),(1.073,.391),(1.324,.285),(1.418,.17),(1.557,.286)],[COPPER,WOOD,WOOD,GOLD,WOOD],10,(0,.357,0))
-   for j in range(12):
-    rim(0,.092,.039,SUN if j%5==0 else GOLD,8,V((0,.357,1.561))+polar(j*2.39,.177*(j%4)/3,.054*j/12),rot(j)@rot(.44,'Y'))
+   hoop((0,.357,1.39),.213,.046,GOLD, n=10)
+   for a in angles(6):
+    strand([V((0,.357,z))+polar(a,r,0) for z,r in [(.766,.232),(1.078,.386),(1.393,.203)]],.018,COPPER,4)
+   for j in range(11):
+    rim(0,.09,.032,SUN if j%4==0 else GOLD,8,V((0,.357,1.576))+polar(j*2.39,.192*(j%4)/3,.106*j/11),rot(j)@rot(.44,'Y'))
+   for s in [-1,1]:
+    strand([(s*.293,.304,1.328),(s*.272,-.143,1.42),(s*.179,-.326,1.193)],[.045,.045,.034],GOLD)
+    gem((s*.253,-.332,1.391),.087,.195,SUN)
  elif code in ['E1','B0']:
   horns(1.806,-.193,.263,.496 if boss else .337,MARBLE,[(.69,0,0),(1.39,.031,.16),(1.581,.04,.48),(1.398,0,.778),(1.166,-.31,1)])
   for s in [-1,1]:strand([(s*.138,-.389,1.458),(s*.194,-.498,1.571),(s*.176,-.547,1.699)],[.06,.037,.005],MARBLE)
@@ -157,6 +182,9 @@ def hero(code):
   badge(0,.39,.854,k,fx,.177)
   vs=meshes[active][0]
   for i,(u,v,z) in enumerate(vs):vs[i]=(u+x,v,z)
+ if code=='E5':
+  weight('Head')
+  strand([(0,-.37,1.7),(0,-.512,1.623),(0,-.553,1.511)],[.099,.077,.004],GOLD,5)
  if code in ['E6','B1','B4']:
   weight('Pelvis')
   for a in angles(8):
