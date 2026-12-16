@@ -1,0 +1,67 @@
+name: GreenTD Atelier Windows x64
+
+on:
+  push:
+    tags: ['assets-preview-v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: greentd-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  atelier:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      G: ${{ github.workspace }}/pc9/app/public
+      S: ${{ github.workspace }}/stage
+      PYTHONUTF8: '1'
+      GREENTD_RUNTIME: ${{ github.workspace }}/electron-x64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools and verified Windows x64 runtime
+        run: |
+          npm install --prefix stage --no-fund --no-audit esbuild@0.25.12
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $app = Get-Content pc9/app/package.json -Raw | ConvertFrom-Json
+          $version = $app.version
+          $electron = $app.devDependencies.electron
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $electron -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          $url = "https://github.com/electron/electron/releases/download/v$electron"
+          $name = "electron-v$electron-win32-x64.zip"
+          foreach ($file in @($name, 'SHASUMS256.txt')) {
+            curl.exe -fsSL --retry 3 "$url/$file" -o $file
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          $sha = (Get-FileHash $name -Algorithm SHA256).Hash
+          $pattern = "^$sha\s+\*?" + [regex]::Escape($name) + '$'
+          if (!(Select-String -Path SHASUMS256.txt -Pattern $pattern -Quiet)) { throw 'Electron SHA256 mismatch' }
+          Expand-Archive -LiteralPath $name -DestinationPath $env:GREENTD_RUNTIME
+      - name: Package isolated viewer and verify indexed GLBs
+        run: |
+          python next_generation_assets/tools/web.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & .\stage\node_modules\.bin\esbuild.cmd next_generation_assets/preview/studio.mjs "--alias:green=$env:G" --bundle --minify --format=iife --outfile=stage/web/studio.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python next_generation_assets/tools/archives.py stage
+      - name: Launch standalone Windows EXE and exercise controls
+        run: |
+          $viewer = Start-Process -PassThru -FilePath "$env:GREENTD_RUNTIME/GreenTD-Atelier.exe" -ArgumentList "--check-preview"
+          if (!$viewer.WaitForExit(150000) -or $viewer.ExitCode -ne 0) { throw "Viewer check failed $($viewer.ExitCode)" }
+      - name: Verify four archives
+        run: python next_generation_assets/tools/archives.py zip
+      - name: Publish only verified preview assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python next_generation_assets/tools/publish_preview.py
