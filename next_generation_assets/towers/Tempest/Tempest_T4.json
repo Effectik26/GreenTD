@@ -1,0 +1,14 @@
+{
+  "mesh": "Tempest_T4",
+  "triangles": 5996,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Tempest_T4_FX_Projectile",
+    "Tempest_T4_FX_Impact"
+  ]
+}
