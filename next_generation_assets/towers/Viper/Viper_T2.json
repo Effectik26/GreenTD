@@ -1,0 +1,14 @@
+{
+  "mesh": "Viper_T2",
+  "triangles": 3416,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Viper_T2_FX_Projectile",
+    "Viper_T2_FX_Impact"
+  ]
+}
