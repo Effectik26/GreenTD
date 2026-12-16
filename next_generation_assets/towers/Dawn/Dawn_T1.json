@@ -1,0 +1,14 @@
+{
+  "mesh": "Dawn_T1",
+  "triangles": 2104,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Dawn_T1_FX_Impact",
+    "Dawn_T1_FX_Projectile"
+  ]
+}
