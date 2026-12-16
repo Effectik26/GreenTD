@@ -1,6 +1,6 @@
 import bpy,sys
 from pathlib import Path
-folder=Path(__file__).resolve().parent
+folder=Path(__file__).resolve().parent;sys.path.insert(0,str(folder))
 exec(compile((folder/'forge.py').read_text(),str(folder/'forge.py'),'exec'))
 def studio():
  sc.render.engine='CYCLES';sc.cycles.samples=6
@@ -32,14 +32,12 @@ def view(az,el,scale,w,h,center=(0,0,1.46)):
  eye=polar(rad(az),cos(a),sin(a))
  cam.location=V(center)+eye*30;cam.rotation_euler=(-eye).to_track_quat('-Z','Y').to_euler()
  sc.render.resolution_x=w;sc.render.resolution_y=h
-def shot(name):
- sc.render.filepath=str(name)+'.jpg'
- bpy.ops.render.render(write_still=True)
-def make(idx,draft):
+def make(idx,draft=False):
  global root,origins,tag,meshes,base,collection
- blank();material();F=families[idx];dst=ROOT/F;dst.mkdir(exist_ok=True)
+ blank();material();F=families[idx];dst=ROOT/'towers'/F;dst.mkdir(exist_ok=True)
  group=bpy.data.collections.new(F);sc.collection.children.link(group)
- for l in range(1,4):
+ count=5 if idx<9 else 3
+ for l in range(1,count+1):
   tag=F+'_T'+str(l);random.seed(100*idx+l)
   collection=bpy.data.collections.new(tag);group.children.link(collection)
   meshes={};origins={}
@@ -56,16 +54,13 @@ def make(idx,draft):
    bpy.ops.export_scene.gltf(filepath=str(dst/(tag+'.glb')),use_selection=True,export_extras=True,export_tangents=True,export_animation_mode='NLA_TRACKS',export_force_sampling=False,export_image_format='JPEG',export_jpeg_quality=77,export_frame_range=False,export_optimize_animation_size=True)
    sys.path.insert(0,str(folder));from pack import encode
    file=dst/(tag+'.glb');encode(file,file,True)
-  root.location.x=(l-2)*2.48
+  root.location.x=(l-(count+1)/2)*2.48
   root.rotation_euler.z=-.37
- studio();view(0,24,7.68,1680,860)
- if draft:
-  sc.cycles.samples=4;sc.render.resolution_percentage=65;shot('/tmp/'+F)
- else:
-  sc.frame_end=97
-  bpy.ops.wm.save_as_mainfile(filepath=str(dst/(F+'.blend')),compress=True,relative_remap=True)
-exec(compile((folder/'studio.py').read_text(),str(folder/'studio.py'),'exec'))
+ studio();view(0,24,2.56*count,530*count,880)
+ sc.frame_end=97
+ bpy.ops.wm.save_as_mainfile(filepath=str(dst/(F+'.blend')),compress=True,relative_remap=True)
+exec(compile((folder/'tower.py').read_text(),str(folder/'tower.py'),'exec'))
+from status import families
 args=sys.argv[sys.argv.index('--')+1:]
 for i in map(int,args[1:]):
  if args[0]!='plates':make(i,args[0]=='draft')
- if args[0] in ('plates','all'):plates(i)

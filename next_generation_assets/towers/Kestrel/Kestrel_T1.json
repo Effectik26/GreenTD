@@ -1,0 +1,14 @@
+{
+  "mesh": "Kestrel_T1",
+  "triangles": 2862,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Kestrel_T1_FX_Impact",
+    "Kestrel_T1_FX_Projectile"
+  ]
+}

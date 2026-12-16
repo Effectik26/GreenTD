@@ -10,7 +10,7 @@ def encode(path,target,shared):
   drop=set()
   for im in data['images']:
    i=im.pop('bufferView');drop.add(i)
-   im['uri']='../textures/'+im['name']+'.jpg'
+   im['uri']='../../textures/'+im['name']+'.jpg'
   for a in data['accessors']:
    i=a['bufferView'];a['bufferView']=i-sum(j<i for j in drop)
   views=data['bufferViews']=[v for i,v in enumerate(views) if i not in drop]
@@ -29,7 +29,7 @@ def encode(path,target,shared):
 
 if __name__=='__main__':
  dest=Path(sys.argv[1]);dest.mkdir(exist_ok=True,parents=True)
- for src in Path(__file__).resolve().parents[1].glob('*/*_T?.glb'):
+ for src in Path(__file__).resolve().parents[1].glob('towers/*/*_T?.glb'):
   target=dest/src.name
   if target.exists():raise FileExistsError(target)
   encode(src,target,False)
