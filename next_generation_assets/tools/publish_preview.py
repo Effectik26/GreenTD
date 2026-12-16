@@ -3,18 +3,18 @@ from pathlib import Path
 repo=os.environ['GITHUB_REPOSITORY']
 tag=os.environ['GITHUB_REF_NAME']
 assert tag=='assets-preview-v0.1'
-def api(path,**data):
+def api(path,method="PATCH",**data):
     command=['gh','api','repos/'+repo+'/'+path]
-    if data:command+=['-X','PATCH','--input','-']
+    if data:command+=['-X',method,'--input','-']
     return json.loads(subprocess.check_output(command,input=json.dumps(data).encode() if data else None))
 files=sorted(Path('artifacts').glob('*.zip'))
 assert len(files)==4
 release=next((r for r in api('releases?per_page=100') if r['tag_name']==tag),None)
 if not release:
-    subprocess.run(['gh','release','create',tag,'--verify-tag','--draft','--prerelease','--latest=false',
-        '--title','GreenTD — Next Generation Assets Preview v0.1',
-        '--notes-file','next_generation_assets/documentation/PREVIEW.md'],check=True)
-    release=next(r for r in api('releases?per_page=100') if r['tag_name']==tag)
+    # GitHub may not list a draft immediately after creation. Use its returned ID.
+    release=api('releases','POST',tag_name=tag,draft=True,prerelease=True,
+        name='GreenTD — Next Generation Assets Preview v0.1',
+        body=Path('next_generation_assets/documentation/PREVIEW.md').read_text(encoding='utf-8'))
 assert release['draft'] and release['prerelease']
 path='releases/'+str(release['id'])
 for p in files:
