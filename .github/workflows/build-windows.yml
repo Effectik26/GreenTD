@@ -53,6 +53,27 @@ jobs:
         shell: cmd
         run: |
           python release22/stage.py && node brand22.mjs && python release22/build.py
+      - name: Check dealer events and launch packaged Windows client
+        working-directory: pc9
+        run: |
+          node app/dealer-test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader"
+          try {
+            for ($s=0; $s -lt 75; $s++) {
+              Start-Sleep -Seconds 1
+              $client.Refresh()
+              if ($client.HasExited) { throw "Unexpected client exit" }
+              if ($client.MainWindowHandle -ne 0 -and $client.Responding) { break }
+            }
+            if ($s -eq 75) { throw "No responsive game window" }
+            Write-Host "Client window ready" $client.MainWindowTitle
+          } finally {
+            if (!$client.HasExited) {
+              $null = $client.CloseMainWindow()
+              if (!$client.WaitForExit(6000)) { $client.Kill($true) }
+            }
+          }
       - name: Publish verified archive
         working-directory: pc9
         env:

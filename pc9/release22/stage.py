@@ -13,9 +13,9 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header='''ДЕМО — 4 ИГРОКА  ·  0.22.0
+header='''ГРУМ · ХОЗЯИН КАЗИНО  ·  0.22.0
 
-Новая модель хозяина казино доступна на отдельной карте «Демо — 4 игрока».
+Новая модель хозяина казино доступна на всех пяти картах.
 Выберите карту в одиночном режиме или в кооперативном лобби. Поддерживается от 1 до 4 игроков.
 Щёлкните по огру или нажмите R для открытия казино.
 Исходник Blender включён в resources/app/art-source. Для запуска достаточно

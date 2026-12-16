@@ -49,7 +49,10 @@ asset = next(a for a in api(path)['assets'] if a['name'] == archive.name)
 if (asset['state'] != 'uploaded' or asset['size'] != archive.stat().st_size
         or asset.get('digest') != 'sha256:' + digest):
     raise RuntimeError('Remote ZIP not verified, leaving draft intact')
+notes = Path(f'../docs/releases/{version}.md')
+if notes.is_file():
+    release['body'] = notes.read_text(encoding='utf-8')
 body = re.sub(r'(?i)SHA-256\s*`?[0-9a-f]{64}`?', '', release['body'] or '').rstrip()
-result = api(path, 'PATCH', draft=False, target_commitish=commit,
+result = api(path, 'PATCH', draft=False, prerelease=False, make_latest='true', target_commitish=commit,
              body=body + f'\n\nSHA-256\n`{digest}`')
 print(result['html_url'], asset['browser_download_url'], digest)

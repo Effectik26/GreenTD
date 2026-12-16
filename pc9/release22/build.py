@@ -47,6 +47,14 @@ with zipfile.ZipFile(dest) as z:
    data=z.read(name)
    assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
    g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+   if name.endswith('/valefortune.glb') and version=='0.23.3':
+    assert len(g['skins'][0]['joints'])==7 and len(g['images'])==7
+    assert all('bufferView' in i for i in g['images'])
+    assert {'idle','cast','greet','win','jackpot'}==set(a['name'] for a in g['animations'])
+    assert all(a['channels'] for a in g['animations'])
+    assert read('public/dealer-motion.mjs')
+    assert not any('next_generation_assets/' in f or 'tower_concepts/' in f for f in filelist)
+    print('Groom: 7 embedded textures, 5 clips, isolated assets OK')
    if name.endswith('/valefortune.glb') and version=='0.22.0':
     assert len(g['skins'][0]['joints'])==7 and len(g['images'])==3
     assert all('bufferView' in i for i in g['images'])
