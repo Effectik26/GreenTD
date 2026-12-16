@@ -1,0 +1,38 @@
+{
+  "fps": 30,
+  "seconds": {
+    "idle": 4,
+    "walk": 1.84,
+    "attack": 2.25,
+    "cast": 3.4,
+    "hit": 1.05,
+    "death": 3.75,
+    "spawn": 3.6
+  },
+  "bones": [
+    "Root",
+    "Pelvis",
+    "Chest",
+    "Crown",
+    "Mantle",
+    "Banner",
+    "Hip-1",
+    "Knee-1",
+    "Foot-1",
+    "Guard-1",
+    "Arm-1",
+    "Elbow-1",
+    "Hand-1",
+    "Hip1",
+    "Knee1",
+    "Foot1",
+    "Guard1",
+    "Arm1",
+    "Elbow1",
+    "Hand1",
+    "Eclipse",
+    "Focus",
+    "Aureole",
+    "Train"
+  ]
+}
