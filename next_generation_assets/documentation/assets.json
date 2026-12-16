@@ -1206,7 +1206,7 @@
  },
  {
   "mesh": "E5",
-  "triangles": 6848,
+  "triangles": 6874,
   "materials": 2,
   "animations": [
    "hit",
@@ -1226,7 +1226,7 @@
   "name": "Гарпия",
   "level": null,
   "lod": "E5_LOD",
-  "lowCount": 3328,
+  "lowCount": 3354,
   "old": "vale5"
  },
  {
@@ -1306,7 +1306,7 @@
  },
  {
   "mesh": "E0G",
-  "triangles": 7608,
+  "triangles": 7940,
   "materials": 2,
   "animations": [
    "hit",
@@ -1377,7 +1377,7 @@
  },
  {
   "mesh": "B2",
-  "triangles": 9532,
+  "triangles": 10292,
   "materials": 2,
   "animations": [
    "hit",
@@ -1490,7 +1490,7 @@
  },
  {
   "mesh": "B7",
-  "triangles": 12964,
+  "triangles": 14588,
   "materials": 2,
   "animations": [
    "hit",

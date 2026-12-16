@@ -27,5 +27,7 @@ for code,name,cat,path in jobs:
 atlas={p.name:'data:image/'+('png' if p.suffix=='.png' else 'jpeg')+';base64,'+base64.b64encode(p.read_bytes()).decode() for p in (R/'textures').iterdir() if p.is_file()}
 (D/'registry.js').write_text('window.payload={};window.registry='+json.dumps(out,ensure_ascii=False)+';window.atlas='+json.dumps(atlas)+';')
 shutil.copy(R/'preview/index.html',D)
+shutil.copy(R/'preview/README.txt',D)
 shutil.copy(old.parent/'THREE-LICENSE.txt',D)
 (R/'documentation/assets.json').write_text(json.dumps(out,ensure_ascii=False,indent=1))
+for img in old.glob('mossy_rock-*.webp'):shutil.copy(img,D)

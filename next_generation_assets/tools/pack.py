@@ -35,7 +35,7 @@ def encode(path,target,shared):
 
 if __name__=='__main__':
  dest=Path(sys.argv[1]);dest.mkdir(exist_ok=True,parents=True)
- for src in Path(__file__).resolve().parents[1].glob('towers/*/*_T?.glb'):
+ for src in Path(__file__).resolve().parents[1].glob('**/*.glb'):
   target=dest/src.name
   if target.exists():raise FileExistsError(target)
   encode(src,target,False)

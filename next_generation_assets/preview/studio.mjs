@@ -23,13 +23,19 @@ const kinds={towers:'Башни',enemies:'Противники',bosses:'Босс
 const decoder=new T.LoadingManager()
 decoder.setURLModifier(url=>window.atlas[url.split('/').pop()]||url)
 const loader=new GLTFLoader(decoder)
-const bin=key=>new Promise((resolve,reject)=>{
+const inFlight=new Map()
+function bin(key){
+ if(inFlight.has(key))return inFlight.get(key)
+ const promise=new Promise((resolve,reject)=>{
  const el=document.createElement('script')
  el.src='bin/'+key+'.js'
- el.onload=()=>{const bytes=Uint8Array.from(atob(window.payload[key]),c=>c.charCodeAt(0));delete window.payload[key];el.remove();resolve(bytes.buffer)}
+ el.onload=()=>{const bytes=Uint8Array.from(atob(window.payload[key]),c=>c.charCodeAt(0));delete window.payload[key];el.remove();resolve(new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())}
  el.onerror=()=>reject(Error('Не найден '+key))
  document.head.append(el)
-})
+ }).finally(()=>inFlight.delete(key))
+ inFlight.set(key,promise)
+ return promise
+}
 async function load(k){return loader.parseAsync(await bin(k),'')}
 function original(i){
  if(i.old)return load(i.old)
@@ -37,7 +43,11 @@ function original(i){
  if(i.code==='B7')sphinx(1)
  else tower({k:+i.code.split(' ')[0].slice(1),l:i.level,branch:i.level>=3?1:0,aura:0},1,true)
  end()
- group.traverse(o=>{if(o.isMesh){o.material=new T.MeshStandardMaterial({roughness:.61});o.computeBoundingBox()}})
+ // Procedural light sprites have no geometry in the comparison.
+ for(const o of [...group.children]){
+  if(o.isMesh && o.geometry.type==='PlaneGeometry'){group.remove(o);o.dispose();continue}
+  if(o.isMesh){o.material=new T.MeshStandardMaterial({roughness:.61});o.computeBoundingBox()}
+ }
  return {scene:group,animations:[]}
 }
 function free(o){
@@ -54,12 +64,12 @@ function show(g){
  const mix=new T.AnimationMixer(obj)
  obj.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.userData.src=o.material}})
  const box=new T.Box3().setFromObject(obj),dim=box.getSize(new T.Vector3())
- const scale=1/Math.max(dim.y,dim.x*.79,dim.z*.78)
+ const scale=1/Math.max(dim.y,dim.x*.977,dim.z*.977,Math.hypot(dim.x,dim.z)*.81)
  const shadow=new T.Mesh(new T.PlaneGeometry(1.05,1.05),mat)
  shadow.rotation.x=-Math.PI/2
  obj.scale.multiplyScalar(scale);obj.position.y-=box.min.y*scale
  group.add(obj,shadow);scene.add(group)
- set.push({obj,group,mix,clips:g.animations})
+ set.push({obj,group,mix,clips:g.animations,scale,shadow})
 }
 function surfaces(){
  for(const {obj} of set)obj.traverse(o=>{
@@ -103,7 +113,7 @@ async function select(i){
  }catch(e){$('status').textContent=e.message;throw e}
 }
 function draw(){
- const ar=canvas.width/canvas.height,span=(scan?1.36:1.56)*Math.max(1,set.length*.91/ar)/zoom
+ const ar=canvas.width/canvas.height,span=(scan?1.40:1.62)*Math.max(1,set.length*.91/ar)/zoom
  cam.left=-ar*span/2;cam.right=-cam.left;cam.top=span/2;cam.bottom=-span/2;cam.updateProjectionMatrix()
  cam.position.set(0,.48+8*Math.sin(elev),8*Math.cos(elev));cam.lookAt(0,.48,0)
  set.forEach(({group},j)=>{group.position.x=(j-(set.length-1)/2)*1.33;group.rotation.y=-angle})
@@ -144,4 +154,29 @@ if(!scan){
  }
  return plate.toDataURL('image/webp',.91).split(',')[1]
  }
+}
+if(scan)window.series=async(list,title,cols)=>{
+ const width=cols*360,h=Math.ceil(list.length/cols)*421+116
+ const plate=document.createElement('canvas');plate.width=width;plate.height=h
+ const ctx=plate.getContext('2d');ctx.fillStyle='#202938';ctx.fillRect(0,0,width,h)
+ ctx.fillStyle='#101824';ctx.fillRect(0,0,width,94)
+ ctx.font='bold 15px system-ui';ctx.fillStyle='#99cfbf';ctx.fillText('G R E E N  T D     /     А Т Е Л Ь Е',36,32)
+ ctx.font='bold 34px Georgia,serif';ctx.fillStyle='#ffe1ac';ctx.fillText(title,34,72)
+ ctx.fillStyle='#b69b68';ctx.fillRect(0,93,width,1)
+ ctx.font='16px system-ui';ctx.textAlign='right';ctx.fillText('ЭКСПЕРИМЕНТАЛЬНАЯ  КОЛЛЕКЦИЯ',width-32,64)
+ ctx.textAlign='center'
+ const factors=[.69,.91,.84,.84,1.02,.78,.82,1,.93,1.41,1.48,1.38,1.36,1.51,1.48,.89,1.52]
+ for(const [j,i] of list.entries()){
+  await select(i)
+  const t=i.cat==='towers', v=set[0],idx=i.code==='E0G'?0:+i.code[1]+(i.cat==='bosses'?9:0)
+  const size=t?1/3.46:(i.cat==='bosses'?factors[idx]/5.55:i.cat==='characters'?1/2.6:factors[idx]/2.79)
+  v.obj.scale.multiplyScalar(size/v.scale);v.obj.position.y*=size/v.scale;v.shadow.scale.setScalar(t?.724:.79)
+  angle=t?.438:.306;elev=t?.424:.169;draw()
+  const x=360*(j%cols),y=94+421*Math.floor(j/cols)
+  ctx.drawImage(canvas,x,y-6)
+  ctx.fillStyle='#101824';ctx.fillRect(x+6,y+374,348,45)
+  ctx.fillStyle='#eac688';ctx.font='bold 17px system-ui'
+  ctx.fillText(i.cat==='towers'?'Уровень  '+i.level:i.name,x+180,y+402)
+ }
+ return plate.toDataURL('image/jpeg',.935).split(',')[1]
 }
