@@ -1,0 +1,14 @@
+{
+  "mesh": "Redoubt_T5",
+  "triangles": 7126,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Redoubt_T5_FX_Impact",
+    "Redoubt_T5_FX_Projectile"
+  ]
+}
