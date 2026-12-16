@@ -1,0 +1,14 @@
+{
+  "mesh": "Vigil_T2",
+  "triangles": 4620,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Vigil_T2_FX_Impact",
+    "Vigil_T2_FX_Projectile"
+  ]
+}
