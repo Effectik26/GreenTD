@@ -40,7 +40,6 @@ import {
   levels,
   owner,
   wallPosition,
-  onCauseway,
   durations,
   enemyHealthFactor,
   wallDamage,
@@ -410,7 +409,6 @@ export function tick(s, dt = 0.05) {
         (u) =>
           !u.hidden &&
           (u.boss !== 6 || s.elapsed - u.spawnAt >= 1.35) &&
-          (u.i === t.i || onCauseway(s, u)) &&
           dist(u.pos, t.pos) <= z.range &&
           (u.k !== 5 || z.air) &&
           (u.res < 1 || z.phys || z.breach),
@@ -508,7 +506,6 @@ export function tick(s, dt = 0.05) {
           (v) =>
             !v.hidden &&
             v.hp > 0 &&
-            (v.i === p.source || onCauseway(s, v)) &&
             (v.k !== 5 || z.air) &&
             dist(v.pos, p.to) < z.radius,
         )

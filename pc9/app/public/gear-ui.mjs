@@ -16,7 +16,7 @@ import { limits } from "./limits.mjs";
 import { towers } from "./data.mjs";
 import { clean } from "./lobby.mjs";
 import { cue } from "./sound.mjs";
-import { auras } from "./auras.mjs";
+import { auras, auraRange } from "./auras.mjs";
 import { greetDealer } from "./dealer-motion.mjs";
 const dialog = document.createElement("dialog");
 dialog.id = "vault";
@@ -273,7 +273,7 @@ export function chooseAura(s, i, id, send) {
   const d = document.createElement("dialog");
   d.id = "choose";
   document.body.append(d);
-  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < towerPrice(s.talents[i],a.cost) ? "disabled" : ""}><em style="color:#${a.color.toString(16)}">${a.icon}</em><strong>${a.name} · ${towerPrice(s.talents[i],a.cost)}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${a.key === "detect" ? s.special.detectionRadius : a.radius}</button>`).join("")}</div>`;
+  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < towerPrice(s.talents[i],a.cost) ? "disabled" : ""}><em style="color:#${a.color.toString(16)}">${a.icon}</em><strong>${a.name} · ${towerPrice(s.talents[i],a.cost)}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${auraRange(a, 1, 0, s.special.detectionRadius)}</button>`).join("")}</div>`;
   d.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;

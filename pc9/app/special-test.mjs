@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { command, game, tick } from "./game.mjs";
 import { count, kindAt, preview } from "./public/waves.mjs";
-import { detector } from "./public/auras.mjs";
+import { auras, auraRank, detector } from "./public/auras.mjs";
 import { reward, point, fields } from "./public/data.mjs";
 import { damage } from "./treasury.mjs";
 import { encode, decode } from "./public/protocol.mjs";
@@ -70,7 +70,17 @@ act(tuned, "wave");
 tick(tuned);
 build(tuned, 4);
 assert.equal(reward(roundtrip(tuned).units[0]), 15);
-assert.equal(roundtrip(tuned).built[4].range, 7.25);
+assert.equal(roundtrip(tuned).built[4].range, 10.15);
+for (const aura of auras) {
+  for (let l = 1; l <= 5; l++) {
+    for (const branch of l < 3 ? [0] : [1, 2]) {
+      const t = { k: 7, aura: aura.id, l, branch };
+      const previous = aura.radius + 0.38 * (l - 1) + (branch === 2 ? 1.8 : 0);
+      for (let i = 0; i < 3; i++) Object.assign(t, auraRank(t));
+      assert(Math.abs(t.range - previous * 1.4) < 1e-8);
+    }
+  }
+}
 assert.equal(reward({ k: 0 }), 5);
 assert.equal(reward({ k: 9 }), 70);
 assert.deepEqual(
@@ -92,10 +102,10 @@ tick(s);
 act(s, "sell", { id: 4 });
 assert.equal(u.hidden, false);
 assert.equal(s.effects.filter((e) => e.k === 16).length, 1);
-place(s, u, 15.5);
+place(s, u, 17.7);
 tick(s);
 assert.equal(u.hidden, false);
-place(s, u, 15.51);
+place(s, u, 17.71);
 tick(s);
 assert(u.hidden);
 act(s, "up", { id: 20 }, 1);
@@ -124,7 +134,7 @@ build(walk, 4);
 for (let j = 0; j < 12; j++) tick(walk);
 assert.equal(creep.hidden, false);
 assert(walk.shots.some((p) => p.target === creep.id) || creep.hp < creep.max);
-for (let j = 0; j < 40; j++) tick(walk);
+for (let j = 0; j < 52; j++) tick(walk);
 assert(creep.hidden);
 // A delayed direct shot, old poison and a splash on the rim must not hurt hidden enemies.
 const a = spawn(21);
@@ -143,9 +153,9 @@ assert(!a.shots.length);
 const b = spawn(21);
 b.special = defaults;
 const visible = b.units[0];
-place(b, visible, 13.8);
+place(b, visible, 15.9);
 const unseen = { ...visible, id: ++b.uid };
-place(b, unseen, 14.6);
+place(b, unseen, 16.7);
 b.units.push(unseen);
 build(b, 4);
 build(b, 5, 2);

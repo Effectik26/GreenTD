@@ -47,7 +47,7 @@ with zipfile.ZipFile(dest) as z:
    data=z.read(name)
    assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
    g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
-   if name.endswith('/valefortune.glb') and version=='0.23.3':
+   if name.endswith('/valefortune.glb') and version in ('0.23.3', '0.23.4'):
     assert len(g['skins'][0]['joints'])==7 and len(g['images'])==7
     assert all('bufferView' in i for i in g['images'])
     assert {'idle','cast','greet','win','jackpot'}==set(a['name'] for a in g['animations'])

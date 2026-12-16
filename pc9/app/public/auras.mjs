@@ -45,14 +45,17 @@ export const auras = [
 }));
 export const detector = auras.find((a) => a.key === "detect");
 export const detects = (t) => t?.k === 7 && t.aura === detector.id;
+const radiusMultiplier = 1.4;
+export function auraRange(a, level, branch, detectionRadius) {
+  const base = a.key === "detect" ? (detectionRadius ?? a.radius) : a.radius;
+  const radius = base + 0.38 * (level - 1) + (branch === 2 ? 1.8 : 0);
+  return +(radius * radiusMultiplier).toFixed(6);
+}
 export function auraRank(t) {
   const a = auras[t.aura || 0];
   return {
     boost: a.base + (t.l - 1) * a.step + (t.branch === 1 ? a.step * 2 : 0),
-    range:
-      (detects(t) ? (t.baseRange ?? a.radius) : a.radius) +
-      0.38 * (t.l - 1) +
-      (t.branch === 2 ? 1.8 : 0),
+    range: auraRange(a, t.l, t.branch, t.baseRange),
     cost: Math.floor(a.cost * (1 + (t.l - 1) * 0.6)),
   };
 }

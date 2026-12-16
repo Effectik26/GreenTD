@@ -55,7 +55,7 @@ function group() {
     "Three incoming lanes, one shared south road, matching map and server positions",
   );
 }
-for (const lane of [0, 1, 2]) {
+for (const offset of [-0.75, 0.7]) for (const lane of [0, 1, 2]) {
   const s = group();
   const helper = (lane + 1) % 3;
   assert(
@@ -68,12 +68,7 @@ for (const lane of [0, 1, 2]) {
   const u = s.units[lane];
   s.units = [u];
   u.hp = 1;
-  move(u, f.joinAt[lane] - 0.75);
-  // Within sniper range, but the lane hasn't merged.
-  tick(s);
-  assert.equal(s.shots.length, 0);
-  assert.equal(s.units.length, 1);
-  move(u, f.joinAt[lane] + 0.7);
+  move(u, f.joinAt[lane] + offset);
   const before = s.gold.slice();
   tick(s);
   assert.equal(s.shots[0].target, u.id);
@@ -96,7 +91,7 @@ for (const lane of [0, 1, 2]) {
   assert.deepEqual(s.gold, [115, 245, 245]);
 }
 console.log(
-  "Before junction: own stream only. After junction: all allies. All three original owners paid once.",
+  "Allied targeting before and after the junction. All three original owners paid once.",
 );
 {
   const s = group();
@@ -138,8 +133,8 @@ console.log("Shared HP, individual barriers, repairs and leak counters OK");
   assert.equal(decoded.s.shots[0].source, 0);
   for (let j = 0; j < 12; j++) tick(s);
   assert(front.hp < front.max);
-  assert.equal(trailing.hp, trailing.max);
+  assert(trailing.hp < trailing.max);
   console.log(
-    "Splash obeys the junction boundary, origin and target lane preserved",
+    "Splash crosses the junction boundary, origin and target lane preserved",
   );
 }
