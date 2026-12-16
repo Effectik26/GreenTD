@@ -1,0 +1,14 @@
+{
+  "mesh": "Meridian_T1",
+  "triangles": 3672,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Meridian_T1_FX_Impact",
+    "Meridian_T1_FX_Projectile"
+  ]
+}
