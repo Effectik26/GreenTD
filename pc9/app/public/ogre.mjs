@@ -1,3 +1,4 @@
+import { dealerPose } from "./dealer-motion.mjs";
 import { actor } from "./cast.mjs";
 import {
   PI,
@@ -37,6 +38,7 @@ const skin = 0xbf814c,
 export function ogre(s, t, x, z) {
   const demo = s.map === "demo",
     jewelColor = demo ? 0x36bb9b : crystal;
+  const pose = dealerPose(s);
   const since =
     s.elapsed - Math.max(...s.history.map((h) => h.at(-1)?.at ?? -9));
   const f = Math.max(0, 1 - since / 2.8);
@@ -46,13 +48,15 @@ export function ogre(s, t, x, z) {
     bevel(demo ? 0x4e1923 : violet, 0, 0.12, 0, 4.3, 0.016, 3.32);
     actor(
       "dealer",
-      demo ? "fortune" : 15,
+      "fortune",
       x,
       0.185,
       z - (demo ? 0.74 : 0.63),
-      (demo ? 0.049 : 0.11) * sin(t),
-      demo ? 1.73 : 1.495,
-      f > 0 ? "cast" : "idle",
+      0.049 * sin(t),
+      demo ? 1.73 : 1.62,
+      pose.clip,
+      pose.phase === null ? 1 : 0,
+      pose.phase,
     );
     for (let j = 0; j < 10; j++) {
       const v = (t * 0.44 + j * 0.618) % 1,
@@ -192,7 +196,7 @@ export function ogre(s, t, x, z) {
         );
       }
     }
-    const y = (demo ? 4.45 : 3.92) + 0.1 * sin(t * 2);
+    const y = (demo ? 4.45 : 4.2) + 0.1 * sin(t * 2);
     jewel(shine + jewelColor, 0, y, -0.67, 0.46, 0.74, 0.46, t);
     glow(demo ? 0x1da378 : 0xb867ff, 0, y, -0.67, demo ? 1.18 : 1.62);
   });

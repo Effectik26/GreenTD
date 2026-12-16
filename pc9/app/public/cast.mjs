@@ -183,7 +183,7 @@ export function actor(
   }
   if (phase !== null)
     a.time =
-      clip === "death"
+      (clip === "death" || id === "fortune")
         ? Math.min(0.99999, phase) * a.getClip().duration
         : phase;
   a.timeScale = rate;

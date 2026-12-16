@@ -17,6 +17,7 @@ import { towers } from "./data.mjs";
 import { clean } from "./lobby.mjs";
 import { cue } from "./sound.mjs";
 import { auras } from "./auras.mjs";
+import { greetDealer } from "./dealer-motion.mjs";
 const dialog = document.createElement("dialog");
 dialog.id = "vault";
 document.body.append(dialog);
@@ -64,6 +65,7 @@ export function openGear(mode, room, i, sendAction, id, uid = 0) {
   send = sendAction;
   dialog.classList.toggle("isCasino", mode === "casino");
   tab = mode;
+  if (mode === "casino") greetDealer();
   last = "";
   seen = room.s.history[i].length;
   if (!dialog.open) dialog.show();
@@ -259,6 +261,7 @@ dialog.onclick = (e) => {
     selected = 0;
   } else if (op in options) {
     tab = op;
+    if (op === "casino") greetDealer();
     last = "";
   } else if (uid !== undefined) {
     if (selected && dest !== undefined && selected !== +uid) move(selected, el);
