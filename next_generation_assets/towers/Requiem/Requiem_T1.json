@@ -1,0 +1,14 @@
+{
+  "mesh": "Requiem_T1",
+  "triangles": 2138,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Requiem_T1_FX_Impact",
+    "Requiem_T1_FX_Projectile"
+  ]
+}
