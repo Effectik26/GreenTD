@@ -1,0 +1,16 @@
+{
+  "mesh": "B6",
+  "triangles": 28423,
+  "materials": 14,
+  "animations": [
+    "intro",
+    "death",
+    "hit",
+    "cast",
+    "attack",
+    "walk",
+    "idle"
+  ],
+  "skins": 1,
+  "fx": []
+}
