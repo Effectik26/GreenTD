@@ -1,0 +1,11 @@
+{
+  "mesh": "House",
+  "triangles": 44163,
+  "materials": 2,
+  "animations": [
+    "cast",
+    "idle"
+  ],
+  "skins": 1,
+  "fx": []
+}
