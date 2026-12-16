@@ -143,3 +143,158 @@ def harrier(L):
  bow(z,-.36,.725+.028*L,RED,1+(L>=3)+(L==5))
  badge(0,.441,z-.075,RED,FIRE,.146)
  surge(t,(0,.17,0));socket((0,-.72,z+.083),t)
+def reliquary(L,c,glow,h,k=STEEL):
+ pad(k,COPPER if c==RED else GOLD)
+ turn([(.22,.632),(.39,.55),(.46,.459),(h-.328,.36),(h-.12,.516),(h,.636),(h+.08,.517)],[k,GOLD,c,k,GOLD,STEEL],8,a=pi/8)
+ for a in angles(4,pi/4):
+  blade(a,[(.22,.638,.093,.172),(.423,.582,.129,.134),(h*.61,.506,.102),(h-.192,.524,.076),(h+.137,.676,.044),(h+.266,.68,.004,.003)],k,.084)
+  if L>=2:blade(a,[(.315,.751,.014),(.493,.677,.018),(h-.206,.606,.017),(h+.19,.703,.013),(h+.273,.682,.004,.002)],GOLD,.038)
+ for a in angles(4):
+  arch(a,.424,.243+h*.384,.316,h*.483,GOLD,glow)
+  if L>2:badge(a,.536,h-.206,c,glow,.137)
+ rim(h+.05,.421,.064,GOLD)
+ rim(h+.114,.35,.02,glow)
+def rime(L):
+ h=.884+.148*L
+ reliquary(L,BLUE,CYAN,h,STONE)
+ for a in angles(8):
+  for j in range(1+(L>=3)):
+   p=polar(a+j*.21,.629,.295)
+   gem(p,.091,.426+j*.21,ICE,rot(a)@rot(.44,'X'))
+ if L>=2:
+  for a in angles(6,pi/6):
+   p=polar(a,.49,h+.223)
+   gem(p,.136,.736 if L<4 else .989,ICE,rot(a)@rot(.588,'X'))
+   blade(a,[(h-.182,.48,.05),(h+.076,.522,.036),(h+.38,.647,.004,.002)],MARBLE,.072)
+ if L>=4:ringGems(h+.372,.527,CYAN,6)
+ obj=part('Winter',(0,0,h+.498))
+ z=h+.66
+ gem((0,0,z),.307,1.012+.07*L,ICE)
+ for a in angles(3 if L<3 else 6):
+  gem(polar(a,.246,z-.169),.11,.766,CYAN,rot(a)@rot(.276,'X'))
+ for a in angles(6):
+  blade(a,[(z-.36,.22,.013,.02),(z-.075,.338,.031,.058),(z+.086,.315,.025),(z+.223,.235,.007,.003)],STEEL,.027)
+  gem(polar(a,.339,z-.045),.047,.176,GOLD)
+ if L>=3:
+  for a in [1.57,-1.57]:
+   p=polar(a,.477,z+.238)
+   for j in range(3 if L==5 else 1):
+    gem(p+V((0,0,.16*j)),.093,.435,ICE,rot(a)@rot(.72,'X'))
+ if L==5:
+  for a in angles(6):gem(polar(a,.21,z+.512),.064,.39,CYAN,rot(a)@rot(.4,'X'))
+  hoop((0,0,z+.495),.263,.041,GOLD)
+ hover(obj);surge(obj);socket((0,0,z+.505),obj)
+def coil(p,h,r,c,m=None):
+ m=m or M.Identity(4)
+ turn([(0,r),(.09*h,r*1.16),(.21*h,.628*r),(.83*h,r*.581),(.912*h,r), (h,r*.72)],[GOLD,STEEL,c,GOLD,STEEL],10,p,m)
+ for j in range(6):rim((.196+.114*j)*h,r*(1-.046*j),.055*h,COPPER,10,p,m)
+ gem(V(p)+m@V((0,0,h+.077)),r*.69,.293,c,m)
+def tempest(L):
+ h=.806+.105*L
+ reliquary(L,STEEL,VIOLET,h)
+ coil((0,0,h+.106),.766,.29,VIOLET)
+ z=h+1.143
+ for a in angles(2 if L<3 else 4, pi/2 if L<3 else pi/4):
+  if L>=2:
+   strand([polar(a,.416,h-.551),polar(a,.709,h-.306),polar(a,.687,h+.147)],[.132,.098,.134],[STEEL,GOLD])
+   coil(polar(a,.686,h+.111),.549,.144,CYAN,rot(a)@rot(-.226,'X'))
+  if L>=4:
+   blade(a,[(h+.28,.788,.037),(.61+h,.787,.069),(.827+h,.729,.044),(h+1.124,.445,.003,.004)],GOLD,.067)
+ if L==5:ringGems(z-.122,.526,VIOLET,4)
+ obj=part('Arc',(0,0,z));gem((0,0,z),.194,.496,VIOLET)
+ for j in range(2):hoop((0,0,z),.258+.04*j,.042,GOLD,rot(j*pi/2)@rot(1.12,'X'),16)
+ for a in angles(3+L):
+  strand([polar(a,.145,z),polar(a,.33,z-.109),polar(a+.36,.361,z-.19),polar(a,.514 if L>1 else .361,z-.336)],[.022,.017,.026,.003],CYAN,4)
+ spin(obj);surge(obj);socket((0,0,z+.23),obj)
+def viper(L):
+ h=.745+.14*L;reliquary(L,LEAF,SOUL,h)
+ turn([(h,.324),(h+.159,.476),(h+.532,.627),(h+.558,.549),(h+.28,.392),(h+.279,.018)],[COPPER,STEEL,GOLD,BLACK,SOUL],16)
+ hoop((0,0,h+.514),.596,.091,COPPER)
+ rim(h+.427,.535,.021,SOUL)
+ for a in angles(6):
+  blade(a,[(h+.009,.372,.021),(h+.153,.511,.045),(h+.55,.633,.02)],GOLD,.038)
+  gem(polar(a,.589,h+.352),.081,.197,SOUL)
+ if L>=2:
+  for s in [-1,1]:
+   a=s*pi/2
+   strand([polar(a,.405,h),polar(a,.73,h+.116),polar(a,.797,h+.515),polar(a,.701,h+.892),polar(a,.437,h+1.01)],[.132,.089,.065,.087,.051],[COPPER,LEAF,COPPER,GOLD],8)
+   gem(polar(a,.44,h+.928),.04,.13,SOUL)
+ if L>=3:
+  for a in angles(3,pi):
+   p=polar(a,.694,h-.303)
+   turn([(0,.04),(.058,.13),(.246,.136),(.317,.073),(.432,.087)],[GOLD,SOUL,LEAF,COPPER],8,p)
+   rim(.417,.091,.063,WOOD,8,p)
+ if L>=4:
+  for a in angles(5,pi*.6):
+   strand([polar(a,.542,h+.375),polar(a,.721,h+.658),polar(a,.678,h+.942)],[.069,.086,.006],MARBLE)
+ if L==5:
+  for a in [pi-.6,pi+.6]:
+   p=polar(a,.53,h+.438)
+   coil(p,.78,.182,SOUL)
+ obj=part('Elixir',(0,0,h+.66))
+ for j in range(8):
+  a=j*tau/8;p=polar(a,.264+.072*sin(j*4),h+.589+(j%4)*.123)
+  gem(p,.056+.022*cos(j),.138,SOUL)
+ z=h+.844+.05*L
+ gem((0,0,z),.213,.48,SOUL);hoop((0,0,z),.204,.044,GOLD,rot(.42,'X'))
+ hover(obj,.096);surge(obj);socket((0,0,z+.285),obj)
+def dawn(L):
+ h=1.039+.149*L
+ reliquary(L,BLUE,SUN,h,MARBLE)
+ z=h+.666
+ for s in [-1,1]:
+  for i in range(2+L):
+   a=s*pi/2
+   blade(a,[(h-.074,.295,.073),(h+.167,.411,.117),(h+.378,.445+i*.053,.068),(z+.511-i*.128,.507+i*.072,.004,.005)],MARBLE if i%2==0 else GOLD,.093,x=(i*.032-.114)*s)
+ if L>=2:
+  hoop((0,0,z),.395,.077,GOLD,rot(pi/2,'X'))
+ if L>=3:
+  for a in angles(4):
+   blade(a,[(.241,.617,.055),(h-.402,.532,.053),(h-.209,.58,.025),(h+.174,.601,.004,.003)],GOLD,.047)
+   kite(a,.61,h-.426,.114,.278,SUN)
+ if L>=4:
+  ringGems(h+.08,.715,SUN,8)
+ if L==5:
+  hoop((0,0,z),.62,.032,GOLD,rot(pi/2,'X'))
+  for a in angles(12):
+   p=rot(pi/2,'X')@polar(a,.641,0)+V((0,0,z));gem(p,.047,.182,SUN,rot(a,'Y'))
+ obj=part('Sun',(0,0,z))
+ gem((0,0,z),.238,.642,SUN,rot(pi/2,'X'),10)
+ for a in angles(8):
+  v=rot(a,'Y')@V((0,0,1))
+  strand([V((0,0,z))+v*.128,V((0,0,z))+v*(.497 if abs(sin(2*a))<.1 else .309)],[.079,.006],GOLD,5)
+ hoop((0,-.124,z),.192,.054,GOLD,rot(pi/2,'X'))
+ hover(obj,.033);surge(obj);socket((0,0,z),obj)
+def mint(L):
+ h=.681+L*.109
+ pad();course(.264,.683,.194,10,STONE)
+ turn([(.414,.598),(h,.568),(h+.058,.587)], [RED,GOLD],8,a=pi/8)
+ arch(0,.573,.572,.485,.616,WOOD,BLACK)
+ for a in angles(4,pi/4):
+  beam(polar(a,.659,.239),polar(a,.658,h+.697),.112,WOOD)
+  for j in [.32,h-.02,h+.482]:rim(j,.118,.069,COPPER,6,polar(a,.659,0))
+  if L>=3:lantern(a,.754,h+.136,SUN)
+ for a in [0,pi]:
+  for s in [-1,1]:
+   beam(place(a,.49,h+.49,s*.64),place(a,.49,h+.951,0),.075,WOOD)
+ for s in [-1,1]:
+  for j in range(4):
+   x=(j+.5)*.169*s
+   beam((x,-.562,h+.939-abs(x)*.679),(x,.562,h+.939-abs(x)*.679),.125,RED if L>=3 else STEEL)
+  if L>=2:
+   p=V((s*.654,0,.428))
+   turn([(0,.157),(.326,.182),(.432,.204)],[WOOD,COPPER],9,p)
+   for j in range(5):gem(p+polar(j*1.26,.088,.476),.077,.289,SUN if j==0 else GOLD,rot(j*1.26)@rot(.47,'X'))
+ if L>=3:flag(2.85,.477,h+.601,.941,RED)
+ if L>=4:crownRoof(h+.804,.41,.547,RED)
+ if L==5:
+  for s in [-1,1]:coil((s*.491,.302,h+.595),.744,.112,SUN)
+ z=h+.282
+ obj=part('Wheel',(0,-.534,z))
+ for r in [.335,.244]:hoop((0,-.534,z),r,.071,COPPER,rot(pi/2,'X'),12)
+ for a in angles(8):
+  v=rot(a,'Y')@V((0,0,1))
+  beam((0,-.534,z),V((0,-.534,z))+v*.403,.045,GOLD)
+ gem((0,-.568,z),.143,.278,SUN,rot(pi/2,'X'))
+ clip(obj,'Idle','rotation_euler',[(1+12*i,(0,i*pi/4,0)) for i in range(9)])
+ surge(obj,(0,-.085,0));socket((0,-.732,z),obj)

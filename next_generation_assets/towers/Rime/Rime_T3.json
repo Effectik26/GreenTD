@@ -1,0 +1,14 @@
+{
+  "mesh": "Rime_T3",
+  "triangles": 3968,
+  "materials": 1,
+  "animations": [
+    "Idle",
+    "Attack"
+  ],
+  "skins": 0,
+  "fx": [
+    "Rime_T3_FX_Impact",
+    "Rime_T3_FX_Projectile"
+  ]
+}
