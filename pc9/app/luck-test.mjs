@@ -131,7 +131,7 @@ for (const k of [1, 3, 4]) {
   const t = game(2);
   t.random = () => 0;
   command(t, 0, { op: "build", id: 0, k });
-  t.built[0].pos = [-2.6, 0.6];
+  t.built[0].pos = [-2.25, 0.3];
   command(t, 0, { op: "wave" });
   t.left = 0;
   const u = {

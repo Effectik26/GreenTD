@@ -1,3 +1,4 @@
+import { attackRangeFactor } from "./upgrades.mjs";
 import { uniques } from "./uniques.mjs";
 import { sales } from "./rarity.mjs";
 export { colors, rarities, sales } from "./rarity.mjs";
@@ -72,7 +73,9 @@ export const items = [...regular, ...uniques].map(([name, mods, rank], k) => {
             "physFlat",
             "magicFlat",
           ].includes(key)
-            ? v
+            ? key === "range"
+              ? +(v * attackRangeFactor).toFixed(3)
+              : v
             : Math.round(v * 1000) / 10 + "%") +
           " " +
           labels[key],

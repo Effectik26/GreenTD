@@ -91,23 +91,26 @@ export function income(s, i, amount, sky = true) {
   return paid;
 }
 export function loot(s, u, reward) {
-  const i = u.killer ?? u.i,
-    tot = s.totals[i],
+  const lane = u.originOwner ?? u.i,
+    killer = u.killer ?? lane,
+    laneTotals = s.totals[lane],
+    killerTotals = s.totals[killer],
     boss = u.k === 9;
-  const paid = income(s, u.i, reward);
-  tot.kills++;
+  const paid = income(s, lane, reward);
+  killerTotals.kills++;
   recordKill(s, u);
-  if (boss) tot.bosses++;
-  tot.extra +=
+  if (boss) killerTotals.bosses++;
+  // The last-hit tower still contributes its bounty modifier, but even
+  // fractional bonus gold is kept on the creep's original lane.
+  laneTotals.extra +=
     reward *
-    Math.min(L.gold, (u.bounty || 0) + (s.buffs[i].gold ? boosts.gold : 0));
-  const bonus = Math.floor(tot.extra + 1e-7);
-  income(s, i, bonus);
-  tot.extra -= bonus;
+    Math.min(L.gold, (u.bounty || 0) + (s.buffs[lane].gold ? boosts.gold : 0));
+  const bonus = Math.floor(laneTotals.extra + 1e-7);
+  income(s, lane, bonus);
+  laneTotals.extra -= bonus;
   const { chance, amount: base } = drops[+boss],
     special = u.boss === MIDAS;
   const amount = base * (special ? 3 : 1);
-  const lane = u.originOwner ?? u.i;
   if (
     special ||
     (s.random || rng)() <

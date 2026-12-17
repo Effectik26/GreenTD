@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*.*.*']
+    branches: ['release/v*.*.*']
 
 permissions:
   contents: write
@@ -38,6 +39,7 @@ jobs:
           $electron = $app.devDependencies.electron
           if ($version -notmatch '^\d+\.\d+\.\d+$' -or $electron -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and app version differ' }
+          if ($env:GITHUB_REF_NAME -like "release/v*" -and $env:GITHUB_REF_NAME -cne "release/v$version") { throw 'Release branch and app version differ' }
           $url = "https://github.com/electron/electron/releases/download/v$electron"
           $name = "electron-v$electron-win32-x64.zip"
           foreach ($file in @($name, 'SHASUMS256.txt')) {
@@ -53,9 +55,11 @@ jobs:
         shell: cmd
         run: |
           python release22/stage.py && node brand22.mjs && python release22/build.py
-      - name: Check dealer events and launch packaged Windows client
+      - name: Check balance, dealer events and launch packaged Windows client
         working-directory: pc9
         run: |
+          node app/range-bounty-test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node app/dealer-test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader"

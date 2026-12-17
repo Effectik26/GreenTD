@@ -1,3 +1,4 @@
+import { attackRangeFactor } from "./upgrades.mjs";
 import { boosts } from "./luck.mjs";
 import { itemBonuses } from "./items.mjs";
 import { auras } from "./auras.mjs";
@@ -87,7 +88,9 @@ export function combatStats(s, t) {
     phys: ((magic ? 0 : t.power) + (mods.physFlat || 0)) * phy * powerFactor,
     magic: ((magic ? t.power : 0) + (mods.magicFlat || 0)) * arc * powerFactor,
     delay: Math.max(L.delay, t.delay / speed) / rate,
-    range: t.range * factor(n, "range") + Math.min(L.range, mods.range || 0),
+    range:
+      t.range * factor(n, "range") +
+      (t.k === 7 ? 1 : attackRangeFactor) * Math.min(L.range, mods.range || 0),
     crit: Math.min(L.crit, (mods.crit || 0) + (aura.crit || 0) + (perks(n).crit||0)/100),
     mult: Math.min(L.critDamage, 1.65 + (mods.mult || 0)),
     stun: Math.min(L.stun, mods.stun || 0),

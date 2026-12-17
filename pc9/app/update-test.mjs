@@ -111,7 +111,7 @@ for (const [k, r] of base.entries())
   for (let l = 1; l <= 5; l++)
     for (const branch of [0, 1, 2]) {
       const t = { k, l, branch, i: 0, slots: [], pos: [0, 0] };
-      const expected = (r + (l - 1) * 0.35 + (branch === 2 ? 1.5 : 0)) * 1.2;
+      const expected = (r + (l - 1) * 0.35 + (branch === 2 ? 1.5 : 0)) * 0.96;
       for (let j = 0; j < 3; j++) Object.assign(t, stats(t));
       assert(Math.abs(combatStats(s, t).range - expected) < 1e-6);
     }
