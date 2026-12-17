@@ -784,6 +784,7 @@ export function landscape(group, quality, refresh) {
       rim(trim,x,.149,z,1.00,1.00,.27,0,PI/2);
       ring(0xa99a9f,x,.160,z,.67,.42,.67,0,PI/2);
     }
+    houseOfFortune(...fields[match.map].ogre,quality>0,match.map);
     return;
   }
   quarry();

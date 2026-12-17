@@ -25,6 +25,9 @@ def extract_assets(stem, allowed, required=False):
 extract_assets('amethyst-assets',r'(?:amethyst(?:-[a-z0-9-]+)?\.(?:glb|webp|svg)|npc-[0-8]b?\.glb|veyron-amethyst\.glb|boss-models/boss-[0-7]\.glb)',True)
 extract_assets('amethyst-0238',r'(?:npc-[0-8]b?\.glb|amethyst-portrait-[0-8]-(?:[0-9]|1[0-2])\.webp|amethyst-casino\.glb)',True)
 
+# Use the previous build’s ogre and casino, not the unused Amethyst pavilion.
+Path('app/public/amethyst-casino.glb').unlink(missing_ok=True)
+
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 runtime=os.getenv('GREENTD_RUNTIME')
 base=Path('Windows/Vale')
@@ -42,7 +45,7 @@ header=f'''АМЕТИСТОВЫЙ ПРЕДРЕЛИЗ · {version}
 
 Сумеречные материалы карты и читаемые площадки. Исправлены засвет NPC
 и деформация суставов; башни получили подвижные эффекты и новые карточки.
-Грум и игровая стойка видны с игрового ракурса.
+Возвращены Грум и казино из версии 0.23.6.
 Аметистовый перевал можно выбрать в настройках комнаты.
 Сетевая игра как прежде — напрямую по доступному VPN/LAN-адресу.
 Установите одну версию на всех компьютерах; используйте отдельную папку.
