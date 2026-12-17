@@ -953,7 +953,11 @@ function combat(s, t, dt, selectedUnit) {
       }
     const now = s.elapsed + (s.paused || s.sync ? 0 : alpha * blendTime);
     const detail = quality > 0 && zoom >= visual.closeZoom;
-    const imported = drawTower(o, x, .269, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {time:now, detail, disabled:o.disabledUntil > s.elapsed});
+    // Preparation broadcasts sparse snapshots. Ambient motion is a local
+    // rendering effect; shots still use the authoritative simulation clock.
+    const imported = drawTower(o, x, .269, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
+      time:t, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
+    });
     const draw = () =>
       joint(x, 0.269, z, 0, 0, 0, 0.91, () =>
         tower(
@@ -1665,7 +1669,8 @@ export function setup(state, select) {
     if (
       soft &&
       view === prevView &&
-      ms - viewTime < (book ? 99 : s.phase === "fight" ? 105 : 275) &&
+      ms - viewTime < (book ? 99 : s.phase === "fight" ? 105 :
+        s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length ? 42 : 275) &&
       !drag
     ) {
       if (s) radar(s, t);

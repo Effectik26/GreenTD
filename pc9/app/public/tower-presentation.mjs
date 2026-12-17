@@ -178,10 +178,10 @@ export function removeTowerEffects(root) {
  v.particles.dispose();
  v.solution?.mesh.material.dispose();
 }
-export function animateTowerEffects(root, t, firedAt, detail=true, disabled=false) {
+export function animateTowerEffects(root, t, firedAt, detail=true, disabled=false, matchTime=t) {
  const v=root.userData.towerFx;
  if(!v)return;
- const age=t-(firedAt??-10), window=v.k===1?.48:v.k===3?.38:.28;
+ const age=matchTime-(firedAt??-10), window=v.k===1?.48:v.k===3?.38:.28;
  const shot=!disabled&&age>=-.0001&&age<window ? (1-clamp(age/window,0,1))**1.55:0;
  const ambient=disabled?.48:.83+.17*Math.sin(t*3.23+v.seed*.141);
  for(const {m,gain} of v.pulse)m.emissiveIntensity=gain*(ambient+shot*(v.k===3?1.3:.88));
