@@ -1,6 +1,10 @@
+import { openCasinoSilhouette } from "./casino-open.mjs";
+import { paintAmethystMap } from "./amethyst-surface.mjs";
+import { amethystTowerVariant } from "./amethyst-variants.mjs";
 import * as T from "./three.js";
 import { GLTFLoader } from "./GLTFLoader.js";
 import { dealerPose } from "./dealer-motion.mjs";
+import { attachTowerEffects, animateTowerEffects, removeTowerEffects } from "./tower-presentation.mjs";
 const loader = new GLTFLoader(), assets = new Map(), jobs = new Map();
 export let artRevision = 0;
 const active=new Map();
@@ -9,22 +13,32 @@ function get(name, cb) {
  if(assets.has(name))return assets.get(name);
  if(!jobs.has(name))jobs.set(name,loader.loadAsync("./amethyst-"+name+".glb").then(g=>{
   g.scene.traverse(m=>{ if(!m.isMesh)return; m.castShadow=false; m.receiveShadow=true; m.geometry.computeBoundingSphere(); });
+  if(name==="map")paintAmethystMap(g.scene);
+  if(name==="casino")openCasinoSilhouette(g.scene);
   assets.set(name,g.scene);artRevision++;
  }).catch(()=>null));
  if(cb)jobs.get(name).then(cb);
  return null;
 }
 export function openAmethyst(group){parent=group;epoch++}
-export function closeAmethyst(){for(const [k,o] of active)if(o.userData.epoch!==epoch){o.removeFromParent();active.delete(k)}}
+export function closeAmethyst(){for(const [k,o] of active)if(o.userData.epoch!==epoch){removeTowerEffects(o);o.removeFromParent();active.delete(k)}}
 function place(key,name,x,y,z,dir,size){
  const asset=get(name);if(!asset||!parent)return null;
  let o=active.get(key);
- if(!o||o.userData.name!==name){o?.removeFromParent();o=asset.clone(true);o.userData.name=name;parent.add(o);active.set(key,o)}
+ if(!o||o.userData.name!==name){removeTowerEffects(o);o?.removeFromParent();o=asset.clone(true);o.userData.name=name;parent.add(o);active.set(key,o)}
  o.userData.epoch=epoch;o.position.set(x,y,z);o.rotation.y=dir;o.scale.setScalar(size);return o;
 }
-function id(o){const l=o.l||1;return "tower-"+o.k+"-"+(o.k===7&&o.aura===8?7+l:l<=2?l-1:(o.branch===2?5:2)+l-3)}
+function id(o){return "tower-"+o.k+"-"+amethystTowerVariant(o)}
 export function readyTower(o){return !!get(id(o))}
-export function drawTower(o,x,y,z,dir=0,size=.91,key=o.uid){return !!place("tower/"+key,id(o),x,y,z,dir,size)}
+export function drawTower(o,x,y,z,dir=0,size=.91,key=o.uid,motion={}){
+ const root=place("tower/"+key,id(o),x,y,z,dir,size);
+ if(!root)return false;
+ if(!root.userData.towerFx)attachTowerEffects(root,o.k,key);
+ const t=motion.time??0;
+ const firedAt=motion.preview?(o.k<7?t-(t%2.8):undefined):o.firedAt;
+ animateTowerEffects(root,t,firedAt,motion.detail??true,motion.disabled??false);
+ return true;
+}
 export function drawCasino(s,x,z){
  const root=place("casino","casino",x,.151,z,0,s.map==="amethyst"?.965:1.18);if(!root)return false;
  const p=dealerPose(s), since=s.elapsed-Math.max(...s.history.map(h=>h.at(-1)?.at??-9));

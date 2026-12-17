@@ -773,10 +773,16 @@ export function landscape(group, quality, refresh) {
   if(match.amethyst){
     placeMap(group,refresh);
     for(const [id,p] of plots.entries()){
-      if(!p)continue;const [x,z]=p;const c=lanes[Math.floor(id/capacity)];
-      drum(0x302638,x,.080,z,1.035,.13,1.035);
-      ring(c,x,.153,z,.94,.94,.94,0,PI/2);
-      drum(0x171722,x,.144,z,.78,.028,.78);
+      if(!p)continue;
+      const [x,z]=p, sector=Math.floor(id/capacity);
+      const trim=[0x5fcbe0,0xe8a45d,0xc896e0,0x91c381][sector] ?? 0xb8a591;
+      const stone=[0x56515f,0x5a545e,0x504e61,0x55545e][(id+sector)%4];
+      shadow(x,.041,z,1.48);
+      drum(0x3e394b,x,.080,z,1.035,.13,1.035);
+      drum(stone,x,.136,z,.895,.043,.895);
+      drum(0x696478,x,.151,z,.62,.012,.62);
+      rim(trim,x,.149,z,1.00,1.00,.27,0,PI/2);
+      ring(0xa99a9f,x,.160,z,.67,.42,.67,0,PI/2);
     }
     return;
   }

@@ -3,19 +3,27 @@ import os,shutil,zipfile,json
 
 # Reassemble checked-in binary asset pieces before copying the desktop app.
 pack=Path('release22')
-mf=pack/'amethyst-assets-manifest.json'
-if mf.is_file():
+def extract_assets(stem, allowed, required=False):
  import hashlib,io,re
+ mf=pack/(stem+'-manifest.json')
+ if not mf.is_file():
+  if required: raise RuntimeError('Missing '+stem+' manifest')
+  return
  meta=json.loads(mf.read_text(encoding='utf-8'))
- data=b''.join((pack/f'amethyst-assets.{i:03}.part').read_bytes() for i in range(meta['parts']))
+ data=b''.join((pack/f'{stem}.{i:03}.part').read_bytes() for i in range(meta['parts']))
  if len(data)!=meta['bytes'] or hashlib.sha256(data).hexdigest()!=meta['sha256']:
-  raise RuntimeError('Amethyst binary pack checksum mismatch')
+  raise RuntimeError(stem+' checksum mismatch')
  with zipfile.ZipFile(io.BytesIO(data)) as z:
   for file in z.infolist():
    name=file.filename
-   if not re.fullmatch(r'(?:amethyst(?:-[a-z0-9-]+)?\.(?:glb|webp|svg)|npc-[0-8]b?\.glb|veyron-amethyst\.glb|boss-models/boss-[0-7]\.glb)',name):
-    raise RuntimeError('Unexpected asset in Amethyst pack: '+name)
-   path=Path('app/public')/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(z.read(file))
+   if not re.fullmatch(allowed,name):
+    raise RuntimeError('Unexpected asset in '+stem+': '+name)
+   path=Path('app/public')/name
+   path.parent.mkdir(parents=True,exist_ok=True)
+   path.write_bytes(z.read(file))
+
+extract_assets('amethyst-assets',r'(?:amethyst(?:-[a-z0-9-]+)?\.(?:glb|webp|svg)|npc-[0-8]b?\.glb|veyron-amethyst\.glb|boss-models/boss-[0-7]\.glb)',True)
+extract_assets('amethyst-0238',r'(?:npc-[0-8]b?\.glb|amethyst-portrait-[0-8]-(?:[0-9]|1[0-2])\.webp|amethyst-casino\.glb)',True)
 
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 runtime=os.getenv('GREENTD_RUNTIME')
@@ -30,10 +38,11 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header='''АМЕТИСТОВЫЙ ПРЕДРЕЛИЗ · 0.23.7
+header=f'''АМЕТИСТОВЫЙ ПРЕДРЕЛИЗ · {version}
 
-Новая 4-местная карта, аметистовые облики всех башен и противников,
-новое оформление меню и профиля, а также каменное казино огра.
+Сумеречные материалы карты и читаемые площадки. Исправлены засвет NPC
+и деформация суставов; башни получили подвижные эффекты и новые карточки.
+Грум и игровая стойка видны с игрового ракурса.
 Аметистовый перевал можно выбрать в настройках комнаты.
 Сетевая игра как прежде — напрямую по доступному VPN/LAN-адресу.
 Установите одну версию на всех компьютерах; используйте отдельную папку.

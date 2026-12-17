@@ -951,15 +951,17 @@ function combat(s, t, dt, selectedUnit) {
           p = next;
         }
       }
-    const imported=drawTower(o,x,s.map === "amethyst" ? .154 : .269,z,o.yaw==null?0:o.yaw+.5*Math.PI);
+    const now=s.elapsed+(s.paused || s.sync ? 0 : alpha*blendTime);
+    const detail=quality>0 && zoom>=visual.closeZoom;
+    const imported=drawTower(o,x,s.map === "amethyst" ? .154 : .269,z,o.yaw==null?0:o.yaw+.5*Math.PI,.91,o.uid,{time:now,detail,disabled:o.disabledUntil>s.elapsed});
     const draw = () =>
       joint(x, 0.269, z, 0, 0, 0, 0.91, () =>
         tower(
           o,
           t,
           false,
-          s.elapsed + (s.paused || s.sync ? 0 : alpha * blendTime),
-          quality > 0 && zoom >= visual.closeZoom,
+          now,
+          detail,
           imported,
         ),
       );
@@ -1325,7 +1327,7 @@ function showcase(book, time, aspect) {
   shadow(0, 0.013, 0, 2.21);
   const facing = spin + 0.187 + 0.219 * sin(time * 0.6);
   joint(0, 0.027, 0, facing, 0, 0, 1, () => {
-    if (stand) { const o={k,l,branch:l>2?1:0}; if(drawTower(o,0,.027,0,facing,1,"atlas"))return; return tower(o,time,true); }
+    if (stand) { const o={k,l,branch:l>2?1:0}; if(drawTower(o,0,.027,0,facing,1,"atlas",{time,detail:true,preview:true}))return; return tower(o,time,true); }
     const moment = time % 8;
     const preview = moment > 6.7
       ? { clip: "cast", rate: 0, phase: (moment - 6.7) / 1.3 }
@@ -1336,7 +1338,7 @@ function showcase(book, time, aspect) {
     }
     if (j === 16) sphinx(time, 0, time % 7 > 6 ? (time % 7) - 6 : 0);
     else actor("book", j, 0, 0.026 + flyHeight(j), 0, facing, 1,
-      flyHeight(j) ? "fly" : moment > 6 ? "cast" : "idle");
+      flyHeight(j) ? "fly" : tab === 1 ? "idle" : moment > 6 ? "cast" : "idle");
   });
   let c = stand ? towers[k][6] : auraColors[j];
   for (let i = 0; i < 20; i++) {

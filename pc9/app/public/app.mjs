@@ -1,3 +1,4 @@
+import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { prepareDemo } from "./demo-landscape.mjs";
 import { phase as sunPhase } from "./sky.mjs";
 import { dial, updateDial } from "./sky-ui.mjs";
@@ -441,7 +442,7 @@ function draw() {
                       const support = j === 7;
                       const base = support ? Math.min(...auras.map(a => a.cost)) : cost;
                       const fee = towerPrice(s.talents[i], base);
-                      return `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} title="${desc} · ${support ? "от " : ""}${fee} золота"><i style="background-image:url(/tower${j}.png)"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
+                      return `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} title="${desc} · ${support ? "от " : ""}${fee} золота"><i style="background-image:url(${amethystTowerPortrait({k:j})})"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
                     })
                     .join("") +
                   '</div><div id="tip">Выберите башню или нажмите клавишу на её значке.</div>' +

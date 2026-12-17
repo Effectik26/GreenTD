@@ -44,7 +44,30 @@ function request(id) {
           // Keep the scene lights without the additional additive torch wash.
           if (id === "fortune") return;
           if (g.amethyst) {
-            o.material.onBeforeCompile = (shader) => illuminate(shader);
+            // Blender cannot encode vertex-color-driven emission in standard glTF.
+            // The exporter emitted a constant white glow over the entire creature.
+            o.material.emissive.setHex(0);
+            o.material.emissiveIntensity = 0;
+            o.material.transparent = false;
+            o.material.depthTest = true;
+            o.material.depthWrite = true;
+            o.material.opacity = 1;
+            o.material.onBeforeCompile = (shader) => {
+              illuminate(shader);
+              // Select saturated crystals or wisps; keep skin, armor, and seams opaque.
+              shader.fragmentShader = shader.fragmentShader.replace(
+                "#include <emissivemap_fragment>",
+                `#include <emissivemap_fragment>
+                vec3 palette = diffuseColor.rgb;
+                float violet = smoothstep(0.12, 0.38, palette.b - palette.g)
+                             * smoothstep(0.16, 0.46, palette.b);
+                float cyan = smoothstep(0.12, 0.38, palette.b - palette.r)
+                           * smoothstep(0.26, 0.60, palette.g);
+                totalEmissiveRadiance += palette * (0.16 * max(violet, cyan));`,
+              );
+            };
+            // Do not use the same shader cache entry as the legacy actor material.
+            o.material.customProgramCacheKey = () => "amethyst-npc-vertex-emission-v1";
             return;
           }
           if (!common) common = o.material;
@@ -174,7 +197,11 @@ export function actor(
         mat = original.clone();
       mat.transparent = true;
       mat.onBeforeCompile = original.onBeforeCompile;
-      mat.forceSinglePass = true;
+      mat.customProgramCacheKey = original.customProgramCacheKey;
+      if (newNPCKinds.test(id) && original.customProgramCacheKey() === "amethyst-npc-vertex-emission-v1") {
+        mat.transparent = false;
+        mat.alphaHash = true;
+      } else mat.forceSinglePass = true;
       p.fade.push({ o, original, mat });
     });
   }
