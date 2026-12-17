@@ -48,13 +48,14 @@ async function js(expression) {
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
+ assert.ok(await js("document.title.includes('0.23.14')"), 'Wrong packaged window version');
  await js("document.querySelector('[data-a=solo]').click()");
  await wait(()=>js("!!document.querySelector('#field option[value=south-study]:not(:disabled)')"),20000,"available map");
  await js("(()=>{const e=document.querySelector('#field');e.value='south-study';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await wait(()=>js("!!document.querySelector('img[src=\"/south-study.webp\"]') && !document.querySelector('[data-a=start]').disabled"),25000,"New South Gates lobby");
  await js("document.querySelector('[data-a=start]').click()");
  await wait(()=>js("document.querySelector('.landStats')?.textContent.includes('/ 15') && document.querySelector('#map svg polyline')!==null"),90000,"live New South Gates match");
- await wait(()=>js("document.querySelector('#map svg')?.querySelectorAll('polyline').length===5 && !!document.querySelector('canvas')"),45000,"real routes in the active match");
+ await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===5 && !!document.querySelector('canvas')`),45000,"real routes in the active match");
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
  "/south-study.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
  ].map(src=>{const im=new Image();im.src=src;return im.decode().then(()=>im.naturalWidth>0)})).then(all=>all.every(Boolean))`,returnByValue:true,awaitPromise:true});
