@@ -1,3 +1,4 @@
+import { study } from "./south-study.mjs";
 import { solo, duo, trio } from "./realms.mjs";
 import { west, summit, bankPads, ridgePads } from "./demo-curves.mjs";
 let mirror = (l) => l.map(([x, z]) => [-x, z]);
@@ -24,8 +25,8 @@ function arcLengths(path) {
 }
 export function point(i, d, map = "pass") {
   const p = layouts[map].paths[i];
-  if (map === "demo") {
-    const ends = demoArcs[i];
+  if (map === "demo" || map === "south-study") {
+    const ends = (map === "demo" ? demoArcs : studyArcs)[i];
     if (d >= ends.at(-1)) return null;
     let lo = 0,
       hi = p.length - 1;
@@ -187,15 +188,27 @@ const demo = {
   props: [],
 };
 const demoArcs = demo.paths.map(arcLengths);
-export const layouts = { ...fields, demo };
-export const isSquad = (map) => map === "pass" || map === "demo";
+const southStudy = {
+  ...structuredClone(fields.pass),
+  name: "Южные врата · новый маршрут",
+  walls: [], // Open approaches on this study only; classic South Gates keeps its barricades.
+  description: "Четыре извилистых тракта, центральное казино и старый мост. 15 площадок в каждом секторе.",
+  paths: study.roads.slice(0,4).map(p=>[...p,...study.roads[4].slice(1)]),
+  roads: study.roads, pads: study.pads, ogre: study.ogre,
+  views: [[-17,-1.5],[17,-1.5],[-10,-11.2],[10,-11.2]],
+  camera: [0,-1.5,.96,.91,27,23],
+  props: study.props,
+};
+const studyArcs = southStudy.paths.map(arcLengths);
+export const layouts = { ...fields, demo, "south-study":southStudy };
+export const isSquad = (map) => map === "pass" || map === "demo" || map === "south-study";
 for (const f of Object.values(layouts)) {
   f.core ??= [0, 0];
   f.lengths = f.paths.map((path) =>
     path.slice(1).reduce((d, b, j) => d + distance(path[j], b), 0),
   );
 }
-for (const f of [fields.pass, demo])
+for (const f of [fields.pass, demo, southStudy])
   f.joinAt = f.paths.map((path) =>
     path.slice(1, -2).reduce((a, b, j) => a + distance(path[j], b), 0),
   );
@@ -217,6 +230,7 @@ export function owner(s, id) {
   )
     return -1;
   const j = Math.floor(id / capacity);
+  if (s.map === "south-study" && !layouts[s.map].pads[j]?.[slotOf(id)]) return -1;
   return s.gates.indexOf(j);
 }
 export function wallPosition(map, i) {

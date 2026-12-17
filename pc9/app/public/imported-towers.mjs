@@ -37,6 +37,6 @@ export function drawTower(o,x,y,z,dir=0,size=.91,key=o.uid,motion={}){
  if(!root.userData.towerFx)attachTowerEffects(root,o.k,key,amethystTowerVariant(o));
  const t=motion.time??0;
  const firedAt=motion.preview?(o.k<7?t-(t%2.8):undefined):motion.showShot!==false?o.firedAt:undefined;
- animateTowerEffects(root,t,firedAt,motion.detail??true,motion.disabled??false,motion.matchTime??t);
+ animateTowerEffects(root,t,firedAt,motion.detail??true,motion.disabled??false,motion.matchTime??t,!motion.preview);
  return true;
 }

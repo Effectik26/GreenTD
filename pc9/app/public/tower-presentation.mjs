@@ -1,3 +1,4 @@
+import { attachTowerHalo, updateTowerHalo, disposeTowerHalo } from "./tower-halo.mjs";
 import * as T from "./three.js";
 import { addPoisonSolution, cloneFinishedTowerMaterial } from "./tower-surface.mjs";
 
@@ -162,6 +163,7 @@ export function attachTowerEffects(root, kind, key, variant=0) {
  });
  if(Number.isFinite(tip))v.tip=tip-(kind===3?.055:kind===2?.16:0);
  if(kind===4&&!root.userData.bakedPoisonSolution){v.solution=addPoisonSolution(root,variant);v.tip=v.solution.height+.12;}
+ v.halo=attachTowerHalo(root,kind,variant);
  v.particles=particles(kind);root.add(v.particles);
  if(kind===3){
   v.core=arcMesh(arcCore,1);v.soft=arcMesh(arcSoft,0);
@@ -173,17 +175,19 @@ export function attachTowerEffects(root, kind, key, variant=0) {
 export function removeTowerEffects(root) {
  const v=root?.userData?.towerFx;
  if(!v)return;
+ disposeTowerHalo(v.halo);
  for(const p of v.pulse)p.m.dispose();
  v.core?.geometry.dispose();v.soft?.geometry.dispose();
  v.particles.dispose();
  v.solution?.mesh.material.dispose();
 }
-export function animateTowerEffects(root, t, firedAt, detail=true, disabled=false, matchTime=t) {
+export function animateTowerEffects(root, t, firedAt, detail=true, disabled=false, matchTime=t, field=true) {
  const v=root.userData.towerFx;
  if(!v)return;
  const age=matchTime-(firedAt??-10), window=v.k===1?.48:v.k===3?.38:.28;
  const shot=!disabled&&age>=-.0001&&age<window ? (1-clamp(age/window,0,1))**1.55:0;
- const ambient=disabled?.48:.83+.17*Math.sin(t*3.23+v.seed*.141);
+ updateTowerHalo(v.halo,t,v.seed,shot,detail,disabled,field);
+ const ambient=disabled?.48:.91+.17*Math.sin(t*3.23+v.seed*.141);
  for(const {m,gain} of v.pulse)m.emissiveIntensity=gain*(ambient+shot*(v.k===3?1.3:.88));
  for(const {mesh,x,y,z} of v.recoil){
   mesh.position.set(x,y+shot*(v.k===1?.032:.01),z-shot*(v.k===1?.105:.046));

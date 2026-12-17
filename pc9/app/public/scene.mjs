@@ -1385,11 +1385,11 @@ export function radar(s) {
     '<circle cx="' + x + '" cy="' + z + '" r="' + r + '" fill="' + c + '"/>';
   map.innerHTML =
     `<svg viewBox="${viewBox}">${relief(s.map)}` +
-    (s.map === "demo" ? fields.demo.roads : fields[s.map].paths)
+    ((s.map === "demo" || s.map === "south-study") ? fields[s.map].roads : fields[s.map].paths)
       .map(
         (a, i) =>
           '<polyline fill="none" stroke="' +
-          (s.map === "demo" && i === 4 ? "#edcd88" : s.gates.includes(i) ? "#a18856" : "#425551") +
+          ((s.map === "demo" || s.map === "south-study") && i === 4 ? "#edcd88" : s.gates.includes(i) ? "#a18856" : "#425551") +
           '" stroke-width=".89" points="' +
           a.join(" ") +
           '"/>',
@@ -1397,12 +1397,12 @@ export function radar(s) {
       .join("") +
     plots
       .map((p, j) =>
-        circle(
+        p ? circle(
           p,
           s.built[j] ? 0.64 : 0.312,
           ["#4fcded", "#ffb354", "#d683eb", "#7fffa4"][owner(s, j)] ||
             "#4a5559",
-        ),
+        ) : "",
       )
       .join("") +
     s.units
@@ -1477,7 +1477,7 @@ export function setup(state, select) {
       );
     for (const u of targets) test(u.x, u.z, u.y, u.height, u.r, -u.id - 1);
     if (result !== -1) return result;
-    return plots.findIndex((p) => distance(p, [v.x, v.z]) < 0.96);
+    return plots.findIndex((p) => p && distance(p, [v.x, v.z]) < 0.96);
   }
   canvas.onwheel = (e) => {
     if (state().s) {

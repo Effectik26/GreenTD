@@ -1,4 +1,6 @@
-import { moonNotice } from "./sky.mjs";
+import { skyCards, arrivals } from "./battle-announcements.mjs";
+import { bosses } from "./creatures.mjs";
+import { MIDAS } from "./special.mjs";
 import { colors, clean } from "./lobby.mjs";
 import { layouts as fields, owner, isOpen, landPrice, slotOf } from "./data.mjs";
 import { reel, turn, announceText, shade, permit } from "./reels.mjs";
@@ -15,9 +17,11 @@ const element = (parent, cls, tag = "div") => {
 const layer = element(document.body, "siegeLayer");
 const strips = element(layer, "strips"),
   notes = element(layer, "notices"),
+  battle = element(layer, "battle-notices"),
   banner = element(layer, "triumph");
 banner.innerHTML =
   "<small>СОРОК ВОЛН　 /　 ТРОН УСТОЯЛ</small><strong>ПОБЕДА</strong>";
+battle.setAttribute("aria-live","polite");
 banner.hidden = true;
 const pool = Array.from({ length: 32 }, () => element(layer, "skyLabel"));
 // Anchor follows camera projection. Only the compositor advances the text.
@@ -61,7 +65,7 @@ let room,
   shown = new Set(),
   keys = "",
   lastStamp = 0;
-let first = true;
+let first = true, previousSky;
 const ticks = new Map();
 export function resetOverlays() {
   keys = "";
@@ -71,6 +75,8 @@ export function resetOverlays() {
   ticks.clear();
   strips.replaceChildren();
   notes.replaceChildren();
+  battle.replaceChildren();
+  previousSky = undefined;
   for (const el of [...pool, tip, banner]) el.hidden = true;
   currentMatch = null;
   first = true;
@@ -85,6 +91,17 @@ function notify(text, color, grand = false) {
   el.textContent = text;
   while (notes.children.length > 6) notes.firstChild.remove();
   setTimeout(() => el.remove(), grand ? 4700 : 3250);
+}
+function battleCard(kind,title,detail) {
+  const el=element(battle,"battle-notice kind-"+kind,"article");
+  const sigil=element(el,"battle-sigil","i");
+  sigil.setAttribute("aria-hidden","true");
+  sigil.textContent=kind==="night"?"☾":kind==="blood"?"◉":kind==="dawn"?"✷":"◆";
+  const content=element(el,"battle-copy");
+  element(content,"battle-title","strong").textContent=title;
+  element(content,"battle-detail","span").textContent=detail;
+  while(battle.children.length>3) battle.firstElementChild.remove();
+  setTimeout(()=>el.remove(),kind==="boss" || kind==="blood" ? 6600 : 5300);
 }
 const chat = element(document.body, "teamChat", "form");
 chat.innerHTML =
@@ -128,38 +145,36 @@ export function feed(r, i, send) {
   lastStamp = performance.now();
   const s = r.s;
   queueCritical(s);
-  const treasure =
-    s.aurumAt && (!first || s.elapsed - s.aurumAt < 5)
-      ? ["aurum", "АУРЕКС · Золотой сфинкс вышел на каждой линии!", "#ffd366"]
-      : null;
-  for (const notice of [moonNotice(s,i), specialNotice(s), treasure])
-    if (notice && !shown.has(notice[0])) {
-      shown.add(notice[0]);
-      notify(notice[1], notice[2], true);
-      cue(
-        notice[0].startsWith("blood")
-          ? "moon"
-          : ["aurum", "gold", "hoard"].includes(notice[0])
-            ? "treasure"
-            : "bell",
-      );
-    }
+  const sky=skyCards(s,i,previousSky);
+  previousSky=sky.current;
+  for (const [key,kind,title,detail] of [...sky.cards,...arrivals(s)]) {
+    if(shown.has(key))continue;
+    shown.add(key);
+    battleCard(kind,title,detail);
+    if(key.startsWith("blood")) cue("moon");
+    else if(key.startsWith("penalty") || kind==="night") cue("bell");
+  }
+  const spec = specialNotice(s);
+  if(spec && !shown.has(spec[0])) {
+    const [key,text,color]=spec;
+    shown.add(key);
+    if(key==="hoard" || key==="scout38" || key==="reveal38")
+      battleCard(key==="hoard"?"gold":"boss",key==="hoard"?"Аурекс близко":"Невидимые боссы",text);
+    else notify(text,color,true);
+    cue(["gold","hoard"].includes(key)?"treasure":"bell");
+  }
+  if(s.aurumAt && (!first || s.elapsed-s.aurumAt<5) && !shown.has("aurum")) {
+    shown.add("aurum");
+    battleCard("gold","Аурекс вышел","Золотой сфинкс появился на каждой линии · награда ×3");
+    cue("treasure");
+  }
   for (const drop of s.aurumLoot) {
     const key = "treasury" + drop.id;
     if (shown.has(key)) continue;
     shown.add(key);
     if (first && s.elapsed - drop.at > 5) continue;
-    notify(
-      "Аурекс повержен · " +
-        clean(r.players[drop.lane].name) +
-        "   +" +
-        drop.gold +
-        " зол.   +" +
-        drop.crystals +
-        " ♦",
-      "#ffda71",
-      true,
-    );
+    battleCard("gold","Аурекс повержен",
+      clean(r.players[drop.lane].name)+" · +"+drop.gold+" золота · +"+drop.crystals+" ♦");
     cue("treasure");
   }
   if (s.pauseChange > lastPause && !first) {
@@ -183,8 +198,16 @@ export function feed(r, i, send) {
   for (const e of s.effects)
     if (e.k === 14 && e.to === i && !shown.has("d" + e.id)) {
       shown.add("d" + e.id);
-      notify("Босс отключил вашу башню на 10 секунд!", "#ee9fff", true);
+      battleCard("boss","Печать тишины","Босс отключил вашу башню на 10 секунд.");
     }
+  for(const e of s.effects) {
+    if(e.k!==9 || e.type!==9 || e.boss===MIDAS || !bosses[e.boss]) continue;
+    // Aggregate per boss kind/wave instead of announcing four lane copies.
+    const key="defeated"+s.w+"-"+e.boss;
+    if(shown.has(key) || s.units.some(u=>u.k===9 && u.boss===e.boss)) continue;
+    shown.add(key);
+    battleCard("boss","Босс повержен",bosses[e.boss]+" · волна "+s.w);
+  }
   for (const h of s.history)
     for (const roll of h) {
       if (roll.done && !shown.has(roll.rollId)) {
@@ -329,7 +352,7 @@ export function renderOverlays(s, project, hover) {
 }
 export function lockedCard(s, i, id) {
   return `<section class="commands claim"><button class="close" data-a="close">×</button><small>СЕКТОР P${i + 1}　/　УЧАСТОК ${slotOf(id) + 1}</small><h3>Расширить рубеж</h3>
- <p>Открыто ${10 + s.expanded[i]} из 20　·　Закрыто ${10 - s.expanded[i]}</p>
+ <p>Открыто ${10 + s.expanded[i]} из ${fields[s.map].pads[s.gates[i]].length}　·　Закрыто ${fields[s.map].pads[s.gates[i]].length - 10 - s.expanded[i]}</p>
  <p>Башня оплачивается отдельно. Участок останется вашим до конца матча.</p>
  <button class="main wide" data-a="land" ${s.gold[i] < landPrice(s, i) ? "disabled" : ""}>Открыть за ${landPrice(s, i)} золота</button>
  <button class="wide" data-a="token" ${s.permits[i] ? "" : "disabled"}>${permit} Потратить токен · ${s.permits[i]}</button></section>`;

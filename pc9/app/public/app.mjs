@@ -1,8 +1,10 @@
+import { guideCards } from "./build-advice.mjs";
+import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { prepareDemo } from "./demo-landscape.mjs";
 import { phase as sunPhase } from "./sky.mjs";
 import { dial, updateDial } from "./sky-ui.mjs";
 import { feed, lockedCard, confirmLand, compose } from "./overlays.mjs";
-import { slotOf, isOpen, landPrice } from "./data.mjs";
+import { slotOf, isOpen, landPrice, layouts as gameLayouts } from "./data.mjs";
 import {
   changes,
   openGear,
@@ -70,7 +72,6 @@ import {
 } from "./panels.mjs";
 import {
   towers,
-  stats,
   monsters,
   isSquad,
   owner,
@@ -422,7 +423,7 @@ function draw() {
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
    ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
    <section class="radar"><div class="matchRank"></div><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
-   <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${10 + s.expanded[i]} / 20 · закрыто ${10 - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
+   <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${10 + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · закрыто ${gameLayouts[s.map].pads[s.gates[i]].length - 10 - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
    ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " Начать сейчас</button>") : '<span id="leftCount">Идёт бой</span>'}</aside>` +
       (["lost", "won"].includes(s.phase)
         ? results(room, i, account)
@@ -441,10 +442,10 @@ function draw() {
                       const support = j === 7;
                       const base = support ? Math.min(...auras.map(a => a.cost)) : cost;
                       const fee = towerPrice(s.talents[i], base);
-                      return `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} title="${desc} · ${support ? "от " : ""}${fee} золота"><i style="background-image:url(/tower${j}.png)"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
+                      return `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} aria-label="${name} · ${desc} · ${support ? "от " : ""}${fee} золота" aria-describedby="build-advice-${j}"><i class="build-art" aria-hidden="true" style="--tower-portrait:url(${amethystTowerPortrait({ k: j })})"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
                     })
                     .join("") +
-                  '</div><div id="tip">Выберите башню или нажмите клавишу на её значке.</div>' +
+                  '</div>' + guideCards() +
                   "</section>");
     if (rank) ui.querySelector(".matchRank").replaceWith(rank);
     if (s.finale >= 5) ascend(ui, account, room.matchId);
@@ -501,21 +502,6 @@ function draw() {
           s.units.filter((u) => onCauseway(s, u)).length
         : "На подходе · " + (s.left + s.units.filter((u) => u.i === i).length);
 }
-ui.onmouseover = (e) => {
-  let target = e.target.closest(".build"),
-    tip = ui.querySelector("#tip");
-  if (target && tip) {
-    const k = +target.dataset.j,
-      [name, , p, , , desc] = towers[k],
-      r = stats({ k, l: 1 }).range;
-    tip.innerHTML =
-      "<b>" +
-      name +
-      "</b> · " +
-      desc +
-      (p ? "<br>Урон " + p + "　 Дальность " + r : "");
-  }
-};
 import { changeQuality } from "./scene.mjs";
 ui.oninput = (e) => {
   if (e.target.id === "crits") localStorage.valeCrit = e.target.value;

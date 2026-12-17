@@ -1,7 +1,6 @@
 from pathlib import Path
 import os,shutil,zipfile,json
-# Extract just the approved model overlays from the checked-in source bundles.
-# The old five arenas, the old UI, the dealer and the original Veyron are never overwritten.
+# Extract approved model and portrait overlays. The five classic arenas and original dealer/Veyron assets are retained.
 import hashlib,io,re
 def model_overlay(stem,pattern,count):
  pack=Path('release22')
@@ -24,6 +23,8 @@ for family in range(9):
  count=13 if family==7 else 8
  model_overlay(f'tower-bake-{family}',rf'amethyst-tower-{family}-(?:[0-9]|1[0-2])\.glb',count)
 
+model_overlay('south-study-art',r'(?:south-study\.webp|amethyst-portrait-[0-8]-(?:[0-9]|1[0-2])\.webp)',78)
+
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 runtime=os.getenv('GREENTD_RUNTIME')
 base=Path('Windows/Vale')
@@ -37,11 +38,13 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header=f'''ПРОБНАЯ СБОРКА · КЛАССИЧЕСКИЕ КАРТЫ · {version}
+header=f'''ПРОБНАЯ СБОРКА · ЮЖНЫЕ ВРАТА: НОВЫЙ МАРШРУТ · {version}
 
-На классических картах: материалы всех башен из Blender.
-Карты, интерфейс, казино, противники, Вейрон и баланс сохранены.
-Для матча на четверых выберите «Южные врата» или старую Демо-карту.
+Выберите «Южные врата · новый маршрут» в одиночной игре или кооперативном лобби.
+Четыре извилистых тракта без баррикад, 15 лунок на сектор, Грум в центре.
+Все пять классических карт, в том числе прежние «Южные врата», остаются доступны.
+Новые портреты, подсказки по целям, свечение башен и анонсы внизу по центру.
+Казино, противники, Вейрон и баланс из предыдущего тестового билда сохранены.
 
 СОВМЕСТНАЯ ОБОРОНА  ·  0.22.0
 

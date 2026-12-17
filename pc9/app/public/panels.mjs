@@ -1,3 +1,4 @@
+import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { catalog, available, layoutOf } from "./map-catalog.mjs";
 import { combatStats, enemyModifiers } from "./modifiers.mjs";
 import { auras } from "./auras.mjs";
@@ -109,7 +110,7 @@ export function towerCard(s, t, i) {
           .join("");
   const owner = t.i === i;
   return `<section class="commands details" id="towerCard">${close}<small>${owner ? "Ваша башня" : "Союзник"} · P${t.i + 1}</small>
- <img src="/tower${t.k}.png" class="tPortrait"><h3>${t.k === 7 ? a.icon + " " + a.name : names[t.k]}</h3><small>${towers[t.k][0]} · уровень ${t.l} / 5</small>
+ <img src="${amethystTowerPortrait(t)}" width="57" height="57" alt="" class="tPortrait"><h3>${t.k === 7 ? a.icon + " " + a.name : names[t.k]}</h3><small>${towers[t.k][0]} · уровень ${t.l} / 5</small>
  <p>${t.k === 7 ? (a.key === "detect" ? "Раскрывает невидимых врагов для всего отряда" : a.enemy ? "Ослабляет врагов" : "Усиливает союзников") : towers[t.k][5]}</p>${category}
  ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${Math.floor(t.spent * (t.k === 8 && t.branch === 2 ? 0.9 : 0.7))}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
 }

@@ -177,6 +177,14 @@
 .game .commands .build i {
   filter: drop-shadow(0 2px 4px #000a);
 }
+.game .commands .build .build-art {
+  background-image: var(--tower-portrait), radial-gradient(ellipse at 49% 44%, #394451, #182837 63%, #111d28);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: auto 97%, cover;
+  filter: none;
+}
+
 .menu .left {
   border-left: 0;
 }
@@ -215,4 +223,85 @@ body:not(.game):not(.collection) #perf {
   .menu .left {
     padding: 8px;
   }
+}
+
+/* Construction advice remains anchored while moving between all nine cards. */
+.game .build-advice {
+  height: 83px;
+  overflow: auto;
+  margin-top: 7px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  border: 1px solid #83724a;
+  background: linear-gradient(130deg, #192c36, #101b26);
+  color: #d1dce0;
+  font: 11px/1.35 man;
+}
+.game .build-advice .advice-item :is(span,strong) { display: block; }
+.build-advice .advice-item { display: none; }
+.build-advice .advice-item strong { color: #f4d08c; font-size: 12px; margin-bottom: 2px; }
+.game .commands .build-advice small { display:block; margin-top: 3px; color:#a9c4d6; font-size:10px; }
+.commands:has(.build:is(:hover,:focus-visible)) .advice-idle { display: none; }
+.battle-notices:not(:empty) {
+  position: fixed;
+  bottom: clamp(67px, 8vh, 91px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(470px, 72vw);
+  display: grid;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 7;
+}
+.battle-notice {
+  --notice: #d4a0ff;
+  position: relative;
+  display: grid;
+  grid-template-columns: 35px 1fr;
+  gap: 11px;
+  align-items: center;
+  padding: 8px 19px 8px 15px;
+  border: 1px solid color-mix(in srgb, var(--notice), #77613a 45%);
+  background: radial-gradient(ellipse at 18% 50%, #352231, #131822 75%);
+  box-shadow: 0 4px 19px #000b, inset 0 0 0 2px #19121ea8;
+  color: #f6eada;
+  animation: battle-note 170ms ease-out both;
+}
+.battle-notice.kind-night { --notice: #acd5ff; background: linear-gradient(100deg,#182f46,#141927); }
+.battle-notice.kind-blood { --notice: #ff896e; background: linear-gradient(100deg,#542230,#221820); }
+.battle-notice.kind-gold,.battle-notice.kind-dawn { --notice: #ffcd74; background: linear-gradient(100deg,#473325,#1a1921); }
+.battle-sigil {
+  display: grid; place-items: center; height: 31px; width: 31px;
+  border: 1px solid var(--notice); color: var(--notice); border-radius: 50%;
+  box-shadow: 0 0 9px color-mix(in srgb,var(--notice),transparent 72%);
+  font: normal 19px legend;
+}
+.battle-copy { min-width: 0; }
+.battle-title { display: block; font: 700 20px/1 legend; color: var(--notice); }
+.battle-detail { display: block; margin-top: 3px; font: 11px/1.25 man; }
+@keyframes battle-note { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .battle-notice { animation: none; } }
+.commands:has(.build[data-j="0"]:hover) .advice-item[data-advice="0"],
+.commands:not(:has(.build:hover)):has(.build[data-j="0"]:focus-visible) .advice-item[data-advice="0"] { display: block; }
+.commands:has(.build[data-j="1"]:hover) .advice-item[data-advice="1"],
+.commands:not(:has(.build:hover)):has(.build[data-j="1"]:focus-visible) .advice-item[data-advice="1"] { display: block; }
+.commands:has(.build[data-j="2"]:hover) .advice-item[data-advice="2"],
+.commands:not(:has(.build:hover)):has(.build[data-j="2"]:focus-visible) .advice-item[data-advice="2"] { display: block; }
+.commands:has(.build[data-j="3"]:hover) .advice-item[data-advice="3"],
+.commands:not(:has(.build:hover)):has(.build[data-j="3"]:focus-visible) .advice-item[data-advice="3"] { display: block; }
+.commands:has(.build[data-j="4"]:hover) .advice-item[data-advice="4"],
+.commands:not(:has(.build:hover)):has(.build[data-j="4"]:focus-visible) .advice-item[data-advice="4"] { display: block; }
+.commands:has(.build[data-j="5"]:hover) .advice-item[data-advice="5"],
+.commands:not(:has(.build:hover)):has(.build[data-j="5"]:focus-visible) .advice-item[data-advice="5"] { display: block; }
+.commands:has(.build[data-j="6"]:hover) .advice-item[data-advice="6"],
+.commands:not(:has(.build:hover)):has(.build[data-j="6"]:focus-visible) .advice-item[data-advice="6"] { display: block; }
+.commands:has(.build[data-j="7"]:hover) .advice-item[data-advice="7"],
+.commands:not(:has(.build:hover)):has(.build[data-j="7"]:focus-visible) .advice-item[data-advice="7"] { display: block; }
+.commands:has(.build[data-j="8"]:hover) .advice-item[data-advice="8"],
+.commands:not(:has(.build:hover)):has(.build[data-j="8"]:focus-visible) .advice-item[data-advice="8"] { display: block; }
+
+.game #towerCard .tPortrait {
+  object-fit: contain;
+  background: radial-gradient(ellipse at 50% 42%, #3c4857, #152536 68%, #111b27);
+  border-color: #8e774c;
 }

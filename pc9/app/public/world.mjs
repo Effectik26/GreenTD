@@ -77,21 +77,23 @@ let seed = 7321;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
   pick = (a) => a[Math.floor(rand() * a.length)];
 export let plots = [];
-let roads, corePos, isPass, blocks, paths, debrisSites, match, homes;
+let roads, corePos, isPass, field, decoPlots, blocks, paths, debrisSites, match, homes;
 export function selectField(s, variant) {
   match = {
     demo: s.map === "demo",
-    map: s.map === "demo" ? "pass" : s.map,
+    remix: s.map === "south-study",
+    map: s.map === "demo" || s.map === "south-study" ? "pass" : s.map,
     n: s.n,
     gates: s.gates,
   };
-  const field = fields[s.map];
+  field = fields[s.map];
   paths = field.paths;
   roads = field.roads || paths;
   corePos = field.core;
   isPass = match.map === "pass";
 
-  plots = field.pads.flat();
+  decoPlots = field.pads.flat();
+  plots = match.remix ? field.pads.flatMap(row=>Array.from({length:capacity},(_,i)=>row[i]??null)) : decoPlots;
   blocks = !field.walls.length ? [] : s.gates.map((g) => wallPosition(s.map, g));
   debrisSites = field.props;
   homes = isPass
@@ -185,15 +187,15 @@ function clear(x, z) {
       ([u, v]) => Math.abs(x - u) < 2.28 && Math.abs(z - v) < 2.04,
     ) ||
     Math.abs(z - river(x)) < 1.09 ||
-    distance([x, z], fields[match.map].ogre) < 3.12 ||
+    distance([x, z], field.ogre) < 3.12 ||
     distance([x, z], corePos) < (isPass ? 3.85 : 2.84) ||
     (isPass &&
-      ((Math.abs(x) < 2.05 && z >= -2 && z <= 12) ||
+      ((Math.abs(x) < 2.05 && z >= (match.remix ? 2.65 : -2) && z <= 12) ||
         (Math.abs(x) < 10.18 && Math.abs(z - 4.6) < 1.29) ||
         (Math.abs(x) < 1.95 && z < -12) ||
         (Math.abs(x) > 16 && Math.abs(z + 1.5) < 1.9))) ||
     homes.some((p) => distance(p, [x, z]) < 2.04) ||
-    plots.some((p) => distance(p, [x, z]) < 1.12)
+    decoPlots.some((p) => distance(p, [x, z]) < 1.12)
   )
     return false;
   if (!isPass) {
@@ -211,8 +213,8 @@ function clear(x, z) {
   if (match.demo) return !nearRoad(x,z,.22);
   for (let path of roads)
     for (let j = 1; j < path.length; j++) {
-      if (!isPass) {
-        if (segmentDistance(x, z, path[j - 1], path[j]) < 1.24) return false;
+      if (!isPass || match.remix) {
+        if (segmentDistance(x, z, path[j - 1], path[j]) < (match.remix && path === roads.at(-1) ? 2.12 : 1.25)) return false;
         continue;
       }
       let [a, b] = path[j - 1],
@@ -338,7 +340,7 @@ function turf(group, stone) {
       }
       g.restore();
     }
-  for (let [x, z] of plots) spot(x, z, 1.36, "#18211eea");
+  for (let [x, z] of decoPlots) spot(x, z, 1.36, "#18211eea");
   for (let j = 0; j < 5300; j++) {
     let x = rand() * 62 - 31,
       z = rand() * 51 - 25.5;
@@ -422,7 +424,7 @@ function turf(group, stone) {
   const tex = new T.CanvasTexture(can);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 4;
-  let m = ground(tex, roads, plots, isPass, clear);
+  let m = ground(tex, roads, decoPlots, isPass, clear);
   m.rotation.x = -PI / 2;
   m.receiveShadow = true;
   group.add(m);
@@ -851,7 +853,10 @@ export function landscape(group, quality, refresh) {
   }
   for (let h of homes) cottage(...h);
   for (let j = 0; j < paths.length; j++) gate(j);
-  for (let [i, [x, z]] of plots.entries()) {
+  for (const [i, p] of plots.entries()) {
+    if (!p) continue;
+    const [x,z]=p;
+
     let c = lanes[owner(match, i)] ?? 0x926e40;
     const base = (x, z) => {
       bevel(0x23212a, x, 0.072, z, 1.849, 0.176, 1.849);
@@ -906,7 +911,7 @@ export function landscape(group, quality, refresh) {
   }
 
   forged(() => ward(match, homes, edge, river, fine, stone));
-  houseOfFortune(...fields[match.map].ogre, fine, match.map);
+  houseOfFortune(...field.ogre, fine, match.map);
   watch(match.map, fine);
   group.add(waterSurface(isPass, groundMap, fields[match.map]));
   if (match.demo)
@@ -1098,7 +1103,10 @@ function direction(x, z, angle, color) {
 export function objects(s) {
   // Bronze seals sit on top of the static stone, the rune underneath
   // remains ready for immediate reveal when the host grants the deed.
-  for (const [id, [x, z]] of plots.entries()) {
+  for (const [id, p] of plots.entries()) {
+    if (!p) continue;
+    const [x,z]=p;
+
     const i = owner(s, id);
     if (i < 0 || isOpen(s, id)) continue;
     drum(0x283030, x, 0.303, z, 1.55, 0.09, 1.55);
@@ -1107,7 +1115,7 @@ export function objects(s) {
     box(0xc79452, x, 0.41, z + 0.1, 0.52, 0.084, 0.353);
     box(ink, x, 0.46, z + 0.094, 0.074, 0.03, 0.167);
   }
-  if (isPass && !match.demo && s.phase === "prep") {
+  if (isPass && !match.demo && !match.remix && s.phase === "prep") {
     if (s.gates.includes(0))
       direction(-10, -1.5, PI / 2, lanes[s.gates.indexOf(0)]);
     if (s.gates.includes(1))
@@ -1127,7 +1135,7 @@ export function objects(s) {
       x,
       0,
       z,
-      isPass
+      isPass && !match.remix
         ? s.gates[i] < 2
           ? PI / 2
           : 0

@@ -99,7 +99,7 @@ function medallion(x, z, r) {
 }
 export function ward(site, homes, edge, river, fine, crag = rock) {
   const pass = site.map === "pass",
-    field = fields[site.map];
+    field = site.remix ? layouts["south-study"] : fields[site.map];
   const [cx, cz] = field.core,
     [ox, oz] = field.ogre;
   sources = [
@@ -153,8 +153,8 @@ export function ward(site, homes, edge, river, fine, crag = rock) {
       for (let j = 0; j < 14; j++)
         box(0x938061, d * 1.43, 0.087, 4.93 + j * 0.214, 0.107, 0.052, 0.195);
     }
-    medallion(0, -1.5, 1.37);
-    if (!site.demo) {
+    medallion(0, site.remix ? 2.65 : -1.5, 1.37);
+    if (!site.demo && !site.remix) {
       medallion(0, -10, 1.077);
       medallion(0, -6.41, 0.947);
       for (const d of [-1, 1]) {

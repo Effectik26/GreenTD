@@ -60,7 +60,7 @@ jobs:
         run: |
           npm --prefix app test
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader"
+          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
           try {
             for ($s=0; $s -lt 75; $s++) {
               Start-Sleep -Seconds 1
@@ -70,6 +70,8 @@ jobs:
             }
             if ($s -eq 75) { throw "No responsive game window" }
             Write-Host "Client window ready" $client.MainWindowTitle
+            node release22/smoke-south-study.mjs
+            if ($LASTEXITCODE) { throw "Packaged South Gates match smoke failed" }
           } finally {
             if (!$client.HasExited) {
               $null = $client.CloseMainWindow()

@@ -551,7 +551,7 @@ export function tick(s, dt = 0.05) {
   for (const v of volleys)
     if (v.total && !flying.has(v))
       effect(s, 13, v.pos, { amount: +v.total.toFixed(3) });
-  const traffic = s.map === "demo" && s.n > 1 ? mergeLimits(s, field, dt) : null;
+  const traffic = (s.map === "demo" || s.map === "south-study") && s.n > 1 ? mergeLimits(s, field, dt) : null;
   s.units = s.units.filter((u) => {
     if (u.dot > 0) {
       if (!u.hidden)
