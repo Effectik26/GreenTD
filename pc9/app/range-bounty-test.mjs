@@ -54,6 +54,22 @@ assert.equal(fight.gold[0], initial[0]);
 assert(fight.gold[1] >= initial[1] + 5);
 assert.equal(fight.totals[0].kills, 1);
 assert.equal(fight.totals[1].kills, 0);
+// Verify poison ticks use the same origin-only gold path as a direct hit.
+const poison = game(2, { gates: [3, 1] });
+assert(command(poison, 0, { op: "wave" }));
+tick(poison);
+poison.left = 1;
+poison.timer = 500;
+const poisoned = poison.units.find(u => u.originOwner === 1);
+poison.units = [poisoned];
+Object.assign(poisoned, { hp: 1, speed: 0, dot: 1, poison: 100, dotOwner: 0, dotGold: 0.3 });
+const beforePoison = [...poison.gold];
+tick(poison);
+assert.equal(poison.units.length, 0);
+assert.equal(poison.gold[0], beforePoison[0]);
+assert(poison.gold[1] >= beforePoison[1] + 5);
+assert.equal(poison.totals[0].kills, 1);
+
 const s = game(3, { gates: [3, 0, 2] });
 s.random = () => 0.99;
 for (let id = 1; id <= 5; id++) {
