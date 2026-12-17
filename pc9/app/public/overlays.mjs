@@ -329,7 +329,7 @@ export function renderOverlays(s, project, hover) {
 }
 export function lockedCard(s, i, id) {
   return `<section class="commands claim"><button class="close" data-a="close">×</button><small>СЕКТОР P${i + 1}　/　УЧАСТОК ${slotOf(id) + 1}</small><h3>Расширить рубеж</h3>
- <p>Открыто ${10 + s.expanded[i]} из 20　·　Закрыто ${10 - s.expanded[i]}</p>
+ <p>Открыто ${10 + s.expanded[i]} из ${fields[s.map].pads[s.gates[i]].length}　·　Закрыто ${fields[s.map].pads[s.gates[i]].length - 10 - s.expanded[i]}</p>
  <p>Башня оплачивается отдельно. Участок останется вашим до конца матча.</p>
  <button class="main wide" data-a="land" ${s.gold[i] < landPrice(s, i) ? "disabled" : ""}>Открыть за ${landPrice(s, i)} золота</button>
  <button class="wide" data-a="token" ${s.permits[i] ? "" : "disabled"}>${permit} Потратить токен · ${s.permits[i]}</button></section>`;

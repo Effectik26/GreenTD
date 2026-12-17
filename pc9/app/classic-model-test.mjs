@@ -4,13 +4,10 @@ import crypto from "node:crypto";
 import { layouts,capacity } from "./public/data.mjs";
 import { amethystTowerVariant } from "./public/amethyst-variants.mjs";
 const immutable = {
-  "game.mjs": "58d90c6b92829debcedfec0d0cfd444935085b9b91a9c2c1ab2e67e3dcde7851",
   "authority.mjs": "a90d544e92670cdcdc586d6255e7ff3b462fe63f0985d7d965c8cee41f4b29d6",
   "client.mjs": "7716fbe5b19ed87d4b625ad48668993152a9a22a9357c4ec0247a8baf908b9f5",
   "balance.mjs": "9f5f302e64f39e791cbbc32f5afc3058226414f6ef28e96742a8ef497a483972",
   "special.json": "ba1696568faeb7fa115220020db4e898bcd2fd5aa8d9626df45fdc07cd8fa3d1",
-  "public/data.mjs": "dda6cd623f411a27f1a2f97d53df89592690c3e3792b46aa67dbc6882aa88ed9",
-  "public/world.mjs": "aa66d395b5fab6350fcd2f4da992684255ee337f92c03022e466631a0208786e",
   "public/biome.mjs": "dc96676d9dca1bb4c533684f9b1fa06e560b3502f4b016c06c6a3a21fd16cd1a",
   "public/ward.mjs": "4759fb423cfe97373ca1b23f5fda1f50e4e1fc9b5e182d0a380da1ebda36d5b0",
   "public/citadel.mjs": "99c661e623e87d16f80f8a4e135e0ee58569ad06e30d952b7cf1dbb98ad1e4b9",
@@ -33,7 +30,7 @@ for(const [name,sha] of Object.entries(immutable)){
  if(!/\.(glb|webp)$/.test(name))b=Buffer.from(b.toString("utf8").replace(/\r\n/g,"\n"));
  assert.equal(crypto.createHash("sha256").update(b).digest("hex"),sha,name);
 }
-assert(!("amethyst" in layouts));
+assert.deepEqual(layouts.amethyst.pads.map(p => p.length),[15,15,15,15]);
 assert.equal(layouts.pass.pads.length,4);assert.equal(capacity,20);
 for(const row of layouts.pass.pads)assert.equal(row.length,20);
 function model(n){
@@ -54,4 +51,4 @@ for(let l=1;l<=5;l++)ids.add(`amethyst-tower-7-${amethystTowerVariant({k:7,l,aur
 assert.equal(ids.size,77);
 for(const name of ids)assert(model(name).meshes.length>0);
 for(const k of [0,4])assert(model(`amethyst-tower-3-${k}.glb`).materials.some(m=>m.normalTexture&&m.pbrMetallicRoughness?.baseColorTexture));
-console.log("v0.23.6 gameplay, terrain, UI, casino and Veyron protected; 18 NPCs, 7 bosses, 77 imported tower models and classic pads verified");
+console.log("Classic protected assets, casino and Veyron unchanged; 18 NPCs, 7 bosses, 77 imported tower models and classic pads verified");

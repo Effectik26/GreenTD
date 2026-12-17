@@ -40,7 +40,7 @@ export function settings(room, i) {
       .join("")}</select></label>`;
   const d = levels[difficulty];
   const desc =
-    layoutOf(map) === "pass"
+    (layoutOf(map) === "pass" || map === "amethyst")
       ? "Башни атакуют врагов с любой линии в пределах дальности. Золото и кристаллы фарта идут владельцу линии."
       : fields[map].description;
   return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length}))}　Скорость ×${num(d.speed)}　Золото ${d.gold}　Трон ${throneHP(n)} HP<br>Опыт и кристаллы уникальности ×${num(difficultyRate[difficulty])}</div></div>`;

@@ -2,6 +2,10 @@ import { channel, coast, layouts as fields } from "./data.mjs";
 const silhouettes = new Map();
 export const viewBox = "-32 -27 64 54";
 export function relief(map) {
+  if(map==="amethyst"){
+    return '<rect x="-20.14" y="-18.21" width="40.28" height="36.42" fill="#25243b" stroke="#90728b" stroke-width=".28"/><path d="M-20 11.9H20" stroke="#2a7498" stroke-width="1.6"/>';
+  }
+
   if (!silhouettes.has(map)) {
     const f = fields[map];
     const shore = Array.from({ length: 208 }, (_, j) => {

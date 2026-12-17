@@ -1,12 +1,12 @@
 {
   "name": "vale-td",
   "productName": "Изумрудный рубеж",
-  "version": "0.23.12",
+  "version": "0.23.13",
   "description": "Изумрудный рубеж · клиент для ПК",
   "main": "main.cjs",
   "private": true,
   "scripts": {
-    "test": "node audio-test.mjs && node progression-test.mjs && node graphics-test.mjs && node dusk-test.mjs && node update-test.mjs && node special-test.mjs && node dealer-test.mjs && node luck-test.mjs && node maps-test.mjs && node pass-test.mjs && node siege-test.mjs && node range-bounty-test.mjs && node client-test.mjs && node boss-wave-regression-test.mjs && node boss-visual-test.mjs && node classic-model-test.mjs && node tower-animation-test.mjs && node tower-pbr-test.mjs",
+    "test": "node audio-test.mjs && node progression-test.mjs && node graphics-test.mjs && node dusk-test.mjs && node update-test.mjs && node special-test.mjs && node dealer-test.mjs && node luck-test.mjs && node maps-test.mjs && node pass-test.mjs && node siege-test.mjs && node range-bounty-test.mjs && node client-test.mjs && node boss-wave-regression-test.mjs && node boss-visual-test.mjs && node classic-model-test.mjs && node tower-animation-test.mjs && node tower-pbr-test.mjs && node amethyst-map-test.mjs",
     "start": "electron ."
   },
   "devDependencies": {

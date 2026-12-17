@@ -1364,3 +1364,7 @@ dialog .host {
     max-height: 210px;
   }
 }
+
+body.game.amethyst-field {
+  background: radial-gradient(ellipse at 48% 40%, #26263c 0%, #141a32 56%, #0b1123 100%);
+}

@@ -1,3 +1,4 @@
+import { placeMap, seatHeight } from "./amethyst-map-runtime.mjs";
 import { installDemo, nearRoad } from "./demo-landscape.mjs";
 import { quarry, shaft, cornice } from "./masonry.mjs";
 import { forged, inscription } from "./forge.mjs";
@@ -81,6 +82,7 @@ let roads, corePos, isPass, blocks, paths, debrisSites, match, homes;
 export function selectField(s, variant) {
   match = {
     demo: s.map === "demo",
+    amethyst: s.map === "amethyst",
     map: s.map === "demo" ? "pass" : s.map,
     n: s.n,
     gates: s.gates,
@@ -91,7 +93,7 @@ export function selectField(s, variant) {
   corePos = field.core;
   isPass = match.map === "pass";
 
-  plots = field.pads.flat();
+  plots = match.amethyst ? field.pads.flatMap(row=>Array.from({length:capacity},(_,i)=>row[i]??null)) : field.pads.flat();
   blocks = !field.walls.length ? [] : s.gates.map((g) => wallPosition(s.map, g));
   debrisSites = field.props;
   homes = isPass
@@ -608,6 +610,7 @@ function torches(t) {
 }
 
 export function fortress() {
+  if (match?.amethyst) return;
   joint(corePos[0], 0, corePos[1], 0, 0, 0, 1, () => forged(() => altar(0)));
 }
 function altar(f) {
@@ -767,6 +770,10 @@ function gate(j) {
   });
 }
 export function landscape(group, quality, refresh) {
+  if(match.amethyst){
+    placeMap(group,refresh);
+    return;
+  }
   quarry();
   seed = fields[match.map].seed ?? 7321;
   trees = [];
@@ -932,7 +939,7 @@ export function ambience(t, integrity, impact, s) {
         ? 0xffa21d
         : 0x00ddff;
   flowTime.value = t;
-  living(t, fields[s.map], fine);
+  if (!match.amethyst) living(t, fields[s.map], fine);
   if (isPass) torches(t);
   if (s.phase === "won") {
     const [x, z] = corePos,
@@ -1098,16 +1105,20 @@ function direction(x, z, angle, color) {
 export function objects(s) {
   // Bronze seals sit on top of the static stone, the rune underneath
   // remains ready for immediate reveal when the host grants the deed.
-  for (const [id, [x, z]] of plots.entries()) {
+  for (const [id, p] of plots.entries()) {
+    if (!p) continue;
+    const [x,z]=p;
     const i = owner(s, id);
     if (i < 0 || isOpen(s, id)) continue;
-    drum(0x283030, x, 0.303, z, 1.55, 0.09, 1.55);
-    ring(0x986532, x, 0.36, z, 1.24, 1.24, 1.24, 0, PI / 2);
-    ring(shine + 0xffc17a, x, 0.395, z - 0.098, 0.365, 0.37, 0.365, 0, PI / 2);
-    box(0xc79452, x, 0.41, z + 0.1, 0.52, 0.084, 0.353);
-    box(ink, x, 0.46, z + 0.094, 0.074, 0.03, 0.167);
+    const dy = match.amethyst ? seatHeight(id) - .265 : 0;
+    const scale = match.amethyst ? .58 : 1;
+    if(!match.amethyst) drum(0x283030, x, 0.303, z, 1.55, 0.09, 1.55);
+    if(!match.amethyst) ring(0x986532, x, 0.36, z, 1.24, 1.24, 1.24, 0, PI / 2);
+    ring(shine + 0xffc17a, x, 0.395 + dy, z - 0.098, 0.365 * scale, 0.37 * scale, 0.365 * scale, 0, PI / 2);
+    box(0xc79452, x, 0.41 + dy, z + 0.1 * scale, 0.52 * scale, 0.084, 0.353 * scale);
+    box(ink, x, 0.46 + dy, z + 0.094 * scale, 0.074, 0.03, 0.167);
   }
-  if (isPass && !match.demo && s.phase === "prep") {
+  if (isPass && !match.demo && !match.amethyst && s.phase === "prep") {
     if (s.gates.includes(0))
       direction(-10, -1.5, PI / 2, lanes[s.gates.indexOf(0)]);
     if (s.gates.includes(1))

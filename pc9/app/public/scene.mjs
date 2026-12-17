@@ -1,3 +1,4 @@
+import { seatHeight, updateAmethystAtmosphere, resetAmethystMap } from "./amethyst-map-runtime.mjs";
 import { openTowerStage, closeTowerStage, readyTower, drawTower, artRevision } from "./imported-towers.mjs";
 import { sphinx, sphinxAura } from "./aurum.mjs";
 import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
@@ -194,7 +195,7 @@ function structures(s) {
   for (const o of rows) {
     if (readyTower(o)) continue;
     const build = () =>
-      joint(o.pos[0], 0.269, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
+      joint(o.pos[0], s.map === "amethyst" ? seatHeight(plots.findIndex(p => p && p[0] === o.pos[0] && p[1] === o.pos[1])) : .269, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
     if (o.disabledUntil > s.elapsed) dim(build);
     else build();
   }
@@ -294,6 +295,7 @@ export function center(i, initial, variant) {
     mapName = initial.map;
     chosen = initial.gates;
     if (baked) {
+      resetAmethystMap(base);
       for (const o of [...base.children])
         if (!o.isInstancedMesh || o.userData.forest) {
           base.remove(o);
@@ -955,11 +957,12 @@ function combat(s, t, dt, selectedUnit) {
     const detail = quality > 0 && zoom >= visual.closeZoom;
     // Preparation broadcasts sparse snapshots. Ambient motion is a local
     // rendering effect; shots still use the authoritative simulation clock.
-    const imported = drawTower(o, x, .269, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
+    const towerY = s.map === "amethyst" ? seatHeight(plots.findIndex(p => p && p[0] === x && p[1] === z)) : .269;
+    const imported = drawTower(o, x, towerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
       time:t, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
     });
     const draw = () =>
-      joint(x, 0.269, z, 0, 0, 0, 0.91, () =>
+      joint(x, towerY, z, 0, 0, 0, 0.91, () =>
         tower(
           o,
           t,
@@ -1384,12 +1387,12 @@ export function radar(s) {
   const circle = ([x, z], r, c) =>
     '<circle cx="' + x + '" cy="' + z + '" r="' + r + '" fill="' + c + '"/>';
   map.innerHTML =
-    `<svg viewBox="${viewBox}">${relief(s.map)}` +
-    (s.map === "demo" ? fields.demo.roads : fields[s.map].paths)
+    `<svg viewBox="${fields[s.map].mapBounds?.join(" ") ?? viewBox}">${relief(s.map)}` +
+    ((s.map === "demo" || s.map === "amethyst") ? fields[s.map].roads : fields[s.map].paths)
       .map(
         (a, i) =>
           '<polyline fill="none" stroke="' +
-          (s.map === "demo" && i === 4 ? "#edcd88" : s.gates.includes(i) ? "#a18856" : "#425551") +
+          (i === 4 ? "#edcd88" : s.gates.includes(i) ? "#a18856" : "#425551") +
           '" stroke-width=".89" points="' +
           a.join(" ") +
           '"/>',
@@ -1397,12 +1400,12 @@ export function radar(s) {
       .join("") +
     plots
       .map((p, j) =>
-        circle(
+        p ? circle(
           p,
           s.built[j] ? 0.64 : 0.312,
           ["#4fcded", "#ffb354", "#d683eb", "#7fffa4"][owner(s, j)] ||
             "#4a5559",
-        ),
+        ) : "",
       )
       .join("") +
     s.units
@@ -1448,9 +1451,10 @@ export function setup(state, select) {
       },
       cam,
     );
+    const s = state().s;
+    plane.constant = s.map === "amethyst" ? -.15 : -.26;
     const v = ray.ray.intersectPlane(plane, new T.Vector3());
     if (!v) return -1;
-    const s = state().s;
     let best = 1,
       result = -1;
     function test(x, z, y, h, r, value) {
@@ -1477,7 +1481,7 @@ export function setup(state, select) {
       );
     for (const u of targets) test(u.x, u.z, u.y, u.height, u.r, -u.id - 1);
     if (result !== -1) return result;
-    return plots.findIndex((p) => distance(p, [v.x, v.z]) < 0.96);
+    return plots.findIndex((p) => p && distance(p, [v.x, v.z]) < (s.map === "amethyst" ? .64 : .96));
   }
   canvas.onwheel = (e) => {
     if (state().s) {
@@ -1717,6 +1721,7 @@ export function setup(state, select) {
     }
     scene.fog = book ? null : mist;
     base.visible = !book;
+    updateAmethystAtmosphere(actors, !book && s?.map === "amethyst", t, quality);
     hideWardens();
     openStage(actors, t, dt, quality, book ? 7 : zoom);
     openTowerStage(actors);

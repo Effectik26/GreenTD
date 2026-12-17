@@ -1,7 +1,6 @@
 from pathlib import Path
 import os,shutil,zipfile,json
-# Extract just the approved model overlays from the checked-in source bundles.
-# The old five arenas, the old UI, the dealer and the original Veyron are never overwritten.
+# Extract the approved overlays. Classic map assets are untouched.
 import hashlib,io,re
 def model_overlay(stem,pattern,count):
  pack=Path('release22')
@@ -24,6 +23,8 @@ for family in range(9):
  count=13 if family==7 else 8
  model_overlay(f'tower-bake-{family}',rf'amethyst-tower-{family}-(?:[0-9]|1[0-2])\.glb',count)
 
+model_overlay('amethyst-full-map',r'amethyst-(?:map|pads)\.glb',2)
+
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 runtime=os.getenv('GREENTD_RUNTIME')
 base=Path('Windows/Vale')
@@ -37,11 +38,12 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header=f'''ПРОБНАЯ СБОРКА · КЛАССИЧЕСКИЕ КАРТЫ · {version}
+header=f'''ПРОБНАЯ СБОРКА · АМЕТИСТОВЫЙ ПЕРЕВАЛ · {version}
 
-На классических картах: материалы всех башен из Blender.
-Карты, интерфейс, казино, противники, Вейрон и баланс сохранены.
-Для матча на четверых выберите «Южные врата» или старую Демо-карту.
+В меню игры можно выбрать тестовую карту «Аметистовый перевал».
+Четыре портала, 15 лунок на сектор, общая дорога через мост.
+«Южные врата», Демо-карта и другие классические карты остались на месте.
+Казино, противники, Вейрон, башни и баланс из предыдущей сборки сохранены.
 
 СОВМЕСТНАЯ ОБОРОНА  ·  0.22.0
 
