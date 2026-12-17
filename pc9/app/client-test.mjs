@@ -13,10 +13,10 @@ async function until(fn, timeout = 5200) {
     await sleep(15);
   }
 }
-function listen(server, port) {
+function listen(server, port, address = host) {
   return new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(port, host, resolve);
+    server.listen({ port, host: address, exclusive: true }, resolve);
   });
 }
 async function player(name) {
@@ -103,7 +103,9 @@ try {
   leadLAN.msg({type:"leave"});
   await until(()=>leadLAN.left);
   }
-  await listen(busy, basePort);
+  // Occupy the same address the game binds. On Windows a loopback-only
+  // listener can coexist with a wildcard listener and intercept a test guest.
+  await listen(busy, basePort, "0.0.0.0");
   solo.act("start");
   await until(() => solo.m.s && !solo.m.s.sync);
   solo.act("build", { id: 0, k: 3 });
@@ -123,7 +125,9 @@ try {
     for(let j=1; j<(n===2 ? 3 : n); j++) {
       const guest=await player("Гость"+j);
       group.push(guest);
-      guest.act("join",{ip:host,port:+lead.welcome.addresses[0].url.split(":")[1],code:lead.m.code});
+      const port = +lead.welcome.addresses[0].url.split(":")[1];
+      assert(port > basePort, "wildcard port reservation must force the host to choose another port");
+      guest.act("join",{ip:host,port,code:lead.m.code});
       await until(()=>guest.m);
       guest.act("clientReady");
     }
