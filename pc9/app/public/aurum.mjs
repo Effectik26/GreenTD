@@ -85,6 +85,23 @@ function mask(t, roar, detail) {
   plate(gold, 0, -0.326 - roar * 0.112, 0.3, 0.308, 0.171, 0.315);
   glow(0x19ffbb, 0, 0.17, 0.5, 0.324);
 }
+// Keep the original in-world gold cue for both the procedural fallback and the updated visual.
+export function sphinxAura(t, detail = true) {
+  forged(() => {
+    inscription(0xffb732, 0.067, 1.13, t * 0.26);
+    const count = detail ? 7 : 4;
+    for (let j = 0; j < count; j++) {
+      const a = t * 1.25 + (TAU * j) / count;
+      coin(
+        1.04 * sin(a),
+        0.39 + 0.205 * sin(3 * a + t),
+        1.04 * cos(a),
+        a * 2,
+        0.166,
+      );
+    }
+  });
+}
 export function sphinx(
   t,
   walk = 0,
@@ -106,19 +123,7 @@ export function sphinx(
     0.49 * collapse;
   const pulse = 0.5 + 0.5 * sin(2.4 * t);
   forged(() => {
-    if (!death) {
-      inscription(0xffb732, 0.067, 1.13, t * 0.26);
-      for (let j = 0; j < (detail ? 7 : 4); j++) {
-        const a = t * 1.25 + (TAU * j) / (detail ? 7 : 4);
-        coin(
-          1.04 * sin(a),
-          0.39 + 0.205 * sin(3 * a + t),
-          1.04 * cos(a),
-          a * 2,
-          0.166,
-        );
-      }
-    }
+    if (!death) sphinxAura(t, detail);
     // Diagonal gait, planted forepaws, flexing rear hocks and an attack lift.
     for (const d of pair)
       for (const front of pair) {

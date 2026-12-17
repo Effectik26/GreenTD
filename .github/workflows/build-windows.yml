@@ -55,12 +55,10 @@ jobs:
         shell: cmd
         run: |
           python release22/stage.py && node brand22.mjs && python release22/build.py
-      - name: Check balance, dealer events and launch packaged Windows client
+      - name: Validate the client, boss waves and packaged Windows launch
         working-directory: pc9
         run: |
-          node app/range-bounty-test.mjs
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node app/dealer-test.mjs
+          npm --prefix app test
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader"
           try {

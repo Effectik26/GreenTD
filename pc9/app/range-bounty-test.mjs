@@ -71,6 +71,8 @@ assert(poison.gold[1] >= beforePoison[1] + 5);
 assert.equal(poison.totals[0].kills, 1);
 
 const s = game(3, { gates: [3, 0, 2] });
+// Isolate fractional bounty from the separately randomized day bonus.
+s.weather = { ...s.weather, gold: 1 };
 s.random = () => 0.99;
 for (let id = 1; id <= 5; id++) {
   const u = { id, k: 0, i: 1, originOwner: 2, originGate: 2, max: 1, hp: 1 };

@@ -1,4 +1,6 @@
-import { sphinx } from "./aurum.mjs";
+import { sphinx, sphinxAura } from "./aurum.mjs";
+import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
+import { preparingBoss } from "./sky.mjs";
 import { visual } from "./tuning.mjs";
 import { loadWarden, warden, hideWardens, resetWardens } from "./eclipse.mjs";
 import { finalTiming } from "./waves.mjs";
@@ -81,7 +83,7 @@ import {
   ambience,
 } from "./world.mjs";
 import { foot, tower, heights } from "./towers.mjs";
-import { kind, size, flyHeight, auraColors } from "./creatures.mjs";
+import { bossId, kind, size, flyHeight, auraColors } from "./creatures.mjs";
 import { listenAt, cue } from "./sound.mjs";
 const scene = new T.Scene(),
   cam = new T.OrthographicCamera(-20, 20, 15, -15, 0.1, 160);
@@ -316,6 +318,8 @@ export function center(i, initial, variant) {
     hitTimes.clear();
     recoil.clear();
     resetWardens();
+    bossStage.reset();
+    bossBorn.clear();
     lastBoss = 0;
     hover = -1;
     selectField(initial, variant);
@@ -330,6 +334,7 @@ let lastState,
   oldUnits = new Map(),
   stamp = 0,
   motionStart = new Map(),
+  bossBorn = new Map(),
   blendTime = 0.1,
   latest = 0,
   particles = [],
@@ -398,11 +403,13 @@ function update(s, time) {
         cue("build", wallPosition(s.map, s.gates[i]));
     });
   }
+  if (preparingBoss(s)) bossStage.request(9 + bossId(s.w + 1));
   oldUnits = new Map(lastState?.units.map((u) => [u.id, u]));
   let ids = new Set();
   for (let u of s.units) {
     ids.add(u.id);
     let prev = oldUnits.get(u.id);
+    if (!prev && u.k === 9 && u.boss !== 6) bossBorn.set(u.id, time);
     if (prev && prev.hp / prev.max > u.hp / u.max + 1e-9) {
       hitTimes.set(u.id, time);
       if (time - (recoil.get(u.id) ?? -2) > 1.32) recoil.set(u.id, time);
@@ -415,6 +422,7 @@ function update(s, time) {
     if (!ids.has(id)) {
       hitTimes.delete(id);
       recoil.delete(id);
+      bossBorn.delete(id);
       if (!u.hidden && distance(u.pos, fields[s.map].core) > 0.85) {
         if (u.boss !== 6) {
           const k = kind(u, lastState.w),
@@ -1056,11 +1064,12 @@ function combat(s, t, dt, selectedUnit) {
         0.27,
       );
     }
-    const cast =
+    const castEffect =
       k >= 9 &&
-      s.effects.some(
+      s.effects.find(
         (e) => e.k === 14 && e.source && distance(e.source, u.pos) < 3,
       );
+    const cast = Boolean(castEffect);
     const hurtAt = t - (recoil.get(u.id) ?? -5);
     const mood =
       u.stun > 0
@@ -1076,18 +1085,8 @@ function combat(s, t, dt, selectedUnit) {
                 : k === 3 || u.speed > 3.6
                   ? "run"
                   : "walk";
-    if (k === 16) {
-      joint(x, y, z, angle, 0, 0, scale, () =>
-        sphinx(
-          t,
-          u.d,
-          swinging ? Math.min(1, (u.attack + alpha * blendTime) / 0.65) : 0,
-          hit,
-          0,
-          quality > 0 && zoom > 1.38,
-        ),
-      );
-    } else if (u.boss === 6) {
+    // The final Warden keeps its existing model, VFX, age and presentation entirely.
+    if (u.boss === 6) {
       warden(
         actors,
         s,
@@ -1101,21 +1100,48 @@ function combat(s, t, dt, selectedUnit) {
         hit > 0,
       );
     } else {
-      motes(k, u.id, x, y, z, scale, t, hit, cast);
-      actor(
-        u.id,
-        k,
-        x,
-        y,
-        z,
-        angle,
-        scale,
-        mood,
-        u.slow > 0 && mood === "walk" ? 0.62 : 1,
-        mood === "attack" ? u.attack : mood === "hit" ? hurtAt : null,
-      );
+      const motion = bossMotion(k, {
+        bornAge: t - (bossBorn.get(u.id) ?? -Infinity),
+        castAge: castEffect?.age,
+        attackAge: swinging ? u.attack + (s.paused || s.sync ? 0 : alpha * blendTime) : null,
+        hurtAge: hurtAt,
+        stunned: u.stun > 0,
+        slow: u.slow > 0,
+        speed: u.speed,
+      });
+      const revised = motion && bossStage.draw(u.id, k, x, bossPositionY(k, y), z, angle, scale, motion);
+      if (k === 16) {
+        if (revised) {
+          joint(x, y, z, angle, 0, 0, scale, () => sphinxAura(t, quality > 0 && zoom > 1.38));
+        } else
+          joint(x, y, z, angle, 0, 0, scale, () =>
+            sphinx(
+              t,
+              u.d,
+              swinging ? Math.min(1, (u.attack + alpha * blendTime) / 0.65) : 0,
+              hit,
+              0,
+              quality > 0 && zoom > 1.38,
+            ),
+          );
+      } else {
+        motes(k, u.id, x, y, z, scale, t, hit, cast);
+        if (!revised)
+          actor(
+            u.id,
+            k,
+            x,
+            y,
+            z,
+            angle,
+            scale,
+            mood,
+            u.slow > 0 && mood === "walk" ? 0.62 : 1,
+            mood === "attack" ? u.attack : mood === "hit" ? hurtAt : null,
+          );
+      }
     }
-    if (u.goldFactor) attached(spineMatrix(u.id), satchel);
+    if (u.goldFactor) attached(bossStage.matrix(u.id) ?? spineMatrix(u.id), satchel);
     if (u.hidden === false) {
       const h = y + height + 0.32 + 0.042 * sin(t * 4 + u.id);
       ring(shine + detector.color, x, h, z, 0.422, 0.25, 0.25, 0, -0.8);
@@ -1160,13 +1186,16 @@ function combat(s, t, dt, selectedUnit) {
       (1.6 + 0.35 * motion) * mass * opacity,
       1.36 * mass * opacity,
     );
-    if (k === 16) {
+    const revised = bossStage.draw(u.id, k, x, k === 9 ? 0.097 : y, z, angle, mass,
+      { clip: "death", rate: 0, phase: motion }, opacity);
+    if (!revised && k === 16) {
       const sink = 1 - 0.99 * (1 - opacity);
       joint(x, y, z, angle, 0, 0, mass * sink, () =>
         sphinx(t, 0, 0, 0, f, quality > 0 && zoom > 1.38),
       );
-    } else actor(u.id, k, x, y, z, angle, mass, "death", 0, motion, opacity);
-    if (u.goldFactor && opacity > 0.5) attached(spineMatrix(u.id), satchel);
+    } else if (!revised) actor(u.id, k, x, y, z, angle, mass, "death", 0, motion, opacity);
+    if (u.goldFactor && opacity > 0.5)
+      attached(bossStage.matrix(u.id) ?? spineMatrix(u.id), satchel);
     if (quality > 0 && f > 0.35) {
       for (let j = 0; j < 3; j++) {
         const a = u.id * 0.71 + j * 2.094,
@@ -1290,20 +1319,20 @@ function showcase(book, time, aspect) {
     time * 0.116,
   );
   shadow(0, 0.013, 0, 2.21);
-  joint(0, 0.027, 0, spin + 0.187 + 0.219 * sin(time * 0.6), 0, 0, 1, () => {
+  const facing = spin + 0.187 + 0.219 * sin(time * 0.6);
+  joint(0, 0.027, 0, facing, 0, 0, 1, () => {
+    if (stand) return tower({ k, l, branch: l > 2 ? 1 : 0 }, time, true);
+    const moment = time % 8;
+    const preview = moment > 6.7
+      ? { clip: "cast", rate: 0, phase: (moment - 6.7) / 1.3 }
+      : { clip: j === 12 || j === 14 ? "fly" : "idle", rate: 1, phase: null };
+    if (tab === 2 && bossStage.draw("book", j, 0, bossPositionY(j, 0.026 + flyHeight(j)), 0, facing, 1, preview)) {
+      if (j === 16) sphinxAura(time);
+      return;
+    }
     if (j === 16) sphinx(time, 0, time % 7 > 6 ? (time % 7) - 6 : 0);
-    else if (stand) tower({ k, l, branch: l > 2 ? 1 : 0 }, time, true);
-    else
-      actor(
-        "book",
-        j,
-        0,
-        0.026 + flyHeight(j),
-        0,
-        spin + 0.187 + 0.219 * sin(time * 0.6),
-        1,
-        flyHeight(j) ? "fly" : time % 8 > 6 ? "cast" : "idle",
-      );
+    else actor("book", j, 0, 0.026 + flyHeight(j), 0, facing, 1,
+      flyHeight(j) ? "fly" : moment > 6 ? "cast" : "idle");
   });
   let c = stand ? towers[k][6] : auraColors[j];
   for (let i = 0; i < 20; i++) {
@@ -1675,6 +1704,7 @@ export function setup(state, select) {
     base.visible = !book;
     hideWardens();
     openStage(actors, t, dt, quality, book ? 7 : zoom);
+    bossStage.begin(actors, dt);
     structures(book ? null : s);
     begin(moving);
     if (book) showcase(book, t, aspect);
@@ -1750,6 +1780,7 @@ export function setup(state, select) {
     }
     end();
     endStage();
+    bossStage.end();
     paint(view + (soft && !book ? skyKey : ""), book);
     stats(ms);
     prevView = view;
