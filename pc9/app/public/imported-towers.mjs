@@ -1,3 +1,4 @@
+import { prepareTowerReadability, towerReadabilityPreview, authoredFront } from "./tower-readability.mjs";
 import { prepareTowerSurfaces } from "./tower-surface.mjs";
 import { amethystTowerVariant } from "./amethyst-variants.mjs";
 import * as T from "./three.js";
@@ -11,9 +12,12 @@ function get(name) {
  if(assets.has(name))return assets.get(name);
  if(!jobs.has(name))jobs.set(name,loader.loadAsync("./amethyst-"+name+".glb").then(g=>{
   g.scene.traverse(m=>{ if(!m.isMesh)return; m.castShadow=false; m.receiveShadow=true; m.geometry.computeBoundingSphere(); });
-  if(name.startsWith("tower-"))prepareTowerSurfaces(g.scene,()=>{artRevision++;});
+  if(name.startsWith("tower-")){
+   prepareTowerSurfaces(g.scene,()=>{artRevision++;});
+   prepareTowerReadability(g.scene,Number(name.split("-")[1]));
+  }
   assets.set(name,g.scene);artRevision++;
- }).catch(()=>null));
+ }).catch(error=>{console.warn("GreenTD: модель башни не загрузилась",name,error);return null;}));
  return null;
 }
 export function openTowerStage(group){parent=group;epoch++}
@@ -27,7 +31,8 @@ function place(key,name,x,y,z,dir,size){
 function id(o){return "tower-"+o.k+"-"+amethystTowerVariant(o)}
 export function readyTower(o){return !!get(id(o))}
 export function drawTower(o,x,y,z,dir=0,size=.91,key=o.uid,motion={}){
- const root=place("tower/"+key,id(o),x,y,z,dir,size);
+ towerReadabilityPreview(motion.preview);
+ const root=place("tower/"+key,id(o),x,y,z,authoredFront(o.k,dir,motion.preview),size);
  if(!root)return false;
  if(!root.userData.towerFx)attachTowerEffects(root,o.k,key,amethystTowerVariant(o));
  const t=motion.time??0;

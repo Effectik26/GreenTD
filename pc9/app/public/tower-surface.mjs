@@ -128,6 +128,8 @@ export function cloneFinishedTowerMaterial(mat) {
  const clone=mat.clone();
  const data=surfaces.get(mat);
  if(data)tune(clone,data);
+ clone.onBeforeCompile=mat.onBeforeCompile;
+ clone.customProgramCacheKey=mat.customProgramCacheKey;
  return clone;
 }
 

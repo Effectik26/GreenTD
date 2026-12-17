@@ -18,9 +18,11 @@ def model_overlay(stem,pattern,count):
    path.parent.mkdir(parents=True,exist_ok=True)
    path.write_bytes(z.read(name))
 
-model_overlay('amethyst-assets',r'(?:amethyst-tower-[0-8]-(?:[0-9]|1[0-2])\.glb|boss-models/boss-[0-57]\.glb)',84)
+model_overlay('amethyst-assets',r'boss-models/boss-[0-57]\.glb',7)
 model_overlay('amethyst-0238',r'npc-[0-8]b?\.glb',18)
-model_overlay('amethyst-0240',r'amethyst-tower-3-[04]\.glb',2)
+for family in range(9):
+ count=13 if family==7 else 8
+ model_overlay(f'tower-bake-{family}',rf'amethyst-tower-{family}-(?:[0-9]|1[0-2])\.glb',count)
 
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 runtime=os.getenv('GREENTD_RUNTIME')
@@ -37,8 +39,8 @@ for entry in source.rglob('*'):
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
 header=f'''ПРОБНАЯ СБОРКА · КЛАССИЧЕСКИЕ КАРТЫ · {version}
 
-На основе v0.23.6. Изменены только модели обычных противников,
-семи боссов и башен. Карты, интерфейс, казино и Вейрон сохранены.
+На классических картах: материалы всех башен из Blender.
+Карты, интерфейс, казино, противники, Вейрон и баланс сохранены.
 Для матча на четверых выберите «Южные врата» или старую Демо-карту.
 
 СОВМЕСТНАЯ ОБОРОНА  ·  0.22.0
