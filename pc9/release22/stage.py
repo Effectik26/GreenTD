@@ -1,5 +1,27 @@
 from pathlib import Path
 import os,shutil,zipfile,json
+# Extract just the approved model overlays from the checked-in source bundles.
+# The old five arenas, the old UI, the dealer and the original Veyron are never overwritten.
+import hashlib,io,re
+def model_overlay(stem,pattern,count):
+ pack=Path('release22')
+ meta=json.loads((pack/(stem+'-manifest.json')).read_text(encoding='utf-8'))
+ data=b''.join((pack/f'{stem}.{i:03}.part').read_bytes() for i in range(meta['parts']))
+ if len(data)!=meta['bytes'] or hashlib.sha256(data).hexdigest()!=meta['sha256']:
+  raise RuntimeError(stem+' checksum mismatch')
+ with zipfile.ZipFile(io.BytesIO(data)) as z:
+  selected=[n for n in z.namelist() if re.fullmatch(pattern,n)]
+  if len(selected)!=count or len(set(selected))!=count:
+   raise RuntimeError(stem+': unexpected model inventory')
+  for name in selected:
+   path=Path('app/public')/name
+   path.parent.mkdir(parents=True,exist_ok=True)
+   path.write_bytes(z.read(name))
+
+model_overlay('amethyst-assets',r'(?:amethyst-tower-[0-8]-(?:[0-9]|1[0-2])\.glb|boss-models/boss-[0-57]\.glb)',84)
+model_overlay('amethyst-0238',r'npc-[0-8]b?\.glb',18)
+model_overlay('amethyst-0240',r'amethyst-tower-3-[04]\.glb',2)
+
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 runtime=os.getenv('GREENTD_RUNTIME')
 base=Path('Windows/Vale')
@@ -13,7 +35,13 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header='''СОВМЕСТНАЯ ОБОРОНА  ·  0.22.0
+header=f'''ПРОБНАЯ СБОРКА · КЛАССИЧЕСКИЕ КАРТЫ · {version}
+
+На основе v0.23.6. Изменены только модели обычных противников,
+семи боссов и башен. Карты, интерфейс, казино и Вейрон сохранены.
+Для матча на четверых выберите «Южные врата» или старую Демо-карту.
+
+СОВМЕСТНАЯ ОБОРОНА  ·  0.22.0
 
 Дальность атакующих башен уменьшена на 20%. Радиусы аур без изменений.
 Трофейное золото получает владелец исходной линии врага, в том числе при добивании союзником.

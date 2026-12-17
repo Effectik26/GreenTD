@@ -8,6 +8,21 @@ const meshes = new Map(),
   free = new Map();
 import { illuminate } from "./dusk.mjs";
 const loader = new GLTFLoader();
+const newNPCKinds = /^([0-8])b?$/;
+const requiredNPCClips = ["idle", "walk", "run", "fly", "attack", "hit", "cast", "stun", "death"];
+function loadActorAsset(id) {
+  const legacy = () => loader.loadAsync("./vale" + id + ".glb");
+  if (!newNPCKinds.test(id)) return legacy();
+  return loader.loadAsync("./npc-" + id + ".glb").then((asset) => {
+    const names = new Set(asset.animations.map((clip) => clip.name));
+    if (!requiredNPCClips.every((clip) => names.has(clip))) throw new Error("Incomplete amethyst NPC rig");
+    asset.amethyst = true;
+    return asset;
+  }).catch((e) => {
+    console.warn("GreenTD NPC asset fallback", id, e);
+    return legacy();
+  });
+}
 let group,
   clock,
   delta,
@@ -19,7 +34,7 @@ function request(id) {
   if (!jobs.has(id))
     jobs.set(
       id,
-      loader.loadAsync("./vale" + id + ".glb").then((g) => {
+      loadActorAsset(id).then((g) => {
         g.scene.traverse((o) => {
           if (!o.isSkinnedMesh) return;
           o.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 2.48);
@@ -28,6 +43,33 @@ function request(id) {
           // The dealer has baked contact shadows and a dedicated PBR atlas.
           // Keep the scene lights without the additional additive torch wash.
           if (id === "fortune") return;
+          if (g.amethyst) {
+            // Blender cannot encode vertex-color-driven emission in standard glTF.
+            // The exporter emitted a constant white glow over the entire creature.
+            o.material.emissive.setHex(0);
+            o.material.emissiveIntensity = 0;
+            o.material.transparent = false;
+            o.material.depthTest = true;
+            o.material.depthWrite = true;
+            o.material.opacity = 1;
+            o.material.onBeforeCompile = (shader) => {
+              illuminate(shader);
+              // Select saturated crystals or wisps; keep skin, armor, and seams opaque.
+              shader.fragmentShader = shader.fragmentShader.replace(
+                "#include <emissivemap_fragment>",
+                `#include <emissivemap_fragment>
+                vec3 palette = diffuseColor.rgb;
+                float violet = smoothstep(0.12, 0.38, palette.b - palette.g)
+                             * smoothstep(0.16, 0.46, palette.b);
+                float cyan = smoothstep(0.12, 0.38, palette.b - palette.r)
+                           * smoothstep(0.26, 0.60, palette.g);
+                totalEmissiveRadiance += palette * (0.16 * max(violet, cyan));`,
+              );
+            };
+            // Do not use the same shader cache entry as the legacy actor material.
+            o.material.customProgramCacheKey = () => "amethyst-npc-vertex-emission-v1";
+            return;
+          }
           if (!common) common = o.material;
           else {
             for (const m of new Set([
@@ -155,7 +197,11 @@ export function actor(
         mat = original.clone();
       mat.transparent = true;
       mat.onBeforeCompile = original.onBeforeCompile;
-      mat.forceSinglePass = true;
+      mat.customProgramCacheKey = original.customProgramCacheKey;
+      if (newNPCKinds.test(id) && original.customProgramCacheKey() === "amethyst-npc-vertex-emission-v1") {
+        mat.transparent = false;
+        mat.alphaHash = true;
+      } else mat.forceSinglePass = true;
       p.fade.push({ o, original, mat });
     });
   }

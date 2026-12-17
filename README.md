@@ -2,7 +2,7 @@
 
 Кооперативная стратегия Tower Defense для Windows x64. Защитите цитадель от 40 волн, развивайте башни и распределяйте оборону между воротами. В одиночной игре можно выбрать любую из пяти карт.
 
-[Скачать последний полный клиент Windows](https://github.com/Effectik26/GreenTD/releases/latest) · [История изменений](CHANGELOG.md) · [Экспериментальная графическая библиотека](https://github.com/Effectik26/GreenTD/releases/tag/assets-preview-v0.1)
+[Скачать последний полный клиент Windows](https://github.com/Effectik26/GreenTD/releases/latest) · [История изменений](CHANGELOG.md) · [Экспериментальная графическая библиотека](https://github.com/Effectik26/GreenTD/releases/tag/assets-preview-v0.1) · [Тест v0.23.10: новые модели на старых картах](https://github.com/Effectik26/GreenTD/releases/tag/v0.23.10)
 
 ![Демо-карта и интерфейс в матче](docs/screens/field.jpg)
 

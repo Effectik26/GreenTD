@@ -38,7 +38,7 @@ while True:
     page += 1
 if not release:
     release = api('releases', 'POST', tag_name=tag, target_commitish=commit,
-                  name=f'GreenTD {version} — Windows x64', draft=True,
+                  name=f'GreenTD {version} — Новые модели на классических картах · Windows x64', draft=True, prerelease=True,
                   body='Распакуйте весь архив и запустите Vale/Vale.exe.')
 if not release['draft']:
     raise RuntimeError('Published release preserved')
@@ -53,6 +53,6 @@ notes = Path(f'../docs/releases/{version}.md')
 if notes.is_file():
     release['body'] = notes.read_text(encoding='utf-8')
 body = re.sub(r'(?i)SHA-256\s*`?[0-9a-f]{64}`?', '', release['body'] or '').rstrip()
-result = api(path, 'PATCH', draft=False, prerelease=False, make_latest='true', target_commitish=commit,
+result = api(path, 'PATCH', draft=False, prerelease=True, make_latest='false', target_commitish=commit,
              body=body + f'\n\nSHA-256\n`{digest}`')
 print(result['html_url'], asset['browser_download_url'], digest)

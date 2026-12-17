@@ -538,13 +538,13 @@ export function foot(o, detail = true) {
 }
 const towerBase = (k, l) =>
   [0.49, 0.45, 0.47, 0.57, 0.45, 1.01, 0.56, 0.55, 0.25][k] + 0.102 * (l - 1);
-export function tower(o, t, show = false, now = 0, detail = true) {
+export function tower(o, t, show = false, now = 0, detail = true, effectsOnly = false) {
   forged(() => {
     let { k, l } = o,
       c = k === 7 ? auras[o.aura || 0].color : towers[k][6],
       h = towerBase(k, l);
-    if (show) foot(o);
-    if (l >= 3 && k !== 0)
+    if (show && !effectsOnly) foot(o);
+    if (!effectsOnly && l >= 3 && k !== 0)
       pennant(o.branch === 2 ? teal : red, -0.46, h + 0.3, -0.37, 1.14, t);
     let aim = show ? 0.28 * sin(t * 1.15) : o.yaw == null ? 0 : o.yaw + PI / 2;
     const age = show ? t % 2 : now - (o.firedAt ?? -10);
@@ -578,6 +578,7 @@ export function tower(o, t, show = false, now = 0, detail = true) {
       }
     }
     joint(0, h + 0.365, 0, [0, 1, 5, 6].includes(k) ? aim : 0, 0, 0, 1, () => {
+      if (effectsOnly) { if(k<7 && detail) discharge(k,l,c,age,t); return; }
       if (k === 0) archer(l, t, kick);
       if (k === 1 || k === 5) barrel(k, l, kick);
       if (k === 2)
