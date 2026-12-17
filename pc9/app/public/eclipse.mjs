@@ -82,7 +82,11 @@ function inscriptions() {
 const instances = new Map();
 let asset, loading;
 export function loadWarden() {
-  return (loading ??= new GLTFLoader().loadAsync("./veyron.glb").then((g) => {
+  const loader = new GLTFLoader();
+  return (loading ??= loader.loadAsync("./veyron-amethyst.glb").catch((error) => {
+    console.warn("GreenTD: original Warden model fallback", error);
+    return loader.loadAsync("./veyron.glb");
+  }).then((g) => {
     asset = g;
     shareSteel(g.scene, glyphs);
   }));

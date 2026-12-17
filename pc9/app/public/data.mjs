@@ -1,3 +1,4 @@
+import { amethyst } from "./amethyst-layout.mjs";
 import { solo, duo, trio } from "./realms.mjs";
 import { west, summit, bankPads, ridgePads } from "./demo-curves.mjs";
 let mirror = (l) => l.map(([x, z]) => [-x, z]);
@@ -24,8 +25,8 @@ function arcLengths(path) {
 }
 export function point(i, d, map = "pass") {
   const p = layouts[map].paths[i];
-  if (map === "demo") {
-    const ends = demoArcs[i];
+  if (map === "demo" || map === "amethyst") {
+    const ends = (map === "demo" ? demoArcs : amethystArcs)[i];
     if (d >= ends.at(-1)) return null;
     let lo = 0,
       hi = p.length - 1;
@@ -187,17 +188,18 @@ const demo = {
   props: [],
 };
 const demoArcs = demo.paths.map(arcLengths);
-export const layouts = { ...fields, demo };
-export const isSquad = (map) => map === "pass" || map === "demo";
+const amethystArcs = amethyst.paths.map(arcLengths);
+export const layouts = { ...fields, demo, amethyst };
+export const isSquad = (map) => map === "pass" || map === "demo" || map === "amethyst";
 for (const f of Object.values(layouts)) {
   f.core ??= [0, 0];
   f.lengths = f.paths.map((path) =>
     path.slice(1).reduce((d, b, j) => d + distance(path[j], b), 0),
   );
 }
-for (const f of [fields.pass, demo])
+for (const f of [fields.pass, demo, amethyst])
   f.joinAt = f.paths.map((path) =>
-    path.slice(1, -2).reduce((a, b, j) => a + distance(path[j], b), 0),
+    path.slice(1, f === amethyst ? -3 : -2).reduce((a, b, j) => a + distance(path[j], b), 0),
   );
 export const onCauseway = (s, u) =>
   isSquad(s.map) && u.d >= layouts[s.map].joinAt[s.gates[u.i]];
@@ -217,12 +219,14 @@ export function owner(s, id) {
   )
     return -1;
   const j = Math.floor(id / capacity);
+  if (!layouts[s.map].pads[j]?.[slotOf(id)]) return -1;
   return s.gates.indexOf(j);
 }
 export function wallPosition(map, i) {
   return point(i, layouts[map].walls[i], map);
 }
 export function channel(map, x) {
+  if (map === "amethyst") return (15.35 - .44*Math.sin(x/.7745966692*.20) - .19*Math.sin(x/.7745966692*.5))*.7745966692;
   if (isSquad(map))
     return (
       6.66 +

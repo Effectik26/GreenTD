@@ -1,3 +1,4 @@
+import { openAmethyst, closeAmethyst, readyTower, drawTower, artRevision } from "./amethyst-props.mjs";
 import { sphinx, sphinxAura } from "./aurum.mjs";
 import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
 import { preparingBoss } from "./sky.mjs";
@@ -167,7 +168,7 @@ function structures(s) {
   const rows = Object.values(s.built);
   const detail = quality > 0 && zoom >= visual.closeZoom;
   const stamp =
-    s.map +
+    s.map + artRevision +
     ":" +
     (s.phase === "lost") +
     ":" +
@@ -191,6 +192,7 @@ function structures(s) {
   begin(masonry);
   if (s.phase !== "lost") fortress();
   for (const o of rows) {
+    if(readyTower(o)) continue;
     const build = () =>
       joint(o.pos[0], 0.269, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
     if (o.disabledUntil > s.elapsed) dim(build);
@@ -949,6 +951,7 @@ function combat(s, t, dt, selectedUnit) {
           p = next;
         }
       }
+    const imported=drawTower(o,x,s.map === "amethyst" ? .154 : .269,z,o.yaw==null?0:o.yaw+.5*Math.PI);
     const draw = () =>
       joint(x, 0.269, z, 0, 0, 0, 0.91, () =>
         tower(
@@ -957,6 +960,7 @@ function combat(s, t, dt, selectedUnit) {
           false,
           s.elapsed + (s.paused || s.sync ? 0 : alpha * blendTime),
           quality > 0 && zoom >= visual.closeZoom,
+          imported,
         ),
       );
     if (o.disabledUntil > s.elapsed) {
@@ -1321,7 +1325,7 @@ function showcase(book, time, aspect) {
   shadow(0, 0.013, 0, 2.21);
   const facing = spin + 0.187 + 0.219 * sin(time * 0.6);
   joint(0, 0.027, 0, facing, 0, 0, 1, () => {
-    if (stand) return tower({ k, l, branch: l > 2 ? 1 : 0 }, time, true);
+    if (stand) { const o={k,l,branch:l>2?1:0}; if(drawTower(o,0,.027,0,facing,1,"atlas"))return; return tower(o,time,true); }
     const moment = time % 8;
     const preview = moment > 6.7
       ? { clip: "cast", rate: 0, phase: (moment - 6.7) / 1.3 }
@@ -1371,11 +1375,11 @@ export function radar(s) {
     '<circle cx="' + x + '" cy="' + z + '" r="' + r + '" fill="' + c + '"/>';
   map.innerHTML =
     `<svg viewBox="${viewBox}">${relief(s.map)}` +
-    (s.map === "demo" ? fields.demo.roads : fields[s.map].paths)
+    (fields[s.map].roads ?? fields[s.map].paths)
       .map(
         (a, i) =>
           '<polyline fill="none" stroke="' +
-          (s.map === "demo" && i === 4 ? "#edcd88" : s.gates.includes(i) ? "#a18856" : "#425551") +
+          (i === 4 ? "#edcd88" : s.gates.includes(i) ? "#a18856" : "#425551") +
           '" stroke-width=".89" points="' +
           a.join(" ") +
           '"/>',
@@ -1383,12 +1387,12 @@ export function radar(s) {
       .join("") +
     plots
       .map((p, j) =>
-        circle(
+        p ? circle(
           p,
           s.built[j] ? 0.64 : 0.312,
           ["#4fcded", "#ffb354", "#d683eb", "#7fffa4"][owner(s, j)] ||
             "#4a5559",
-        ),
+        ) : "",
       )
       .join("") +
     s.units
@@ -1463,7 +1467,7 @@ export function setup(state, select) {
       );
     for (const u of targets) test(u.x, u.z, u.y, u.height, u.r, -u.id - 1);
     if (result !== -1) return result;
-    return plots.findIndex((p) => distance(p, [v.x, v.z]) < 0.96);
+    return plots.findIndex((p) => p && distance(p, [v.x, v.z]) < (s.map === "amethyst" ? .64 : .96));
   }
   canvas.onwheel = (e) => {
     if (state().s) {
@@ -1704,6 +1708,7 @@ export function setup(state, select) {
     base.visible = !book;
     hideWardens();
     openStage(actors, t, dt, quality, book ? 7 : zoom);
+    openAmethyst(actors);
     bossStage.begin(actors, dt);
     structures(book ? null : s);
     begin(moving);
@@ -1780,6 +1785,7 @@ export function setup(state, select) {
     }
     end();
     endStage();
+    closeAmethyst();
     bossStage.end();
     paint(view + (soft && !book ? skyKey : ""), book);
     stats(ms);

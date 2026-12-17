@@ -1,0 +1,85 @@
+/* Amethyst presentation layer. Scene, hit targets, HUD geometry and gameplay layout are inherited. */
+.amethyst-icon{inline-size:1.35em;block-size:1.35em;vertical-align:-.27em;pointer-events:none;overflow:visible}
+body.title {
+  background:#100918 url(/amethyst-menu-back.webp) 65% 50% / cover no-repeat fixed;
+}
+body.title .haven:not(.sub){overflow:hidden;background:#100918;isolation:isolate}
+body.title .haven:not(.sub):before{
+  content:"";position:absolute;inset:-2.5%;pointer-events:none;z-index:-1;
+  background:
+    linear-gradient(90deg,#11091df2 0%,#160c249e 27%,transparent 56%,#10091842),
+    radial-gradient(ellipse at 76% 54%,transparent 20%,#09051087 98%),
+    url(/amethyst-menu-back.webp) 69% 48%/cover no-repeat;
+  transform-origin:72% 47%;
+}
+@media (prefers-reduced-motion:no-preference){
+  body.title .haven.amethyst-live:before{animation:amethyst-drift 18s ease-in-out infinite alternate}
+}
+@keyframes amethyst-drift{from{transform:scale(1) translate(-.25%,0);filter:brightness(.99)}to{transform:scale(1.032) translate(.6%,-.4%);filter:brightness(1.06)}}
+body.title .haven .valeMark{margin-bottom:calc(.6 * var(--u))}
+.amethyst-menu-kicker{
+  color:#f2cf96;text-align:center;text-transform:uppercase;letter-spacing:.28em;
+  font-weight:750;font-size:max(9px,calc(1.48 * var(--u)));margin-bottom:calc(2.2 * var(--u));
+  text-shadow:0 1px 5px #0c0412;
+}
+body.title .haven nav{gap:calc(.7 * var(--u))}
+body.title .haven .gateway{aspect-ratio:7.1}
+body.title .gateway i{
+  background:linear-gradient(90deg,#130b1ff5,#2c1937ef 39%,#160f23ef),url(/mossy_rock-Diffuse.webp) center/cover;
+}
+body.title .gateway i:after{
+  background:radial-gradient(ellipse at 22% 62%,#ae6acb64,transparent 79%),linear-gradient(#785087d6,#3e2246eb 48%,#21162ce0 78%,#885574bc);
+}
+body.title .gateway .sign{max-width:30px;filter:drop-shadow(0 0 5px #ad65cc80)}
+body.title .gateway span{color:#f2e4d5;font-size:calc(3.25 * var(--u))}
+body.title .haven .captain{
+  background:linear-gradient(155deg,#352341ed,#1a1227fb);border-color:#aa805b;
+  box-shadow:inset 0 0 0 2px #160d21,0 7px 25px #150922b8;
+}
+body.title .haven .xpRail i,.sanctum .vein i{
+  background:linear-gradient(90deg,#74459d,#c98de8);box-shadow:0 0 10px #bc77ee70;
+}
+body.title :is(.haven .slate,.menu .left.lobby,.menu .gate-card),
+body.title .folio :is(section,.crestline),body.collection .book .info{
+  color:#eddfeb;
+  background:
+    radial-gradient(ellipse at 73% 1%,#563658bd,transparent 62%),
+    linear-gradient(145deg,#291b34f7,#190f23f7 66%,#26182eee),
+    url(/mossy_rock-Diffuse.webp) center/cover;
+  border-color:#ad875c;
+  box-shadow:inset 0 0 0 3px #1a0f21,inset 0 0 0 4px #74556c,0 12px 34px #09030db0;
+}
+body.title .haven.sub,body.title:has(.lobby) .menu{
+  background:linear-gradient(96deg,#100819ba,#22162ac4 53%,#10081c87);
+}
+body.title :is(.haven .slate,.menu .lobby,.menu .gate-card,.folio) :is(h1,h2,h3),
+body.collection .book .info h2{color:#f9dfad;text-shadow:0 2px 8px #0d0416}
+body.title .haven .slate h2{margin-top:0}
+.amethyst-section-emblem .amethyst-icon{inline-size:2.4em;block-size:2.4em;margin-bottom:.28em;filter:drop-shadow(0 0 10px #ba79df7d)}
+body.title .sanctum{
+  background:linear-gradient(110deg,#10091df3,#251332da 64%,#10091fed),url(/amethyst-profile-back.webp) center/cover;
+  backdrop-filter:none;
+}
+body.title .folio{color:#dfd2e1}
+body.title .folio .amethyst-icon{margin-inline-end:.25em}
+body.title :is(.haven .slate,.menu .lobby,.menu .gate-card,.folio) :is(input:not([type=range]),select),
+body.title .folio button:not(.branch button),
+body.collection .book .info button:not(.close){
+  color:#f6e5d7;background:#291b35;border-color:#8b6974;
+}
+body.title .folio button:focus-visible,
+body.collection .book button:focus-visible{outline:2px solid #e4abf4;outline-offset:2px}
+body.title .haven .slate :is(input[type=range],select){accent-color:#bd80dc}
+body.title :is(.haven .slate,.menu .lobby) button.main,
+body.collection .book .info button.on,
+body.title .folio button:not(.branch button):is(.main,[aria-pressed=true]){
+  background:linear-gradient(#573a64,#322043);color:#ffe7be;border-color:#d4aa72;
+}
+body.collection .book .info :is(.label,small),body.title .folio small{color:#ebc995}
+body.game #ui :is(.hud,.radar,.orders,.effectBar)> :is(button,.row,.build){
+  border-color:#90767a;
+}
+@media (max-height:600px){
+  body.title .haven.sub{overflow:auto;place-items:safe center}
+  body.title .haven.sub .slate{max-height:calc(100vh - 14px);overflow:auto}
+}

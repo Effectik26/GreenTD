@@ -1,3 +1,4 @@
+import { drawCasino } from "./amethyst-props.mjs";
 import { dealerPose } from "./dealer-motion.mjs";
 import { actor } from "./cast.mjs";
 import {
@@ -36,6 +37,7 @@ const skin = 0xbf814c,
   silk = 0x9f2952,
   crystal = 0xd796ff;
 export function ogre(s, t, x, z) {
+  if(drawCasino(s,x,z)) return;
   const demo = s.map === "demo",
     jewelColor = demo ? 0x36bb9b : crystal;
   const pose = dealerPose(s);

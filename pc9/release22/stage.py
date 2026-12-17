@@ -1,5 +1,22 @@
 from pathlib import Path
 import os,shutil,zipfile,json
+
+# Reassemble checked-in binary asset pieces before copying the desktop app.
+pack=Path('release22')
+mf=pack/'amethyst-assets-manifest.json'
+if mf.is_file():
+ import hashlib,io,re
+ meta=json.loads(mf.read_text(encoding='utf-8'))
+ data=b''.join((pack/f'amethyst-assets.{i:03}.part').read_bytes() for i in range(meta['parts']))
+ if len(data)!=meta['bytes'] or hashlib.sha256(data).hexdigest()!=meta['sha256']:
+  raise RuntimeError('Amethyst binary pack checksum mismatch')
+ with zipfile.ZipFile(io.BytesIO(data)) as z:
+  for file in z.infolist():
+   name=file.filename
+   if not re.fullmatch(r'(?:amethyst(?:-[a-z0-9-]+)?\.(?:glb|webp|svg)|npc-[0-8]b?\.glb|veyron-amethyst\.glb|boss-models/boss-[0-7]\.glb)',name):
+    raise RuntimeError('Unexpected asset in Amethyst pack: '+name)
+   path=Path('app/public')/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(z.read(file))
+
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 runtime=os.getenv('GREENTD_RUNTIME')
 base=Path('Windows/Vale')
@@ -13,7 +30,15 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header='''СОВМЕСТНАЯ ОБОРОНА  ·  0.22.0
+header='''АМЕТИСТОВЫЙ ПРЕДРЕЛИЗ · 0.23.7
+
+Новая 4-местная карта, аметистовые облики всех башен и противников,
+новое оформление меню и профиля, а также каменное казино огра.
+Аметистовый перевал можно выбрать в настройках комнаты.
+Сетевая игра как прежде — напрямую по доступному VPN/LAN-адресу.
+Установите одну версию на всех компьютерах; используйте отдельную папку.
+
+СОВМЕСТНАЯ ОБОРОНА  ·  0.22.0
 
 Дальность атакующих башен уменьшена на 20%. Радиусы аур без изменений.
 Трофейное золото получает владелец исходной линии врага, в том числе при добивании союзником.

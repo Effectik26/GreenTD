@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { command, game, tick } from "./game.mjs";
 import { damage } from "./treasury.mjs";
-import { fields, point, reward } from "./public/data.mjs";
+import { layouts, point, reward } from "./public/data.mjs";
 import { count, finalTiming } from "./public/waves.mjs";
 import { decode, encode } from "./public/protocol.mjs";
 
@@ -12,7 +12,7 @@ const expected = new Map([
   [6,[0]], [12,[1]], [18,[2]], [24,[3]], [30,[4]], [35,[7]],
   [36,[5]], [37,[0,1,2]], [38,[1,3,2,4]], [39,[4,1,2,3,5]], [40,[6]]
 ]);
-for (const [map, field] of Object.entries(fields)) {
+for (const [map, field] of Object.entries(layouts).filter(([map])=>map!=="demo")) {
   const n = field.paths.length;
   const gates = Array.from({ length: n }, (_, j) => n - j - 1);
   const s = game(n, { map, gates });

@@ -1,4 +1,4 @@
-import { brand, choice } from "./heraldry.mjs";
+import { brand, choice, amethystIcon } from "./heraldry.mjs";
 import { volume, soundOn, channels } from "./sound.mjs";
 import { qualityPicker } from "./scene.mjs";
 import { gauge, GEM, talents } from "./progression.mjs";
@@ -6,6 +6,7 @@ import { insignia, engraving, uniqueCrystal } from "./talent-art.mjs";
 const items = [
   ["solo", "Одиночная игра"],
   ["coop", "Кооператив"],
+  ["book", "Атлас долины"],
   ["profile", "Профиль и таланты"],
   ["options", "Настройки"],
   ["leave", "Выход из игры"],
@@ -46,11 +47,11 @@ function content(page, n) {
 }
 export function front(page, nick, n, account) {
   if (page)
-    return `<main class="haven sub"><section class="slate"><h2>${heading[page]}</h2>${content(page, n)}
+    return `<main class="haven sub"><section class="slate"><div class="amethyst-section-emblem">${amethystIcon(({coop:"coop",options:"settings",leave:"exit"})[page] || "home")}</div><h2>${heading[page]}</h2>${content(page, n)}
  <button class="returnBtn" data-a="return">${page === "leave" ? "Отмена" : "Назад"}</button></section></main>`;
   const g = gauge(account.xp),
     points = g.points - account.learned;
-  return `<main class="haven"><div class="west">${brand}<nav aria-label="Главное меню">${items.map(choice).join("")}</nav></div>
+  return `<main class="haven${motionMode() === "on" ? " amethyst-live" : ""}"><div class="west">${brand}<div class="amethyst-menu-kicker">Аметистовые врата</div><nav aria-label="Главное меню">${items.map(choice).join("")}</nav></div>
  ${engraving()}<button class="captain" data-a="profile" aria-label="Открыть профиль игрока">${insignia(g.rank,account.learned===talents.length)}
  <span class="pilot"><b>${nick}</b><small>Ур. ${g.level}</small><span class="xpRail"><i style="width:${g.percent}%"></i></span></span>
  <span class="jewelCount" title="Кристаллы уникальности">${uniqueCrystal()}${Math.floor(account.gems / GEM)}</span>

@@ -1,3 +1,4 @@
+import { amethystIcon } from "./heraldry.mjs";
 import { towers, monsters } from "./data.mjs";
 import { names } from "./towers.mjs";
 import { bosses } from "./creatures.mjs";
@@ -12,7 +13,8 @@ const motifs = {
   exit: "M9 4H4V20H9M8 12H21M15 6L21 12L15 18",
   play: "M7 4L20 12L7 20Z",
 };
-export const icon = (k) =>
+const amethystMotifs = { book: "atlas", diamond: "shield", coin: "coin", exit: "exit", play: "play", sound: "sound" };
+export const icon = (k) => amethystMotifs[k] ? amethystIcon(amethystMotifs[k]) :
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${motifs[k]}"/></svg>`;
 export const speaker = () =>
   `<button title="Звук · M" data-a="sound" aria-label="Звук" aria-pressed="${soundOn()}">${icon(soundOn() ? "sound" : "mute")}</button>`;
@@ -64,7 +66,7 @@ export function library({ tab, k, l }) {
     ][tab];
   return `<div class="book"><section class="info"><button class="close" data-a="back">×</button><small>Атлас долины</small><br><div class="row">${["Башни", "Враги", "Боссы"].map((x, j) => `<button data-a="tab" data-j="${j}" class="${tab === j ? "on" : ""}">${x}</button>`).join("")}</div>
  <div class="label">${tab === 0 ? towers[k][0] + " / " + towers[k][1] + " золота" : tab === 1 ? "Первая встреча · волна " + [1, 8, 2, 3, 4, 7, 9, 10, 11][k] : "Волна " + (k === 6 ? 35 : (k + 1) * 6) + " / 8 урона ядру"}</div>
- <h2>${title}</h2><p>${[lore, foes, stories][tab][k]}</p>
+ <h2>${amethystIcon(["tower", "npc", "boss"][tab] + "-" + (tab === 2 && k === 6 ? 7 : k))} ${title}</h2><p>${[lore, foes, stories][tab][k]}</p>
  ${tab === 0 ? `<div class="row">${[1, 2, 3, 4, 5].map((v) => `<button data-a="level" data-j="${v}" class="${l === v ? "on" : ""}">${["I", "II", "III", "IV", "V"][v - 1]}</button>`).join("")}</div>` : ""}
  <nav>${list.map((v, j) => `<button class="${j === k ? "on" : ""}" data-a="item" data-j="${j}">${v}</button>`).join("")}</nav><button class="wide library" data-a="back">В главное меню</button></section>
  <div class="row under"><button data-a="prev">‹</button><span>Вращайте модель мышью</span><button data-a="next">›</button></div></div>`;

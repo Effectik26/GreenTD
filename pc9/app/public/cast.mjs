@@ -8,6 +8,21 @@ const meshes = new Map(),
   free = new Map();
 import { illuminate } from "./dusk.mjs";
 const loader = new GLTFLoader();
+const newNPCKinds = /^([0-8])b?$/;
+const requiredNPCClips = ["idle", "walk", "run", "fly", "attack", "hit", "cast", "stun", "death"];
+function loadActorAsset(id) {
+  const legacy = () => loader.loadAsync("./vale" + id + ".glb");
+  if (!newNPCKinds.test(id)) return legacy();
+  return loader.loadAsync("./npc-" + id + ".glb").then((asset) => {
+    const names = new Set(asset.animations.map((clip) => clip.name));
+    if (!requiredNPCClips.every((clip) => names.has(clip))) throw new Error("Incomplete amethyst NPC rig");
+    asset.amethyst = true;
+    return asset;
+  }).catch((e) => {
+    console.warn("GreenTD NPC asset fallback", id, e);
+    return legacy();
+  });
+}
 let group,
   clock,
   delta,
@@ -19,7 +34,7 @@ function request(id) {
   if (!jobs.has(id))
     jobs.set(
       id,
-      loader.loadAsync("./vale" + id + ".glb").then((g) => {
+      loadActorAsset(id).then((g) => {
         g.scene.traverse((o) => {
           if (!o.isSkinnedMesh) return;
           o.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 2.48);
@@ -28,6 +43,10 @@ function request(id) {
           // The dealer has baked contact shadows and a dedicated PBR atlas.
           // Keep the scene lights without the additional additive torch wash.
           if (id === "fortune") return;
+          if (g.amethyst) {
+            o.material.onBeforeCompile = (shader) => illuminate(shader);
+            return;
+          }
           if (!common) common = o.material;
           else {
             for (const m of new Set([

@@ -1,3 +1,4 @@
+import { amethystIcon } from "./heraldry.mjs";
 import {
   XP,
   GEM,
@@ -11,7 +12,7 @@ import {
   tally,
   award,
 } from "./progression.mjs";
-import { engraving, insignia, glyph, uniqueCrystal, luckCrystal } from "./talent-art.mjs";
+import { engraving, insignia, uniqueCrystal, luckCrystal } from "./talent-art.mjs";
 import { levels, layouts } from "./data.mjs";
 import { price, life } from "./luck.mjs";
 const fmt = (n) => +n.toFixed(3);
@@ -92,8 +93,8 @@ export function profileScreen(p, index, confirm, flash) {
  <div class="rename"><input aria-label="Имя игрока" id="heroName" maxlength="16" value="${p.name}" spellcheck="false"><button data-a="saveName" title="Сохранить имя">Сохранить</button></div></div></div>
  <div class="account">${pair("Уровень " + g.level + " / " + MAX, g.need ? fmt(g.need - g.have) + " XP до уровня" : "Высшее звание")}${bar(g.percent)}<span>${g.need ? fmt(g.have) + " / " + g.need + " XP" : "Опыт получен полностью"}</span></div>
  <div class="purse" title="Постоянная валюта профиля · отдельно от кристаллов фарта">${uniqueCrystal()}<div><small>Кристаллы уникальности</small><strong>${Math.floor(p.gems / GEM)}</strong></div></div>
- <button data-a="book">Атлас</button><button data-a="return">Назад　Esc</button></div>
- <section class="forgeBox"><div class="profileTitle"><h2>Путь защитника</h2><span>Изучено　${p.learned} / ${talents.length}</span><b>Очки талантов　${g.points - p.learned}</b>
+ <button data-a="book">${amethystIcon("atlas")} Атлас</button><button data-a="return">${amethystIcon("back")} Назад　Esc</button></div>
+ <section class="forgeBox"><div class="profileTitle"><h2>${amethystIcon("talents")} Путь защитника</h2><span>Изучено　${p.learned} / ${talents.length}</span><b>Очки талантов　${g.points - p.learned}</b>
  ${confirm ? `<span>Вернуть ${refund(p)} ${uniqueCrystal()} и ${p.learned} очк.?</span><button data-a="resetYes">Сбросить</button><button data-a="cancelReset">Отмена</button>` : `<button data-a="reset" ${p.learned ? "" : "disabled"}>Сбросить таланты</button>`}</div>
  <nav class="chapters">${chapters.map((name,j)=>`<button data-a="talent" data-j="${Math.min(j*5+4,Math.max(j*5,p.learned))}" aria-pressed="${chapter===j}" class="chapter${j}"><b>${["I","II","III","IV"][j]}</b> ${name}</button>`).join("")}</nav>
  <div class="branch chapter${chapter}">${talents.slice(first,first+5)
@@ -108,18 +109,18 @@ export function profileScreen(p, index, confirm, flash) {
              : why === "Нужны кристаллы уникальности"
                ? "poor"
                : "sealed";
-     return `<button aria-label="${x.name}" title="${x.name} · Ур. ${x.level} · ${x.price} кр. уникальности&#10;${description(x)}&#10;${x.quest} · ${Math.min(st[x.key],x.goal)} / ${x.goal}&#10;${why || "Можно изучить"}" data-a="talent" data-j="${i}" class="${state} ${i===19?"legend":""} ${i === index ? "inspected" : ""} ${flash === i ? "kindle" : ""}"><i>${glyph(i)}</i><strong>${x.name}</strong><span>${i < p.learned ? "Изучен" : state === "poor" ? x.price + uniqueCrystal() : "Ур. " + x.level}</span></button>`;
+     return `<button aria-label="${x.name}" title="${x.name} · Ур. ${x.level} · ${x.price} кр. уникальности&#10;${description(x)}&#10;${x.quest} · ${Math.min(st[x.key],x.goal)} / ${x.goal}&#10;${why || "Можно изучить"}" data-a="talent" data-j="${i}" class="${state} ${i===19?"legend":""} ${i === index ? "inspected" : ""} ${flash === i ? "kindle" : ""}"><i><svg class="rune" viewBox="0 0 48 48" aria-hidden="true"><use href="/amethyst-items-icons.svg#talent-${i}"></use></svg></i><strong>${x.name}</strong><span>${i < p.learned ? "Изучен" : state === "poor" ? x.price + uniqueCrystal() : "Ур. " + x.level}</span></button>`;
    })
    .join("")}</div>
  <div class="inscription"><div><small>Талант　${String(index + 1).padStart(2, "0")}</small><h3>${t.name}</h3>${bonuses(t.mods)}<small>${Object.keys(t.mods).map(k=>details[k]).filter(Boolean).join(" ")}</small></div>
  <div><small>${p.done[index] ? "Испытание выполнено" : "Испытание"}</small>${pair(t.quest, value + " / " + t.goal)}${bar((value / t.goal) * 100)}<span>${index ? "Предыдущий талант " + (p.learned >= index ? "изучен" : "не изучен") : "Начало ветки"}</span></div>
  <div><span>Ур. ${t.level}　·　1 очко　·　${t.price} ${uniqueCrystal()}</span><button class="main" data-a="learn" ${reason ? "disabled" : ""}>${reason || "Изучить талант"}</button></div></div>
  </section>
- <div class="ledger"><section><h3>Военная летопись</h3>
+ <div class="ledger"><section><h3>${amethystIcon("trophy")} Военная летопись</h3>
  ${pair("Матчей", st.matches)}${pair("Победы / поражения", st.wins + " / " + st.losses)}${pair("Доля побед", st.matches ? +((100 * st.wins) / st.matches).toFixed(1) + "%" : "—")}
  ${pair("Убито NPC / боссов", st.npc + " / " + st.boss)}${pair("Волны", st.waves)}${pair("Прокрутки", st.spins)}${pair("Башни / улучшения",st.built+" / "+st.upgrades)}${pair("Золото",st.earned)}${pair("Усиления огра",st.effects)}${pair("Победы без потери HP",st.perfect)}${pair("Время в игре", time(st.seconds))}</section>
- <section><h3>Рекорды карт</h3><small>Победы / лучшая пройденная волна</small>${records(p)}${Object.entries(levels).map(([k,d])=>pair("Победы · "+d.name,st[k+"Victories"])).join("")}</section>
- <section class="sumTalents"><h3>Активные бонусы</h3>${bonuses(perks(p.learned)) || '<div class="novice">За каждые три уровня вы получаете очко таланта. Испытания учитываются с первого матча.</div>'}</section></div>
+ <section><h3>${amethystIcon("map")} Рекорды карт</h3><small>Победы / лучшая пройденная волна</small>${records(p)}${Object.entries(levels).map(([k,d])=>pair("Победы · "+d.name,st[k+"Victories"])).join("")}</section>
+ <section class="sumTalents"><h3>${amethystIcon("shield")} Активные бонусы</h3>${bonuses(perks(p.learned)) || '<div class="novice">За каждые три уровня вы получаете очко таланта. Испытания учитываются с первого матча.</div>'}</section></div>
  </main></div>`;
 }
 export function summaryBlock(room, p, i) {
