@@ -34,7 +34,7 @@ export function scout(s, open = false) {
   if (viewed !== last || s.weather.key !== lastWeather) {
     lastWeather = s.weather.key;
     last = viewed;
-    const live = s.phase === "fight" && viewed === s.w;
+    const live = s.phase === "fight" && s.abyss?.status !== "active" && viewed === s.w;
     const info = preview(live ? s : { ...s, weather: null }, viewed);
     dialog.innerHTML = `<button class="close">×</button><small>Разведка · ${s.n} напр. · ${live ? "HP с учётом фазы" : "базовые HP"}</small><h2>Волна ${viewed} / 40</h2><div class="row"><button id="prevW" ${viewed <= w ? "disabled" : ""}>←</button><button id="nowW">К текущей</button><button id="nextW" ${viewed === 40 ? "disabled" : ""}>→</button></div><p class="liveWave"></p><b>${info.label} · ${viewed === 40 ? "по одному на линию · всего " + info.total : info.total + " врагов"}</b>${info.entries.map(entry).join("")}<p>Воздух ${info.entries.some((d) => d.k === 5) ? "✓" : "—"}　Босс ${bossWave(viewed) ? "✓" : "—"}　Иммунитет ${info.entries.some((d) => d.res === 1) ? "✓" : "—"}</p>`;
     dialog.querySelector(".close").onclick = () => dialog.close();
@@ -48,8 +48,9 @@ export function scout(s, open = false) {
         scout(current());
       };
   }
-  dialog.querySelector(".liveWave").textContent =
-    "№ " +
+  dialog.querySelector(".liveWave").textContent = s.abyss?.status === "active"
+    ? "Врата бездны · осталось " + s.abyss.remaining + " врагов · далее основная волна " + (s.w+1)
+    : "№ " +
     w +
     " · " +
     (s.phase === "prep"
@@ -72,5 +73,7 @@ export function waveUI(get) {
 export function ribbon(s, w) {
   const a = preview(s, w),
     b = preview(s, w + 1);
+  if (s.abyss?.status === "active")
+    return `<button data-a="scout" class="waveTag special" title="Разведка и будущие волны · V"><b>Врата бездны</b><span>Основные волны: ${s.w}/40　⌄</span></button>`;
   return `<button data-a="scout" class="waveTag ${a.danger ? "special" : ""}" title="Разведка и будущие волны · V"><b>${w}/40　${a.label}</b><span>${w === 40 ? "По одному на линию" : w === 39 ? "Вейрон · по одному на линию" : invisible(b?.w) ? b.w + " · Нужна аура обнаружения" : b ? "Далее " + b.w + " · " + b.label : "Последний рубеж"}　⌄</span></button>`;
 }

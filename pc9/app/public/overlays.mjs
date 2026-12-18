@@ -1,3 +1,4 @@
+import { abyssAppearance } from "./abyss-roster.mjs";
 import { skyCards, arrivals } from "./battle-announcements.mjs";
 import { bosses } from "./creatures.mjs";
 import { MIDAS } from "./special.mjs";
@@ -203,10 +204,11 @@ export function feed(r, i, send) {
   for(const e of s.effects) {
     if(e.k!==9 || e.type!==9 || e.boss===MIDAS || !bosses[e.boss]) continue;
     // Aggregate per boss kind/wave instead of announcing four lane copies.
-    const key="defeated"+s.w+"-"+e.boss;
-    if(shown.has(key) || s.units.some(u=>u.k===9 && u.boss===e.boss)) continue;
+    const skin=abyssAppearance({abyss:e.abyss,k:e.type});
+    const key=(skin?"abyss-defeated":"defeated")+s.w+"-"+e.boss;
+    if(shown.has(key) || s.units.some(u=>u.k===9 && u.boss===e.boss && Boolean(u.abyss)===Boolean(e.abyss))) continue;
     shown.add(key);
-    battleCard("boss","Босс повержен",bosses[e.boss]+" · волна "+s.w);
+    battleCard("boss","Босс повержен",skin ? skin.name+" · Врата бездны" : bosses[e.boss]+" · волна "+s.w);
   }
   for (const h of s.history)
     for (const roll of h) {

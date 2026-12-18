@@ -1,3 +1,5 @@
+import { merchantClearing } from "./merchant-scene.mjs";
+import { paintThroneRoad, buildSouthThrone, southThroneClear, southThroneRoad } from "./south-throne.mjs";
 import { installDemo, nearRoad } from "./demo-landscape.mjs";
 import { quarry, shaft, cornice } from "./masonry.mjs";
 import { forged, inscription } from "./forge.mjs";
@@ -80,6 +82,7 @@ export let plots = [];
 let roads, corePos, isPass, field, decoPlots, blocks, paths, debrisSites, match, homes;
 export function selectField(s, variant) {
   match = {
+    id: s.map,
     demo: s.map === "demo",
     remix: s.map === "south-study",
     map: s.map === "demo" || s.map === "south-study" ? "pass" : s.map,
@@ -240,8 +243,9 @@ function land(x, z) {
 function turf(group, stone) {
   // Consume the same seeded draws on both variants so the trees don't move.
   const omit = () => {};
-  const sprig = match.demo ? omit : leaf;
-  const flower = match.demo ? omit : rock;
+  const inCourt = (x,z) => (match.remix && southThroneClear(x,z)) || merchantClearing(match.id,x,z);
+  const sprig = match.demo ? omit : (c,x,y,z,...rest) => {if(!inCourt(x,z))leaf(c,x,y,z,...rest)};
+  const flower = match.demo ? omit : (c,x,y,z,...rest) => {if(!inCourt(x,z))rock(c,x,y,z,...rest)};
   const can = document.createElement("canvas");
   can.width = can.height = 3072;
   let g = can.getContext("2d");
@@ -340,6 +344,7 @@ function turf(group, stone) {
       }
       g.restore();
     }
+  if (match.remix) paintThroneRoad(g);
   for (let [x, z] of decoPlots) spot(x, z, 1.36, "#18211eea");
   for (let j = 0; j < 5300; j++) {
     let x = rand() * 62 - 31,
@@ -353,6 +358,7 @@ function turf(group, stone) {
       clear(x + 0.7, z)
     ) {
       joint(x, 0, z, rand() * TAU, 0, 0.09 * rand(), 0.94, () => {
+        if(inCourt(x,z))return;
         bevel(iron, 0, 0.146, 0, 0.931, 0.294, 0.931);
         for (let i = 0; i < 3; i++)
           drum(
@@ -375,11 +381,12 @@ function turf(group, stone) {
       clear(x, z - 0.98 * h) &&
       clear(x, z + 0.5)
     ) {
-      spot(x, z, h * 0.92, "#092a24c7");
+      if(!inCourt(x,z) && !merchantClearing(match.id,x,z,h))spot(x, z, h * 0.92, "#092a24c7");
       tree(x, z, h);
     } else if (j < 2650) {
       let c = pick([0x6c7166, 0x848378, 0x465852]);
-      stone(c, x, 0.057, z, 0.42 * h, 0.26 * h, 0.39 * h, rand() * 3);
+      const a=rand()*3;
+      if(!inCourt(x,z))stone(c, x, 0.057, z, 0.42 * h, 0.26 * h, 0.39 * h, a);
     } else {
       for (let q = 0; q < 3; q++)
         sprig(
@@ -424,7 +431,8 @@ function turf(group, stone) {
   const tex = new T.CanvasTexture(can);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 4;
-  let m = ground(tex, roads, decoPlots, isPass, clear);
+  const visualRoads = match.remix ? [...roads.slice(0,-1),southThroneRoad,roads.at(-1)] : roads;
+  let m = ground(tex, visualRoads, decoPlots, isPass, clear);
   m.rotation.x = -PI / 2;
   m.receiveShadow = true;
   group.add(m);
@@ -442,7 +450,9 @@ function tree(x, z, h) {
     : pine
       ? pick([0x254141, 0x445034, 0x273d38, 0x37523d, 0x31494c])
       : pick([0x778237, 0x576832, 0x8d7234, 0x525d31]);
-  trees.push({ x, z, h: h * 1.073, pine, yaw: rand() * 6.28, c });
+  const yaw=rand()*6.28;
+  if((match.remix && southThroneClear(x,z)) || merchantClearing(match.id,x,z,h))return;
+  trees.push({ x, z, h: h * 1.073, pine, yaw, c });
   taper(bark, x, h * 0.59, z, h * 0.147, h * 1.2, h * 0.152);
 }
 function bridge(x, z) {
@@ -777,6 +787,7 @@ export function landscape(group, quality, refresh) {
     ? (_, x, y, z, w, h, d, a = 0) => stones.push([x, y, z, w, h, d, a])
     : rock;
   const terrain = turf(group, stone);
+  if (match.remix) buildSouthThrone(group,refresh);
   const groundMap = terrain.material.map;
   fine = quality > 0;
   woodlands(group, trees, quality);
@@ -853,62 +864,6 @@ export function landscape(group, quality, refresh) {
   }
   for (let h of homes) cottage(...h);
   for (let j = 0; j < paths.length; j++) gate(j);
-  for (const [i, p] of plots.entries()) {
-    if (!p) continue;
-    const [x,z]=p;
-
-    let c = lanes[owner(match, i)] ?? 0x926e40;
-    const base = (x, z) => {
-      bevel(0x23212a, x, 0.072, z, 1.849, 0.176, 1.849);
-      bevel(0x4c4542, x, 0.158, z, 1.748, 0.139, 1.748);
-    };
-    if (match.map === "trio")
-      joint(
-        x,
-        0,
-        z,
-        gateAngle(Math.floor(i / capacity)) + PI / 2,
-        0,
-        0,
-        1,
-        () => base(0, 0),
-      );
-    else base(x, z);
-    joint(x, 0.042, z, 0, 0, 0, 1, () =>
-      radial(10, 0.819, 0.094, (i) => {
-        box(
-          [0x6c6152, 0x49444c, 0x454049][(Math.floor(Math.abs(x)) + i) % 3],
-          0,
-          0,
-          0,
-          0.481,
-          0.17,
-          0.159,
-        );
-      }),
-    );
-    drum(0x27303b, x, 0.231, z, 1.435, 0.04, 1.435);
-    ring(0xc5984b, x, 0.249, z, 1.478, 1.478, 1.478, 0, PI / 2);
-    joint(x, 0.238, z, 0, 0, 0, 1, () =>
-      radial(
-        4,
-        0.757,
-        0,
-        () => {
-          box(iron, 0, 0, 0, 0.261, 0.142, 0.263, PI / 4);
-          gem(shine + c, 0, 0.087, 0, 0.232, 0.083, 0.242);
-        },
-        PI / 4,
-      ),
-    );
-    joint(x, 0.266, z, 0, 0, 0, 1, () => {
-      for (let a of [-1, 1])
-        for (let d of [-1, 1])
-          bar(shine + c, [a * 0.22, 0, 0], [0, 0, d * 0.34], 0.044);
-      gem(brass, 0, 0, 0, 0.218, 0.051, 0.37);
-      radial(8, 0.56, 0, () => box(brass, 0, 0, 0, 0.061, 0.035, 0.122));
-    });
-  }
 
   forged(() => ward(match, homes, edge, river, fine, stone));
   houseOfFortune(...field.ogre, fine, match.map);
@@ -1052,6 +1007,8 @@ export function ambience(t, integrity, impact, s) {
   for (let i = 0; i < paths.length; i++) {
     const who = match.gates.indexOf(i);
     if (who < 0) continue;
+    // Abyss set dressing replaces this lane's normal glow, not its portal.
+    if(s.abyss?.status==="active"&&s.abyss.eligible?.includes(who))continue;
     let [x, z] = paths[i][0];
     glow(lanes[who], x, 1, z, 2.78);
     const yaw = gateAngle(i);

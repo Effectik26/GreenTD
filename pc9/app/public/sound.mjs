@@ -327,3 +327,31 @@ function startVoice({ key, group, channel, weight, distance, amount, pan, limit 
   v.gain.gain.value = amount * distance * (0.93 + Math.random() * 0.14);
   v.src.start(start, offset, duration);
 }
+
+// Original three-voice abyss opening chord, routed through the existing alert
+// and master buses. It never changes the clip bank or music playback.
+export function cueAbyssOpen(level=1){
+ if(!enabled||document.hidden||!levels.master||!levels.alert||scene==="hall")return;
+ if(!ctx)wake();
+ if(!ctx||ctx.state!=="running")return;
+ const now=ctx.currentTime+.014;
+ const bus=ctx.createGain(), low=ctx.createBiquadFilter();
+ low.type="lowpass";low.frequency.setValueAtTime(620,now);
+ low.frequency.exponentialRampToValueAtTime(2600,now+.23);
+ low.frequency.exponentialRampToValueAtTime(340,now+.91);
+ bus.gain.setValueAtTime(.0001,now);
+ bus.gain.exponentialRampToValueAtTime(.13+Math.min(3,Math.max(1,level))*.011,now+.18);
+ bus.gain.exponentialRampToValueAtTime(.0001,now+1.13);
+ low.connect(bus);bus.connect(buses.alert);
+ for(const [j,f] of [57,117,179].entries()){
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=j===2?"triangle":j===1?"sawtooth":"sine";
+   o.frequency.setValueAtTime(f,now);
+   o.frequency.exponentialRampToValueAtTime(f*(j===0?.68:j===1?1.51:1.86),now+.44);
+   o.frequency.exponentialRampToValueAtTime(f*(j===1?1.16:.79),now+1.08);
+   g.gain.value=[.8,.22,.31][j];
+   o.connect(g);g.connect(low);
+   o.onended=()=>{o.disconnect();g.disconnect();if(j===2){low.disconnect();bus.disconnect();}};
+   o.start(now+j*.028);o.stop(now+1.18+j*.014);
+ }
+}

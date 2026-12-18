@@ -1,3 +1,5 @@
+import { abyssAppearance } from "./abyss-roster.mjs";
+import { abyssLevel } from "./abyss-config.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { catalog, available, layoutOf } from "./map-catalog.mjs";
 import { combatStats, enemyModifiers } from "./modifiers.mjs";
@@ -115,11 +117,13 @@ export function towerCard(s, t, i) {
  ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${Math.floor(t.spent * (t.k === 8 && t.branch === 2 ? 0.9 : 0.7))}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
 }
 export function unitCard(s, u) {
-  return `<section class="commands details" id="unitCard">${close}<small>${u.k === 9 ? "Босс" : elite(u) ? "Элита" : "Противник"} · P${u.i + 1} · ${fields[s.map].sectors[s.gates[u.i]]}</small><h3>${u.goldFactor ? "Золотой гоблин" : u.k === 9 ? bosses[u.boss ?? bossId(s.w)] : monsters[u.k]}</h3><div class="unit-hp"><i></i><strong></strong></div>
+  const skin = abyssAppearance(u), tier = skin && abyssLevel(u.abyss);
+  const name = skin?.name ?? (u.goldFactor ? "Золотой гоблин" : u.k === 9 ? bosses[u.boss ?? bossId(s.w)] : monsters[u.k]);
+  return `<section class="commands details" id="unitCard">${close}<small>${skin?.type ?? (u.k === 9 ? "Босс" : elite(u) ? "Элита" : "Противник")} · P${u.i + 1} · ${fields[s.map].sectors[s.gates[u.i]]}</small><h3>${name}</h3><div class="unit-hp"><i></i><strong></strong></div>
  ${row("Броня", '<span id="armor"></span>')}${row("Сопротивление магии", '<span id="res"></span>')}
  ${row("Скорость", '<span id="pace"></span>')}${row("Урон ядру", breachDamage(u) + " HP")}
  ${s.walls.length ? row("Урон заслону", wallDamage(u, s.w) || "Обходит") : ""}
- ${row("Базовая награда", reward(u) + " зол." + (u.boss === 7 ? " · 3 кристалла фарта" : ""))}
+ ${row("Базовая награда", num(reward(u) * (tier?.gold ?? 1)) + " зол." + (!tier && u.boss === 7 ? " · 3 кристалла фарта" : ""))}
  
  <p id="effects"></p></section>`;
 }
@@ -158,7 +162,7 @@ export function refreshUnit(s, u) {
   if (u.goldFactor) effects.push("Золото ×" + u.goldFactor);
   if (u.boss === 6)
     effects.push("Хранитель затмения · Печать тишины один раз на 10 с");
-  else if (u.k === 9) effects.push("Печать тишины · шанс 5% при входе, 10 с");
+  else if (u.k === 9 && !abyssAppearance(u)) effects.push("Печать тишины · шанс 5% при входе, 10 с");
   if (deb.slow) effects.push("Замедление −" + num(deb.slow * 100) + "%");
   if (u.stun > 0) effects.push("Оглушение · " + num(u.stun) + " с");
   if (u.dot > 0) effects.push("Горение / яд · " + num(u.dot) + " с");

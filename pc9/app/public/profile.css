@@ -615,3 +615,15 @@
   .game .matchRank + #map { margin-top:5px; }
   .matchRank .insignia { width:23px; }
 }
+
+/* Inspect permanent profile progress without leaving or pausing a match. */
+#matchProfile {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; color: #e7d8bd; overflow: hidden;
+}
+#matchProfile::backdrop { background: #080e1cbe; }
+#matchProfile .sanctum { overscroll-behavior: contain; }
+.matchHeroName { display: block; color: #f6ddb5; font: 700 1.5em legend, serif; }
+.profileMatchLock { color:#d4bd96; font-size: .88em; }
+#matchProfile .inscription .profileMatchLock { display:block; margin-top:.42em; line-height:1.25; }

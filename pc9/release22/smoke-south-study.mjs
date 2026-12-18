@@ -48,7 +48,7 @@ async function js(expression) {
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('0.23.14')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('0.23.15')"), 'Wrong packaged window version');
  await js("document.querySelector('[data-a=solo]').click()");
  await wait(()=>js("!!document.querySelector('#field option[value=south-study]:not(:disabled)')"),20000,"available map");
  await js("(()=>{const e=document.querySelector('#field');e.value='south-study';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
@@ -60,6 +60,14 @@ try {
  "/south-study.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
  ].map(src=>{const im=new Image();im.src=src;return im.decode().then(()=>im.naturalWidth>0)})).then(all=>all.every(Boolean))`,returnByValue:true,awaitPromise:true});
  assert.equal(ready.result?.value,true,"Native assets did not decode");
+ const assets=await post("Runtime.evaluate",{expression:
+    "import('/GLTFLoader.js').then(async ({GLTFLoader})=>{const l=new GLTFLoader();const files=['possessed','possessed-low','brute','lord'];const all=await Promise.all(files.map(n=>l.loadAsync('/abyss-models/'+n+'.glb')));return all.every(a=>a.scene.children.length && ['idle','walk','death'].every(c=>a.animations.some(x=>x.name===c)))})",
+    returnByValue:true,awaitPromise:true});
+ assert.equal(assets.result?.value,true,"Packaged Abyss GLBs or clips missing");
+ await js("document.querySelector('[data-a=matchProfile]').click()");
+ await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");
+ await js("document.querySelector('[data-a=profileMatchClose]').click()");
+ await wait(()=>js("!document.querySelector('#matchProfile[open]') && !!document.querySelector('#core-score')"),10000,"same match after profile close");
  await delay(2500);
  assert.deepEqual(errors,[]);
  console.log("Windows packaged New South Gates lobby, map start, 15 plots on active lane and five minimap paths and native images decoded");

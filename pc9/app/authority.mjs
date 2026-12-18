@@ -1,3 +1,5 @@
+import { merchantOpen } from "./merchant.mjs";
+import { abyssPending, checkAbyssClock } from "./abyss.mjs";
 import { detects } from "./public/auras.mjs";
 import { invisible } from "./public/special.mjs";
 import { validate } from "./public/checks.mjs";
@@ -439,7 +441,10 @@ export async function authority(n) {
       if (code === 4002) ws.explicitLeave = true;
       if (p?.ws === ws) {
         p.ws = null;
-        if (r.s) r.s.offline |= 1 << i;
+        if (r.s) {
+          r.s.offline |= 1 << i;
+          checkAbyssClock(r.s);
+        }
         p.reservedUntil = ws.explicitLeave ? 0 : Date.now() + 30000;
         p.ack = false;
         if (!r.s) {
@@ -450,6 +455,8 @@ export async function authority(n) {
       }
     });
   }
+  const merchantClock = s => merchantOpen(s) ? Math.ceil(s.merchant.until-s.elapsed-1e-6) : null;
+  const abyssClock = s => abyssPending(s) ? Math.ceil(s.abyss.deadline-s.elapsed-1e-6) : null;
   const simulation = setInterval(() => {
     for (let [code, r] of rooms) {
       if (!r.players.some((p) => p.ws)) {
@@ -461,10 +468,13 @@ export async function authority(n) {
       if (r.s?.sync || r.s?.paused) continue;
       if (r.s?.phase === "prep") {
         const before = Math.ceil(r.s.countdown - 1e-6),
-          sky = r.s.weather;
+          sky = r.s.weather, abyssStatus = r.s.abyss?.status, clock = abyssClock(r.s),
+          visitClock = merchantClock(r.s), buffs = r.s.merchantBuffs;
         tick(r.s);
         if (
           sky !== r.s.weather ||
+          abyssStatus !== r.s.abyss?.status || clock !== abyssClock(r.s) ||
+          visitClock !== merchantClock(r.s) || buffs !== r.s.merchantBuffs ||
           before !== Math.ceil(r.s.countdown - 1e-6) ||
           r.s.phase !== "prep" ||
           r.s.pending.some(Boolean) ||

@@ -1,3 +1,4 @@
+import { abyssAppearance } from "./abyss-roster.mjs";
 import { bosses } from "./creatures.mjs";
 import { bossAt, count, sieges } from "./waves.mjs";
 import { phase, skyTime, moonNotice, modifierText } from "./sky.mjs";
@@ -31,5 +32,9 @@ export function skyCards(s,i,lastPhase) {
 }
 export function arrivals(s) {
   return s.units.filter(u=>u.k===9 && u.boss!==MIDAS && bosses[u.boss] && s.elapsed-(u.spawnAt??s.elapsed)<6)
-    .map(u=>["arrival"+s.w+"-"+u.boss,"boss","Босс вышел",bosses[u.boss]+" · волна "+s.w]);
+    .map(u=>{
+      const skin=abyssAppearance(u);
+      return skin ? ["abyss-arrival"+s.w,"boss",skin.name+" вышел","Врата бездны · «Гнев бездны»"]
+        : ["arrival"+s.w+"-"+u.boss,"boss","Босс вышел",bosses[u.boss]+" · волна "+s.w];
+    });
 }

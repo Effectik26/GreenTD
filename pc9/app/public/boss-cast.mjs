@@ -3,9 +3,11 @@ import * as T from "./three.js";
 import { GLTFLoader } from "./GLTFLoader.js";
 import { clone } from "./SkeletonUtils.js";
 import { illuminate } from "./dusk.mjs";
+import { abyssRoster, possessedLow } from "./abyss-roster.mjs";
 
 export const bossModelKinds = Object.freeze([9, 10, 11, 12, 13, 14, 16]);
-const revised = new Set(bossModelKinds);
+const abyssArt = new Map([...Object.values(abyssRoster),possessedLow].map(skin => [skin.model,skin]));
+const revised = new Set([...bossModelKinds, ...abyssArt.keys()]);
 const aliases = {
   idle: ["idle", "float"],
   walk: ["walk", "float", "run", "idle"],
@@ -18,6 +20,8 @@ const aliases = {
   spawn: ["spawn", "idle"],
   death: ["death", "fall", "idle"],
 };
+const isPossessed = kind => kind === abyssRoster.possessed.model || kind === possessedLow.model;
+const kindPool = kind => isPossessed(kind) ? 18 : 4;
 const oneShot = new Set(["spawn", "attack", "hit", "cast", "death"]);
 const flight = new Set([12, 14]);
 const phase = (v, length) => Math.max(0, Math.min(1, v / length));
@@ -55,7 +59,7 @@ export function bossMotion(kind, {
 export const bossPositionY = (kind, legacyY) => kind === 9 ? legacyY - 0.29 : legacyY;
 
 export function bossAssetPath(kind) {
-  return revised.has(kind) ? "./boss-models/boss-" + (kind - 9) + ".glb" : null;
+  return abyssArt.get(kind)?.path ?? (revised.has(kind) ? "./boss-models/boss-" + (kind - 9) + ".glb" : null);
 }
 
 export function createBossStage(load, report = (k, e) => console.warn("GreenTD: old boss model fallback", k, e)) {
@@ -106,7 +110,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     p.state = null;
     p.direction = null;
     const bin = free.get(p.kind) || [];
-    if (keep && bin.length < 4) {
+    if (keep && bin.length < kindPool(p.kind)) {
       free.set(p.kind, bin);
       bin.push(p);
     } else {
@@ -130,14 +134,16 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     const old = free.get(kind)?.pop();
     if (old) return old;
     const asset = loaded.get(kind), model = clone(asset.scene), wrapper = new T.Group();
-    wrapper.name = "GreenTD Boss " + (kind - 9);
+    wrapper.name = abyssArt.get(kind)?.name ?? ("GreenTD Boss " + (kind - 9));
     wrapper.add(model);
     const mixer = new T.AnimationMixer(model);
     const actions = new Map(asset.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
     model.traverse((o) => {
       if (!o.isMesh) return;
       // Animated rigid parts (e.g. wings) have bounds that can change substantially between poses.
-      o.frustumCulled = false;
+      o.frustumCulled = abyssArt.has(kind);
+      if (o.frustumCulled && o.isSkinnedMesh)
+        o.boundingSphere = new T.Sphere(new T.Vector3(0, 1.2, 0), 3.4);
       o.castShadow = o.receiveShadow = true;
     });
     const back = new T.Object3D();
@@ -176,18 +182,30 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     if (!revised.has(kind)) return false;
     const old = active.get(key);
     // An old-model body must not pop into a new model if its asset loads mid-death.
+    // Never switch away from the live LOD while a body is falling.
+    if (motion.clip === "death" && old && isPossessed(old.kind) && isPossessed(kind)) kind=old.kind;
     if (motion.clip === "death" && (!old || old.kind !== kind)) return false;
     if (!loaded.has(kind)) {
       request(kind);
-      return false;
+      if (old && isPossessed(old.kind) && isPossessed(kind)) kind=old.kind;
+      else if (isPossessed(kind)) {
+        const other=kind===possessedLow.model ? abyssRoster.possessed.model : possessedLow.model;
+        if (loaded.has(other)) kind=other;
+        else return false;
+      } else return false;
     }
-    let p = old;
+    let p = old, cycle=null, heading=null;
     if (p && p.kind !== kind) {
+      if (isPossessed(kind) && isPossessed(p.kind)) {
+        heading=p.direction;
+        if (p.state===motion.clip && p.action?.getClip().duration) cycle=p.action.time/p.action.getClip().duration;
+      }
       release(key, p);
       p = null;
     }
     if (!p) {
       p = create(kind);
+      p.direction=heading;
       parent.add(p.wrapper);
       active.set(key, p);
     } else if (p.wrapper.parent !== parent) parent.add(p.wrapper);
@@ -198,6 +216,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     if (action !== p.action || motion.clip !== p.state) {
       const previous = p.action;
       action.reset().play();
+      if (cycle != null && motion.phase == null) action.time=cycle*action.getClip().duration;
       const once = oneShot.has(motion.clip) && target !== "idle";
       action.setLoop(once ? T.LoopOnce : T.LoopRepeat, once ? 1 : Infinity);
       action.clampWhenFinished = once;

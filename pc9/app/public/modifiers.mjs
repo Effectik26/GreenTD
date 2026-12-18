@@ -33,6 +33,10 @@ function bonuses(list, pos) {
       out[a.key] = Math.max(out[a.key] || 0, t.boost / 100);
   return out;
 }
+function traderBonus(s,kind,i){
+  const b=s.merchantBuffs?.[kind]?.[i];
+  return b?.until>s.elapsed?b.value:0;
+}
 export function enemyModifiers(s, u) {
   const eff = bonuses(collect(s).enemy, u.pos),
     immune = u.res === 1;
@@ -40,7 +44,8 @@ export function enemyModifiers(s, u) {
   const res = immune ? 1 : Math.max(0, u.res - Math.min(L.hex, eff.hex || 0));
   const slow = Math.min(
     u.k === 9 ? L.bossSlow : L.slow,
-    Math.max(immune ? 0 : eff.chill || 0, u.slow > 0 ? u.chill || 0.48 : 0),
+    Math.max(immune ? 0 : eff.chill || 0, u.slow > 0 ? u.chill || 0.48 : 0) +
+      (immune ? 0 : traderBonus(s,"slow",u.originOwner??u.i)),
   );
   return { armor, res, slow, eff };
 }
@@ -65,7 +70,7 @@ export function combatStats(s, t) {
     1 +
     (aura.might || 0) +
     (mods.damage || 0) +
-    (b.power > 0 ? boosts.power : 0);
+    (b.power > 0 ? boosts.power : 0) + traderBonus(s,"power",t.i);
   const phy = Math.max(
     0,
     Math.min(L.damage, base + (aura.physical || 0) + (mods.physical || 0)),
@@ -81,7 +86,7 @@ export function combatStats(s, t) {
       1 +
         (aura.haste || 0) +
         (mods.haste || 0) +
-        (b.speed > 0 ? boosts.speed : 0),
+        (b.speed > 0 ? boosts.speed : 0) + traderBonus(s,"speed",t.i),
     ),
   );
   const stats = {

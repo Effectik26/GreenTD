@@ -24,7 +24,7 @@ export const bossWave = (w) =>
   w > 0 && w <= 40 && (w % 6 === 0 || w === MIDAS_WAVE || w >= 37);
 export const preparingBoss = (s) => s.phase === "prep" && bossWave(s.w + 1);
 export function phase(s) {
-  if (s.phase === "fight" && bossWave(s.w)) return "blood";
+  if (s.phase === "fight" && s.abyss?.status !== "active" && bossWave(s.w)) return "blood";
   const c = s.sky || defaults;
   return (s.elapsed || 0) % (c.day + c.night) < c.day ? "day" : "night";
 }

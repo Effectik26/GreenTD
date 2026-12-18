@@ -1,4 +1,9 @@
-import { openTowerStage, closeTowerStage, readyTower, drawTower, artRevision } from "./imported-towers.mjs";
+import { merchantSite, activeMerchant, createMerchantStage } from "./merchant-scene.mjs";
+import { abyssAppearance, abyssRoster, possessedLow } from "./abyss-roster.mjs";
+import { createAbyssVisualStage } from "./abyss-visuals.mjs";
+import { createPlotArt, builtTowerY, builtTowerShadowY } from "./plot-art.mjs";
+import { syncSouthThrone } from "./south-throne.mjs";
+import { openTowerStage, closeTowerStage, resetTowerStage, readyTower, drawTower, artRevision } from "./imported-towers.mjs";
 import { sphinx, sphinxAura } from "./aurum.mjs";
 import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
 import { preparingBoss } from "./sky.mjs";
@@ -85,7 +90,7 @@ import {
 } from "./world.mjs";
 import { foot, tower, heights } from "./towers.mjs";
 import { bossId, kind, size, flyHeight, auraColors } from "./creatures.mjs";
-import { listenAt, cue } from "./sound.mjs";
+import { listenAt, cue, cueAbyssOpen } from "./sound.mjs";
 const scene = new T.Scene(),
   cam = new T.OrthographicCamera(-20, 20, 15, -15, 0.1, 160);
 const r = new T.WebGLRenderer({
@@ -156,8 +161,10 @@ const mist = new T.Fog(0x273348, 58.9, 88);
 const base = new T.Group(),
   actors = new T.Group(),
   moving = batch(actors),
-  atlas = batch(base);
+  atlas = batch(base),
+  plotArt = createPlotArt(base);
 scene.add(base, actors);
+const abyssStage=createAbyssVisualStage(actors,cueAbyssOpen);
 const keep = new T.Group(),
   masonry = batch(keep);
 actors.add(keep);
@@ -194,7 +201,7 @@ function structures(s) {
   for (const o of rows) {
     if (readyTower(o)) continue;
     const build = () =>
-      joint(o.pos[0], 0.269, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
+      joint(o.pos[0], builtTowerY, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
     if (o.disabledUntil > s.elapsed) dim(build);
     else build();
   }
@@ -208,6 +215,7 @@ let baked = false,
   viewTime = 0;
 // Preserve static depth as well as color on software WebGL. Characters may walk behind scenery.
 const post = composition(r, scene, cam);
+const merchantStage = createMerchantStage(actors);
 let prevStatic;
 function paint(view, album) {
   if (!soft || album) {
@@ -320,10 +328,12 @@ export function center(i, initial, variant) {
     hitTimes.clear();
     recoil.clear();
     resetWardens();
+    resetTowerStage();
     bossStage.reset();
     bossBorn.clear();
     lastBoss = 0;
     hover = -1;
+    abyssStage.reset();
     selectField(initial, variant);
   }
   // Keep the two ranks of plots behind the gate statues and the spires in view.
@@ -406,6 +416,8 @@ function update(s, time) {
     });
   }
   if (preparingBoss(s)) bossStage.request(9 + bossId(s.w + 1));
+  if (["offer","vote","active"].includes(s.abyss?.status))
+    for (const skin of [possessedLow, ...Object.values(abyssRoster)]) bossStage.request(skin.model);
   oldUnits = new Map(lastState?.units.map((u) => [u.id, u]));
   let ids = new Set();
   for (let u of s.units) {
@@ -617,6 +629,7 @@ function particlesAt(time, delta) {
     return true;
   });
 }
+const cameraAngleForAbyss=()=>angle;
 function health(x, y, z, w, a, col) {
   joint(x, y, z, 0, -angle, 0, 1, () => {
     box(shine + 0x201929, 0, 0, 0, w + 0.046, 0.076, 0.018);
@@ -934,7 +947,7 @@ function combat(s, t, dt, selectedUnit) {
       if (Object.keys(zt.aura).length)
         ring(0x449079, x, 0.32, z, 1.67, 1.67, 1.67, 0, PI / 2);
     }
-    shadow(x, 0.286, z, 2.15);
+    shadow(x, builtTowerShadowY, z, 2.15);
     if (o.k === 7)
       for (let l = 0; l < 3; l++) {
         const a = t * 1.16 + l * 2.094,
@@ -955,11 +968,11 @@ function combat(s, t, dt, selectedUnit) {
     const detail = quality > 0 && zoom >= visual.closeZoom;
     // Preparation broadcasts sparse snapshots. Ambient motion is a local
     // rendering effect; shots still use the authoritative simulation clock.
-    const imported = drawTower(o, x, .269, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
+    const imported = drawTower(o, x, builtTowerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
       time:t, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
     });
     const draw = () =>
-      joint(x, 0.269, z, 0, 0, 0, 0.91, () =>
+      joint(x, builtTowerY, z, 0, 0, 0, 0.91, () =>
         tower(
           o,
           t,
@@ -996,7 +1009,8 @@ function combat(s, t, dt, selectedUnit) {
   for (let u of s.units) {
     if (u.hidden) continue;
     let k = kind(u, s.w),
-      scale = size[k],
+      skin = abyssAppearance(u),
+      scale = skin?.scale ?? size[k],
       d0 = motionStart.get(u.id) ?? u.d;
     let d = soft ? u.d : d0 + (u.d - d0) * alpha,
       [x, z] = point(chosen[u.i], d, s.map) || u.pos;
@@ -1026,7 +1040,7 @@ function combat(s, t, dt, selectedUnit) {
         PI / 2,
       );
     let y = 0.073 + flyHeight(k);
-    const height = scale * (k === 3 ? 1.37 : k >= 9 ? 2.43 : 1.92);
+    const height = scale * (skin?.height ?? (k === 3 ? 1.37 : k >= 9 ? 2.43 : 1.92));
     if (u.slow > 0)
       for (let j = 0; j < 5; j++) {
         const a = j * 1.257;
@@ -1096,7 +1110,14 @@ function combat(s, t, dt, selectedUnit) {
                   ? "run"
                   : "walk";
     // The final Warden keeps its existing model, VFX, age and presentation entirely.
-    if (u.boss === 6) {
+    const model = skin === abyssRoster.possessed && (quality===0 || zoom<2.45 || s.units.length>26) ? possessedLow.model : skin?.model;
+    const abyssDrawn = skin && bossStage.draw(u.id, model, x, skin.y, z, angle, scale, bossMotion(model, {
+      bornAge: u.k === 9 ? t - (bossBorn.get(u.id) ?? -Infinity) : Infinity,
+      castAge: castEffect?.age,
+      attackAge: swinging ? u.attack + (s.paused || s.sync ? 0 : alpha * blendTime) : null,
+      hurtAge: hurtAt, stunned: u.stun > 0, slow: u.slow > 0, speed: u.speed,
+    }));
+    if (!abyssDrawn && u.boss === 6) {
       warden(
         actors,
         s,
@@ -1109,7 +1130,7 @@ function combat(s, t, dt, selectedUnit) {
         s.paused || s.sync ? 0 : alpha * blendTime,
         hit > 0,
       );
-    } else {
+    } else if (!abyssDrawn) {
       const motion = bossMotion(k, {
         bornAge: t - (bossBorn.get(u.id) ?? -Infinity),
         castAge: castEffect?.age,
@@ -1158,9 +1179,11 @@ function combat(s, t, dt, selectedUnit) {
       gem(shine + 0xd2fcff, x, h, z, 0.122, 0.16, 0.115);
     }
     if (hit) glow(0xffba81, x, y + 0.85 * scale, z + 0.2, hit * 1.19);
+    const healthY=abyssDrawn ? skin.y + (skin.height + .19)*scale : y + (k === 3 ? 1.82 : k >= 9 ? 2.78 : 2.41) * scale;
+    if(u.abyss) abyssStage.unit({u,x,y,z,k,scale,yaw:angle,angle:cameraAngleForAbyss(),healthY,t,authored:abyssDrawn});
     health(
       x,
-      y + (k === 3 ? 1.82 : k >= 9 ? 2.78 : 2.41) * scale,
+      healthY,
       z,
       u.k === 9 ? 1.86 : 0.78,
       u.hp / u.max,
@@ -1173,7 +1196,8 @@ function combat(s, t, dt, selectedUnit) {
       warden(actors, s, v, v.pos[0], v.pos[1], yaw(v), t, dt, 0, false, since);
   }
   fallen = fallen.filter(({ u, born, k, angle }) => {
-    const mass = size[k],
+    const skin = abyssAppearance(u);
+    const mass = skin?.scale ?? size[k],
       age = t - born,
       heavy = k >= 9;
     const fall =
@@ -1196,7 +1220,7 @@ function combat(s, t, dt, selectedUnit) {
       (1.6 + 0.35 * motion) * mass * opacity,
       1.36 * mass * opacity,
     );
-    const revised = bossStage.draw(u.id, k, x, k === 9 ? 0.097 : y, z, angle, mass,
+    const revised = bossStage.draw(u.id, skin?.model ?? k, x, skin?.y ?? (k === 9 ? 0.097 : y), z, angle, mass,
       { clip: "death", rate: 0, phase: motion }, opacity);
     if (!revised && k === 16) {
       const sink = 1 - 0.99 * (1 - opacity);
@@ -1418,6 +1442,7 @@ export function radar(s) {
       )
       .join("") +
     circle(fields[s.map].ogre, 0.93, "#db8dff") +
+    (activeMerchant(s) ? circle(merchantSite(s.map), 1.02, "#eab462") + circle(merchantSite(s.map), .63, "#247f75") : "") +
     circle(fields[s.map].core, 1.25, "#65ffd7") +
     '<rect stroke="#dbefff" stroke-width=".23" fill="#ffffff09" x="' +
     (focus[0] - cam.right) +
@@ -1467,6 +1492,7 @@ export function setup(state, select) {
       }
     }
     test(...fields[s.map].ogre, 0, 3.05, 1.52, -1000000);
+    if (activeMerchant(s)) test(...merchantSite(s.map), 0, 2.98, 1.73, "merchant");
     for (const [id, o] of Object.entries(s.built))
       test(
         ...o.pos,
@@ -1514,6 +1540,7 @@ export function setup(state, select) {
       const ss = state().s,
         me = owner(ss, hover);
       canvas.title =
+        hover === "merchant" ? "Лавка Странствующего алхимика" :
         hover >= 0 && me >= 0 && !isOpen(ss, hover)
           ? "Закрытая площадка P" +
             (me + 1) +
@@ -1709,6 +1736,9 @@ export function setup(state, select) {
       end();
       baked = true;
     }
+    if (syncSouthThrone(base, s)) prevView = "";
+    if (s && !book && plotArt.update(s, plots)) prevStatic = undefined;
+    merchantStage.update(book ? null : s);
     const skyKey = daylight(book ? null : s, scene, sun, back, hemi, mist);
     wind.value = t;
     if (!book && redMoon !== Math.round(lightState.value.z * 50)) {
@@ -1723,6 +1753,7 @@ export function setup(state, select) {
     bossStage.begin(actors, dt);
     structures(book ? null : s);
     begin(moving);
+    abyssStage.begin(book?null:s,t,quality);
     if (book) showcase(book, t, aspect);
     else {
       cam.top = Math.max(19.35, 27.9 / aspect) / zoom;
@@ -1734,6 +1765,7 @@ export function setup(state, select) {
       cam.lookAt(focus[0], 0, focus[1]);
       radar(s, t);
       ambience(t, s.hp / s.maxHp, coreFeedback(s, t), s);
+      abyssStage.gates(t,quality);
       if (s.phase === "lost" && s.finale >= 2.25 && !cinema.sounded) {
         cinema.sounded = true;
         cue("collapse");
@@ -1777,7 +1809,7 @@ export function setup(state, select) {
           range = s.built[j]?.slots
             ? combatStats(s, s.built[j]).range
             : s.built[j]?.range;
-        ring(shine + 0xffe396, x, 0.316, z, 1.952, 1.952, 1.952, 0, PI / 2);
+        ring(shine + 0xffe396, x, s.built[j] ? 0.053 : 0.316, z, 1.952, 1.952, 1.952, 0, PI / 2);
         if (id >= 0 && range && !detects(s.built[j]))
           for (let i = 0; i < 88; i++) {
             let a = (i * TAU) / 88 + t * 0.116;

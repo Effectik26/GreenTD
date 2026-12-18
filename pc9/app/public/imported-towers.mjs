@@ -21,20 +21,43 @@ function get(name) {
  return null;
 }
 export function openTowerStage(group){parent=group;epoch++}
-export function closeTowerStage(){for(const [k,o] of active)if(o.userData.epoch!==epoch){removeTowerEffects(o);o.removeFromParent();active.delete(k)}}
-function place(key,name,x,y,z,dir,size){
- const asset=get(name);if(!asset||!parent)return null;
+function remove(key,o) {
+ removeTowerEffects(o);
+ o.removeFromParent();
+ active.delete(key);
+}
+export function closeTowerStage(){for(const [k,o] of active)if(o.userData.epoch!==epoch)remove(k,o)}
+export function resetTowerStage(){for(const [k,o] of active)remove(k,o);parent=null}
+const sameFamily=(root,k)=>root?.userData.towerFamily===k;
+function place(key,name,k,variant,x,y,z,dir,size){
+ const asset=get(name);
+ if(!parent)return null;
  let o=active.get(key);
- if(!o||o.userData.name!==name){removeTowerEffects(o);o?.removeFromParent();o=asset.clone(true);o.userData.name=name;parent.add(o);active.set(key,o)}
+ if(!asset){
+  // Keep the current imported model through the whole async load. Removing it
+  // early used to expose a legacy placeholder for one or more rendered frames.
+  if(!sameFamily(o,k))return null;
+ }else if(!o||o.userData.name!==name){
+  const next=asset.clone(true);
+  next.userData.name=name;
+  next.userData.towerFamily=k;
+  next.userData.towerVariant=variant;
+  if(o)remove(key,o);
+  parent.add(next);active.set(key,next);o=next;
+ }
  o.userData.epoch=epoch;o.position.set(x,y,z);o.rotation.y=dir;o.scale.setScalar(size);return o;
 }
-function id(o){return "tower-"+o.k+"-"+amethystTowerVariant(o)}
-export function readyTower(o){return !!get(id(o))}
+function id(k,variant){return "tower-"+k+"-"+variant}
+export function readyTower(o) {
+ const target=id(o.k,amethystTowerVariant(o));
+ return !!get(target)||sameFamily(active.get("tower/"+o.uid),o.k);
+}
 export function drawTower(o,x,y,z,dir=0,size=.91,key=o.uid,motion={}){
  towerReadabilityPreview(motion.preview);
- const root=place("tower/"+key,id(o),x,y,z,authoredFront(o.k,dir,motion.preview),size);
+ const variant=amethystTowerVariant(o);
+ const root=place("tower/"+key,id(o.k,variant),o.k,variant,x,y,z,authoredFront(o.k,dir,motion.preview),size);
  if(!root)return false;
- if(!root.userData.towerFx)attachTowerEffects(root,o.k,key,amethystTowerVariant(o));
+ if(!root.userData.towerFx)attachTowerEffects(root,o.k,key,root.userData.towerVariant);
  const t=motion.time??0;
  const firedAt=motion.preview?(o.k<7?t-(t%2.8):undefined):motion.showShot!==false?o.firedAt:undefined;
  animateTowerEffects(root,t,firedAt,motion.detail??true,motion.disabled??false,motion.matchTime??t,!motion.preview);

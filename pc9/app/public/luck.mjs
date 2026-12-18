@@ -12,13 +12,14 @@ export const prizes = [
   ["refund", 1, 900, "Возврат 1 кристалла"],
   ["refund", 3, 800, "Возврат ставки"],
   ["refund", 6, 200, "6 кристаллов"],
-  ...[20, 60, 150].map((v, j) => [
+  ...[40, 120, 300].map((v, j) => [
     "gold",
     v,
     [1200, 600, 100][j],
     v + " золота",
   ]),
-  ...[1620, 1160, 700, 260, 50, 70].map((w, j) => [
+  // Move 0.10 percentage points from common to legendary; total items stay fixed.
+  ...[1610, 1160, 700, 260, 60, 70].map((w, j) => [
     "item",
     j,
     w,
@@ -30,7 +31,7 @@ export const prizes = [
     [400, 300, 330][j],
     boostNames[v] + " · " + life + " с",
   ]),
-  ["jackpot", 300, 10, "Джекпот · 300 золота"],
+  ["jackpot", 600, 10, "Джекпот · 600 золота"],
   ["permit", 1, 800, "Токен строительства"],
 ].map(([type, value, weight, name], id) => ({
   type,

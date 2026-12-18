@@ -1,3 +1,5 @@
+import { merchantMaxXp } from "./public/merchant-config.mjs";
+import { abyssMaxXp } from "./public/abyss-config.mjs";
 import { elite, tally, commissioningSeconds } from "./public/progression.mjs";
 export const career = (n) => Array.from({ length: n }, tally);
 function online(s, i) {
@@ -9,6 +11,20 @@ export function track(s,i,key,value=1) {
   c[key]+=value;
   c.seq++;
 }
+// Authoritative cumulative award, replicated in the existing match receipt.
+export function awardAbyssXp(s, i, xp) {
+  const c=s.career?.[i];
+  if (c && online(s,i) && Number.isSafeInteger(xp) && xp>0 && c.abyssXp+xp<=abyssMaxXp)
+    track(s,i,"abyssXp",xp);
+}
+export function awardMerchantXp(s, i, xp) {
+  const c=s.career?.[i];
+  if (!c || !online(s,i) || !Number.isSafeInteger(xp) || xp<=0 || (c.merchantXp ?? 0)+xp>merchantMaxXp)
+    return false;
+  c.merchantXp ??= 0;
+  track(s,i,"merchantXp",xp);
+  return true;
+}
 // Only host-side purchases that stayed deployed in combat qualify.
 const pending = new WeakMap();
 export function commission(s,t,id,op) {
@@ -18,7 +34,7 @@ export function commission(s,t,id,op) {
 export function recordKill(s, u) {
   const i = u.killer,
     c = s.career?.[i];
-  if (!c || !online(s, i) || u.test || u.dummy || u.training) return;
+  if (!c || !online(s, i) || u.test || u.dummy || u.training || u.abyss) return;
   c[u.k === 9 ? "boss" : elite(u) ? "elite" : "normal"]++;
   c.seq++;
 }

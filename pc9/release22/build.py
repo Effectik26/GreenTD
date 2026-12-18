@@ -36,6 +36,16 @@ with zipfile.ZipFile(dest) as z:
  del exe
  assert read('public/map-catalog.mjs') and read('public/sfx.ogg') and read('public/valefortune.glb')
  assert read('art-source/HouseMaster.blend')
+ for rel in ('public/abyss-config.mjs','public/abyss-ui.mjs','public/abyss-visuals.mjs',
+             'public/merchant-config.mjs','public/merchant-ui.mjs','public/merchant-scene.mjs',
+             'public/south-throne.mjs','public/plot-art.mjs','merchant.mjs','abyss.mjs',
+             'ABYSS.md','MERCHANT.md'):
+  assert read(rel)==(Path('app')/rel).read_bytes(),rel
+ for name in ('possessed','possessed-low','brute','lord'):
+  data=read('public/abyss-models/'+name+'.glb')
+  gltf=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+  assert {'walk','attack','hit','death','idle'}<={c['name'] for c in gltf['animations']},name
+
  for module in ('main.cjs','preload.cjs','client.mjs','transport.mjs','authority.mjs','public/protocol.mjs','game.mjs'):
   assert read(module)==(Path('app')/module).read_bytes(),module
  print('LAN host, client, protocol and transport verified')

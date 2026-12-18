@@ -79,7 +79,7 @@ function records(p) {
     )
     .join("")}</tbody></table>`;
 }
-export function profileScreen(p, index, confirm, flash) {
+export function profileScreen(p, index, confirm, flash, readOnly = false) {
   const chapter=Math.floor(index/5), first=5*chapter;
   const st = p.stats,
     g = gauge(p.xp),
@@ -89,12 +89,12 @@ export function profileScreen(p, index, confirm, flash) {
   return `<div class="sanctum"><main class="folio">${engraving()}
  <div class="crestline"><div class="vita">${insignia(g.rank,p.learned===talents.length)}<div>
  <small title="ID · ${p.id}">Профиль　 /　${ranks[g.rank][1]}</small>
- <div class="rename"><input aria-label="Имя игрока" id="heroName" maxlength="16" value="${p.name}" spellcheck="false"><button data-a="saveName" title="Сохранить имя">Сохранить</button></div></div></div>
+ ${readOnly ? `<strong class="matchHeroName">${p.name}</strong>` : `<div class="rename"><input aria-label="Имя игрока" id="heroName" maxlength="16" value="${p.name}" spellcheck="false"><button data-a="saveName" title="Сохранить имя">Сохранить</button></div>`}</div></div>
  <div class="account">${pair("Уровень " + g.level + " / " + MAX, g.need ? fmt(g.need - g.have) + " XP до уровня" : "Высшее звание")}${bar(g.percent)}<span>${g.need ? fmt(g.have) + " / " + g.need + " XP" : "Опыт получен полностью"}</span></div>
  <div class="purse" title="Постоянная валюта профиля · отдельно от кристаллов фарта">${uniqueCrystal()}<div><small>Кристаллы уникальности</small><strong>${Math.floor(p.gems / GEM)}</strong></div></div>
- <button data-a="book">Атлас</button><button data-a="return">Назад　Esc</button></div>
+ ${readOnly ? `<button data-a="profileMatchClose">В матч　Esc</button>` : `<button data-a="book">Атлас</button><button data-a="return">Назад　Esc</button>`}</div>
  <section class="forgeBox"><div class="profileTitle"><h2>Путь защитника</h2><span>Изучено　${p.learned} / ${talents.length}</span><b>Очки талантов　${g.points - p.learned}</b>
- ${confirm ? `<span>Вернуть ${refund(p)} ${uniqueCrystal()} и ${p.learned} очк.?</span><button data-a="resetYes">Сбросить</button><button data-a="cancelReset">Отмена</button>` : `<button data-a="reset" ${p.learned ? "" : "disabled"}>Сбросить таланты</button>`}</div>
+ ${readOnly ? `<span class="profileMatchLock">Таланты меняются между матчами</span>` : confirm ? `<span>Вернуть ${refund(p)} ${uniqueCrystal()} и ${p.learned} очк.?</span><button data-a="resetYes">Сбросить</button><button data-a="cancelReset">Отмена</button>` : `<button data-a="reset" ${p.learned ? "" : "disabled"}>Сбросить таланты</button>`}</div>
  <nav class="chapters">${chapters.map((name,j)=>`<button data-a="talent" data-j="${Math.min(j*5+4,Math.max(j*5,p.learned))}" aria-pressed="${chapter===j}" class="chapter${j}"><b>${["I","II","III","IV"][j]}</b> ${name}</button>`).join("")}</nav>
  <div class="branch chapter${chapter}">${talents.slice(first,first+5)
    .map((x, j) => {
@@ -113,7 +113,7 @@ export function profileScreen(p, index, confirm, flash) {
    .join("")}</div>
  <div class="inscription"><div><small>Талант　${String(index + 1).padStart(2, "0")}</small><h3>${t.name}</h3>${bonuses(t.mods)}<small>${Object.keys(t.mods).map(k=>details[k]).filter(Boolean).join(" ")}</small></div>
  <div><small>${p.done[index] ? "Испытание выполнено" : "Испытание"}</small>${pair(t.quest, value + " / " + t.goal)}${bar((value / t.goal) * 100)}<span>${index ? "Предыдущий талант " + (p.learned >= index ? "изучен" : "не изучен") : "Начало ветки"}</span></div>
- <div><span>Ур. ${t.level}　·　1 очко　·　${t.price} ${uniqueCrystal()}</span><button class="main" data-a="learn" ${reason ? "disabled" : ""}>${reason || "Изучить талант"}</button></div></div>
+ <div><span>Ур. ${t.level}　·　1 очко　·　${t.price} ${uniqueCrystal()}</span>${readOnly ? `<span class="profileMatchLock">${index<p.learned ? "Изучен" : (reason || "Доступен после матча")}</span>` : `<button class="main" data-a="learn" ${reason ? "disabled" : ""}>${reason || "Изучить талант"}</button>`}</div></div>
  </section>
  <div class="ledger"><section><h3>Военная летопись</h3>
  ${pair("Матчей", st.matches)}${pair("Победы / поражения", st.wins + " / " + st.losses)}${pair("Доля побед", st.matches ? +((100 * st.wins) / st.matches).toFixed(1) + "%" : "—")}
@@ -130,7 +130,7 @@ export function summaryBlock(room, p, i) {
   const b = gauge(receipt?.before ?? p.xp),
     g = gauge(p.xp);
   return `<div class="report19">${engraving()}<div class="honour">${insignia(g.rank,p.learned===talents.length)}<div><small>${layouts[s.map].name}　·　${levels[s.difficulty].name}</small><h2>${s.phase === "won" ? "Победа" : "Цитадель пала"}</h2><span>${time(s.elapsed)}　·　Пройдено волн ${c.waves}　·　NPC ${c.normal + c.elite}　·　Боссов ${c.boss}</span></div></div>
- <div class="payout19"><div>${pair("Базовый опыт", a.base + " XP")}${pair("Сложность", "×" + a.rate)}${pair("Таланты", "+" + a.extra + "%")}</div>
+ <div class="payout19"><div>${pair("Базовый опыт", a.base + " XP")}${pair("Сложность", "×" + a.rate)}${pair("Таланты", "+" + a.extra + "%")}${a.abyssXp ? pair("Врата бездны", "+" + fmt(a.abyssXp) + " XP") : ""}${a.merchantXp ? pair("Записки скитальца", "+" + fmt(a.merchantXp) + " XP") : ""}</div>
  <div>${pair("Заработано опыта", "+" + fmt(a.xp / XP) + " XP")}${pair("Кристаллы уникальности", "+" + fmt(a.gems / GEM) + " " + uniqueCrystal())}${pair("Очки талантов", "+" + (g.points - b.points))}</div></div>
  ${pair("Уровень " + b.level + " → " + g.level, '<span id="ascending"></span>')}${bar(b.percent)}
  ${pair("Испытания", names(receipt?.newQuests || []))}${pair("Доступны таланты", names(receipt?.unlocked || []))}

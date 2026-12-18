@@ -1,3 +1,7 @@
+import { createMerchantUI, merchantButton, merchantVisit } from "./merchant-ui.mjs";
+import { abyssConfig } from "./abyss-config.mjs";
+import { abyssAppearance } from "./abyss-roster.mjs";
+import { createAbyssUI } from "./abyss-ui.mjs";
 import { guideCards } from "./build-advice.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { prepareDemo } from "./demo-landscape.mjs";
@@ -25,6 +29,38 @@ let account = initial.profile,
   selectedTalent = Math.min(account.learned, talents.length - 1),
   resetting = false,
   flash = -1;
+const matchProfile = document.createElement("dialog");
+matchProfile.id = "matchProfile";
+matchProfile.setAttribute("aria-label", "Мой профиль");
+document.body.append(matchProfile);
+let matchProfileTalent = 0;
+function paintMatchProfile() {
+  const pos = matchProfile.querySelector(".sanctum")?.scrollTop || 0;
+  matchProfile.innerHTML = profileScreen(account, matchProfileTalent, false, -1, true);
+  matchProfile.querySelector(".sanctum").scrollTop = pos;
+}
+function showMatchProfile() {
+  if (!s || matchProfile.open || document.querySelector("dialog[open]")) return;
+  matchProfileTalent = Math.min(account.learned, talents.length - 1);
+  paintMatchProfile();
+  matchProfile.showModal();
+  matchProfile.querySelector('[data-a="profileMatchClose"]').focus();
+}
+matchProfile.addEventListener("click", (event) => {
+  const btn = event.target.closest("button[data-a]");
+  if (!btn) return;
+  if (btn.dataset.a === "profileMatchClose") return matchProfile.close();
+  if (btn.dataset.a !== "talent") return;
+  const j = Number(btn.dataset.j);
+  if (!Number.isInteger(j) || j < 0 || j >= talents.length) return;
+  matchProfileTalent = j;
+  paintMatchProfile();
+  matchProfile.querySelector('.branch [data-j="' + j + '"]').focus({preventScroll: true});
+});
+matchProfile.addEventListener("close", () => {
+  if (s?.phase === "fight" || s?.phase === "prep")
+    ui.querySelector('[data-a="matchProfile"]')?.focus({preventScroll: true});
+});
 let nick = account.name,
   page = "",
   postMatch = "",
@@ -110,6 +146,8 @@ function send(op, data = {}) {
     action: { op, name: nick, matchId: room?.matchId, ...data },
   });
 }
+const updateAbyssUI = createAbyssUI(send);
+const merchantUI = createMerchantUI(send);
 async function leave(message) {
   const oldRoom = room;
   connected = false;
@@ -156,6 +194,7 @@ function connect() {
       case "profile": {
         const before = account.xp;
         account = e.profile;
+        if (matchProfile.open) paintMatchProfile();
         const announcement = s && matchRank(ui, account, before);
         if (!announcement && !e.fresh.length) break;
         let stack = document.getElementById("quests");
@@ -211,7 +250,11 @@ function connect() {
       case "recovering":
       case "waiting":
       case "offline":
-        if (e.type === "offline") connected = false;
+        if (e.type === "offline") {
+          connected = false;
+          updateAbyssUI(s, room, me?.i, connected);
+          merchantUI.update(s, room, me?.i, connected, ui);
+        }
         signal(e);
         clearTimeout(timeout);
         toast.dataset.network = "yes";
@@ -309,6 +352,7 @@ function draw() {
     ui.classList.add("entering");
   } else ui.classList.remove("entering");
   document.body.className = book ? "collection" : s ? "game" : "title";
+  if (!s || book) { updateAbyssUI(null); merchantUI.update(null); }
   if (book) {
     ui.innerHTML = library(book);
     return;
@@ -328,7 +372,7 @@ function draw() {
     if (room.map === "demo") prepareDemo();
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.lan && room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${!room.lan ? "<small>Одиночная игра · без сети</small>" : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.lan && room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${!room.lan ? `<small>Одиночная игра · без сети</small>${abyssConfig.enabled ? '<p class="abyss-solo-note">Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.</p>' : ''}` : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
@@ -363,7 +407,8 @@ function draw() {
     document.querySelector("#bank").close();
   if (s.sync || ["lost", "won"].includes(s.phase))
     document
-      .querySelectorAll("dialog[open]:not(#network):not(#exitPanel)")
+      .querySelectorAll("dialog[open]:not(#network):not(#exitPanel)" +
+        (!s.sync && s.phase === "lost" && s.abyss?.result?.reason === "leak" ? ":not(#abyss-dialog)" : ""))
       .forEach((d) => d.close());
   refreshBank(room, i, connected && !s.paused);
   refreshGear(room);
@@ -394,6 +439,7 @@ function draw() {
     s.hp,
     id >= 0 ? s.gold[i] : 0,
     s.phase,
+    merchantVisit(s)?.wave,
     sunPhase(s),
     s.weather.key,
     s.w,
@@ -408,16 +454,16 @@ function draw() {
     );
     last = key;
     let target =
-      boss?.boss === 6
+      abyssAppearance(boss)?.name ?? (boss?.boss === 6
         ? "Вейрон · Хранитель затмения"
         : boss
           ? bosses[boss.boss ?? bossId(s.w)]
-          : "";
+          : "");
     const rank = ui.querySelector(".matchRank");
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
     ui.innerHTML =
       `<header class="command ${room.n === 1 ? "alone" : "party"}">
-   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button></section>
+   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button><button class="profileLive" data-a="matchProfile" title="Мой профиль · матч продолжается" aria-haspopup="dialog">Профиль</button>${merchantButton(s)}</section>
    <section class="clockRow">${dial(s,i)}${ribbon(s, wave)}</section>
    <section>${room.n === 1 ? "" : meter() + `<button class="team" data-a="team" title="Отряд">${room.players.map((p, j) => `<span style="color:${colors[j]}">P${j + 1} ${p.online ? "●" : "×"}</span>`).join(" ")}</button>`}${s.sync ? "" : `<button data-a="pause" title="Пауза · P">${s.paused ? "▶" : "Ⅱ"}</button>`}${speaker()}<button title="Выйти" aria-label="Выйти" data-a="exit">${icon("exit")}</button></section></header>
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
@@ -477,17 +523,23 @@ function draw() {
   if (gold) gold.textContent = s.gold[i];
   updateDial(ui, s);
   buffs(s);
+  updateAbyssUI(s, room, i, connected);
+  merchantUI.update(s, room, i, connected, ui);
   if (["lost", "won"].includes(s.phase)) return;
   scout(s);
   if (unit) refreshUnit(s, unit);
   const clock = ui.querySelector("#clock");
   if (clock)
-    clock.textContent = "Волна через " + Math.ceil(s.countdown - 1e-6) + " с";
+    clock.textContent = ["offer", "vote"].includes(s.abyss?.status)
+      ? "Врата бездны · выбор отряда"
+      : "Волна через " + Math.ceil(s.countdown - 1e-6) + " с";
   if (boss)
     ui.querySelector(".boss div").style.width =
       (100 * boss.hp) / boss.max + "%";
   let count = ui.querySelector("#leftCount");
-  if (count && s.w === 40 && s.phase === "fight")
+  if (count && s.abyss?.status === "active")
+    count.textContent = "Врата бездны · вне основной волны";
+  else if (count && s.w === 40 && s.phase === "fight")
     count.textContent =
       "На линии · " +
       (s.left + s.units.filter((u) => u.i === i).length) +
@@ -528,6 +580,8 @@ ui.onclick = async (e) => {
   if (!el) return;
   let a = el.dataset.a,
     j = +el.dataset.j;
+  if (a === "matchProfile") return showMatchProfile();
+  if (a === "merchant") return merchantUI.open(el);
   if (!s && !book) cue("choose");
   if (!room && !book && !s) {
     if (["options", "coop", "profile", "leave"].includes(a)) {
@@ -775,6 +829,7 @@ setup(
   () => ({ s, id, book, selectedUnit, localPlayer: me?.i ?? 0 }),
   (j) => {
     if (!s || s.sync || ["lost", "won"].includes(s.phase)) return;
+    if (j === "merchant") return merchantUI.open(ui.querySelector(".merchant-trigger"));
     if (j === -1000000) return openGear("casino", room, me.i, send, id);
     selectedUnit = j < -1 ? -j - 1 : null;
     if (j < -1) j = -1;

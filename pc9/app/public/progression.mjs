@@ -1,3 +1,6 @@
+import { merchantMaxXp } from "./merchant-config.mjs";
+import { abyssMaxXp } from "./abyss-config.mjs";
+
 // Profile balance. XP in thousandths, permanent crystals in ten-thousandths.
 export const MAX = 60,
   STEP = 3,
@@ -136,16 +139,19 @@ export function award(c, d, n) {
   }
   const rate = difficultyRate[d],
     extra = (perks(n).xp || 0) + (perks(n).legacy || 0);
+  const abyssXp = c.abyssXp ?? 0, merchantXp=c.merchantXp ?? 0;
   return {
     base,
     rate,
     extra,
-    xp: Math.round(base * rate * (1 + extra/100) * XP),
+    ...(abyssXp ? { abyssXp } : {}),
+    ...(merchantXp ? { merchantXp } : {}),
+    xp: Math.round(base * rate * (1 + extra/100) * XP) + (abyssXp + merchantXp) * XP,
     gems: Math.round(gems * rate * factor(n,"legacy")),
   };
 }
 export const tally = () => ({
-  seq: 0, built: 0, upgrades: 0, effects: 0, earned: 0, perfect: 0,
+  seq: 0, abyssXp: 0, merchantXp: 0, built: 0, upgrades: 0, effects: 0, earned: 0, perfect: 0,
   normal: 0,
   elite: 0,
   boss: 0,
@@ -243,11 +249,15 @@ export function applyReceipt(p, { id, map, d, n, c }) {
       p.last.n !== n)
   )
     return;
-  const prev = first ? tally() : p.last.c;
+  // Existing profiles and pre-feature receipts have no optional-challenge XP.
+  c = { ...c, abyssXp: c.abyssXp ?? 0, merchantXp: c.merchantXp ?? 0 };
+  const prev = first ? tally() : { ...p.last.c, abyssXp: p.last.c.abyssXp ?? 0, merchantXp: p.last.c.merchantXp ?? 0 };
   if (
     Object.keys(prev).some(
       (k) => !Number.isSafeInteger(c[k]) || c[k] < prev[k] || c[k] > 1e7,
     ) ||
+    c.abyssXp > abyssMaxXp ||
+    c.merchantXp > merchantMaxXp ||
     c.waves > c.reach ||
     c.reach > 40 ||
     c.perfect > c.wins || c.wins + c.losses > 1 ||

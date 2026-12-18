@@ -1,3 +1,5 @@
+import { openMerchant, merchantPurchase, expireMerchantBuffs } from "./merchant.mjs";
+import { offerAbyss, abyssCommand, checkAbyssClock, spawnAbyss, endAbyss } from "./abyss.mjs";
 import { throneHP } from "./public/economy.mjs";
 import { position, isOpen, landPrice } from "./public/data.mjs";
 import {
@@ -149,6 +151,12 @@ export function command(s, i, m, fromPlayer = false) {
     return true;
   }
   if (s.paused) return false;
+  if(op==="merchantBuy"){
+    const bought=merchantPurchase(s,i,m);
+    if(bought&&s.merchant.offers[m.slot].id==="reveal")refreshSight(s);
+    return bought;
+  }
+  if (["abyssPropose","abyssVote","abyssSkip"].includes(op)) return abyssCommand(s,i,m);
   if (op === "spin") return spin(s, i, order);
   if (["giveItem", "sellItem", "moveItem"].includes(op))
     return inventory(s, i, m);
@@ -172,6 +180,8 @@ export function command(s, i, m, fromPlayer = false) {
     return true;
   }
   if (op == "wave" && i === 0 && s.phase == "prep") {
+    if (s.abyss?.status === "vote") return false;
+    if (s.abyss) delete s.abyss;
     // A host may shorten the delay, but all clients get the entire warning.
     if (fromPlayer && preparingBoss(s)) {
       s.countdown = Math.min(s.countdown, s.sky.warning);
@@ -270,12 +280,12 @@ export function command(s, i, m, fromPlayer = false) {
 // Evaluate on the host at spawn, after movement, and on detector changes.
 // The same boolean gates projectiles, splash and the client display.
 function sight(s, u) {
-  const hidden = !enemyModifiers(s, u).eff.detect;
+  const hidden = !(s.merchantBuffs?.reveal?.until > s.elapsed) && !enemyModifiers(s, u).eff.detect;
   if (!hidden && u.hidden !== false) effect(s, 16, u.pos);
   u.hidden = hidden;
 }
 function refreshSight(s) {
-  if (invisible(s.w)) for (const u of s.units) sight(s, u);
+  if (invisible(s.w)) for (const u of s.units) if(!u.abyss)sight(s, u);
 }
 function effect(s, k, pos, meta = {}) {
   s.effects.push({ pos, k, id: ++s.event, age: 0, ...meta });
@@ -330,6 +340,8 @@ export function tick(s, dt = 0.05) {
   }
   if (s.sync || s.paused || !["fight", "prep"].includes(s.phase)) return;
   s.elapsed = +(s.elapsed + dt).toFixed(6);
+  if(expireMerchantBuffs(s))refreshSight(s);
+  const abyssFight = s.abyss?.status === "active";
   participation(s, dt);
   refreshSky(s);
   s.effects = s.effects.filter(
@@ -349,8 +361,14 @@ export function tick(s, dt = 0.05) {
       }
   settle(s);
   if (s.phase === "prep") {
+    checkAbyssClock(s);
+    if (s.abyss?.status === "vote") return;
     s.countdown = Math.max(0, s.countdown - dt);
-    if (s.countdown < 1e-6) command(s, 0, { op: "wave" });
+    // Unclaimed offers never delay the next regular wave. A decided vote or
+    // concluded fight gets at least a short result snapshot even if proposed late.
+    const showResult = s.abyss?.status === "result" && s.abyss.level !== null &&
+      s.elapsed < s.abyss.deadline + 2;
+    if (s.countdown < 1e-6 && !showResult) command(s, 0, { op: "wave" });
     return;
   }
   if (s.phase != "fight") return;
@@ -358,7 +376,8 @@ export function tick(s, dt = 0.05) {
     level = levels[s.difficulty];
 
   let w = s.w;
-  if (s.left && (s.timer -= dt) <= 0) {
+  const abyssSpawnComplete = abyssFight ? spawnAbyss(s) : false;
+  if (!abyssFight && s.left && (s.timer -= dt) <= 0) {
     let k = kindAt(w, s.left, s.laneSize),
       boss = k === 9 ? bossAt(w, s.left, s.laneSize) : undefined;
     s.left--;
@@ -390,7 +409,7 @@ export function tick(s, dt = 0.05) {
       else if (k === 9) silence(s, s.units.at(-1));
     }
   }
-  if (w === 40)
+  if (!abyssFight && w === 40)
     for (const u of s.units) {
       if (
         u.hp > 0 &&
@@ -570,6 +589,7 @@ export function tick(s, dt = 0.05) {
         source: u.i,
         boss: u.boss,
         coins: u.goldFactor || u.boss === MIDAS ? true : undefined,
+        abyss: u.abyss,
       });
       if (u.boss === 6)
         (s.fallenWardens ??= []).push({
@@ -580,6 +600,7 @@ export function tick(s, dt = 0.05) {
           at: s.elapsed,
         });
       loot(s, u, reward(u));
+      if(u.abyss && abyssFight)s.abyss.remaining--;
 
       return false;
     }
@@ -616,6 +637,7 @@ export function tick(s, dt = 0.05) {
     u.slow = Math.max(0, u.slow - dt);
     u.pos = point(s.gates[u.i], u.d, s.map);
     if (!u.pos) {
+      if(u.abyss && abyssFight){s.abyss.leaked++;s.abyss.remaining--;}
       // Counters survive frame coalescing and the switch to prep, even on the final leak.
       const lane = u.originOwner ?? u.i;
       if (s.hp > 0 && u.k !== 9 && s.guards[lane]) {
@@ -627,9 +649,25 @@ export function tick(s, dt = 0.05) {
       s.damageByLane[u.i] += leak;
       return false;
     }
-    if (invisible(w)) sight(s, u);
+    if (!abyssFight && invisible(w)) sight(s, u);
     return true;
   });
+  if (abyssFight) {
+    if (!s.hp) {
+      endAbyss(s,"leak");
+      s.phase="lost";
+      finishWave(s); // a real throne defeat remains a normal match loss
+      refreshSky(s);
+      s.crystals.fill(0);
+      s.shots=[];
+    } else if (abyssSpawnComplete && !s.units.length) {
+      endAbyss(s,s.abyss.leaked?"leak":"cleared");
+      s.shots=[];
+      s.phase="prep";
+      refreshSky(s);
+    }
+    return; // the checkpoint's regular income and career were already awarded
+  }
   if (!s.hp) s.phase = "lost";
   else if (!s.units.length && !s.left) {
     s.shots = [];
@@ -647,6 +685,10 @@ export function tick(s, dt = 0.05) {
   if (s.phase !== "fight") {
     finishWave(s);
     refreshSky(s);
+    if(s.phase === "prep") {
+      offerAbyss(s);
+      openMerchant(s);
+    }
   }
   if (["lost", "won"].includes(s.phase)) {
     s.crystals.fill(0);

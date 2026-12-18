@@ -1,3 +1,4 @@
+import { abyssConfig } from "./public/abyss-config.mjs";
 import { MIDAS } from "./public/special.mjs";
 import { randomInt } from "node:crypto";
 import { items } from "./public/items.mjs";
@@ -91,6 +92,14 @@ export function income(s, i, amount, sky = true) {
   return paid;
 }
 export function loot(s, u, reward) {
+  if (u.abyss) {
+    const a=s.abyss,tier=abyssConfig.levels.find(t=>t.id===u.abyss);
+    if(a?.status==="active"&&a.level===u.abyss&&tier){
+      const i=u.originOwner??u.i;
+      a.gold[i]+=income(s,i,reward*tier.gold);
+    }
+    return; // no ordinary drops, kill-career credit or secondary bounty multiplier
+  }
   const lane = u.originOwner ?? u.i,
     killer = u.killer ?? lane,
     laneTotals = s.totals[lane],
