@@ -91,7 +91,7 @@ for(const tier of abyssConfig.levels){
    eq(u.abyss,tier.id);eq(u.originGate,s.gates[u.i]);eq(u.originOwner,u.i);
    assert(eligible.includes(u.i));
    eq(u.pos,point(u.originGate,u.d,s.map));
-   const p=profile(s,w,u.k,u.boss);
+   const p=profile({...s,laneSize:eligible.length},w,u.k,u.boss);
    eq(u.baseMax,Math.round(p.baseMax*tier.health));
    eq(u.speed,p.speed*tier.speed);
    if(u.d>.17&&u.hp>0){kill(s,u);last.add(u.id);}
@@ -148,5 +148,5 @@ for(const lethal of [false,true]){
  eq(s.abyss.result.crystals,0);eq(s.career[0].abyssXp,0);
  assert(s.abyss.result.gold[0]>=paid);
 }
-eq(wireVersion,18);
+eq(wireVersion,19);
 console.log("Abyss: checkpoint offers, solo/unanimous and stale votes, pauses/timeouts/leave, three tiers, per-lane origin/gold, exact success XP/crystals, guards/leaks/loss and ordinary next wave PASS");

@@ -458,11 +458,11 @@ function create(glb) {
     afterStrike = -10,
     hitAt = -10,
     walk = 0;
-  function draw(x, y, z, yaw, age, u, dt, t, deathTime, now) {
+  function draw(x, y, z, yaw, age, u, dt, t, deathTime, now, preview) {
     world.visible = true;
     world.position.set(x, y, z);
-    world.scale.setScalar(0.89);
-    if (heading == null) heading = yaw;
+    world.scale.setScalar(preview ? .73 : .89);
+    if (heading == null || preview) heading = yaw;
     if (deathTime == null)
       heading +=
         Math.atan2(sin(yaw - heading), cos(yaw - heading)) *
@@ -470,7 +470,12 @@ function create(glb) {
     world.rotation.y = heading;
     let mode = "walk",
       phase = walk;
-    if (deathTime != null) {
+    if (preview) {
+      mode = preview.clip==="spawn"?"intro":/^(?:fly|run)$/.test(preview.clip)?"walk":preview.clip;
+      if(!clips[mode])mode="idle";
+      const duration=clips[mode].getClip().duration;
+      phase=preview.phase==null?preview.age % duration:preview.phase*duration;
+    } else if (deathTime != null) {
       mode = "death";
       phase = deathTime;
     } else if (age < finalTiming.intro) {
@@ -479,6 +484,9 @@ function create(glb) {
     } else if (age < finalTiming.intro + finalTiming.cast) {
       mode = "cast";
       phase = age - finalTiming.intro;
+    } else if (u.visualCastAge != null) {
+      mode = "cast";
+      phase = u.visualCastAge * clips.cast.getClip().duration / .83;
     } else if (u.attack != null || now - afterStrike < 1.82) {
       if (u.attack != null) afterStrike = now - u.attack;
       mode = "attack";
@@ -522,6 +530,13 @@ function create(glb) {
       mixer.stopAllAction();
     },
   };
+}
+export function previewWarden(parent,yaw,t,dt,preview) {
+  if (!asset) { loadWarden(); return false; }
+  let w=instances.get("atlas");
+  if(!w){ w=create(asset);w.world.name="Atlas · Veyron";parent.add(w.world);instances.set("atlas",w); }
+  w.draw(0,.09,0,yaw,0,{},dt,t,null,0,preview);
+  return true;
 }
 export function resetWardens() {
   for (let w of instances.values()) w.reset();

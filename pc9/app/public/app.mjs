@@ -1,3 +1,4 @@
+import { createAtlasUI } from "./atlas-ui.mjs";
 import { createMerchantUI, merchantButton, merchantVisit } from "./merchant-ui.mjs";
 import { abyssConfig } from "./abyss-config.mjs";
 import { abyssAppearance } from "./abyss-roster.mjs";
@@ -82,7 +83,7 @@ import { enterRoom, joining, joinResult, confirmExit } from "./desktop.mjs";
 const worker = { postMessage: (m) => window.vale.send(m) };
 window.vale.listen((data) => worker.onmessage?.({ data }));
 let connected = false;
-import { icon, speaker, library } from "./library.mjs";
+import { icon, speaker } from "./library.mjs";
 import {
   soundOn,
   toggleSound,
@@ -117,8 +118,7 @@ import {
 const ui = document.querySelector("#ui"),
   toast = document.querySelector("#toast"),
   colors = ["#67ebff", "#ffbc65", "#ed9cff", "#7fffa4"];
-let book = null,
-  keys = "QWEASDZXC";
+const keys = "QWEASDZXC";
 let me,
   room,
   s,
@@ -148,6 +148,7 @@ function send(op, data = {}) {
 }
 const updateAbyssUI = createAbyssUI(send);
 const merchantUI = createMerchantUI(send);
+const atlasUI = createAtlasUI();
 async function leave(message) {
   const oldRoom = room;
   connected = false;
@@ -156,7 +157,8 @@ async function leave(message) {
   const { profile } = await window.vale.profile("init", nick);
   account = profile;
   selectedTalent = Math.min(account.learned, talents.length - 1);
-  me = room = s = book = null;
+  atlasUI.close({restore:false});
+  me = room = s = null;
   id = -1;
   selectedUnit = null;
   last = "";
@@ -285,6 +287,7 @@ function connect() {
           if (connected && room && m.seq <= room.seq) break;
           if (room && m.round !== room.round) {
             last = "";
+            atlasUI.close({restore:false});
             s = null;
             id = -1;
             selectedUnit = null;
@@ -298,7 +301,6 @@ function connect() {
             delete toast.dataset.network;
           }
           connected = true;
-          book = null;
           if (s && m.s) {
             for (const pay of m.s.receipts)
               if (pay.order > s.payments[pay.from]) {
@@ -344,19 +346,17 @@ function connect() {
 }
 let menuState;
 function draw() {
-  const view = s ? "match" : book ? "atlas" : room ? "lobby" : page || "home";
+  const view = s ? "match" : room ? "lobby" : page || "home";
   if (menuState !== view) {
     if (menuState === "match") document.getElementById("quests")?.remove();
     menuState = view;
-    menuMusic(!s && !book);
+    menuMusic(!s);
     ui.classList.add("entering");
   } else ui.classList.remove("entering");
-  document.body.className = book ? "collection" : s ? "game" : "title";
-  if (!s || book) { updateAbyssUI(null); merchantUI.update(null); }
-  if (book) {
-    ui.innerHTML = library(book);
-    return;
-  }
+  document.body.className = s ? "game" : "title";
+  if (!s) { updateAbyssUI(null); merchantUI.update(null); }
+  if (["lost","won"].includes(s?.phase) && s.finale >= 5)
+    atlasUI.close({restore:false});
 
   let i = me?.i;
   if (!s) {
@@ -463,7 +463,7 @@ function draw() {
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
     ui.innerHTML =
       `<header class="command ${room.n === 1 ? "alone" : "party"}">
-   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button><button class="profileLive" data-a="matchProfile" title="Мой профиль · матч продолжается" aria-haspopup="dialog">Профиль</button>${merchantButton(s)}</section>
+   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button><button class="profileLive" data-a="matchProfile" title="Мой профиль · матч продолжается" aria-haspopup="dialog">Профиль</button><button class="atlas-match-trigger" data-a="book" aria-haspopup="dialog" title="Атлас мира · бой продолжается">${icon("book")} Атлас</button>${merchantButton(s)}</section>
    <section class="clockRow">${dial(s,i)}${ribbon(s, wave)}</section>
    <section>${room.n === 1 ? "" : meter() + `<button class="team" data-a="team" title="Отряд">${room.players.map((p, j) => `<span style="color:${colors[j]}">P${j + 1} ${p.online ? "●" : "×"}</span>`).join(" ")}</button>`}${s.sync ? "" : `<button data-a="pause" title="Пауза · P">${s.paused ? "▶" : "Ⅱ"}</button>`}${speaker()}<button title="Выйти" aria-label="Выйти" data-a="exit">${icon("exit")}</button></section></header>
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
@@ -580,10 +580,14 @@ ui.onclick = async (e) => {
   if (!el) return;
   let a = el.dataset.a,
     j = +el.dataset.j;
+  if (a === "book") {
+    if (atlasUI.open({difficulty:s?.difficulty ?? room?.difficulty,players:s?.n ?? 1,inMatch:!!s,state:s,trigger:el})) cue("bell");
+    return;
+  }
   if (a === "matchProfile") return showMatchProfile();
   if (a === "merchant") return merchantUI.open(el);
-  if (!s && !book) cue("choose");
-  if (!room && !book && !s) {
+  if (!s) cue("choose");
+  if (!room && !s) {
     if (["options", "coop", "profile", "leave"].includes(a)) {
       return menuPage(a);
     }
@@ -685,26 +689,6 @@ ui.onclick = async (e) => {
     el.setAttribute("aria-pressed", soundOn());
     return;
   }
-  if (a === "book") {
-    book = { tab: 0, k: 0, l: 3 };
-    cue("bell");
-    draw();
-    return;
-  }
-  if (book) {
-    let count = book.tab === 2 ? 7 : 9;
-    if (a === "tab") {
-      book.tab = j;
-      book.k = 0;
-    }
-    if (a === "item") book.k = j;
-    if (a === "level") book.l = j;
-    if (a === "next" || a === "prev")
-      book.k = (book.k + count + (a === "next" ? 1 : -1)) % count;
-    if (a === "back") book = null;
-    draw();
-    return;
-  }
   if (a === "wave" || a === "home" || a === "all") {
     id = -1;
     selectedUnit = null;
@@ -732,6 +716,10 @@ ui.onclick = async (e) => {
   } else send(a, { id, k: j, branch: j, n });
 };
 onkeydown = (e) => {
+  if (atlasUI.isOpen() && !document.querySelector("dialog[open]")) {
+    if (e.key === "Escape") { e.preventDefault(); atlasUI.close(); }
+    return;
+  }
   if (
     !s &&
     room &&
@@ -739,7 +727,7 @@ onkeydown = (e) => {
     !document.querySelector("dialog[open]")
   )
     return ui.querySelector('[data-a="exit"]')?.click();
-  if (!s && !book && !room && !document.querySelector("dialog[open]")) {
+  if (!s && !room && !document.querySelector("dialog[open]")) {
     if (e.key === "Escape" && page) {
       e.preventDefault();
       return menuBack();
@@ -807,28 +795,23 @@ onkeydown = (e) => {
     if (b) b.click();
     else toggleSound();
   }
-  if (book && e.code.startsWith("Arrow"))
-    ui.querySelector(
-      e.code === "ArrowLeft" ? '[data-a="prev"]' : '[data-a="next"]',
-    ).click();
   if (s && id >= 0 && !s.built[id] && e.code.startsWith("Key"))
     ui.querySelectorAll(".build")[keys.indexOf(e.code.slice(3))]?.click();
   if (e.code === "Space" && s && e.target.tagName !== "BUTTON") {
     e.preventDefault();
     center(s.gates[me.i]);
   }
-  if (!s && !book && !room && e.key === "Escape") return;
+  if (!s && !room && e.key === "Escape") return;
   if (e.key == "Escape") {
-    book = null;
     id = -1;
     selectedUnit = null;
     draw();
   }
 };
 setup(
-  () => ({ s, id, book, selectedUnit, localPlayer: me?.i ?? 0 }),
+  () => ({ s, id, book: atlasUI.preview(), atlasOpen:atlasUI.isOpen(), selectedUnit, localPlayer: me?.i ?? 0 }),
   (j) => {
-    if (!s || s.sync || ["lost", "won"].includes(s.phase)) return;
+    if (atlasUI.isOpen() || !s || s.sync || ["lost", "won"].includes(s.phase)) return;
     if (j === "merchant") return merchantUI.open(ui.querySelector(".merchant-trigger"));
     if (j === -1000000) return openGear("casino", room, me.i, send, id);
     selectedUnit = j < -1 ? -j - 1 : null;

@@ -149,7 +149,8 @@ for (const [index, [map, f]] of Object.entries(fields).entries()) {
             s.units.map((u) => u.pos),
           );
         }
-        for (const u of s.units) damage(s, u, u.max, u.i, 0);
+        // Clear the wave independently of the final boss damage reduction.
+        for (const u of s.units) damage(s, u, u.max * 2, u.i, 0);
         s.timer = 1;
         tick(s);
       }

@@ -1,6 +1,6 @@
 import { abyssConfig } from "./public/abyss-config.mjs";
 import { layouts } from "./public/data.mjs";
-import { profile } from "./public/waves.mjs";
+import { abyssEnemyProfile } from "./public/abyss-stats.mjs";
 import { awardAbyssXp } from "./career.mjs";
 
 const online=(s,i)=>!(s.offline & (1<<i));
@@ -70,16 +70,19 @@ export function spawnAbyss(s) {
   const a=s.abyss,tier=tierAt(a.level),n=a.eligible.length;
   const gap=abyssConfig.staggerGap??.08;
   const total=tier.count*n,field=layouts[s.map];
+  if(a.spawned>=total)return true;
+  if(s.elapsed<a.nextSpawn-1e-6)return false;
+  // Use the actual group that accepted, not the arena's capacity. Keep the
+  // normal wave profile and its map scaling unchanged everywhere else.
   while(a.spawned<total&&s.elapsed>=a.nextSpawn-1e-6){
     const row=Math.floor(a.spawned/n), c=a.spawned%n, i=a.eligible[c];
     const boss=tier.special==="boss"&&row===tier.count-1?abyssConfig.bossId:undefined;
     const k=boss!==undefined?9:tier.special==="elite"&&row===tier.count-1?abyssConfig.eliteKind:
       abyssConfig.ordinary[row%abyssConfig.ordinary.length];
-    const p=profile(s,s.w,k,boss), baseMax=Math.max(1,Math.round(p.baseMax*tier.health)),
-      max=Math.max(1,Math.round(baseMax*(s.weather?.health??1)));
+    const p=abyssEnemyProfile(s,s.w,k,boss,tier,n), {baseMax,max}=p;
     const g=s.gates[i];
     s.units.push({i,originOwner:i,originGate:g,abyss:tier.id,k,boss,id:++s.uid,baseMax,max,hp:max,
-      d:0,pos:field.paths[g][0],slow:0,dot:0,speed:p.speed*tier.speed,armor:p.armor,res:p.res});
+      d:0,pos:field.paths[g][0],slow:0,dot:0,speed:p.speed,armor:p.armor,res:p.res});
     a.spawned++;
     a.nextSpawn+=c===n-1?Math.max(gap,tier.spawnGap-(n-1)*gap):gap;
   }

@@ -20,3 +20,6 @@ export const merchantConfig = Object.freeze({
 });
 export const merchantService = id => merchantConfig.services.find(s => s.id === id);
 export const merchantMaxXp = Math.floor(39 / merchantConfig.visitEvery) * merchantService("xp").value;
+
+export const merchantPricePercent = wave => Math.round(100 * (1 + (wave / merchantConfig.visitEvery - 1) * merchantConfig.priceStep));
+export const merchantPrice = (base, wave) => Math.ceil(base * merchantPricePercent(wave) / 100 - 1e-6);

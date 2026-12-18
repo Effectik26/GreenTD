@@ -1,3 +1,4 @@
+import { drawBossEffects, drawBossStatus, labelBossEffects, resetBossEffects } from "./boss-effects.mjs";
 import { merchantSite, activeMerchant, createMerchantStage } from "./merchant-scene.mjs";
 import { abyssAppearance, abyssRoster, possessedLow } from "./abyss-roster.mjs";
 import { createAbyssVisualStage } from "./abyss-visuals.mjs";
@@ -8,7 +9,7 @@ import { sphinx, sphinxAura } from "./aurum.mjs";
 import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
 import { preparingBoss } from "./sky.mjs";
 import { visual } from "./tuning.mjs";
-import { loadWarden, warden, hideWardens, resetWardens } from "./eclipse.mjs";
+import { loadWarden, warden, hideWardens, resetWardens, previewWarden } from "./eclipse.mjs";
 import { finalTiming } from "./waves.mjs";
 import { titleStage } from "./haven.mjs";
 import { daylight, lightState, wind } from "./dusk.mjs";
@@ -275,10 +276,7 @@ terrainCache(() => {
 loadSky(scene, () => {
   prevView = "";
 });
-await Promise.all([
-  loadWarden(),
-  preload(Array.from({ length: 16 }, (_, i) => i)),
-]);
+let matchPreload;
 let angle = 0.927295218,
   zoom = 1,
   focus = [0, 0],
@@ -299,6 +297,10 @@ function clampView(v, i) {
 }
 export function center(i, initial, variant) {
   if (initial) {
+    // A fresh Atlas session fetches only its selected art. Match prep can
+    // still prewarm old models in the background before they enter a lane.
+    matchPreload ??= Promise.all([loadWarden(),preload(Array.from({length:16},(_,k)=>k))])
+      .catch(error=>console.warn("GreenTD match model prewarm",error));
     mapName = initial.map;
     chosen = initial.gates;
     if (baked) {
@@ -315,6 +317,7 @@ export function center(i, initial, variant) {
     }
     document.documentElement.classList.remove("panorama");
     resetOverlays();
+    resetBossEffects();
     latest = 0;
     lastRadar = 0;
     lastFootprint = "";
@@ -459,12 +462,9 @@ function update(s, time) {
         flashes.push({ pos: e.pos, born: time, c: 0xffbd33, k: 0, y: 1.45 });
         continue;
       }
-      if (e.k === 14 || e.k === 15) {
-        flashes.push({
-          pos: e.pos,
-          born: time,
-          c: e.k === 14 ? 0xaf76ff : 0x87ffde,
-        });
+      if (e.k === 14) continue;
+      if (e.k === 15) {
+        flashes.push({pos:e.pos,born:time,c:0x87ffde});
         continue;
       }
       debris(e.pos, e.k, e.material, time, e.y);
@@ -997,13 +997,6 @@ function combat(s, t, dt, selectedUnit) {
     } else draw();
   }
   for (const e of s.effects)
-    if (e.k === 14 && e.age < 0.82) {
-      const [x, z] = e.pos,
-        [a, b] = e.source;
-      beam(shine + 0xe2aaff, [a, 1.73, b], [x, 2.1, z], 0.097 * (1 - e.age));
-      glow(0x9652ff, x, 2.25, z, 3);
-    }
-  for (const e of s.effects)
     if (e.coins || e.k === 16)
       specialFX(e, Math.min(1, (e.age + alpha * 0.079) / 0.58));
   for (let u of s.units) {
@@ -1088,12 +1081,10 @@ function combat(s, t, dt, selectedUnit) {
         0.27,
       );
     }
-    const castEffect =
-      k >= 9 &&
-      s.effects.find(
-        (e) => e.k === 14 && e.source && distance(e.source, u.pos) < 3,
-      );
-    const cast = Boolean(castEffect);
+    const bossCast=u.k===9 ? s.bossEvents?.find(e=>e.stage==="cast"&&e.uid===u.id&&s.elapsed-e.at<.83) : null;
+    const castAge=bossCast ? Math.max(0,s.elapsed-bossCast.at) : undefined;
+    const cast = Boolean(bossCast);
+    drawBossStatus(u,x,y,z,scale,t);
     const hurtAt = t - (recoil.get(u.id) ?? -5);
     const mood =
       u.stun > 0
@@ -1113,15 +1104,20 @@ function combat(s, t, dt, selectedUnit) {
     const model = skin === abyssRoster.possessed && (quality===0 || zoom<2.45 || s.units.length>26) ? possessedLow.model : skin?.model;
     const abyssDrawn = skin && bossStage.draw(u.id, model, x, skin.y, z, angle, scale, bossMotion(model, {
       bornAge: u.k === 9 ? t - (bossBorn.get(u.id) ?? -Infinity) : Infinity,
-      castAge: castEffect?.age,
+      castAge,
       attackAge: swinging ? u.attack + (s.paused || s.sync ? 0 : alpha * blendTime) : null,
       hurtAge: hurtAt, stunned: u.stun > 0, slow: u.slow > 0, speed: u.speed,
     }));
     if (!abyssDrawn && u.boss === 6) {
+      if(u.bossPhase>=2){
+        const phaseColor=u.bossPhase===3?0xff6591:0xd27cff;
+        ring(shine+phaseColor,x,.128,z,2.37*scale,2.37*scale,2.37*scale,0,PI/2,t*.42);
+        glow(phaseColor,x,y+.74,z,1.70*scale);
+      }
       warden(
         actors,
         s,
-        u,
+        bossCast?{...u,visualCastAge:castAge}:u,
         x,
         z,
         angle,
@@ -1133,7 +1129,7 @@ function combat(s, t, dt, selectedUnit) {
     } else if (!abyssDrawn) {
       const motion = bossMotion(k, {
         bornAge: t - (bossBorn.get(u.id) ?? -Infinity),
-        castAge: castEffect?.age,
+        castAge,
         attackAge: swinging ? u.attack + (s.paused || s.sync ? 0 : alpha * blendTime) : null,
         hurtAge: hurtAt,
         stunned: u.stun > 0,
@@ -1312,15 +1308,19 @@ function combat(s, t, dt, selectedUnit) {
   }
   particlesAt(t, dt);
 }
-function showcase(book, time, aspect) {
+let atlasMotionKey="", atlasMotionTime=0, atlasWheel=1;
+const validPreviewClips=new Set(["idle","walk","run","fly","attack","cast","hit","death","spawn","stun"]);
+const oneShotPreview={attack:1.3,cast:1.7,hit:1.08,death:2.35,spawn:1.6,stun:1.16};
+function showcase(book, time, aspect, dt) {
   let { tab, k, l } = book,
-    j = tab === 2 ? (k === 6 ? 16 : k + 9) : k,
+    skin = abyssRoster[book.abyss] ?? abyssRoster[[null,"possessed","brute","lord"][book.abyss]],
+    j = skin?.model ?? (tab === 2 ? k + 9 : k),
     stand = tab === 0;
   let view = stand
     ? k === 0
       ? 2.68
       : 2.26
-    : j === 16
+    : j === 15 ? 2.43 : skin ? (skin.model===19?2.58:2.22) : j === 16
       ? 1.73
       : j === 3
         ? 1.46
@@ -1329,17 +1329,30 @@ function showcase(book, time, aspect) {
           : 1.677;
   let h = stand
     ? (heights[k] + 0.1 * (l - 1)) * 0.48 + (k === 0 ? 0.237 : 0)
-    : (j === 3 ? 0.59 : 1.0) + flyHeight(j) * 0.6;
+    : (j === 15 ? 1.59 : j === 3 ? .59 : skin ? 1.16 : 1.0) + flyHeight(j) * .6;
   let small = innerWidth < 760;
-  cam.top = view * Math.max(1, (small ? 1.25 : 1.52) / aspect);
+  const pane=book.atlas ? document.querySelector("#atlas-preview-frame")?.getBoundingClientRect() : null;
+  const framed=pane?.width>30 && pane.height>80;
+  if(framed) {
+    const fit=Math.max(1, (view===2.28?1.32:1.08)*pane.height/pane.width);
+    const localZoom=T.MathUtils.clamp((Number(book.zoom)||1)*atlasWheel,.65,2.65);
+    cam.top=view*innerHeight/pane.height*fit/localZoom;
+  }else cam.top = view * Math.max(1, (small ? 1.25 : 1.52) / aspect);
   cam.bottom = -cam.top;
   cam.left = -cam.top * aspect;
   cam.right = -cam.left;
   cam.updateProjectionMatrix();
   let offset = small ? 0 : -cam.right * 0.328,
     center = h + (small ? view * 0.56 : 0);
-  cam.position.set(offset, center + 36 * sin(tilt), 36 * cos(tilt));
-  cam.lookAt(offset, center, 0);
+  let depth=0;
+  if(framed){
+    offset=-(pane.x+pane.width*.5-innerWidth*.5)*2*cam.right/innerWidth;
+    const rise=(pane.y+pane.height*.5-innerHeight*.5)*2*cam.top/innerHeight;
+    center=h+rise*cos(tilt);
+    depth=-rise*sin(tilt);
+  }
+  cam.position.set(offset, center + 36 * sin(tilt), depth+36 * cos(tilt));
+  cam.lookAt(offset, center, depth);
   let radius = stand ? 1.59 : 1.327;
   bevel(ink, 0, -0.28, 0, 2.06 * radius, 0.388, 2.06 * radius);
   drum(brass, 0, -0.203, 0, 2.08 * radius, 0.079, 2.08 * radius);
@@ -1353,26 +1366,33 @@ function showcase(book, time, aspect) {
     time * 0.116,
   );
   shadow(0, 0.013, 0, 2.21);
-  const facing = spin + 0.187 + 0.219 * sin(time * 0.6);
+  const facing = spin + 0.187 + (book.atlas ? 0 : 0.219 * sin(time * 0.6));
+  const chosen=validPreviewClips.has(book.previewClip)?book.previewClip:"idle";
+  const motionKey=[tab,k,book.abyss,chosen,book.previewSeq].join(":");
+  if(motionKey!==atlasMotionKey){atlasMotionKey=motionKey;atlasMotionTime=time;}
+  const age=Math.max(0,time-atlasMotionTime), window=oneShotPreview[chosen];
+  const selectedMotion={clip:chosen,rate:1,age,phase:window ? Math.min(.9998,(age%(window+.5))/window) : null};
   joint(0, 0.027, 0, facing, 0, 0, 1, () => {
     if (stand) {
-      const o = { k, l, branch: l > 2 ? 1 : 0 };
+      const o = { k, l, branch: book.branch ?? (l > 2 ? 1 : 0), aura:book.aura };
       if (drawTower(o, 0, .027, 0, facing, 1, "atlas", {time, detail:true, preview:true})) return;
       return tower(o, time, true);
     }
     const moment = time % 8;
-    const preview = moment > 6.7
+    const preview = book.atlas ? selectedMotion : moment > 6.7
       ? { clip: "cast", rate: 0, phase: (moment - 6.7) / 1.3 }
       : { clip: j === 12 || j === 14 ? "fly" : "idle", rate: 1, phase: null };
-    if (tab === 2 && bossStage.draw("book", j, 0, bossPositionY(j, 0.026 + flyHeight(j)), 0, facing, 1, preview)) {
+    if(tab===2&&j===15){previewWarden(actors,facing,time,dt,selectedMotion);return;}
+    if ((tab === 2 || skin) && bossStage.draw("book", j, 0, skin?.y??bossPositionY(j, 0.026 + flyHeight(j)), 0, facing, 1, preview)) {
       if (j === 16) sphinxAura(time);
       return;
     }
+    if(skin || (book.atlas && tab===2 && bossStage.status(j)!=="failed"))return;
     if (j === 16) sphinx(time, 0, time % 7 > 6 ? (time % 7) - 6 : 0);
     else actor("book", j, 0, 0.026 + flyHeight(j), 0, facing, 1,
-      flyHeight(j) ? "fly" : tab === 1 ? "idle" : moment > 6 ? "cast" : "idle");
+      book.atlas ? (chosen==="spawn"?"idle":chosen) : flyHeight(j) ? "fly" : tab === 1 ? "idle" : moment > 6 ? "cast" : "idle",1,book.atlas?selectedMotion.phase:null);
   });
-  let c = stand ? towers[k][6] : auraColors[j];
+  let c = stand ? towers[k][6] : skin ? 0xb874ff : auraColors[j];
   for (let i = 0; i < 20; i++) {
     let a = i * 2.4 + time * 0.22,
       f = (i * 0.17 + time * 0.36) % 1;
@@ -1506,7 +1526,9 @@ export function setup(state, select) {
     return plots.findIndex((p) => p && distance(p, [v.x, v.z]) < 0.96);
   }
   canvas.onwheel = (e) => {
-    if (state().s) {
+    const a=state();
+    if(a.book?.atlas){atlasWheel=T.MathUtils.clamp(atlasWheel*Math.exp(-e.deltaY*.00085),.75,1.85);return;}
+    if (a.s && !a.atlasOpen) {
       let before = zoom;
       zoom = T.MathUtils.clamp(zoom * Math.exp(-e.deltaY * 0.001), 0.76, 6.2);
       let q = 1 - before / zoom;
@@ -1518,6 +1540,7 @@ export function setup(state, select) {
   };
   canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.onpointerdown = (e) => {
+    if(state().atlasOpen&&!state().book)return;
     drag = [e.clientX, e.clientY, ...focus, spin, tilt, e.button, angle];
     canvas.setPointerCapture(e.pointerId);
   };
@@ -1535,7 +1558,7 @@ export function setup(state, select) {
           drag[2] - (dx * cam.right * 2) / innerWidth,
           drag[3] - (dy * cam.top * 2) / innerHeight / sin(angle),
         ].map(clampView);
-    } else if (state().s) {
+    } else if (state().s && !state().atlasOpen) {
       hover = pick(e);
       const ss = state().s,
         me = owner(ss, hover);
@@ -1560,7 +1583,7 @@ export function setup(state, select) {
     if (!drag) return;
     let click = drag[6] === 0 && distance(drag, [e.clientX, e.clientY]) < 6;
     drag = null;
-    if (click && state().s) select(pick(e));
+    if (click && state().s && !state().atlasOpen) select(pick(e));
   };
   let lastTime = 0,
     prevBook = false,
@@ -1621,11 +1644,12 @@ export function setup(state, select) {
       document.documentElement.classList.toggle("panorama");
   });
   let redMoon;
-  let titleView,
+  let titleView, titleWarden,
     onTitle = false;
   function frame(ms) {
     requestAnimationFrame(frame);
-    const { s, id, book, selectedUnit, localPlayer } = state();
+    const { s, id, book, selectedUnit, localPlayer, atlasOpen } = state();
+    if(!book?.atlas){atlasWheel=1;atlasMotionKey="";}
     if (document.hidden) {
       titleView?.reset();
       return;
@@ -1633,24 +1657,36 @@ export function setup(state, select) {
     canvas.hidden = false;
     if (!book && !s) {
       meter.hidden = true;
+      labelBossEffects(null);
       canvas.title = "";
       core.hidden = true;
-      onTitle = true;
+      const still=(localStorage.valeBackdrop ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "on")) === "still";
+      if (still && !titleWarden) {
+        // The normal static backdrop has no dependency on the 3D sentinel.
+        // In particular, opening a fresh Atlas card need not fetch Veyron.
+        canvas.hidden=true;
+        return;
+      }
+      titleWarden ??= loadWarden().then(()=>{
+        // Rebuild optional title sculpture now that borrowable GLB is ready.
+        titleView?.dispose();titleView=undefined;
+      }).catch(error=>console.warn("GreenTD title sentinel",error));
       titleView ??= titleStage(r, soft);
+      onTitle = true;
       titleView.draw(ms, quality);
       return;
     }
     if (onTitle) {
       if (s) {
-        titleView.dispose();
+        titleView?.dispose();
         titleView = null;
-      } else titleView.reset();
+      } else titleView?.reset();
       onTitle = false;
       w = 0;
       prevView = "";
       lastTime = ms * 0.001;
     }
-    if (s && arrows.size) {
+    if (s && !atlasOpen && arrows.size) {
       let speed =
         (Math.min(0.1, ms * 0.001 - lastTime) *
           16 *
@@ -1662,14 +1698,14 @@ export function setup(state, select) {
       ].map(clampView);
     }
     // Locate this player's entrance once. Camera controls remain available.
-    if (s?.w === 40 && s.phase === "fight" && lastBoss !== 40) {
+    if (!atlasOpen && s?.w === 40 && s.phase === "fight" && lastBoss !== 40) {
       const local = s.units.find((u) => u.i === localPlayer && u.boss === 6);
       if (local) {
         focus = [local.pos[0], local.pos[1] - 1.24];
         zoom = 2.3;
       }
     }
-    if (s?.phase === "lost" || s?.phase === "won") {
+    if (!atlasOpen && (s?.phase === "lost" || s?.phase === "won")) {
       document.documentElement.classList.remove("panorama");
       const f = s.finale;
       if (!cinema) cinema = { from: [...focus], angle, zoom };
@@ -1706,9 +1742,9 @@ export function setup(state, select) {
     viewTime = ms;
     let dt = Math.min(0.12, t - lastTime);
     lastTime = t;
-    if (s?.paused || s?.sync || (s?.phase === "lost" && s.finale >= 5)) dt = 0;
-    clock += dt;
-    t = clock;
+    if (!book && (s?.paused || s?.sync || (s?.phase === "lost" && s.finale >= 5))) dt = 0;
+    if (!book) clock += dt;
+    t = book ? ms * .001 : clock;
     if (w !== innerWidth || h !== innerHeight) {
       w = innerWidth;
       h = innerHeight;
@@ -1754,7 +1790,7 @@ export function setup(state, select) {
     structures(book ? null : s);
     begin(moving);
     abyssStage.begin(book?null:s,t,quality);
-    if (book) showcase(book, t, aspect);
+    if (book) { labelBossEffects(null); showcase(book, t, aspect, dt); }
     else {
       cam.top = Math.max(19.35, 27.9 / aspect) / zoom;
       cam.bottom = -cam.top;
@@ -1801,6 +1837,11 @@ export function setup(state, select) {
         },
         hover,
       );
+      labelBossEffects(atlasOpen ? null : s,(p,y)=>{
+        mark.set(p[0],y,p[1]).project(cam);
+        return [(mark.x+1)*innerWidth*.5,(1-mark.y)*innerHeight*.5];
+      });
+      drawBossEffects(s,t,quality);
       objects(s);
       combat(s, t, dt, selectedUnit);
       if (id >= 0 || hover >= 0) {

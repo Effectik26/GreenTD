@@ -355,3 +355,29 @@ export function cueAbyssOpen(level=1){
    o.start(now+j*.028);o.stop(now+1.18+j*.014);
  }
 }
+
+// Brief original warning/cast motifs, distinct by family and routed through
+// existing Alert/Combat mix. No asset or music changes.
+const bossMotifs=[ [98,.5], [65,.54], [136,1.7], [180,1.49], [105,1.34], [124,.75], [83,.63], [221,1.34] ];
+let lastBossAudio=-Infinity;
+export function cueBossAbility(boss, stage) {
+ const channel=stage==="cast"?"combat":"alert";
+ if(!enabled||document.hidden||!levels.master||!levels[channel]||scene==="hall")return;
+ if(!ctx)wake();
+ if(!ctx||ctx.state!=="running"||ctx.currentTime-lastBossAudio<.15)return;
+ lastBossAudio=ctx.currentTime;
+ const [root,sweep]=bossMotifs[boss]??bossMotifs[0];
+ const base=ctx.currentTime+.012, span=stage==="phase"?.83:stage==="warning"?.41:.28;
+ for(let j=0;j<(stage==="cast"?1:2);j++){
+  const start=base+j*.10, gainNode=ctx.createGain(), o=ctx.createOscillator();
+  const freq=root*(j?1.51:1)*(stage==="warning"?1.4:1);
+  o.type=stage==="cast"&&(boss===1||boss===3)?"triangle":"sine";
+  o.frequency.setValueAtTime(freq,start);
+  o.frequency.exponentialRampToValueAtTime(freq*sweep,start+span*.62);
+  gainNode.gain.setValueAtTime(.0001,start);gainNode.gain.exponentialRampToValueAtTime(.11/(j+1),start+.035);
+  gainNode.gain.exponentialRampToValueAtTime(.0001,start+span);
+  o.connect(gainNode);gainNode.connect(buses[channel]);
+  o.onended=()=>{o.disconnect();gainNode.disconnect();};
+  o.start(start);o.stop(start+span+.02);
+ }
+}

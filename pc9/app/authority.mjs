@@ -408,7 +408,7 @@ export async function authority(n) {
         if (m.op === "chat" && now - (p.lastChat ?? -5000) < 350)
           return error("Сообщения отправляются слишком часто");
         const sightEdit =
-          invisible(r.s.w) &&
+          (invisible(r.s.w) || r.s.units.some(u=>u.bossSkill?.id==="veil")) &&
           ["build", "sell", "up"].includes(m.op) &&
           detects(m.op === "build" ? m : r.s.built[m.id]);
         if (!command(r.s, i, m, true))

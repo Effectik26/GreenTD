@@ -36,6 +36,8 @@ const emblems = {
   coop: `<g transform="translate(0 3) scale(.72)">${helm}</g><g transform="translate(15 12) scale(.72)" stroke="#27190e" stroke-width="3" paint-order="stroke">${helm}</g>`,
   profile:
     '<path d="M24 1L43 9L39 30L24 46L9 30L5 9ZM24 6L10 12L13 28L24 40L35 28L38 12Z" fill-rule="evenodd"/><path d="M24 10L27 19L35 21L27 24L24 35L21 24L13 21L21 19Z"/>',
+  book:
+    '<path fill-rule="evenodd" d="M3 9Q13 4 23 11Q33 4 45 9V39Q34 35 24 43Q15 35 3 39ZM7 12V34Q14 33 22 37V14Q16 10 7 12ZM26 14V37Q34 33 41 34V12Q32 10 26 14ZM11 17Q15 17 19 19V21Q16 19 11 19ZM11 23Q15 23 19 25V27Q16 25 11 25ZM29 19Q34 16 37 17V19Q34 19 29 21ZM29 25Q34 22 37 23V25Q34 25 29 27Z"/>',
   options:
     '<path fill-rule="evenodd" d="M20 3H28L30 9L34 11L40 9L44 16L39 21V27L44 32L40 39L33 37L29 39L28 45H20L19 39L14 37L8 39L4 32L9 27V21L4 16L8 9L14 11L18 9ZM24 13A11 11 0 1 0 24.01 13ZM24 19L29 24L24 29L19 24Z"/>',
   leave:

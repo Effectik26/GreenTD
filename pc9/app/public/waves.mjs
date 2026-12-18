@@ -1,3 +1,4 @@
+import {bossAbilities} from "./boss-abilities.mjs";
 import {
   defaults,
   GOLD_WAVE,
@@ -106,7 +107,7 @@ export function profile(s, w, k, boss = bossAt(w, count(w))) {
       ? "Золото за убийство ×" + factor
       : (shadow ? "Невидимость · " : "") +
         skill +
-        (k === 9 && boss !== 6 ? " · Печать тишины 5% на 10 с" : ""),
+        (k === 9 && bossAbilities[boss]?.length ? " · " + bossAbilities[boss][0].name : ""),
     help: golden
       ? "Награда достаётся владельцу линии"
       : shadow

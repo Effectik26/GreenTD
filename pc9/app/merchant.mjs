@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { items } from "./public/items.mjs";
-import { merchantConfig } from "./public/merchant-config.mjs";
+import { merchantConfig, merchantPricePercent, merchantPrice } from "./public/merchant-config.mjs";
 import { invalidate } from "./public/modifiers.mjs";
 import { awardMerchantXp } from "./career.mjs";
 
@@ -34,9 +34,8 @@ export function openMerchant(s) {
   const last=s.merchant?.offers??[];
   const previousGear=new Set(last.filter(x=>x.type==="gear").map(x=>x.k));
   const previousService=new Set(last.filter(x=>x.type==="service").map(x=>x.id));
-  const visitIndex=s.w/merchantConfig.visitEvery-1;
-  const pricePercent=Math.round(100*(1+visitIndex*(merchantConfig.priceStep??0)));
-  const price=base=>Math.ceil(base*pricePercent/100-EPS);
+  const pricePercent=merchantPricePercent(s.w);
+  const price=base=>merchantPrice(base,s.w);
   const regular=ordinary.filter(x=>!previousGear.has(x.k)&&priceOK(merchantConfig.gearPrices[x.rank]));
   const rare=legendary.filter(x=>!previousGear.has(x.k)&&priceOK(merchantConfig.gearPrices[x.rank]));
   const services=[...new Map(merchantConfig.services.filter(t=>!previousService.has(t.id)&&supported.has(t.id)&&priceOK(t.price)).map(t=>[t.id,t])).values()];

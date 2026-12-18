@@ -1,3 +1,4 @@
+import {bossPhases,bossAbilityScales} from "./boss-abilities.mjs";
 import { attackRangeFactor } from "./upgrades.mjs";
 import { boosts } from "./luck.mjs";
 import { itemBonuses } from "./items.mjs";
@@ -47,7 +48,9 @@ export function enemyModifiers(s, u) {
     Math.max(immune ? 0 : eff.chill || 0, u.slow > 0 ? u.chill || 0.48 : 0) +
       (immune ? 0 : traderBonus(s,"slow",u.originOwner??u.i)),
   );
-  return { armor, res, slow, eff };
+  const resist=u.boss===6&&!u.abyss&&u.bossPhase===3?
+    bossPhases[2].slowResistance*(bossAbilityScales[s.difficulty]??1):0;
+  return { armor, res, slow:slow*(1-resist), eff };
 }
 export function combatStats(s, t) {
   const c = collect(s);
@@ -89,10 +92,12 @@ export function combatStats(s, t) {
         (b.speed > 0 ? boosts.speed : 0) + traderBonus(s,"speed",t.i),
     ),
   );
+  const bossPower=t.bossPowerUntil>s.elapsed?1-t.bossPower:1;
+  const bossRate=t.bossSlowUntil>s.elapsed?1-t.bossSlow:1;
   const stats = {
-    phys: ((magic ? 0 : t.power) + (mods.physFlat || 0)) * phy * powerFactor,
-    magic: ((magic ? t.power : 0) + (mods.magicFlat || 0)) * arc * powerFactor,
-    delay: Math.max(L.delay, t.delay / speed) / rate,
+    phys: ((magic ? 0 : t.power) + (mods.physFlat || 0)) * phy * powerFactor * bossPower,
+    magic: ((magic ? t.power : 0) + (mods.magicFlat || 0)) * arc * powerFactor * bossPower,
+    delay: Math.max(L.delay, t.delay / speed) / rate / bossRate,
     range:
       t.range * factor(n, "range") +
       (t.k === 7 ? 1 : attackRangeFactor) * Math.min(L.range, mods.range || 0),

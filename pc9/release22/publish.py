@@ -38,7 +38,7 @@ while True:
     page += 1
 if not release:
     release = api('releases', 'POST', tag_name=tag, target_commitish=commit,
-                  name=f'GreenTD {version} — Врата бездны и Таинственный торговец · Windows x64', draft=True, prerelease=True,
+                  name=f'GreenTD {version} — Атлас мира и способности боссов · Windows x64', draft=True, prerelease=True,
                   body='Распакуйте весь архив и запустите Vale/Vale.exe.')
 if not release['draft']:
     raise RuntimeError('Published release preserved')

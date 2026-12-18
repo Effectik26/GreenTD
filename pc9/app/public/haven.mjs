@@ -170,7 +170,7 @@ function sentinel(scene) {
       side: T.DoubleSide,
     });
   const bronze = new Map();
-  casting.source.traverse((o) => {
+  casting.source?.traverse((o) => {
     if (!o.isSkinnedMesh) return;
     const name = o.material.name;
     if (!bronze.has(name)) {

@@ -1,3 +1,4 @@
+import { bossAbilities, bossPhases, bossAbilityScales } from "./boss-abilities.mjs";
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { abyssLevel } from "./abyss-config.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
@@ -69,7 +70,7 @@ export function towerCard(s, t, i) {
  ${row("Атак/с · интервал", delta(1 / t.delay, 1 / z.delay) + " · " + num(z.delay) + " с")}
  ${row("Дальность", delta(t.range, z.range))}
  ${t.k === 2 ? row("Радиус льда", num(z.radius)) + row("Замедление", pct(z.chill) + " · " + num(z.frostTime) + " с") : ""}
- ${t.disabledUntil > s.elapsed ? "<b>Печать тишины · атака отключена</b>" : ""}
+ ${t.disabledUntil > s.elapsed ? "<b>Цепная молния · атака отключена</b>" : ""}
  ${row("Крит · множитель", pct(z.crit) + " · ×" + num(z.mult))}
  ${row("Оглушение", pct(z.stun) + (z.stun ? " · " + num(z.duration) + " с" : ""))}
  ${row("Цели", z.air ? "Земля и воздух" : "Земля")}
@@ -143,7 +144,9 @@ export function refreshUnit(s, u) {
     s.elapsed - u.spawnAt < finalTiming.intro + finalTiming.cast;
   const attacking = u.attack != null;
   document.getElementById("pace").textContent =
-    num(ritual || attacking || u.stun > 0 ? 0 : u.speed * (1 - deb.slow)) +
+    num(ritual || attacking || u.stun > 0 ? 0 : u.speed * (1 - deb.slow) *
+      (u.boss===6&&u.bossPhase===3?1+bossPhases[2].value*(bossAbilityScales[s.difficulty]??1):
+       u.bossSkill?.id==="predator"&&u.bossSkill.until>s.elapsed?1+u.bossSkill.value:1)) +
     " ед/с";
   const effects = [
     ritual
@@ -160,9 +163,15 @@ export function refreshUnit(s, u) {
   ];
   if (u.hidden === false) effects.push("Раскрыт аурой обнаружения");
   if (u.goldFactor) effects.push("Золото ×" + u.goldFactor);
-  if (u.boss === 6)
-    effects.push("Хранитель затмения · Печать тишины один раз на 10 с");
-  else if (u.k === 9 && !abyssAppearance(u)) effects.push("Печать тишины · шанс 5% при входе, 10 с");
+  if (u.k === 9 && !abyssAppearance(u)) {
+    const phase=bossPhases[(u.bossPhase??1)-1];
+    if(u.boss===6&&phase)effects.push("Фаза "+phase.id+" · "+phase.name);
+    const skill=bossAbilities[u.boss]?.[0];
+    const next=s.bossEvents?.find(e=>e.uid===u.id&&e.stage==="warning"&&e.until>s.elapsed);
+    if(next&&skill)effects.push(skill.name+" через "+Math.ceil(next.until-s.elapsed)+" с");
+    if(u.bossSkill?.until>s.elapsed&&skill)effects.push(skill.name+" · ещё "+Math.ceil(u.bossSkill.until-s.elapsed)+" с");
+    if(u.bossShield>0)effects.push("Щит · "+num(u.bossShield)+" HP");
+  }
   if (deb.slow) effects.push("Замедление −" + num(deb.slow * 100) + "%");
   if (u.stun > 0) effects.push("Оглушение · " + num(u.stun) + " с");
   if (u.dot > 0) effects.push("Горение / яд · " + num(u.dot) + " с");

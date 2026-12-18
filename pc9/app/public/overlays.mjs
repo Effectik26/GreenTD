@@ -196,11 +196,6 @@ export function feed(r, i, send) {
       if (chat.firstChild.children.length > 5)
         chat.firstChild.firstChild.remove();
     }
-  for (const e of s.effects)
-    if (e.k === 14 && e.to === i && !shown.has("d" + e.id)) {
-      shown.add("d" + e.id);
-      battleCard("boss","Печать тишины","Босс отключил вашу башню на 10 секунд.");
-    }
   for(const e of s.effects) {
     if(e.k!==9 || e.type!==9 || e.boss===MIDAS || !bosses[e.boss]) continue;
     // Aggregate per boss kind/wave instead of announcing four lane copies.

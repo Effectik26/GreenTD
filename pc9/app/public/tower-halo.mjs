@@ -14,6 +14,10 @@ const lamps = [
   [/^Шахта · лампа$/,                    0xffbe65, .31, .43, .19],
 ];
 // A billboard and a soft ground pool in one draw call per tower.
+// Approved live-map plane: the former .269 tower anchor at .91 scale and
+// local floor offset -.195. Keep the pool at ground level when only the
+// tower pedestal/scale changes; static depth must still occlude it.
+export const towerHaloFloorWorldY = .09155;
 const quad = new T.BufferGeometry();
 const patch=[-1,-1,0,1,-1,0,-1,1,0,1,1,0];
 quad.setAttribute("position",new T.Float32BufferAttribute([...patch,...patch],3));
@@ -29,8 +33,10 @@ const vertexShader = `
     radiantUV=position.xy;
     radiantFloor=floorPart;
     if(floorPart>.5){
-      vec3 local=vec3(position.x*radiantSpread,radiantFloorY,-position.y*radiantSpread)-radiantAnchor;
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(local,1.);
+      vec3 local=vec3(position.x*radiantSpread,0.,-position.y*radiantSpread)-radiantAnchor;
+      vec4 field=modelMatrix*vec4(local,1.);
+      field.y=radiantFloorY;
+      gl_Position=projectionMatrix*viewMatrix*field;
     }else{
       vec4 centre=modelViewMatrix*vec4(0.,0.,0.,1.);
       float modelScale=length(modelMatrix[0].xyz);
@@ -79,7 +85,7 @@ export function attachTowerHalo(root,k,variant){
    radiantTint:{value:new T.Color(k===7&&variant>=8?0x70e5ff:baseColor)},
    radiantRadius:{value:radius*1.66},
    radiantSpread:{value:k===8?1.92:1.77},
-   radiantFloorY:{value:-.195},
+   radiantFloorY:{value:towerHaloFloorWorldY},
    radiantGround:{value:0},
    radiantAnchor:{value:new T.Vector3()},
    radiantFront:{value:front},

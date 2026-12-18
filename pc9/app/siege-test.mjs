@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { game, tick, command, silence } from "./game.mjs";
+import { game, tick, command } from "./game.mjs";
 import {
   capacity,
   isOpen,
@@ -117,40 +117,6 @@ for (let k = 0; k <= 9; k++)
 console.log(
   "All drop boundaries, origin payout, simultaneous permits, chat and paused reels OK",
 );
-const s = game(4);
-s.gold.fill(1e4);
-for (let i = 0; i < 4; i++)
-  assert(op(s, i, "build", { id: i * 20, k: i === 1 ? 7 : i === 3 ? 8 : 0 }));
-const b = { k: 9, pos: [0, 0] },
-  c = { k: 9, pos: [1, 0] };
-let calls = 0;
-s.random = () => {
-  calls++;
-  return 0;
-};
-silence(s, b);
-silence(s, b);
-assert.equal(calls, 2);
-assert.equal(s.built[0].disabledUntil, 10);
-advance(s, 20);
-silence(s, c);
-assert.equal(s.built[40].disabledUntil, 11);
-silence(s, { k: 9, pos: [0, 0] });
-assert(!s.built[20].disabledUntil && !s.built[60].disabledUntil);
-op(s, 3, "pause");
-advance(s, 240);
-assert.equal(s.elapsed, 1);
-op(s, 0, "pause");
-advance(s, 179);
-assert(s.built[0].disabledUntil);
-tick(s);
-assert(!s.built[0].disabledUntil);
-assert(s.built[40].disabledUntil);
-advance(s, 20);
-assert(!s.built[40].disabledUntil);
-s.random = () => 0.05;
-silence(s, { k: 9, pos: [0, 0] });
-assert(!Object.values(s.built).some((t) => t.disabledUntil));
 const frost = game(1);
 frost.gold.fill(9999);
 frost.random = () => 0;
@@ -187,7 +153,7 @@ assert.deepEqual(
   JSON.parse(JSON.stringify(frost.effects)),
 );
 console.log(
-  "Single boss check at 5%, target exclusion, 10s recovery, Frost AOE, resistance, critical damage OK",
+  "Frost AOE, resistance, critical damage OK",
 );
 for (let n = 1; n <= 4; n++) {
   const t = game(n);
@@ -200,9 +166,9 @@ for (let n = 1; n <= 4; n++) {
     while (t.phase === "fight") {
       tick(t);
       for (const u of t.units) {
-        assert(u.k === 9 && (w === 40 ? u.boss === 6 : u.rolled));
+        assert(u.k === 9 && (w !== 40 || u.boss === 6));
         if (u.hp > 0) {
-          damage(t, u, u.max, u.i, 0);
+          damage(t, u, u.max*2, u.i, 0);
           seen++;
         }
       }
@@ -219,7 +185,7 @@ console.log(
   "Boss-only waves 37–40: 3/4/5 per active lane then one Veyron per active lane, victory and no wave 41",
 );
 // The final wave never fans out a second time, including on permuted gates.
-// Verify owner-local silence, playback timing, replication, a kill and a leak.
+// Verify owner-local identity, playback timing, replication, a kill and a leak.
 for (const map of Object.keys(fields))
   for (let n = 1; n <= fields[map].paths.length; n++) {
     const gates = [3, 1, 2, 0]
@@ -254,25 +220,19 @@ for (const map of Object.keys(fields))
     assert.equal(s.elapsed, paused);
     s.paused = false;
     tick(s);
-    const seals = s.effects.filter((e) => e.k === 14);
-    assert.equal(seals.length, n);
-    for (let u of s.units) {
-      const e = seals.find((e) => e.to === u.i);
-      assert.deepEqual(e.source, u.pos);
-      assert.deepEqual(e.pos, s.built[gates[u.i] * 20].pos);
-      assert.equal(s.built[gates[u.i] * 20].disabledUntil, s.elapsed + 10);
-    }
+    assert(!s.effects.some(e=>e.k===14),"old generic silence is gone");
+    assert(s.units.every(u=>u.bossPhase===1 && u.d===0));
     const replica = decode(JSON.parse(encode({ s }))).s;
     assert.deepEqual(replica.units, JSON.parse(JSON.stringify(s.units)));
     assert.deepEqual(replica.effects, JSON.parse(JSON.stringify(s.effects)));
     advance(s, 200);
-    assert(s.units.every((u) => u.d > 0 && u.rolled));
+    assert(s.units.every((u) => u.d > 0 && u.bossPhase===1));
     assert(!Object.values(s.built).some((t) => t.disabledUntil));
-    damage(s, s.units[0], s.units[0].max, 0, 0);
+    damage(s, s.units[0], s.units[0].max*2, 0, 0);
     tick(s);
     assert.equal(s.units.length, n - 1);
     assert.equal(s.phase, n > 1 ? "fight" : "won");
-    for (let u of s.units) damage(s, u, u.max, u.i, 0);
+    for (let u of s.units) damage(s, u, u.max*2, u.i, 0);
     tick(s);
     assert.equal(s.phase, "won");
     assert.equal(s.fallenWardens.length, n);
@@ -293,5 +253,5 @@ for (const map of Object.keys(fields))
     assert(!empty.fallenWardens);
   }
 console.log(
-  "One Veyron per player across four maps, automatic start, separate seals, pause, snapshots, leaks and simultaneous kills OK",
+  "One Veyron per player across four maps, automatic start, separate phases, pause, snapshots, leaks and simultaneous kills OK",
 );

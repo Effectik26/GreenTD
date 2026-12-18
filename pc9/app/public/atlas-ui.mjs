@@ -1,0 +1,170 @@
+import { buildAtlas } from "./atlas-registry.mjs";
+import { levels } from "./economy.mjs";
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const language = value => String(value ?? "").toLocaleLowerCase("ru").replaceAll("ё","е").normalize("NFKC").trim();
+const featured = e => e.badge === "Новое" || e.badge === "Обновлено";
+function icon(d) {return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;}
+const motifs = [
+ "M3 21h18M5 21V8h3V4h3v4h2V4h3v4h3v13m-8 0v-5h2v5",
+ "M3 18l5-7 3 4 4-10 6 13M9 20h7M5 7l2 2m12-3-2 2",
+ "M3 7l4 6 5-8 5 8 4-6-2 11H5zm2 14h14",
+ "M5 4h14l2 4v9l-4 3H7l-4-3V8zm3 7h2m4 4h2m-5-3h2",
+ "M3 20h18M5 19v-7m14 7v-7M3 9l4-5h10l4 5-2 3h-3l-2-3-2 3h-2L8 9l-2 3H4z",
+ "M12 2l8 9-8 11-8-11zm0 4v13M6 12h12",
+ "M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2m7-10a3 3 0 1 1-.1 0z",
+ "M12 2 21 8v8l-9 6-9-6V8zm0 5 4 5-4 5-4-5z",
+ "M12 3l3 5h-6zm0 5v6M5 20v-5h14v5m-14 0-2-2m16 2 2-2M9 20h6",
+ "M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zm7-2v15m6-12v15",
+ "M3 5h18v16H3zm4-3v6m10-6v6M3 10h18m-13 4h1m3 0h1m3 0h1",
+ "M12 6C8 3 5 4 2 5v14c3-1 6-2 10 1 4-3 7-2 10-1V5c-3-1-6-2-10 1zm0 0v14",
+];
+const bookIcon = icon(motifs[11]);
+function manifestIcon(entry, fallback = 0) { return entry.icon ? (String(entry.icon).startsWith("<svg") ? entry.icon : esc(entry.icon)) : icon(motifs[fallback % motifs.length]); }
+function badge(e) {return e.badge ? `<span class="atlas-badge" data-new="${e.badge === "Новое"}">${esc(e.badge)}</span>` : "";}
+function art(e,s) {return e.portrait ? `<img loading="lazy" decoding="async" alt="" src="${esc(e.portrait)}">` : manifestIcon(e,s);}
+function textStats(rows) {
+ return rows?.length ? `<dl class="atlas-stats">${rows.map((s,i)=>`<div><dt>${esc(s.label)}${s.hint ? `<span class="atlas-help" tabindex="0" aria-label="${esc(s.hint)}">?<span role="tooltip">${esc(s.hint)}</span></span>` : ""}</dt><dd>${esc(s.value)}</dd></div>`).join("")}</dl>` : "";
+}
+function mapView(map) {
+  const paths = map?.paths ?? [], pads = (map?.pads ?? []).flat(1).filter(p=>Array.isArray(p)&&p.length >= 2);
+  const valid = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+  const positions = (map?.positions ?? []).map((p,i) => ({i,pos:Array.isArray(p) ? p : (p.pos ?? p.position), label:p.label})).filter(p=>valid(p.pos));
+  const all = [...paths.flat().filter(valid), ...pads.filter(valid), ...positions.map(p=>p.pos)];
+  if (!all.length) return "";
+  const x = all.map(p=>p[0]), z=all.map(p=>p[1]), x0=Math.min(...x)-2,x1=Math.max(...x)+2,z0=Math.min(...z)-2,z1=Math.max(...z)+2;
+  let width=x1-x0,height=z1-z0;
+  const side = Math.max(width,height)*.055;
+  const colors=["#69dec0","#eab66e","#c9a2f3","#8dbbff"];
+  const pathString=paths.map((p,i)=>`<polyline fill="none" points="${p.filter(valid).map(v=>v.slice(0,2).join(",")).join(" ")}" stroke="${colors[i%4]}" stroke-width="${side*.37}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  const circles=pads.filter(valid).map(([x,z])=>`<circle cx="${x}" cy="${z}" r="${side*.23}" fill="#a18d73" opacity=".63"/>`).join("");
+  const pos=positions.map(({i,pos:[x,z],label})=>`<circle cx="${x}" cy="${z}" r="${side*.57}" fill="#1a2c36" stroke="${colors[i%4]}" stroke-width="${side*.16}"/><text x="${x}" y="${z+side*.25}" text-anchor="middle" font-size="${side*.65}" fill="#fff4d1">${esc(label ?? ("P"+(i+1)))}</text>`).join("");
+  const throne = valid(map?.core) ? `<circle cx="${map.core[0]}" cy="${map.core[1]}" r="${side*.48}" fill="#efe0ad" stroke="#272438" stroke-width="${side*.15}"><title>Трон</title></circle>` : "";
+  return `<figure class="atlas-map"><svg role="img" aria-label="Мини-карта: маршруты, площадки и позиции игроков" viewBox="${x0} ${z0} ${width} ${height}">${circles+pathString+throne+pos}</svg><figcaption>Цветные линии — пути врагов · точки — площадки · P — позиции игроков</figcaption></figure>`;
+}
+const clipNames = [["idle","Ожидание"],["walk","Движение"],["attack","Атака"],["cast","Способность"],["hit","Урон"],["death","Гибель"]];
+const abyssName=id=>[null,"possessed","brute","lord"][id]??id;
+function paintPreview(entry, variant) {
+ if (!entry.preview) return entry.mapPreview ? mapView(entry.mapPreview) : "";
+ const choices=entry.variants;
+ return `<div class="atlas-stage"><figure id="atlas-preview-frame"><figcaption>Зажмите и потяните для вращения · колесо для приближения</figcaption></figure><div class="atlas-model-controls">
+  ${choices?.length ? `<label>Модель и улучшение<select data-atlas-variant>${choices.map((v,i)=> `<option value="${i}" ${i===variant ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select></label>` : ""}
+  <label>Анимация<select data-atlas-clip>${(entry.preview.tab===0 ? [["idle","Ожидание"]] : clipNames).map(([c,n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
+  <div class="atlas-model-actions"><button type="button" data-atlas-action="replay" aria-label="Повторить анимацию" title="Повторить анимацию">↻</button><button type="button" data-atlas-action="minus" aria-label="Отдалить">−</button><button type="button" data-atlas-action="plus" aria-label="Приблизить">+</button></div>
+ </div></div>`;
+}
+export function createAtlasUI() {
+ const root=document.createElement("section");
+ root.id="worldAtlas";root.hidden=true;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-labelledby", "atlas-title");
+ root.innerHTML=`<header class="atlas-header"><i>${bookIcon}</i><div><small>Справочник цитадели</small><h1 id="atlas-title">Атлас мира GreenTD</h1></div><button type="button" class="atlas-close" data-atlas-action="close" aria-label="Закрыть атлас">×</button></header><div class="atlas-layout">
+  <nav class="atlas-nav" aria-label="Разделы атласа"></nav>
+  <section class="atlas-list" aria-label="Каталог"><div class="atlas-search"><label>Общий поиск<input type="search" maxlength="80" placeholder="Например: молния, волна 20, золото" autocomplete="off"></label><div class="atlas-filters"><label>Фильтр<select data-atlas-filter></select></label><label>Сортировка<select data-atlas-sort><option value="default">По порядку</option><option value="az">По названию</option><option value="version">Сначала изменения</option></select></label></div><label>Сложность<select data-atlas-difficulty>${Object.entries(levels).map(([id,l])=>`<option value="${id}">${esc(l.name)}</option>`).join("")}</select></label></div><div class="atlas-results" role="status"></div><div class="atlas-rows"></div></section>
+  <article class="atlas-detail" aria-label="Подробности" tabindex="-1"></article>
+ </div><footer class="atlas-footer">Выберите карточку, чтобы открыть подробности</footer>`;
+ document.body.append(root);
+ const $=q=>root.querySelector(q);
+ const nav=$(".atlas-nav"), rows=$(".atlas-rows"), detail=$(".atlas-detail"), input=$("input"), filter=$("[data-atlas-filter]"), sort=$("[data-atlas-sort]"), difficulty=$("[data-atlas-difficulty]");
+ let contents=[], flat=[], selected="", section="", variant=0, preview=null, prevTrigger=null, players=1,inMatch=false,seq=0,live=null;
+ function viewList() {
+   const terms=language(input.value).split(/\s+/).filter(Boolean), global=Boolean(terms.length);
+   const source=global ? flat : flat.filter(x=>x.s.id===section);
+   const chosen=filter.value;
+   const tags=[...new Set(source.flatMap(({e})=>[e.rarity,...(e.tags??[])].filter(Boolean)))].sort((a,b)=>a.localeCompare(b,"ru"));
+   filter.innerHTML=`<option value="">Все записи</option><option value=":new">Новое и обновлённое</option>${tags.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("")}`;
+   filter.value = chosen && Array.from(filter.options).some(o=>o.value===chosen) ? chosen : "";
+   let seen=source.filter(({e,s}) => {
+    if (filter.value === ":new" ? !featured(e) : filter.value && ![e.rarity,...(e.tags??[])].includes(filter.value)) return false;
+    const haystack=language([s.title,e.name,e.summary,e.rarity,e.kind,(e.tags??[]).join(" "),(e.stats??[]).map(q=>q.label+" "+q.value).join(" "),(e.sections??[]).map(q=>q.title+" "+q.text).join(" ")].join(" "));
+    return terms.every(word=>haystack.includes(word));
+   });
+   if (sort.value==="az") seen.sort((a,b)=>a.e.name.localeCompare(b.e.name,"ru",{numeric:true}));
+   if (sort.value==="version") seen.sort((a,b)=>Number(featured(b.e))-Number(featured(a.e)));
+   $(".atlas-results").textContent=(global?"Поиск во всём атласе":"В разделе")+" · "+seen.length;
+   if (!seen.some(x=>x.key===selected) && selected) { selected="";variant=0;paintDetail(); }
+   rows.innerHTML = seen.length ? seen.map(({e,s,k,key})=>`<button type="button" data-atlas-entry="${esc(key)}" aria-pressed="${key===selected}"><i>${art(e,k)}</i><span><small>${esc(global?s.title:e.kind??e.rarity??"")}</small><strong>${esc(e.name)}</strong></span>${badge(e)}</button>`).join("") : '<p class="atlas-empty">Ничего не найдено. Попробуйте изменить запрос или сбросить фильтр.</p>';
+   nav.innerHTML=contents.map((s,k)=>`<button type="button" data-atlas-section="${esc(s.id)}" aria-current="${!global&&s.id===section?"page":"false"}">${icon(motifs[k] || motifs[11])}<span>${esc(s.title)}</span></button>`).join("");
+ }
+ function hardRefresh(){
+  contents=buildAtlas(difficulty.value || "normal",players,live ?? undefined);
+  flat=contents.flatMap((s,k)=>s.entries.map((e,i)=>({e,s,k,key:`${s.id}:${e.id ?? i}`})));
+  section=contents.some(s=>s.id===section)?section:contents[0]?.id;
+  const saved=preview;
+  viewList();
+  if (selected) {
+    paintDetail();
+    if (preview&&saved) {
+       const c=$("[data-atlas-clip]");
+       if(c&&[...c.options].some(v=>v.value===saved.previewClip))c.value=saved.previewClip;
+       Object.assign(preview,{zoom:saved.zoom,previewSeq:saved.previewSeq,previewClip:c?.value ?? "idle"});
+    }
+  }
+ }
+ function paintDetail() {
+    const value=flat.find(row=>row.key===selected);
+    if (!value) {
+      preview=null; root.removeAttribute("data-model");
+      detail.innerHTML=`<div class="atlas-empty-state"><i>${bookIcon}</i><h2>Летопись Изумрудного рубежа</h2><p>Выберите запись слева. Здесь можно рассмотреть башню или врага, изучить карту и проверить, что ждёт на следующей волне.</p></div>`;
+      return;
+    }
+    const {e,s,k}=value, vv=e.variants?.[variant], render=vv?.preview ?? e.preview;
+    preview=render ? {...render,atlas:true,k:render.j,tab:render.abyss ? 1 : render.tab,abyss:abyssName(render.abyss),zoom:1,previewClip:"idle",previewSeq:++seq} : null;
+    root.toggleAttribute("data-model",!!preview);
+    const entryType=e.rarity??e.kind??s.title;
+    const description = e.sections?.map(row=>`<section><h3>${row.icon ? `<i aria-hidden="true">${row.icon}</i>` : ""}${esc(row.title)}</h3><p>${esc(row.text)}</p></section>`).join("") ?? "";
+    detail.innerHTML=`<div class="atlas-detail-head"><i>${art(e,k)}</i><div><small>${esc(entryType)} ${badge(e)}</small><h2>${esc(e.name)}</h2></div></div>
+      ${paintPreview(e,variant)}
+      <div class="atlas-reading"><div class="atlas-details-body">${e.summary?`<p class="atlas-summary">${esc(e.summary)}</p>`:""}${textStats(vv?.stats ?? e.stats)}${description}</div></div>`;
+    detail.scrollTop=0;
+ }
+ const open = ({difficulty:requested="normal",players:count=1,inMatch:running=false,state=null,trigger=null}={}) => {
+   if (!root.hidden || document.querySelector("dialog[open]")) return false;
+   players=Number(count)||1;inMatch=running;live=state;prevTrigger=trigger;
+   root.hidden=false;document.documentElement.classList.add("atlas-active");document.querySelector("#ui")?.setAttribute("inert","");
+   $(".atlas-footer").textContent=inMatch ? "Бой продолжается. Esc — вернуться к матчу." : "Esc — закрыть атлас.";
+   input.value=""; filter.value=""; sort.value="default"; selected=""; variant=0;
+   difficulty.value=Object.hasOwn(levels,requested)?requested:"normal";
+   hardRefresh(); paintDetail();input.focus({preventScroll:true});return true;
+ };
+ const close = ({restore=true}={}) => {
+   if (root.hidden) return;
+   preview=null;root.hidden=true;root.removeAttribute("data-model");document.documentElement.classList.remove("atlas-active");document.querySelector("#ui")?.removeAttribute("inert");
+   if(restore)(prevTrigger?.isConnected ? prevTrigger : document.querySelector('[data-a="book"]'))?.focus({preventScroll:true});
+   prevTrigger=live=null;
+ };
+ function updateZoom(delta){if(preview)preview.zoom=Math.min(1.8,Math.max(.61,preview.zoom*delta));}
+ root.addEventListener("click",e=>{
+   const b=e.target.closest("button");if(!b)return;
+   const action=b.dataset.atlasAction;
+   if(action==="close")return close();
+   if(action==="replay"&&preview){preview.previewSeq=++seq;return;}
+   if(action==="minus")return updateZoom(1/1.13);
+   if(action==="plus")return updateZoom(1.13);
+   if(b.dataset.atlasSection){
+     section=b.dataset.atlasSection;input.value="";filter.value="";selected=""; variant=0;
+     viewList();paintDetail();[...nav.querySelectorAll("button")].find(x=>x.dataset.atlasSection===section)?.focus();return;
+   }
+   if (b.dataset.atlasEntry) {
+     if(selected===b.dataset.atlasEntry) return;
+     selected=b.dataset.atlasEntry; variant=0;
+     for(const n of rows.querySelectorAll("button"))n.setAttribute("aria-pressed",n===b?"true":"false");
+     paintDetail();
+   }
+ });
+ input.addEventListener("input",viewList);
+ filter.addEventListener("change",viewList);
+ sort.addEventListener("change",viewList);
+ difficulty.addEventListener("change",hardRefresh);
+ root.addEventListener("change",e=>{
+   if(e.target.matches("[data-atlas-variant]")){variant=Number(e.target.value);paintDetail();$("[data-atlas-variant]")?.focus();}
+   if(e.target.matches("[data-atlas-clip]")&&preview){preview.previewClip=e.target.value;preview.previewSeq=++seq;}
+ });
+ root.addEventListener("keydown",e=>{
+  if(e.key!=="Tab")return;
+  const hits=[...root.querySelectorAll("button:not(:disabled), input, select, [tabindex='0']")].filter(n=>n.offsetParent);
+  const first=hits[0], last=hits.at(-1);
+  if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){
+   e.preventDefault();(e.shiftKey?last:first)?.focus();
+  }
+ });
+ return {open,close,preview:()=>preview,isOpen:()=>!root.hidden};
+}

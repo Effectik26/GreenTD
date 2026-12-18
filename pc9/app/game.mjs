@@ -1,3 +1,4 @@
+import {initBoss,tickBossAbilities,bossSpeedFactor,bossHealing} from "./boss-engine.mjs";
 import { openMerchant, merchantPurchase, expireMerchantBuffs } from "./merchant.mjs";
 import { offerAbyss, abyssCommand, checkAbyssClock, spawnAbyss, endAbyss } from "./abyss.mjs";
 import { throneHP } from "./public/economy.mjs";
@@ -280,32 +281,16 @@ export function command(s, i, m, fromPlayer = false) {
 // Evaluate on the host at spawn, after movement, and on detector changes.
 // The same boolean gates projectiles, splash and the client display.
 function sight(s, u) {
-  const hidden = !(s.merchantBuffs?.reveal?.until > s.elapsed) && !enemyModifiers(s, u).eff.detect;
+  const veil=u.bossSkill?.id==="veil"&&u.bossSkill.until>s.elapsed;
+  const hidden=(veil||(invisible(s.w)&&!(s.merchantBuffs?.reveal?.until>s.elapsed))) && !enemyModifiers(s,u).eff.detect;
   if (!hidden && u.hidden !== false) effect(s, 16, u.pos);
   u.hidden = hidden;
 }
 function refreshSight(s) {
-  if (invisible(s.w)) for (const u of s.units) if(!u.abyss)sight(s, u);
+  for(const u of s.units)if(!u.abyss&&(invisible(s.w)||u.hidden||u.bossSkill?.id==="veil"))sight(s,u);
 }
 function effect(s, k, pos, meta = {}) {
   s.effects.push({ pos, k, id: ++s.event, age: 0, ...meta });
-}
-export function silence(s, u) {
-  if (u.rolled || u.k !== 9) return;
-  u.rolled = true;
-  if (u.boss !== 6 && !chance(s, 0.05)) return;
-  const targets = Object.values(s.built).filter(
-    (t) =>
-      (u.boss !== 6 || t.i === u.i) &&
-      t.power > 0 &&
-      !(t.disabledUntil > s.elapsed),
-  );
-  if (!targets.length) return;
-  const t = targets[Math.floor((s.random || Math.random)() * targets.length)];
-  t.disabledUntil = +(s.elapsed + 10).toFixed(6);
-  s.shots = s.shots.filter((p) => p.tid !== t.uid);
-  for (const v of s.units) if (v.dotTid === t.uid) v.dot = 0;
-  effect(s, 14, t.pos, { source: u.pos, to: t.i });
 }
 // Reserve space from the throne outward. Never reorder the combat array
 // (target selection depends on it), move a unit backwards or change its lane.
@@ -321,7 +306,7 @@ function mergeLimits(s, field, dt) {
   let next = -Infinity;
   for (const {u, left} of traffic) {
     const radius = u.k === 9 ? .79 : .28;
-    const step = (u.stun || 0) > dt ? 0 : dt*u.speed*(1-enemyModifiers(s,u).slow);
+    const step = (u.stun || 0) > dt ? 0 : dt*u.speed*bossSpeedFactor(s,u)*(1-enemyModifiers(s,u).slow);
     // The approaches stay separate until they funnel into the central paving.
     const bound = Math.max(queued[u.i]+radius, Math.min(u.k === 9 ? 16.7 : 13.5, next+radius));
     const remaining = Math.min(left, Math.max(left-step, bound));
@@ -361,6 +346,7 @@ export function tick(s, dt = 0.05) {
       }
   settle(s);
   if (s.phase === "prep") {
+    tickBossAbilities(s);
     checkAbyssClock(s);
     if (s.abyss?.status === "vote") return;
     s.countdown = Math.max(0, s.countdown - dt);
@@ -406,18 +392,14 @@ export function tick(s, dt = 0.05) {
       if (w === GOLD_WAVE) s.units.at(-1).goldFactor = s.special.goldMultiplier;
       if (invisible(w)) sight(s, s.units.at(-1));
       if (w === 40) s.units.at(-1).spawnAt = s.elapsed;
-      else if (k === 9) silence(s, s.units.at(-1));
+      if (k === 9) initBoss(s,s.units.at(-1));
     }
   }
-  if (!abyssFight && w === 40)
-    for (const u of s.units) {
-      if (
-        u.hp > 0 &&
-        !u.rolled &&
-        s.elapsed - u.spawnAt >= finalTiming.seal - 1e-6
-      )
-        silence(s, u);
-    }
+  tickBossAbilities(s);
+  if(!abyssFight)for(const u of s.units){
+    if(u.boss===5&&(u.bossSkill?.id==="veil"||u.hidden))sight(s,u);
+    else if(u.summon&&u.hidden===undefined&&invisible(w))sight(s,u);
+  }
   let ts = Object.values(s.built);
   for (let t of ts) {
     if (!t.power || t.disabledUntil > s.elapsed) continue;
@@ -604,6 +586,7 @@ export function tick(s, dt = 0.05) {
 
       return false;
     }
+    bossHealing(s,u,dt);
     if (regen(u)) u.hp = Math.min(u.max, u.hp + dt * u.max * regen(u));
     u.lock = Math.max(0, (u.lock || 0) - dt);
     u.stun = Math.max(0, (u.stun || 0) - dt);
@@ -611,7 +594,7 @@ export function tick(s, dt = 0.05) {
       u.stun > 0 ||
       (u.boss === 6 &&
         s.elapsed - u.spawnAt < finalTiming.intro + finalTiming.cast - 1e-6);
-    let advance = stopped ? 0 : dt * u.speed * (1 - enemyModifiers(s, u).slow);
+    let advance = stopped ? 0 : dt * u.speed * bossSpeedFactor(s,u) * (1 - enemyModifiers(s, u).slow);
     const wall = u.i;
     const stop = !field.walls.length
       ? Infinity
@@ -649,7 +632,7 @@ export function tick(s, dt = 0.05) {
       s.damageByLane[u.i] += leak;
       return false;
     }
-    if (!abyssFight && invisible(w)) sight(s, u);
+    if (!abyssFight&&(invisible(w)||u.bossSkill?.id==="veil"||u.hidden)) sight(s,u);
     return true;
   });
   if (abyssFight) {

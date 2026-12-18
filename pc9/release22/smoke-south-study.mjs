@@ -48,7 +48,12 @@ async function js(expression) {
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('0.23.15')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('0.23.16')"), 'Wrong packaged window version');
+ await js("document.querySelector('.gateway.book[data-a=book]').click()");
+ await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])') && document.querySelectorAll('[data-atlas-section]').length===12"),16000,"Atlas catalog in Windows client");
+ await js("(()=>{const q=document.querySelector('#worldAtlas input[type=search]');q.value='Вейрон';q.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ await wait(()=>js("document.querySelector('#worldAtlas').textContent.includes('Вейрон')"),10000,"Atlas search");
+ await js("document.querySelector('[data-atlas-action=close]').click()");
  await js("document.querySelector('[data-a=solo]').click()");
  await wait(()=>js("!!document.querySelector('#field option[value=south-study]:not(:disabled)')"),20000,"available map");
  await js("(()=>{const e=document.querySelector('#field');e.value='south-study';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
@@ -70,6 +75,9 @@ try {
  await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");
  await js("document.querySelector('[data-a=profileMatchClose]').click()");
  await wait(()=>js("!document.querySelector('#matchProfile[open]') && !!document.querySelector('#core-score')"),10000,"same match after profile close");
+ await js("document.querySelector('.atlas-match-trigger[data-a=book]').click()");
+ await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])')&&!!document.querySelector('#core-score')"),16000,"Atlas opened from live match");
+ await js("document.querySelector('[data-atlas-action=close]').click()");
  await delay(2500);
  assert.deepEqual(errors,[]);
  console.log("Windows packaged New South Gates lobby, map start, 15 plots on active lane and five minimap paths and native images decoded");

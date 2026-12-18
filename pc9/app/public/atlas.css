@@ -1,0 +1,141 @@
+#worldAtlas {
+ --atlas-gold:#efcc8e; --atlas-gold-2:#b79562; --atlas-teal:#a9e5cf;
+ --atlas-ink:#f0e5d0; --atlas-dim:#beb4bc; --atlas-panel:#1a1b25;
+ position:fixed;z-index:80;inset:clamp(6px,1.8vh,18px) clamp(5px,2vw,34px);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;
+ padding:6px;border:1px solid #ad8a4e;border-radius:10px;
+ color:var(--atlas-ink);background:#161721;box-shadow:0 0 0 2px #151626,0 11px 44px #06030cbf;
+ pointer-events:none;
+}
+#worldAtlas[hidden]{display:none;}
+#worldAtlas[data-model]{background:transparent;}
+#worldAtlas button,#worldAtlas select,#worldAtlas input,#worldAtlas header,#worldAtlas nav,#worldAtlas .atlas-list,#worldAtlas .atlas-reading,#worldAtlas .atlas-model-controls,#worldAtlas .atlas-detail-head,#worldAtlas .atlas-footer{pointer-events:auto;}
+.atlas-header,.atlas-footer,.atlas-nav,.atlas-list,.atlas-detail-head,.atlas-reading,.atlas-model-controls{background:#1c1b25;}
+.atlas-header{
+ position:relative;display:flex;align-items:center;gap:12px;min-height:58px;
+ padding:5px clamp(8px,2vw,23px);border-bottom:1px solid #846b51;
+ background:linear-gradient(105deg,#333a36 0,#282034 41%,#211a27 100%);
+}
+.atlas-header>i,.atlas-detail-head>i,.atlas-empty-state>i{
+ display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border:1px solid #9e824e;
+ color:var(--atlas-gold);background:radial-gradient(#553b58,#1b1924);border-radius:6px;
+}
+#worldAtlas svg{width:100%;height:100%;vertical-align:middle;}
+.atlas-header>i svg,.atlas-detail-head>i svg,.atlas-empty-state>i svg{width:68%!important;height:68%!important;}
+.atlas-header small,.atlas-detail-head small{color:var(--atlas-teal);font-size:10px;letter-spacing:.11em;text-transform:uppercase;}
+#worldAtlas h1{margin:0;padding:0;color:#f2d28a;font:700 clamp(23px,3.8vw,44px)/.98 "Cormorant Garamond", Georgia,serif;}
+#worldAtlas .atlas-close{margin-left:auto;flex:none;min-width:36px;min-height:36px;padding:0;font-size:25px;}
+.atlas-layout{display:grid;grid-template-columns:minmax(142px,.67fr) minmax(220px,1.13fr) minmax(340px,2.2fr);min-height:0;}
+.atlas-nav,.atlas-list,.atlas-detail{min-width:0;min-height:0;}
+.atlas-nav{padding:8px 5px;overflow:auto;border-right:1px solid #625042;background:radial-gradient(ellipse at top left,#283533,#1a1d28 73%);}
+#worldAtlas .atlas-nav button{
+ display:flex;align-items:center;gap:8px;min-height:35px;width:100%;white-space:normal;text-align:left;
+ font-size:12px;line-height:1.15;color:#e3dccd;padding:5px 6px;margin:0 0 2px;border-color:transparent;background:transparent;
+}
+.atlas-nav button svg{color:#c3a771;flex:0 0 17px;width:17px!important;height:17px!important;}
+#worldAtlas .atlas-nav button[aria-current=page]{border-color:#8e774f;background:linear-gradient(115deg,#314a43,#2d273c);color:#ffe0a0;}
+.atlas-list{display:grid;grid-template-rows:auto auto minmax(0,1fr);border-right:1px solid #625042;background:radial-gradient(ellipse at top,#28243a,#171a22 70%);}
+.atlas-search{padding:9px;display:grid;gap:6px;}
+.atlas-search label,.atlas-model-controls label{display:grid;gap:3px;color:#d5c5a5;font-size:10px;min-width:0;}
+#worldAtlas select,#worldAtlas input{width:100%;box-sizing:border-box;min-width:0;padding:5px;background:#141924;color:#f2e6d1;border:1px solid #7f6c50;border-radius:4px;font-size:12px;}
+#worldAtlas select{width:100%;min-width:59px;}
+.atlas-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+#worldAtlas button:focus-visible,#worldAtlas select:focus-visible,#worldAtlas input:focus-visible,#worldAtlas .atlas-help:focus-visible{outline:2px solid #edcc84;outline-offset:2px;}
+.atlas-results{padding:4px 9px;border-block:1px solid #ad875544;color:var(--atlas-teal);font-size:10px;text-transform:uppercase;letter-spacing:.07em;}
+.atlas-rows{overflow:auto;padding:7px;}
+#worldAtlas .atlas-rows button{
+ position:relative;display:grid;grid-template-columns:33px minmax(0,1fr) auto;
+ gap:6px;align-items:center;text-align:left;margin:0 0 5px;padding:5px;width:100%;white-space:normal;
+ color:var(--atlas-ink);border:1px solid #6e594c;background:linear-gradient(115deg,#242734,#1a1c25);border-radius:5px;
+}
+#worldAtlas .atlas-rows button[aria-pressed=true]{border-color:#c2a16b;background:linear-gradient(120deg,#364d48,#322743);}
+.atlas-rows button>i{display:grid;place-items:center;width:33px;height:33px;color:var(--atlas-gold);background:#10141b;border:1px solid #79634c;border-radius:4px;overflow:hidden;}
+.atlas-rows button>i img,.atlas-detail-head i img{width:100%;height:100%;object-fit:cover;}
+.atlas-rows button>i svg{width:24px!important;height:24px!important;}
+.atlas-rows button small{display:block;color:var(--atlas-teal);font-size:9px;text-transform:uppercase;letter-spacing:.03em;}
+.atlas-rows button strong{display:block;overflow-wrap:anywhere;font-size:12px;}
+.atlas-badge{display:inline-block;padding:2px 4px;border-radius:3px;border:1px solid #78658a;background:#382a4e;color:#e9cef8;font-size:9px;letter-spacing:0;text-transform:none;}
+.atlas-badge[data-new=true]{border-color:#588c73;background:#1d3832;color:#d5fbcd;}
+.atlas-detail{display:flex;flex-direction:column;overflow:auto;background:radial-gradient(ellipse at 25% 0,#2e3040,#1a1b25 70%);}
+#worldAtlas[data-model] .atlas-detail{background:transparent;pointer-events:none;overflow:hidden;}
+.atlas-detail-head{display:flex;align-items:center;gap:9px;padding:8px 12px;background:linear-gradient(100deg,#333741,#2d2539);border-bottom:1px solid #ad875544;}
+#worldAtlas h2,#worldAtlas h3{color:#f3d598;margin:1px 0;letter-spacing:0;}
+#worldAtlas h1::after,#worldAtlas h2::after,#worldAtlas h3::after{display:none;}
+#worldAtlas h2{font:700 clamp(20px,3.1vw,32px)/1.02 "Cormorant Garamond", Georgia,serif;overflow-wrap:anywhere;}
+.atlas-reading{padding:8px clamp(10px,2vw,19px);pointer-events:auto;}
+#worldAtlas[data-model] .atlas-reading{flex:1;overflow:auto;min-height:85px;border-top:1px solid #ad875544;}
+.atlas-details-body p{margin:4px 0 11px;white-space:pre-wrap;color:var(--atlas-ink);font-size:13px;line-height:1.45;}
+.atlas-details-body section{border-top:1px solid #ad875536;padding:6px 0 0;}
+.atlas-details-body h3{font-size:15px;}
+.atlas-empty-state{padding:clamp(16px,5vh,45px);max-width:45ch;color:var(--atlas-dim);pointer-events:auto;}
+.atlas-empty-state>i{margin-bottom:15px;}
+.atlas-empty{color:var(--atlas-dim);padding:5px 7px;font-size:12px;}
+.atlas-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:5px 0 9px;}
+.atlas-stats>div{display:grid;align-content:space-between;padding:5px 8px;border:1px solid #695b54;border-radius:4px;background:#252531;}
+.atlas-stats dt{color:var(--atlas-dim);font-size:11px;line-height:1.14;}
+.atlas-stats dd{margin:2px 0 0;font-size:14px;font-weight:700;color:#fff0cf;overflow-wrap:anywhere;}
+.atlas-help{
+ display:inline-grid;place-items:center;position:relative;width:15px;height:15px;margin-left:4px;
+ cursor:help;border:1px solid #8f7959;border-radius:50%;color:#eedca5;font-size:10px;
+}
+.atlas-help [role=tooltip]{
+ display:none;position:absolute;z-index:3;left:0;bottom:18px;width:min(140px,32vw);
+ padding:5px;color:#f9ebd2;background:#17171e;border:1px solid #e0b569;border-radius:3px;box-shadow:0 2px 10px #0d0916;
+}
+.atlas-help:is(:hover,:focus) [role=tooltip]{display:block;}
+.atlas-map{margin:8px 10px;border:1px solid #947953;border-radius:6px;background:radial-gradient(#2a3c42,#181a25);}
+.atlas-map svg{height:min(30vh,240px)!important;}
+.atlas-map figcaption{padding:4px 7px;color:#e4c78d;font-size:10px;}
+.atlas-stage{display:flex;min-height:0;flex-direction:column;}
+#atlas-preview-frame{
+ position:relative;box-sizing:border-box;margin:0;width:100%;height:clamp(105px,35vh,320px);min-height:92px;
+ pointer-events:none;border-inline:1px solid #8e785131;
+}
+#atlas-preview-frame figcaption{
+ position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;
+ padding:3px 6px;border-radius:4px;background:#171624bc;color:#e4d3b2;font-size:10px;text-align:center;
+}
+.atlas-model-controls{display:flex;align-items:end;gap:6px;padding:5px 8px;}
+.atlas-model-controls label{flex:1;}
+.atlas-model-actions{display:flex;gap:3px;}
+#worldAtlas .atlas-model-actions button{min-width:28px;height:28px;padding:0;color:var(--atlas-gold);}
+.atlas-footer{border-top:1px solid #ad875544;color:#bba782;padding:4px 10px;font-size:10px;}
+html.atlas-active #ui{visibility:hidden;}
+html.atlas-active #abyss-hud,html.atlas-active #merchant-arrival{visibility:hidden;}
+.command .atlas-match-trigger{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#f6d997;border-color:#9e8253;background:linear-gradient(135deg,#233f37,#302541);}
+.atlas-match-trigger svg{width:14px;height:14px;}
+@media(max-width:900px){
+ .atlas-layout{grid-template-columns:minmax(112px,.68fr) minmax(174px,1.05fr) minmax(240px,1.65fr);}
+ .atlas-nav button{font-size:11px!important;}
+ .atlas-rows button .atlas-badge{grid-column:2;justify-self:start;}
+}
+@media(max-width:640px){
+ #worldAtlas{inset:3px;}
+ .atlas-layout{grid-template-columns:39% 61%;grid-template-rows:37px minmax(0,1fr);}
+ .atlas-nav{display:flex;gap:3px;grid-column:1 / -1;overflow:auto;padding:2px;border-right:0;border-bottom:1px solid #947953;}
+ #worldAtlas .atlas-nav button{flex:none;width:max-content;min-height:30px;margin:0;white-space:nowrap;}
+ #worldAtlas .atlas-rows button{grid-template-columns:24px minmax(0,1fr);padding:3px;}
+ .atlas-rows button>i{width:24px;height:24px;}
+ .atlas-rows button>i svg{width:18px!important;height:18px!important;}
+ .atlas-search{padding:5px;}
+ .atlas-filters{grid-template-columns:minmax(0,1fr);gap:3px;}
+ .atlas-model-controls{flex-wrap:wrap;}
+ #atlas-preview-frame{height:25vh;}
+ .atlas-stats{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-height:510px){
+ #worldAtlas{inset:2px;}
+ .atlas-header{min-height:42px;padding-block:2px;}
+ .atlas-header>i,.atlas-detail-head>i{width:31px;height:31px;flex-basis:31px;}
+ #atlas-preview-frame{height:24vh;min-height:65px;}
+}
+
+#worldAtlas:not([data-model]) .atlas-detail{pointer-events:auto;}
+.atlas-details-body h3 i {display:inline-grid;width:20px;height:20px;vertical-align:middle;margin-right:5px;color:#f1cd86;}
+.haven nav:has(.gateway.book) {gap:calc(.87 * var(--u));}
+.haven nav .gateway.book {color:#ffe4aa;}
+html.atlas-active:has(#worldAtlas[data-model]) body.title{
+ background:
+   radial-gradient(ellipse at 73% 35%,#3d3452 0%,#211e35 29%,transparent 62%),
+   repeating-linear-gradient(137deg,#6572850c 0 1px,transparent 1px 18px),#11131e;
+}

@@ -39,7 +39,8 @@ with zipfile.ZipFile(dest) as z:
  for rel in ('public/abyss-config.mjs','public/abyss-ui.mjs','public/abyss-visuals.mjs',
              'public/merchant-config.mjs','public/merchant-ui.mjs','public/merchant-scene.mjs',
              'public/south-throne.mjs','public/plot-art.mjs','merchant.mjs','abyss.mjs',
-             'ABYSS.md','MERCHANT.md'):
+             'ABYSS.md','MERCHANT.md','public/atlas-registry.mjs','public/atlas-ui.mjs','public/atlas.css',
+             'public/boss-abilities.mjs','public/boss-effects.mjs','boss-engine.mjs'):
   assert read(rel)==(Path('app')/rel).read_bytes(),rel
  for name in ('possessed','possessed-low','brute','lord'):
   data=read('public/abyss-models/'+name+'.glb')

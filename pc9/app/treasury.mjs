@@ -1,3 +1,4 @@
+import {bossIncoming} from "./boss-engine.mjs";
 import { abyssConfig } from "./public/abyss-config.mjs";
 import { MIDAS } from "./public/special.mjs";
 import { randomInt } from "node:crypto";
@@ -61,6 +62,13 @@ export function damage(s, v, power, i, gold) {
   const conditional=(v.k===9 ? b.giant||0 : 0) + (v.hp < executeThreshold*v.max ? b.execute||0 : 0);
   // The general damage bonus is already in the shot, including poison ticks.
   if(conditional) power *= 1+conditional/(100+(b.damage||0));
+  power=bossIncoming(s,v,power);
+  const absorbed=Math.min(v.bossShield??0,power);
+  if(absorbed){
+    v.bossShield-=absorbed;
+    power-=absorbed;
+    if(!v.bossShield){delete v.bossShield;if(v.bossSkill?.id==="greed")delete v.bossSkill;}
+  }
   const dealt=Math.min(v.hp,power);
   s.totals[i].damage += dealt;
   v.hp = Math.max(0, v.hp - power);
@@ -68,7 +76,7 @@ export function damage(s, v, power, i, gold) {
     v.killer = i;
     v.bounty = gold;
   }
-  return dealt;
+  return dealt+absorbed;
 }
 export function credit(s, i, amount) {
   s.gold[i] += amount;
@@ -92,6 +100,7 @@ export function income(s, i, amount, sky = true) {
   return paid;
 }
 export function loot(s, u, reward) {
+  if(u.summon)return; // Boss-created helpers must not be farmable or count as a main wave spawn.
   if (u.abyss) {
     const a=s.abyss,tier=abyssConfig.levels.find(t=>t.id===u.abyss);
     if(a?.status==="active"&&a.level===u.abyss&&tier){

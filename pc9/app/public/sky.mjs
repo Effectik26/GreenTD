@@ -1,3 +1,5 @@
+export const weatherRules=Object.freeze({normal:Object.freeze({stats:Object.freeze(["damage","speed","gold","health"]),min:2,max:7}),
+  blood:Object.freeze({stats:Object.freeze(["damage","speed","gold"]),min:10,max:20})});
 // Seconds of simulation time. The host sends the settings and elapsed time in each snapshot.
 import { MIDAS_WAVE } from "./special.mjs";
 export const defaults = Object.freeze({

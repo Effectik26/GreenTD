@@ -200,7 +200,8 @@ for (let i = 0; i < 2; i++) command(z, i, { op: "build", id: i * 20, k: 0 });
 z.w = 39;
 command(z, 0, { op: "wave" });
 tick(z);
-for (const u of z.units) damage(z, u, u.hp, 0, 0);
+// This is a progression fixture, not an unmitigated Veyron attack.
+for (const u of z.units) damage(z, u, u.hp * 2, 0, 0);
 tick(z);
 assert.equal(z.phase, "won");
 assert.equal(z.career[0].boss, 3);

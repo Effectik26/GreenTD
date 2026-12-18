@@ -1,11 +1,12 @@
 // Only the authority rolls. Keep the ordinary clock running beneath the boss override.
 import { personal } from "./public/progression.mjs";
-import { bossWave } from "./public/sky.mjs";
+import { bossWave, weatherRules } from "./public/sky.mjs";
 import { randomInt } from "node:crypto";
 // Only the selected stat differs from its base multiplier. Health benefits enemies.
 function roll(key, day, blood, pick) {
-  const stat = ["damage", "speed", "gold", "health"][pick(blood ? 3 : 4)];
-  const amount = blood ? pick(10, 21) : pick(2, 8);
+  const r=blood?weatherRules.blood:weatherRules.normal;
+  const stat=r.stats[pick(r.stats.length)];
+  const amount=pick(r.min,r.max+1);
   const delta = day !== (stat === "health") ? amount : -amount;
   return {
     key,

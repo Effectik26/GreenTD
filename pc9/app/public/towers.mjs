@@ -57,17 +57,7 @@ const dark = 0x12304a,
   light = 0x2894ad,
   red = 0xaf2924,
   fire = shine + 0xffdb52;
-export const names = [
-  "Соколиный дозор",
-  "Пламенная мортира",
-  "Сердце зимы",
-  "Громовой шпиль",
-  "Котёл алхимика",
-  "Звёздный глаз",
-  "Крылорез",
-  "Светоч солнца",
-  "Золотая жила",
-];
+export { names } from "./tower-names.mjs";
 export const heights = [2.92, 2.0, 2.57, 2.86, 2.2, 3.06, 2.3, 2.87, 2.25];
 export function pennant(c, x, y, z, h, t) {
   beam(brass, [x, y, z], [x, y + h, z], 0.043);

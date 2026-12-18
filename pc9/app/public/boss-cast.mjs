@@ -63,7 +63,7 @@ export function bossAssetPath(kind) {
 }
 
 export function createBossStage(load, report = (k, e) => console.warn("GreenTD: old boss model fallback", k, e)) {
-  const loaded = new Map(), jobs = new Map(), active = new Map(), free = new Map();
+  const loaded = new Map(), jobs = new Map(), active = new Map(), free = new Map(), failed = new Set();
   const stageLit = (shader) => illuminate(shader);
   let parent, dt = 0, gen = 0;
 
@@ -88,6 +88,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
         loaded.set(kind, asset);
         return true;
       }).catch((e) => {
+        failed.add(kind);
         report(kind, e);
         return false;
       });
@@ -184,7 +185,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     // An old-model body must not pop into a new model if its asset loads mid-death.
     // Never switch away from the live LOD while a body is falling.
     if (motion.clip === "death" && old && isPossessed(old.kind) && isPossessed(kind)) kind=old.kind;
-    if (motion.clip === "death" && (!old || old.kind !== kind)) return false;
+    if (motion.clip === "death" && key !== "book" && (!old || old.kind !== kind)) return false;
     if (!loaded.has(kind)) {
       request(kind);
       if (old && isPossessed(old.kind) && isPossessed(kind)) kind=old.kind;
@@ -229,8 +230,8 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
       p.state = motion.clip;
     }
     const duration = action.getClip().duration;
-    if (motion.phase != null) {
-      action.time = clamp(motion.phase, 0, 0.99999) * duration;
+    if (motion.phase != null || motion.age != null) {
+      action.time = (motion.phase!=null ? clamp(motion.phase, 0, 0.99999)*duration : motion.age % duration);
       action.timeScale = 0;
     } else action.timeScale = motion.rate ?? 1;
     p.mixer.update(dt);
@@ -239,6 +240,10 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     if (motion.clip !== "death")
       p.direction += Math.atan2(Math.sin(yaw - p.direction), Math.cos(yaw - p.direction)) * (1 - Math.exp(-14 * dt));
     p.wrapper.rotation.y = p.direction;
+    if(key==="book"){
+      p.wrapper.userData.previewClip=target;
+      p.wrapper.userData.previewTime=action.time;
+    }
     p.wrapper.scale.setScalar(scale);
     opacityFor(p, clamp(opacity, 0, 1));
     return true;
@@ -251,7 +256,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     return p.back.matrixWorld;
   }
 
-  return { begin, end, reset, request, draw, matrix };
+  return { begin, end, reset, request, draw, matrix, status:kind=>loaded.has(kind)?"ready":failed.has(kind)?"failed":"pending" };
 }
 
 const loader = new GLTFLoader();
