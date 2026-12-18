@@ -63,6 +63,8 @@ try {
  const assets=await post("Runtime.evaluate",{expression:
     "import('/GLTFLoader.js').then(async ({GLTFLoader})=>{const l=new GLTFLoader();const files=['possessed','possessed-low','brute','lord'];const all=await Promise.all(files.map(n=>l.loadAsync('/abyss-models/'+n+'.glb')));return all.every(a=>a.scene.children.length && ['idle','walk','death'].every(c=>a.animations.some(x=>x.name===c)))})",
     returnByValue:true,awaitPromise:true});
+ if(assets.exceptionDetails) throw new Error(assets.exceptionDetails.exception?.description ??
+    "Packaged GLB exception: "+JSON.stringify(assets.result));
  assert.equal(assets.result?.value,true,"Packaged Abyss GLBs or clips missing");
  await js("document.querySelector('[data-a=matchProfile]').click()");
  await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");

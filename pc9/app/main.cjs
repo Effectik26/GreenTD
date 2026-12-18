@@ -172,7 +172,9 @@ app
         request.method !== "GET" ||
         url.host !== "game" ||
         !type ||
-        !(/^[\w-]+\.[a-z0-9]+$/.test(name) || /^boss-models\/boss-[0-7]\.glb$/.test(name))
+        !(/^[\w-]+\.[a-z0-9]+$/.test(name) ||
+          /^boss-models\/boss-[0-7]\.glb$/.test(name) ||
+          /^abyss-models\/(?:possessed(?:-low)?|brute|lord)\.glb$/.test(name))
       )
         return new Response(null, { status: 404 });
       try {
