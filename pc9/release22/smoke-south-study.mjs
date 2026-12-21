@@ -75,6 +75,25 @@ try {
  assert.equal(assets.result?.value,true,"Packaged Abyss GLBs or clips missing");
  assert.equal(await js("document.querySelectorAll('.moonHUD .dock button').length"),4);
  assert.ok(await js("!!document.querySelector('.moonHUD .mini strong')?.textContent"));
+ // Check both announcement lanes against the actual scaled HUD without advancing the match.
+ const clearances = await js(`(() => {
+   const rail=document.querySelector(".siegeLayer .battle-notices");
+   const side=document.querySelector(".siegeLayer .notices");
+   const card=document.createElement("article"), hint=document.createElement("div");
+   card.className="battle-notice kind-boss";
+   card.textContent="Босс вышел";
+   hint.className="dispatch grand";
+   hint.textContent="Волна 7 · Невидимые враги! Постройте ауру «Обнаружение». Нужна и защита от воздуха.";
+   rail.append(card);
+   side.append(hint);
+   try {
+     const rect=el=>el.getBoundingClientRect();
+     const dock=rect(document.querySelector(".moonHUD .dock"));
+     const map=rect(document.querySelector(".moonHUD .mapname"));
+     return [dock.top-rect(rail).bottom,map.top-rect(side).bottom,rect(side).left-rect(rail).right];
+   } finally {card.remove();hint.remove()}
+ })()`);
+ assert.ok(clearances.every(gap=>gap>6),"Overlapping match notices: "+clearances.join(", "));
  await js("document.querySelector('[data-a=matchProfile]').click()");
  await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");
  assert.equal(await js("document.querySelectorAll('#matchProfile .tab').length"),3);

@@ -216,6 +216,23 @@ td:not(:first-child){color:#efd3a1}
 .game #vault .vaultBody>.cols>section:has(.stash) h3{margin:12px 0}
 
 /* Shared outer HUD. Keep real match values readable even with a window open. */
+/* Only the HUD uses zoom. Reserve its scaled height in the unscaled overlay. */
+.game{
+ --dock-offset:22px;
+ --dock-height:61px;
+ --notice-bottom:calc((var(--dock-height) + var(--dock-offset)) * var(--fit) + 18px);
+ --battle-width:min(470px,44vw);
+}
+.game .siegeLayer .battle-notices:not(:empty){
+ bottom:var(--notice-bottom);
+ width:var(--battle-width);
+}
+.game .siegeLayer .notices{
+ bottom:var(--notice-bottom);
+ max-width:calc((100vw - var(--battle-width)) / 2 - 32px);
+ overflow-wrap:anywhere;
+}
+.game .siegeLayer .dispatch{max-width:100%;min-width:0;line-height:1.35}
 .game .moonHUD{position:fixed;inset:0;zoom:var(--fit);pointer-events:none;z-index:43;font:16px man;color:#e6e8de}
 @scope (.moonHUD){
 button{all:unset;box-sizing:border-box;cursor:pointer;transition:filter .17s,transform .17s,color .19s}
@@ -248,7 +265,7 @@ svg.ico{stroke:none;fill:url(#lunar-g);width:26px;height:26px;filter:drop-shadow
 .mini small{margin-left:12px;color:var(--gold)}
 .mini em{display:block;height:5px;background:linear-gradient(90deg,#31cdbf,#a1fff5 var(--amount),#000 var(--amount));margin:5px 0}
 
-.dock{gap:5px;position:absolute;bottom:22px;left:50%;translate:-50%;padding:5px 9px;border-radius:8px;border-top:1px solid #b39056}
+.dock{gap:5px;position:absolute;height:var(--dock-height);bottom:var(--dock-offset);left:50%;translate:-50%;padding:5px 9px;border-radius:8px;border-top:1px solid #b39056}
 .dock button{position:relative;display:flex;align-items:center;padding:0 16px;gap:10px;height:49px;border-radius:3px;color:#e1d7bf;white-space:nowrap}
 .dock button.on,.dock button:hover{background:linear-gradient(#1c544f55,#144e50);box-shadow:inset 0 -2px #60dbce, inset 0 0 0 1px #59dbcb61;color:#a3fff6}
 .dock .ico{width:24px;height:24px}

@@ -4,7 +4,7 @@ ci=bool(os.getenv('GREENTD_RUNTIME'))
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 out=Path('out' if ci else '/workspace/output')
 out.mkdir(exist_ok=True)
-dest=out/f'GreenTD-{version}-Moonfall-Test04-Win64.zip'
+dest=out/f'GreenTD-{version}-Moonfall-Test05-Win64.zip'
 assert not dest.exists()
 client=Path('release22/Vale')
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
