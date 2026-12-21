@@ -13,7 +13,7 @@ import {
 } from "./luck.mjs";
 
 import { limits } from "./limits.mjs";
-import { towers } from "./data.mjs";
+import { towers, slotOf } from "./data.mjs";
 import { clean } from "./lobby.mjs";
 import { cue } from "./sound.mjs";
 import { auras, auraRange } from "./auras.mjs";
@@ -92,7 +92,7 @@ function bag(s, i) {
   );
   return `<div class="cols"><section><div class="tokenInventory">${permit} Токены строительства · ${s.permits[i]}</div><h3>Сумка · ${inv.length} / ${limits.pack}</h3><div class="stash" data-dest="-1">${stash.map((uid, j) => (j === limits.pack ? "<small>Резерв</small>" : "") + slot(s, uid, j)).join("")}</div>${it ? tile(it) + `<div class="flex">${!inv.includes(selected) ? btn("bag", "Снять") : ""}${btn("sell", "Продать · " + it.sale)}${current.players.map((p, j) => (j !== i ? btn("give", "Передать P" + (j + 1), 'data-to="' + j + '" ' + (p.online ? "" : "disabled")) : "")).join("")}</div>` : "<p>Выберите предмет в сумке или на башне. Предметы выдаёт огр.</p>"}
  <p>Перетащите предмет в ячейку башни либо выберите предмет и щёлкните по ячейке. Занятые ячейки меняются местами. Повторный щелчок отменяет выбор. Две копии одного предмета дают один бонус.</p></section>
- <section><h3>Атакующие башни</h3>${ts.map(([d, t]) => `<div class="rack"><b>№ ${(+d % 20) + 1} · ${towers[t.k][0]} · Ур. ${t.l}</b><div class="pockets">${t.slots.map((uid, j) => slot(s, uid, j, `data-dest="${d}" data-j="${j}"`)).join("")}</div></div>`).join("") || "<p>Постройте атакующую башню.</p>"}</section></div>`;
+ <section><h3>Атакующие башни</h3>${ts.map(([d, t]) => `<div class="rack"><b>№ ${slotOf(+d, s.map) + 1} · ${towers[t.k][0]} · Ур. ${t.l}</b><div class="pockets">${t.slots.map((uid, j) => slot(s, uid, j, `data-dest="${d}" data-j="${j}"`)).join("")}</div></div>`).join("") || "<p>Постройте атакующую башню.</p>"}</section></div>`;
 }
 function casino(s, i) {
   const n = s.talents?.[i],

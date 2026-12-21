@@ -14,7 +14,7 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "GreenTD · Лунный водопад · Тест 01";
+const title = "GreenTD · Лунный водопад · Тест 02";
 app.setName("ValeTD-Moonfall");
 const testHome = path.join(app.getPath("appData"), "ValeTD-Moonfall");
 require("node:fs").mkdirSync(testHome, { recursive: true });

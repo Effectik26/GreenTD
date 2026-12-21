@@ -57,10 +57,13 @@ export const flight = (k, duration, f, start = 2, end = 0.72) =>
 
 export const capacity = 20,
   starter = 10,
-  slotOf = (id) => id % capacity;
+  // Keep the established stride for multi-lane maps, including 15-pad sectors.
+  strideOf = (map) => Math.max(capacity, layouts[map]?.pads[0].length ?? 0),
+  slotOf = (id, map) => id % strideOf(map),
+  initialPlots = (map) => layouts[map]?.starter ?? starter;
 export const position = (s, id) =>
-  layouts[s.map].pads[Math.floor(id / capacity)][slotOf(id)];
-export const isOpen = (s, id) => slotOf(id) < starter || !!s.unlocked[id];
+  layouts[s.map].pads[Math.floor(id / strideOf(s.map))][slotOf(id, s.map)];
+export const isOpen = (s, id) => slotOf(id, s.map) < initialPlots(s.map) || !!s.unlocked[id];
 export const landPrice = (s, i) =>
   Math.round((80 + 35 * s.expanded[i] + 4 * s.expanded[i] ** 2) / 5) * 5;
 // Four files converge on one bridge. Marching offsets keep the origin visible.
@@ -228,11 +231,11 @@ export function owner(s, id) {
   if (
     !Number.isInteger(id) ||
     id < 0 ||
-    id >= layouts[s.map].paths.length * capacity
+    id >= layouts[s.map].paths.length * strideOf(s.map)
   )
     return -1;
-  const j = Math.floor(id / capacity);
-  if (s.map === "south-study" && !layouts[s.map].pads[j]?.[slotOf(id)]) return -1;
+  const j = Math.floor(id / strideOf(s.map));
+  if (!layouts[s.map].pads[j]?.[slotOf(id, s.map)]) return -1;
   return s.gates.indexOf(j);
 }
 export function wallPosition(map, i) {

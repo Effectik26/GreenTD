@@ -3,7 +3,7 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {game,command,tick} from "./game.mjs";
 import {damage} from "./treasury.mjs";
-import {point,channel,layouts,capacity,owner,reward} from "./public/data.mjs";
+import {point,channel,layouts,capacity,owner,reward,slotOf,initialPlots,isOpen,landPrice} from "./public/data.mjs";
 import {available} from "./public/map-catalog.mjs";
 import {count,kindAt,bossAt,finalTiming} from "./public/waves.mjs";
 import {encode,decode} from "./public/protocol.mjs";
@@ -256,7 +256,31 @@ console.log("Caveat: lethal test inputs after observed movement, deterministic w
   const { paths:[path], pads:[pads], bridges, core, lengths:[length] } = layouts.moonfall;
   assert.equal(layouts.moonfall.paths.length,1);
   assert.deepEqual(path.at(-1),core);
-  assert.equal(pads.length,capacity);
+  const s=game(1,{map:"moonfall",gates:[0]});
+  assert.equal(pads.length,30);
+  assert.equal(initialPlots(s.map),16);
+  assert.equal(owner(s,pads.length),-1);
+  s.gold[0]=50000;
+  s.permits[0]=7;
+  for(const [id,pos] of pads.entries()){
+    assert.equal(owner(s,id),0);
+    assert.equal(slotOf(id,s.map),id);
+    assert.equal(isOpen(s,id),id<16);
+    if(id>=16){
+      assert(!command(s,0,{op:"build",id,k:0}));
+      const unlock={op:"unlock",id,method:id%2?"gold":"token",cost:landPrice(s,0)};
+      assert(command(s,0,unlock));
+      assert(!command(s,0,unlock));
+    }
+    assert(command(s,0,{op:"build",id,k:0}));
+    assert.deepEqual(s.built[id].pos,pos);
+  }
+  assert.equal(s.expanded[0],14);
+  assert.equal(s.permits[0],0);
+  const rebuilt=decode(JSON.parse(encode({s}))).s;
+  assert.equal(Object.keys(rebuilt.built).length,pads.length);
+  for(const [id,pos] of pads.entries()) assert.deepEqual(rebuilt.built[id].pos,pos);
+  assert.equal(owner(game(1,{map:"solo",gates:[0]}),20),-1);
   const crossings = [];
   path.slice(1).forEach(([x,z],i)=>{
     const [a,b]=path[i];

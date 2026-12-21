@@ -9,7 +9,7 @@ import { prepareDemo } from "./demo-landscape.mjs";
 import { phase as sunPhase } from "./sky.mjs";
 import { dial, updateDial } from "./sky-ui.mjs";
 import { feed, lockedCard, confirmLand, compose } from "./overlays.mjs";
-import { slotOf, isOpen, landPrice, layouts as gameLayouts } from "./data.mjs";
+import { initialPlots, slotOf, isOpen, landPrice, layouts as gameLayouts } from "./data.mjs";
 import {
   changes,
   openGear,
@@ -471,7 +471,7 @@ function draw() {
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
    ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
    <section class="radar"><div class="matchRank"></div><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
-   <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${10 + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · закрыто ${gameLayouts[s.map].pads[s.gates[i]].length - 10 - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
+   <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${initialPlots(s.map) + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · закрыто ${gameLayouts[s.map].pads[s.gates[i]].length - initialPlots(s.map) - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
    ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " Начать сейчас</button>") : '<span id="leftCount">Идёт бой</span>'}</aside>` +
       (["lost", "won"].includes(s.phase)
         ? results(room, i, account)
@@ -483,7 +483,7 @@ function draw() {
               ? `<div class="guide">Нажмите на врага, башню или руну <b style="color:${colors[i]}">◆</b><br><span>Стрелки · камера　 ПКМ · наклон　 Колесо · масштаб</span></div>`
               : !isOpen(s, id)
                 ? lockedCard(s, i, id)
-                : `<section class="commands"><button class="close" data-a="close">×</button><small>Сектор P${i + 1}　/　${(slotOf(id) + 1).toString().padStart(2, "0")}</small>` +
+                : `<section class="commands"><button class="close" data-a="close">×</button><small>Сектор P${i + 1}　/　${(slotOf(id, s.map) + 1).toString().padStart(2, "0")}</small>` +
                   '<h3>Строительство</h3><div class="grid">' +
                   towers
                     .map(([name, cost, , , , desc], j) => {

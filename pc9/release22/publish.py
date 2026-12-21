@@ -8,10 +8,10 @@ import subprocess
 
 repo = os.environ['GITHUB_REPOSITORY']
 version = json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
-tag = 'moonfall-test-01'
+tag = 'moonfall-test-02'
 if os.environ['GITHUB_REF'] != 'refs/tags/' + tag:
     raise RuntimeError('Test tag required')
-archive = Path(f'out/GreenTD-{version}-Moonfall-Test01-Win64.zip')
+archive = Path(f'out/GreenTD-{version}-Moonfall-Test02-Win64.zip')
 with archive.open('rb') as stream:
     digest = hashlib.file_digest(stream, 'sha256').hexdigest()
 commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
@@ -40,7 +40,7 @@ while True:
     page += 1
 if not release:
     release = api('releases', 'POST', tag_name=tag, target_commitish=commit,
-                  name=f'GreenTD {version} — Лунный водопад · Тест 01 · Windows x64', draft=True, prerelease=True,
+                  name=f'GreenTD {version} — Лунный водопад · Тест 02 · Windows x64', draft=True, prerelease=True,
                   body='Распакуйте весь архив и запустите Vale/Vale.exe.')
 if not release['draft']:
     raise RuntimeError('Published release preserved')

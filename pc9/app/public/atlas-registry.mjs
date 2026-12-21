@@ -3,7 +3,7 @@ import { towers,stats,airTowers,magicTowers } from "./defense.mjs";
 import { names } from "./tower-names.mjs";
 import { auras } from "./auras.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
-import { layouts,monsters,starter } from "./data.mjs";
+import { layouts,monsters,initialPlots } from "./data.mjs";
 import { catalog } from "./map-catalog.mjs";
 import { levels,throneHP,durations,repairCost,wallDamage,breachDamage,reward } from "./economy.mjs";
 import { troops,chiefs } from "./enemies.mjs";
@@ -148,7 +148,7 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
   ...talents.map(t=>row("talent-"+t.level,t.name,"Талант",chapters[Math.floor((t.level-1)/15)]??"Дерево талантов",{stats:[stat("Уровень",t.level),stat("Кристаллы уникальности",t.price),stat("Условие",t.quest+" ×"+fmt(t.goal))],sections:[text("Эффект",Object.entries(t.mods).map(([k,v])=>namedBonus(v,k)).join(" · "))]})),
  ];
  const maps=Object.entries(catalog).map(([id,m])=>row("map-"+id,m.name,"Карта",m.description,{tags:[m.paths.length===1?"Соло":"Кооп"],
-  stats:[stat("Игроков","1–"+m.paths.length),stat("Путей",m.paths.length),stat("Площадок",m.pads.map(p=>p.length).join(" / ")),stat("Баррикады",m.walls.length?"Есть":"Нет")],
+  stats:[stat("Игроков","1–"+m.paths.length),stat("Путей",m.paths.length),stat("Открыто на старте",initialPlots(id)),stat("Площадок",m.pads.map(p=>p.length).join(" / ")),stat("Баррикады",m.walls.length?"Есть":"Нет")],
   mapPreview:{paths:m.paths,pads:m.pads,positions:m.paths.map(v=>v[0]),core:m.core},sections:[text("Режим","Выбери свободную позицию до старта. Врата меняют только ворота активных линий.")]}));
  const calendar=seen.map(({w,units})=>{
    const data=preview(s,w);
@@ -160,7 +160,7 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
  });
  const basics=[
   row("economy","Экономика и валюты","Правила","Золото расходуется в матче. Валюты не взаимозаменяемы.",{stats:[stat("Стартовое золото",money(levels[d].gold)),stat("Трон",throneHP(n)+" HP")],sections:[text("Золото","Награда за убийство идёт хозяину исходной линии. Тратить можно на башни, улучшения, заслон и товары."),text("Валюты","Кристаллы фарта для Грума. Кристаллы уникальности для талантов. Токены строительства открывают новые площадки.")]}),
-  row("build","Строительство","Правила","Поставь башню на открытой площадке, затем выбери улучшение.",{stats:[stat("Открытые площадки в начале",starter),stat("Ремонт заслона",money(repairCost))],sections:[text("Подбор","Воздушные цели доступны не всем башням. Оцени броню, сопротивление, дальность и поддержку.")] }),
+  row("build","Строительство","Правила","Поставь башню на открытой площадке, затем выбери улучшение.",{stats:[stat("Открытые площадки в начале",initialPlots(live.map)),stat("Ремонт заслона",money(repairCost))],sections:[text("Подбор","Воздушные цели доступны не всем башням. Оцени броню, сопротивление, дальность и поддержку.")] }),
   row("match-rules","Победа, поражение и кооп","Правила","Доведите оборону до финала; если трон разрушен, матч проигран.",{stats:[stat("Основных волн",waves.length),stat("Первый старт",seconds(durations.initial)),stat("Обычная подготовка",seconds(durations.between))],sections:[text("Подключение","Создайте лобби, сообщите адрес и код комнаты, выберите свободные позиции и подтвердите готовность. Используйте одинаковую версию клиента."),text("Сложность","Доступны: "+Object.values(levels).map(x=>x.name).join(", ")+"."),text("Интерфейс","Атлас и профиль можно смотреть во время матча, не ставя его на паузу.")] }),
  ];
  return [sec("towers","Башни",towers.map((_,k)=>tower(k,s.special))),sec("npcs","Обычные противники",npc),sec("bosses","Боссы",bosses),

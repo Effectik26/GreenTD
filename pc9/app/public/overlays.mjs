@@ -3,7 +3,7 @@ import { skyCards, arrivals } from "./battle-announcements.mjs";
 import { bosses } from "./creatures.mjs";
 import { MIDAS } from "./special.mjs";
 import { colors, clean } from "./lobby.mjs";
-import { layouts as fields, owner, isOpen, landPrice, slotOf } from "./data.mjs";
+import { layouts as fields, owner, isOpen, landPrice, initialPlots, slotOf } from "./data.mjs";
 import { reel, turn, announceText, shade, permit } from "./reels.mjs";
 import { specialNotice } from "./special.mjs";
 import { prizes } from "./luck.mjs";
@@ -348,8 +348,8 @@ export function renderOverlays(s, project, hover) {
   }
 }
 export function lockedCard(s, i, id) {
-  return `<section class="commands claim"><button class="close" data-a="close">×</button><small>СЕКТОР P${i + 1}　/　УЧАСТОК ${slotOf(id) + 1}</small><h3>Расширить рубеж</h3>
- <p>Открыто ${10 + s.expanded[i]} из ${fields[s.map].pads[s.gates[i]].length}　·　Закрыто ${fields[s.map].pads[s.gates[i]].length - 10 - s.expanded[i]}</p>
+  return `<section class="commands claim"><button class="close" data-a="close">×</button><small>СЕКТОР P${i + 1}　/　УЧАСТОК ${slotOf(id, s.map) + 1}</small><h3>Расширить рубеж</h3>
+ <p>Открыто ${initialPlots(s.map) + s.expanded[i]} из ${fields[s.map].pads[s.gates[i]].length}　·　Закрыто ${fields[s.map].pads[s.gates[i]].length - initialPlots(s.map) - s.expanded[i]}</p>
  <p>Башня оплачивается отдельно. Участок останется вашим до конца матча.</p>
  <button class="main wide" data-a="land" ${s.gold[i] < landPrice(s, i) ? "disabled" : ""}>Открыть за ${landPrice(s, i)} золота</button>
  <button class="wide" data-a="token" ${s.permits[i] ? "" : "disabled"}>${permit} Потратить токен · ${s.permits[i]}</button></section>`;
@@ -357,7 +357,7 @@ export function lockedCard(s, i, id) {
 export function confirmLand(s, i, id, method, send) {
   const cost = landPrice(s, i);
   const d = element(document.body, "claimBox", "dialog");
-  d.innerHTML = `<small>УЧАСТОК № ${slotOf(id) + 1}</small><h2>Открыть площадку?</h2><p>Будет списано ${method === "gold" ? cost + " золота" : "одно разрешение на строительство"}. Башню нужно построить отдельно.</p><div class="row"><button>Отмена</button><button class="main">Подтвердить</button></div>`;
+  d.innerHTML = `<small>УЧАСТОК № ${slotOf(id, s.map) + 1}</small><h2>Открыть площадку?</h2><p>Будет списано ${method === "gold" ? cost + " золота" : "одно разрешение на строительство"}. Башню нужно построить отдельно.</p><div class="row"><button>Отмена</button><button class="main">Подтвердить</button></div>`;
   d.onclose = () => d.remove();
   d.onclick = (e) => {
     if (e.target.matches("button")) {

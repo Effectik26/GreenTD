@@ -61,7 +61,7 @@ try {
  await js(`(()=>{const e=document.querySelector('#field');e.value='${field}';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
  await wait(()=>js(`!!document.querySelector('img[src=\"/${field}.webp\"]') && !document.querySelector('[data-a=start]').disabled`),25000,"Selected map lobby");
  await js("document.querySelector('[data-a=start]').click()");
- await wait(()=>js(`document.querySelector('.landStats')?.textContent.includes('/ ${moonfall ? 20 : 15}') && document.querySelector('#map svg polyline')!==null`),90000,"live selected map match");
+ await wait(()=>js(`document.querySelector('.landStats')?.textContent.includes('/ ${moonfall ? 30 : 15}') && document.querySelector('#map svg polyline')!==null`),90000,"live selected map match");
  await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===${moonfall ? 1 : 5} && !!document.querySelector('canvas')`),45000,"real routes in the active match");
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
  "/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"

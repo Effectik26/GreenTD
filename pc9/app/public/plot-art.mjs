@@ -1,4 +1,4 @@
-import { layouts, capacity, owner } from "./data.mjs";
+import { layouts, strideOf, owner } from "./data.mjs";
 import { batch, begin, end, lanes, bevel, joint, radial, box, drum, ring,
   iron, brass, gem, bar, shine, PI } from "./forge.mjs";
 
@@ -6,7 +6,7 @@ import { batch, begin, end, lanes, bevel, joint, radial, box, drum, ring,
 // stand directly on it; the large empty-slot pedestal is no longer below them.
 export const builtTowerY = .014, builtTowerShadowY = .029;
 function plotAngle(s, i) {
-  const [a,b] = layouts[s.map].paths[Math.floor(i / capacity)];
+  const [a,b] = layouts[s.map].paths[Math.floor(i / strideOf(s.map))];
   return Math.atan2(b[0] - a[0], b[1] - a[1]) + PI / 2;
 }
 export function createPlotArt(parent) {
