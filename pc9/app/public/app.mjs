@@ -1,16 +1,14 @@
-import { trim } from "./lunar-art.mjs";
+import { shell,updateCompact,fit,forge,inspect,sites,controls } from "./lunar-shell.mjs";
 import { attachProfile } from "./lunar-profile.mjs";
-import { dock,panelSounds } from "./lunar-hud.mjs";
+import { panelSounds } from "./lunar-hud.mjs";
 import { createAtlasUI } from "./atlas-ui.mjs";
 import { createMerchantUI, merchantButton, merchantVisit } from "./merchant-ui.mjs";
 import { abyssConfig } from "./abyss-config.mjs";
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { createAbyssUI } from "./abyss-ui.mjs";
-import { guideCards } from "./build-advice.mjs";
-import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { prepareDemo } from "./demo-landscape.mjs";
 import { phase as sunPhase } from "./sky.mjs";
-import { dial, updateDial } from "./sky-ui.mjs";
+import { updateDial } from "./sky-ui.mjs";
 import { feed, lockedCard, confirmLand, compose } from "./overlays.mjs";
 import { initialPlots, slotOf, isOpen, landPrice, layouts as gameLayouts } from "./data.mjs";
 import {
@@ -21,7 +19,7 @@ import {
   results,
 } from "./gear-ui.mjs";
 import { buffs } from "./panels.mjs";
-import { scout, waveUI, ribbon } from "./wave-ui.mjs";
+import { scout, waveUI } from "./wave-ui.mjs";
 import { gatesCard, clean } from "./lobby.mjs";
 import { front, soundLabel } from "./front.mjs";
 import { luckCrystal } from "./talent-art.mjs";
@@ -41,12 +39,39 @@ const liveProfile=attachProfile(matchProfile,()=>({
  p:account,totals:s.totals[me.i],count:s.talents[me.i]
 }));
 panelSounds();
+fit();
+addEventListener("resize",fit);
+const fieldSettings=document.createElement("dialog");
+fieldSettings.id="fieldSettings";
+document.body.append(fieldSettings);
+fieldSettings.oninput=e=>ui.oninput(e);
+fieldSettings.onclick=e=>{
+  const b=e.target.closest("button"),a=b?.dataset.action;
+  if(!a)return;
+  if(a==="sound"){toggleSound();b.textContent=soundOn()?"Звук · вкл":"Звук · выкл";return}
+  fieldSettings.close();
+  if(a!=="dismiss")ui.querySelector('[data-a="'+a+'"]')?.click();
+};
+const vault=document.querySelector("#vault");
+let selection=0;
+function priceOf(k){
+ return towerPrice(s.talents[me.i], k===7?Math.min(...auras.map(a=>a.cost)):towers[k][1]);
+}
+function resetPlot(){
+ if(ui.querySelector(".forgeWindow")){id=-1;draw()}
+}
+function changePanel(a){
+ if(a!=="matchProfile"&&a!=="matchTalents")matchProfile.close();
+ if(vault.open)vault.close();
+ if(a!=="construct")resetPlot();
+}
+
 function showMatchProfile(tab=0) {
-  if (!s || document.querySelector("dialog[open]")) return;
+  if(!s || document.querySelector("dialog[open]:not(#matchProfile)"))return;
   liveProfile.open(tab);
 }
 matchProfile.addEventListener("close", () => {
-  if (s?.phase === "fight" || s?.phase === "prep")
+  if (!document.querySelector("dialog[open],.forgeWindow") && (s?.phase === "fight" || s?.phase === "prep"))
     ui.querySelector('[data-a="matchProfile"]')?.focus({preventScroll: true});
 });
 let nick = account.name,
@@ -105,7 +130,7 @@ import {
 const ui = document.querySelector("#ui"),
   toast = document.querySelector("#toast"),
   colors = ["#67ebff", "#ffbc65", "#ed9cff", "#7fffa4"];
-const keys = "QWEASDZXC";
+const keys = "QWEASDZXF";
 let me,
   room,
   s,
@@ -183,6 +208,7 @@ function connect() {
       case "profile": {
         const before = account.xp;
         account = e.profile;
+        if (s)updateCompact(ui,account);
         if (s && matchProfile.open) liveProfile.update();
         const announcement = s && matchRank(ui, account, before);
         if (!announcement && !e.fresh.length) break;
@@ -341,7 +367,7 @@ function draw() {
     ui.classList.add("entering");
   } else ui.classList.remove("entering");
   document.body.className = s ? "game" : "title";
-  if (!s) { if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); }
+  if (!s) { fieldSettings.close();if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); }
   if (["lost","won"].includes(s?.phase) && s.finale >= 5)
     atlasUI.close({restore:false});
 
@@ -452,13 +478,18 @@ function draw() {
     const rank = ui.querySelector(".matchRank");
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
     ui.innerHTML =
-      `<header class="command ${room.n === 1 ? "alone" : "party"}">
-   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button>${merchantButton(s)}</section>
-   <section class="clockRow">${dial(s,i)}${ribbon(s, wave)}</section>
-   <section>${room.n === 1 ? "" : meter() + `<button class="team" data-a="team" title="Отряд">${room.players.map((p, j) => `<span style="color:${colors[j]}">P${j + 1} ${p.online ? "●" : "×"}</span>`).join(" ")}</button>`}${s.sync ? "" : `<button data-a="pause" title="Пауза · P">${s.paused ? "▶" : "Ⅱ"}</button>`}${speaker()}<button title="Выйти" aria-label="Выйти" data-a="exit">${icon("exit")}</button></section></header>
+      `${["lost","won"].includes(s.phase)?"":shell(s,i,wave,room.lan)}
+   <aside class="operations">
+    ${s.walls.length?`<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>`:""}
+    ${merchantButton(s)}
+    ${room.n===1?"":meter()+`<button class="team" data-a="team" title="Отряд">${room.players.map((p,j)=>`<span style="color:${colors[j]}">P${j+1} ${p.online?"●":"×"}</span>`).join(" ")}</button>`}
+    ${s.sync?"":`<button data-a="pause" title="Пауза · Pause">${s.paused?"▶":"Ⅱ"}</button>`}
+    ${speaker()}<button data-a="exit" title="Выйти" aria-label="Выйти">${icon("exit")}</button>
+   </aside>
+   <div class="moonShade" data-dismiss></div>
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
    ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
-   ${["lost","won"].includes(s.phase)?"":dock(s.bags[i].length)}
+
    <section class="radar"><div class="matchRank" role="button" tabindex="0" aria-label="Открыть профиль"></div><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
    <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${initialPlots(s.map) + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · закрыто ${gameLayouts[s.map].pads[s.gates[i]].length - initialPlots(s.map) - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
    ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " Начать сейчас</button>") : '<span id="leftCount">Идёт бой</span>'}</aside>` +
@@ -472,18 +503,12 @@ function draw() {
               ? ""
               : !isOpen(s, id)
                 ? lockedCard(s, i, id)
-                : `<section class="commands armory">${trim}<button class="close" data-a="close" aria-label="Закрыть">×</button><small>Сектор P${i + 1}　/　${(slotOf(id, s.map) + 1).toString().padStart(2, "0")}</small>` +
-                  '<h3>Строительство</h3><div class="grid">' +
-                  towers
-                    .map(([name, cost, , , , desc], j) => {
-                      const support = j === 7;
-                      const base = support ? Math.min(...auras.map(a => a.cost)) : cost;
-                      const fee = towerPrice(s.talents[i], base);
-                      return `<button class="build" style="--tint:${["#92d97b","#fc913d","#55dafe","#c684ff","#9fe03e","#ffce67","#a9a1ff","#ffe08a","#d6904d"][j]}" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} aria-label="${name} · ${desc} · ${support ? "от " : ""}${fee} золота" aria-describedby="build-advice-${j}"><i class="build-art" aria-hidden="true" style="--tower-portrait:url(${amethystTowerPortrait({ k: j })})"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
-                    })
-                    .join("") +
-                  '</div>' + guideCards() +
-                  "</section>");
+                : forge(s,i,id,keys,priceOf,selection));
+    // Updating gold and wave data recreates the HUD. Keep the backdrop steady.
+    if(previousPanel?.classList.contains("forgeWindow")||matchProfile.open||vault.open)
+      ui.querySelector(".moonShade").style.animation="none";
+    const picker=ui.querySelector("#forgePlot");
+    if(picker)picker.onchange=()=>{id=+picker.value;draw()};
     const panel=ui.querySelector(".commands");
     if(panel && !previousPanel && !matchMedia("(prefers-reduced-motion:reduce)").matches)
       panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"});
@@ -497,7 +522,7 @@ function draw() {
       ui.querySelector(".commands").scrollTop = scroll;
     if (s.phase === "lost" || s.phase === "won")
       ui.querySelectorAll(
-        ".command,.guide,.radar,.orders,.boss,.effectBar,.landStats",
+        ".operations,.radar,.orders,.boss,.effectBar,.landStats",
       ).forEach((el) => (el.hidden = true));
     let map = ui.querySelector("#map");
     if (map) radar(s, performance.now() / 1000);
@@ -513,9 +538,10 @@ function draw() {
       };
   }
   matchRank(ui, account);
+  updateCompact(ui,account);
   if(matchProfile.open)liveProfile.update();
   const gold = ui.querySelector(".balanceGold");
-  if (gold) gold.textContent = s.gold[i];
+  if (gold && gold.textContent!==s.gold[i].toLocaleString("ru"))gold.textContent=s.gold[i].toLocaleString("ru");
   updateDial(ui, s);
   buffs(s);
   updateAbyssUI(s, room, i, connected);
@@ -570,12 +596,36 @@ function menuHover(e) {
 ui.addEventListener("pointerover", menuHover);
 ui.addEventListener("focusin", menuHover);
 ui.onclick = async (e) => {
+  if(s&&e.target.hasAttribute("data-dismiss"))return changePanel("");
   if (e.target.closest(".matchRank")) return ui.querySelector(".profileLive")?.click();
   if (e.target.closest(".ping")) return showNetwork(worker);
   let el = e.target.closest("button");
   if (!el) return;
   let a = el.dataset.a,
     j = +el.dataset.j;
+  if(s && (el.closest(".moonHUD")||a==="fieldSettings")){
+    const same=(a==="construct"&&ui.querySelector(".forgeWindow"))||(a==="bag"&&vault.open&&vault.dataset.tab==="bag");
+    changePanel(same?"":a);
+    if(same)return;
+    if(a==="fieldSettings"){
+      fieldSettings.innerHTML=controls(s);
+      return fieldSettings.showModal();
+    }
+    if(a==="construct"){
+      if(s.sync||s.paused)return note("Строительство доступно после возобновления боя");
+      const free=sites(s,me.i);
+      if(!free.length)return note("Все участки заняты");
+      selectedUnit=null;
+      id=free.find(n=>isOpen(s,n))??free[0];
+      return draw();
+    }
+  }
+  if(a==="previewTower"){
+    selection=j;
+    ui.querySelectorAll(".choices button").forEach((b,k)=>b.setAttribute("aria-pressed",k===j));
+    ui.querySelector(".inspection").innerHTML=inspect(s,me.i,j,priceOf(j));
+    return;
+  }
   if (a === "book") {
     if (atlasUI.open({difficulty:s?.difficulty ?? room?.difficulty,players:s?.n ?? 1,inMatch:!!s,state:s,trigger:el})) cue("bell");
     return;
@@ -752,14 +802,19 @@ onkeydown = (e) => {
     }
   }
   if(e.target.matches(".matchRank") && ["Enter","Space"].includes(e.code)){ e.preventDefault();return e.target.click(); }
-  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.key !== "Escape" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
   const popup = document.querySelector("dialog[open]");
-  if (popup && e.key === "Escape" && popup.id === "vault") {
+  if(s && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !["won","lost"].includes(s.phase) && (!popup||popup===vault||popup===matchProfile)){
+    const action={KeyP:"matchProfile",KeyT:"matchTalents",KeyB:"bag",KeyI:"bag",KeyC:"construct"}[e.code];
+    if(action){e.preventDefault();return ui.querySelector('.dock [data-a="'+action+'"]')?.click()}
+    if(e.code==="Pause"&&!s.sync){e.preventDefault();return send("pause")}
+  }
+  if (popup && e.key === "Escape" && (popup===vault||popup===matchProfile)) {
     popup.close();
     return;
   }
   if (popup && popup.id !== "vault") return;
-  if (popup && e.code !== "KeyP" && e.code !== "Enter") return;
+  if (popup && e.code !== "Enter") return;
   if (
     s &&
     s.n > 1 &&
@@ -781,8 +836,7 @@ onkeydown = (e) => {
     ui.querySelector('[data-a="give"]')?.click();
 
   if (e.target.matches("input,select") || e.repeat) return;
-  if (s && !s.sync && !["lost", "won"].includes(s.phase) && e.code === "KeyP")
-    return send("pause");
+
   if (s && (s.sync || ["lost", "won"].includes(s.phase))) return;
   if (s && ["KeyI", "KeyR"].includes(e.code))
     { cue("choose");return openGear(e.code === "KeyI" ? "bag" : "casino", room, me.i, send, id); }
@@ -792,8 +846,10 @@ onkeydown = (e) => {
     if (b) b.click();
     else toggleSound();
   }
-  if (s && id >= 0 && !s.built[id] && e.code.startsWith("Key"))
-    ui.querySelectorAll(".build")[keys.indexOf(e.code.slice(3))]?.click();
+  if(s && id>=0 && !s.built[id] && e.code.startsWith("Key")){
+    const button=ui.querySelectorAll(".build")[keys.indexOf(e.code.slice(3))];
+    if(button){button.click();ui.querySelector(".forgeBuy")?.click()}
+  }
   if (e.code === "Space" && s && e.target.tagName !== "BUTTON") {
     e.preventDefault();
     center(s.gates[me.i]);

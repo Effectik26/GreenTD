@@ -40,7 +40,7 @@ function content(page, n) {
    )
    .join("")}</section>
  <button data-a="full">Полный экран　 F11</button>
- <details><summary>Управление</summary>${switches("panSpeed", "Скорость камеры", { 0.7: "Низкая", 1: "Обычная", 1.5: "Высокая" }, localStorage.valePan || "1")}<p>Стрелки — камера　·　Колесо — масштаб<br>ПКМ — наклон　·　Пробел — к своим воротам<br> P — пауза　·　M — звук　·　F9 — интерфейс<br>G — золото　·　I — сумка　·　R — казино<br>V — разведка　·　Enter — чат</p></details></div>`;
+ <details><summary>Управление</summary>${switches("panSpeed", "Скорость камеры", { 0.7: "Низкая", 1: "Обычная", 1.5: "Высокая" }, localStorage.valePan || "1")}<p>Стрелки — камера　·　Колесо — масштаб<br>ПКМ — наклон　·　Пробел — к своим воротам<br> P — профиль　·　T — таланты　·　B/I — сумка<br>C — строительство　·　F — шахта<br>Pause — пауза　·　M — звук　·　F9 — интерфейс<br>G — золото　·　R — казино<br>V — разведка　·　Enter — чат</p></details></div>`;
     case "leave":
       return '<p>Покинуть Южные врата?</p><button class="wide main" data-a="quit">Выйти из игры</button>';
   }

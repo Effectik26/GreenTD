@@ -64,6 +64,7 @@ export function attachProfile(dialog,state){
   }else if(revision!==p){section.innerHTML=stats(p);revision=p}
  }
  function paint(){
+  dialog.dataset.tab=page;
   const {p,count}=state();
   revision=p;previous=null;
   q(".body").innerHTML=page===0?overview(count):page===1?skills(p,count,id):stats(p);
@@ -73,8 +74,6 @@ export function attachProfile(dialog,state){
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
    section.animate([{opacity:.3,transform:"translateY(7px)"},{opacity:1,transform:"none"}],{duration:220,easing:"ease-out"});
  }
- function resize(){if(dialog.open)q("#lunar-window").style.zoom=Math.min(1.25,innerWidth/1190,innerHeight/715)}
- window.addEventListener("resize",resize);
  dialog.addEventListener("click",e=>{
   const btn=e.target.closest("button");
   if(e.target===dialog||btn?.dataset.a==="profileMatchClose")return dialog.close();
@@ -86,11 +85,12 @@ export function attachProfile(dialog,state){
   if(!e.detail)q(page===1?".tile.on":".tab.on").focus({preventScroll:true});
  });
  return {update,open(tab=0){
+   if(dialog.open){page=tab;paint();return}
    page=tab;id=Math.min(state().count,talents.length-1);
    dialog.innerHTML=frame;
    q("#lunar-content").innerHTML=hero()+'<article class="page">'+title("Профиль героя","crown")+
     '<div class="tabs">'+tabs.map(([ic,text],j)=>`<button data-page="${j}" class="tab">${icon(ic)}${text}</button>`).join("")+
     '</div><div class="body"></div></article>';
-   paint();dialog.showModal();resize();q(".close").focus({preventScroll:true});
+   paint();dialog.show();q(".close").focus({preventScroll:true});
  }};
 }

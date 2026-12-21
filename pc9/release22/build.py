@@ -4,7 +4,7 @@ ci=bool(os.getenv('GREENTD_RUNTIME'))
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 out=Path('out' if ci else '/workspace/output')
 out.mkdir(exist_ok=True)
-dest=out/f'GreenTD-{version}-Moonfall-Test03-Win64.zip'
+dest=out/f'GreenTD-{version}-Moonfall-Test04-Win64.zip'
 assert not dest.exists()
 client=Path('release22/Vale')
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
@@ -37,7 +37,7 @@ with zipfile.ZipFile(dest) as z:
  assert read('public/map-catalog.mjs') and read('public/sfx.ogg') and read('public/valefortune.glb')
  assert read('art-source/HouseMaster.blend')
  for rel in ('public/lunar.css','public/lunar-art.mjs','public/lunar-profile.mjs',
-             'public/lunar-hud.mjs','public/lunar-knight.webp','public/lunar-runes.webp',
+             'public/lunar-hud.mjs','public/lunar-shell.mjs','public/lunar-knight.webp','public/lunar-runes.webp',
              'public/audio-bank.mjs','public/sfx.ogg','public/moonfall.mjs','public/lunar-garden.mjs','public/understory.glb','public/abyss-config.mjs','public/abyss-ui.mjs','public/abyss-visuals.mjs',
              'public/merchant-config.mjs','public/merchant-ui.mjs','public/merchant-scene.mjs',
              'public/south-throne.mjs','public/plot-art.mjs','merchant.mjs','abyss.mjs',

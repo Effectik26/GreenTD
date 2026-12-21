@@ -1,4 +1,5 @@
-import { trim } from "./lunar-art.mjs";
+import { title } from "./lunar-art.mjs";
+import { ornaments } from "./lunar-shell.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { items, colors, rarities } from "./items.mjs";
 import { luckCrystal } from "./talent-art.mjs";
@@ -128,6 +129,7 @@ function casino(s, i) {
 export function refreshGear(room) {
   if (!dialog.open) return;
   dialog.classList.toggle("isCasino", tab === "casino");
+  dialog.dataset.tab=tab;
   current = room;
   const s = room.s,
     i = mine;
@@ -159,9 +161,10 @@ export function refreshGear(room) {
     const opened = dialog.querySelector("details.odds")?.open;
     animation = seen < h.length;
     seen = h.length;
-    const scroll = dialog.scrollTop;
+    const scroll = dialog.querySelector(".vaultBody")?.scrollTop||0;
     dialog.innerHTML =
-      `${trim}<button class="close" data-op="close" aria-label="Закрыть">×</button><small>Снаряжение　 /　 P${i + 1}　 <span class="purple" id="crys"></span></small><div class="flex tabs">${Object.entries(
+      `${ornaments}<button class="lunarClose" data-op="close" aria-label="Закрыть"><svg><use href="#lunar-close"/></svg></button>
+      <div class="vaultBody">${title(tab==="bag"?"Сумка героя":options[tab],"bag")}<small class="purple" id="crys"></small><div class="flex tabs">${Object.entries(
         options,
       )
         .filter(([k]) => k !== "team" || s.n > 1)
@@ -196,10 +199,10 @@ export function refreshGear(room) {
                     (r) =>
                       `<p>Волна ${r.w} · P${r.from + 1} → P${r.to + 1} · ${items[r.k].name}</p>`,
                   )
-                  .join("")}`);
+                  .join("")}`) + "</div>";
     if (opened && dialog.querySelector("details.odds"))
       dialog.querySelector("details.odds").open = true;
-    dialog.scrollTop = last ? scroll : 0;
+    dialog.querySelector(".vaultBody").scrollTop = last ? scroll : 0;
     last = key;
   }
   dialog.querySelector("#crys").textContent =

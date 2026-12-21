@@ -73,6 +73,8 @@ try {
  if(assets.exceptionDetails) throw new Error(assets.exceptionDetails.exception?.description ??
     "Packaged GLB exception: "+JSON.stringify(assets.result));
  assert.equal(assets.result?.value,true,"Packaged Abyss GLBs or clips missing");
+ assert.equal(await js("document.querySelectorAll('.moonHUD .dock button').length"),4);
+ assert.ok(await js("!!document.querySelector('.moonHUD .mini strong')?.textContent"));
  await js("document.querySelector('[data-a=matchProfile]').click()");
  await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");
  assert.equal(await js("document.querySelectorAll('#matchProfile .tab').length"),3);
@@ -83,6 +85,10 @@ try {
  assert.ok(await js("!!document.querySelector('#matchProfile .record')"));
  await js("document.querySelector('[data-a=profileMatchClose]').click()");
  await wait(()=>js("!document.querySelector('#matchProfile[open]') && !!document.querySelector('#core-score')"),10000,"same match after profile close");
+ await wait(()=>js("!!document.querySelector('[data-a=pause]')"),15000,"commands unlocked");
+ await js("document.querySelector('.dock [data-a=construct]').click()");
+ assert.equal(await js("document.querySelectorAll('.forgeWindow .choices button').length"),9);
+ await js("document.querySelector('.forgeWindow [data-a=close]').click()");
  await js("document.querySelector('.atlas-match-trigger[data-a=book]').click()");
  await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])')&&!!document.querySelector('#core-score')"),16000,"Atlas opened from live match");
  await js("document.querySelector('[data-atlas-action=close]').click()");

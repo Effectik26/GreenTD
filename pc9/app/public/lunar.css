@@ -1,4 +1,4 @@
-#matchProfile{color-scheme:dark;--gold:#ebcd93;--bone:#fff3d3;--blue:#66f7eb;--muted:#a9bbbf;--brass:linear-gradient(125deg,#72471e,#ffdf92 12%,#6f4928 26%,#c99d60 45%,#ffeab5 53%,#87603c 65%,#bd8d53 80%,#f2d79f);--cut:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);--art:url("/lunar-knight.webp");--tiles:url("/lunar-runes.webp");--grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.69' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23t)' opacity='.105' d='M0 0H160V160H0Z'/%3E%3C/svg%3E")}
+.game{color-scheme:dark;--gold:#ebcd93;--bone:#fff3d3;--blue:#66f7eb;--muted:#a9bbbf;--brass:linear-gradient(125deg,#72471e,#ffdf92 12%,#6f4928 26%,#c99d60 45%,#ffeab5 53%,#87603c 65%,#bd8d53 80%,#f2d79f);--cut:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 15px),calc(100% - 15px) 100%,15px 100%,0 calc(100% - 15px),0 15px);--art:url("/lunar-knight.webp");--tiles:url("/lunar-runes.webp");--grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.69' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23t)' opacity='.105' d='M0 0H160V160H0Z'/%3E%3C/svg%3E")}
 
 #matchProfile{color:#e6e8de;font:16px man;box-shadow:none;outline:none}
 
@@ -6,7 +6,7 @@
 
 #matchProfile[open]{display:grid;place-items:center}
 
-#matchProfile[open] #lunar-window{animation:lunarEnter .3s cubic-bezier(.18,.88,.21,1);zoom:min(1.25,calc(100vw / 1190px),calc(100vh / 715px))}
+#matchProfile[open] #lunar-window{animation:lunarEnter .3s cubic-bezier(.18,.88,.21,1);zoom:var(--fit)}
 
 @keyframes lunarEnter{from{opacity:0;transform:translateY(20px) scale(.955)}
 }
@@ -126,14 +126,14 @@ h2{font:42px/1.08 legend;letter-spacing:.15px;color:#ffedc3;text-shadow:0 2px 2p
 .detail p{margin-top:8px;font-size:16px;color:#acd6d9}
 .detail small{color:#b2babe;font-size:14px;display:block;margin-top:12px}
 .detail+.note{margin-top:15px}
-.spark{position:absolute;z-index:2;pointer-events:none;background:#ffe8a5;border-radius:100%;width:3px;height:3px;box-shadow:0 0 7px #ff9200;animation:float 6s ease-in infinite;opacity:0}
+.spark{position:absolute;z-index:2;pointer-events:none;background:#ffe8a5;border-radius:100%;width:3px;height:3px;box-shadow:0 0 7px #ff9200;animation:lunarFloat 6s ease-in infinite;opacity:0}
 @keyframes lunarFade{from{opacity:0;transform:translateY(8px)}
 to{opacity:1;transform:translateY(0)}
 }
 @keyframes lunarFill{from{transform:scaleX(0)}
 to{transform:scaleX(1)}
 }
-@keyframes float{0%{opacity:0;transform:translate(0,0)}
+@keyframes lunarFloat{0%{opacity:0;transform:translate(0,0)}
 27%{opacity:.75}
 100%{opacity:0;transform:translate(30px,-159px)}
 }
@@ -159,94 +159,30 @@ td:not(:first-child){color:#efd3a1}
  --rim:linear-gradient(126deg,#694522,#dfbf7e 18%,#694421 29%,#aa874b 47%,#ffda91 68%,#583b24 81%,#ca985b);
  --ink:radial-gradient(ellipse at 20% -10%,#24415488,transparent 65%),linear-gradient(130deg,#142532fa,#08121dfc);
 }
-.game #ui :is(.command,.orders,.landStats,.radar,.commands,.lunarDock),
+.game #ui :is(.command,.orders,.landStats,.radar,.commands),
 .game :is(#vault,#network,#exitPanel,#bank,.claimBox){
  background:var(--ink) padding-box,var(--rim) border-box;
  border:1px solid transparent;
  box-shadow:inset 0 0 0 2px #040c16,inset 0 0 0 3px #b694594a,inset 0 0 27px #03081488,0 4px 18px #000a;
 }
 .game :is(#vault,#network,#bank,#exitPanel,.claimBox)[open]{animation:lunarEnter .26s ease-out}
-.game :is(#vault,.commands,.radar,.lunarDock,.command,.orders) button{
+.game :is(#vault,.commands,.radar,.command,.orders) button{
  transition:transform .16s,box-shadow .19s,filter .16s,color .2s;
 }
-.game :is(#vault,.commands,.radar,.lunarDock,.command,.orders) button:active{transform:scale(.966)}
+.game :is(#vault,.commands,.radar,.command,.orders) button:active{transform:scale(.966)}
 .game #ui .command{border-width:0 0 2px;background:linear-gradient(#1c2c3a,#0a1422) padding-box,var(--rim) border-box}
 .game #ui .guide[hidden]{display:none}
 .game #ui .matchRank{cursor:pointer}
 .game #ui .matchRank:hover{filter:brightness(1.21)}
-.lunarDock{position:absolute;bottom:15px;left:50%;translate:-50%;display:flex;padding:6px 10px;pointer-events:auto;border-radius:7px;gap:2px}
-.lunarDock:before,.game #ui .armory:before{
- content:"";position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%) rotate(45deg);
- width:10px;height:10px;background:linear-gradient(135deg,#aefff2,#0f9e94 56%,#0d3540);
- box-shadow:0 0 0 2px #b99756,0 0 0 4px #09131b,0 0 10px #4ac6ae;pointer-events:none
-}
-.game #ui .lunarDock button{
- display:flex;align-items:center;gap:8px;padding:0 clamp(9px,1vw,20px);height:43px;color:#e4dac3;
- font:clamp(12px,1vw,16px) man;white-space:nowrap;background:transparent;box-shadow:none;border:0;border-radius:2px;
-}
-.game #ui .lunarDock button+button{border-left:1px solid #c498554d}
-.lunarDock svg{width:21px;height:21px;filter:drop-shadow(0 2px 1px #000)}
-.game #ui .lunarDock button:hover,.game #ui .lunarDock button:focus-visible{
- background:linear-gradient(#275b5d55,#144e50);box-shadow:inset 0 -2px #60dbce,inset 0 0 0 1px #59dbcb61;color:#acfff3
-}
 .game #ui .commands{padding:19px;border-radius:6px;scrollbar-width:thin;scrollbar-color:#947243 #101922}
 .game #ui .commands .close,.game #vault .close{background:#0a1821;border:1px solid #a88a50;color:#ffdc9a;font:24px/1 man;padding:1px 6px}
 .game #ui .commands .tPortrait{width:78px;height:78px;object-fit:contain;background:radial-gradient(#435765,#0a1724);border:1px solid #ad8851}
-.game #ui .armory{width:clamp(340px,27vw,455px);padding:18px 18px 14px;max-height:calc(100dvh - 124px);overflow:visible}
-.game #ui .armory h3{font:700 28px/1.05 legend;margin:4px 0 13px;color:#ffebc0}
-.game #ui .armory small{color:#cbb180;font:11px man;letter-spacing:.13em}
-.game #ui .armory .grid{gap:8px}
-.game #ui .armory .build{
- display:grid;grid-template-rows:1fr auto;align-items:end;
- height:clamp(101px,min(15vh,10vw),155px);background:linear-gradient(#274050,#0b1521);
- box-shadow:0 3px 5px #000a,inset 0 1px 1px #ffdb8c33;
- border:1px solid #897045;border-radius:4px;color:#f6e7c9;font:clamp(12px,1vw,16px) man; padding-bottom:6px;
-}
-.game #ui .armory .build-art{
- width:100%;height:100%;aspect-ratio:auto;margin:0;min-height:0;
- background:var(--tower-portrait) center 30%/auto 92% no-repeat,radial-gradient(ellipse,#ffffff12,transparent 70%),
- radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--tint) 42%,#0a1725),#0a1725 77%);
- transition:background-size .22s,filter .19s;
-}
-.game #ui .armory .build kbd,.game #ui .armory .build span{font:12px man;padding:2px 4px;color:#ffde94;background:#07101be8;border:1px solid #b596574d}
-.game #ui .armory .build span{bottom:26px;right:2px}
-.game #ui .armory .build:disabled{opacity:1;filter:none}
-.game #ui .armory .build:disabled i{filter:grayscale(.5) brightness(.68)}
-.game #ui .armory .build:disabled span{color:#ff9787}
-.game #ui .armory .build:is(:hover,:focus-visible){border-color:#ffe2a5;box-shadow:0 0 11px #dfb06b6b;transform:translateY(-2px)}
-.game #ui .armory .build:is(:hover,:focus-visible) i{background-size:auto 101%,cover,cover;filter:brightness(1.2)}
-.game #ui .armory .build-advice{min-height:0;margin:10px 0 0;padding:0;background:none;border:0;color:#b2c5c9;font:12px man}
-.game #ui .armory .build-advice .advice-idle{display:block;text-align:center}
-.game #ui .armory .advice-item{
- position:absolute;bottom:0;right:calc(100% + 12px);width:min(295px,26vw);
- padding:18px;border:1px solid transparent;background:var(--ink) padding-box,var(--rim) border-box;
- box-shadow:inset 0 0 0 3px #09131d,0 7px 22px #000a;color:#c1d3db;
- font:14px/1.4 man;animation:lunarFade .2s ease-out;pointer-events:none
-}
-.game #ui .armory .advice-item strong{font:700 21px/1.12 legend;color:#ffdfa1;margin-bottom:8px}
-.game #ui .armory .advice-item small{letter-spacing:0;color:#8fe1d5;font-size:13px;margin-top:8px}
-.evolution{display:flex;margin-top:12px;border-top:1px solid #b1905955;padding-top:9px}
-.evolution figure{flex:1;text-align:center;margin:0;color:#f4da97;font-size:11px}
-.evolution img{width:100%;display:block}
-.game #ui:has(.commands) .lunarDock{left:44%}
-@media(max-width:1240px){
- .game #ui:has(.commands) .lunarDock{left:43%}
- .game #ui .lunarDock button{padding:0 8px;gap:4px}
- .lunarDock svg{width:16px;height:16px}
-}
-@media(max-width:1060px){
- .game #ui:has(.commands) .lunarDock button{font-size:0;gap:0;padding:0 14px}
- .game #ui:has(.commands) .lunarDock svg{width:22px;height:22px}
-}
-@media(max-height:700px){
- .game #ui .armory{zoom:.86}
-}
 @media(prefers-reduced-motion:reduce){
- .game :is(#matchProfile,#vault,#bank,#network,#exitPanel,.armory,.lunarDock),
- .game :is(#matchProfile,#vault,.commands,.lunarDock) *{animation:none!important;transition:none!important}
+ .game :is(#matchProfile,#vault,#bank,#network,#exitPanel,.armory),
+ .game :is(#matchProfile,#vault,.commands,.moonHUD) *{animation:none!important;transition:none!important}
 }
-#matchProfile svg,.lunarDock svg{stroke:none;stroke-width:1;vertical-align:middle}
-#matchProfile .ico,.lunarDock .ico{fill:url(#lunar-g)}
+#matchProfile svg svg{stroke:none;stroke-width:1;vertical-align:middle}
+#matchProfile .ico .ico{fill:url(#lunar-g)}
 #matchProfile .lunarLabel:before,#matchProfile .lunarLabel:after{content:none}
 #matchProfile :is(.lunarLabel,small){text-transform:none;letter-spacing:normal}
 #matchProfile .tiles{justify-content:flex-start}
@@ -256,16 +192,8 @@ td:not(:first-child){color:#efd3a1}
 #matchProfile .record .row{margin:0;display:flex;justify-content:space-between;gap:5px;padding:8px 0;font:15px man}
 #matchProfile .tab{background-color:transparent;box-shadow:none;border:0}
 #matchProfile .tile{border-radius:7px}
-#matchProfile .close{right:35px;top:41px;cursor:pointer}
+#matchProfile .close{right:28px;top:27px;cursor:pointer}
 #matchProfile .tiles.many{gap:8px 12px}
-.game #ui .armory .advice-item{bottom:78px;box-shadow:inset 0 0 0 3px #09131d,0 7px 22px #000a}
-.game #ui .armory .build:not(:disabled) .build-art{filter:brightness(1.24) saturate(1.1);background-size:auto 97%,cover,cover}
-.game #ui .armory .build:not(:disabled):is(:hover,:focus-visible) i{filter:brightness(1.48) saturate(1.2);background-size:auto 105%,cover,cover}
-.game #ui .armory .build span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 25%,white,#efbe5f 27%,#8b4b11 84%);box-shadow:0 0 0 1px #efa;margin-right:5px}
-.game #ui .armory .build span{padding:2px 6px;font-size:13px}
-.game #ui .armory .evolution img{filter:brightness(1.26)}
-.game #ui .armory .build-advice{padding-bottom:4px}
-.game #ui .armory .advice-idle{margin:auto;max-width:88%}
 .game :is(#vault,#choose,#scout){
  background:var(--ink) padding-box,var(--rim) border-box;border:2px solid transparent;
  box-shadow:inset 0 0 0 2px #070f16,inset 0 0 0 3px #bb995467,0 14px 30px #0009;
@@ -277,20 +205,193 @@ td:not(:first-child){color:#efd3a1}
 .game #vault .slot:is(.picked,:hover){border-color:#f4d497;box-shadow:inset 0 0 12px #c0ac674f,0 0 9px #bb94485e;color:#e5cc9a}
 .game #vault .rack{overflow:auto;border-color:#ad8a534d;padding:10px}
 .game #vault .rack img{float:right;object-fit:contain;width:62px;height:65px;filter:brightness(1.32)}
-.game #vault>.cols{gap:24px}
-.game #vault>.cols>section+section{border-left:1px solid #bb95574f;padding-left:19px}
+.game #vault .vaultBody>.cols{gap:24px}
+.game #vault .vaultBody>.cols>section+section{border-left:1px solid #bb95574f;padding-left:19px}
 .game #vault:not(.isCasino) h3{font:26px legend;color:#ffe6b6}
 .game #vault .tabs{margin-top:22px}
-.game #vault>.cols p{font:14px/1.55 man;color:#b9ccd2}
-.game #vault>.cols>section:has(.stash){min-width:0}
-.game #vault>.cols>section:has(.stash) p+p{font-size:12px}
-.game #vault>.cols>section:has(.stash) p{margin:12px 0}
-.game #vault>.cols>section:has(.stash) h3{margin:12px 0}
-.game .trim{width:48px;height:48px;position:absolute;pointer-events:none;bottom:-3px;left:-3px;transform:scaleY(-1);stroke:none}
-.game .trim.right{left:auto;right:-3px;transform:scale(-1)}
-.game #vault .trim{top:0;bottom:auto;transform:none}
-.game #vault .trim.right{transform:scaleX(-1)}
-.game #vault .close{position:relative;z-index:1}
-.game #ui .armory .close{float:right}
-@media(max-height:650px){.game #ui .armory{zoom:.8}}
-@media(max-height:550px){.game #ui .armory{zoom:.68}}
+.game #vault .vaultBody>.cols p{font:14px/1.55 man;color:#b9ccd2}
+.game #vault .vaultBody>.cols>section:has(.stash){min-width:0}
+.game #vault .vaultBody>.cols>section:has(.stash) p+p{font-size:12px}
+.game #vault .vaultBody>.cols>section:has(.stash) p{margin:12px 0}
+.game #vault .vaultBody>.cols>section:has(.stash) h3{margin:12px 0}
+
+/* Shared outer HUD. Keep real match values readable even with a window open. */
+.game .moonHUD{position:fixed;inset:0;zoom:var(--fit);pointer-events:none;z-index:43;font:16px man;color:#e6e8de}
+@scope (.moonHUD){
+button{all:unset;box-sizing:border-box;cursor:pointer;transition:filter .17s,transform .17s,color .19s}
+button:hover{filter:brightness(1.23);color:#fff6ca}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid #78e4d8}
+button,.ribbon,.dock{pointer-events:auto}
+svg.ico{stroke:none;fill:url(#lunar-g);width:26px;height:26px;filter:drop-shadow(0 2px 2px #000a);vertical-align:middle}
+.top,.dock,.ribbon,.inline,.label,.goldbtn,.tab,.item,.resources,.group,.mini,.goldrow,.metric,.title,.xp,.action{display:flex;align-items:center}
+.top{position:absolute;inset:0 0 auto;justify-content:space-between;padding:0 30px;height:75px;align-items:start;background:linear-gradient(#000c,transparent)}
+.ribbon,.dock,.mini{background:linear-gradient(#172335,#070f19),#090e15;box-shadow:inset 0 1px 2px #f7e2ac66,inset 0 -4px 3px #0008,0 3px 14px #000b,0 0 0 2px #11181d,0 0 0 3px #755735;border:1px solid #b59056;border-top:0}
+.ribbon{height:59px;border-radius:0 0 13px 13px;gap:17px;padding:0 24px;font-size:17px}
+.ribbon.mid{position:absolute;left:50%;transform:translateX(-50%);gap:13px;height:67px;padding:0 28px 0 21px;border-radius:0 0 30px 30px}
+.ribbon b{color:var(--gold)}
+.ribbon .ico{width:29px;height:29px}
+.group{gap:9px}
+.sep{height:24px;width:1px;background:linear-gradient(transparent,#b99f75,transparent)}
+.group.gold{color:#ffda83}
+.violet{color:#dab3ff}
+.mint{color:var(--blue)}
+.ribbon small{display:block;font-size:13px;color:#7ce6b9;margin-top:1px}
+.ribbon.mid .ico{width:38px;height:38px;filter:drop-shadow(0 0 7px #f8b74b6e)}
+.ribbon time{font-size:15px;margin-left:13px;color:#fbeed4;font-variant-numeric:tabular-nums}
+.mid>i{content:"";position:absolute;bottom:0;height:3px;left:12%;right:12%;background:linear-gradient(90deg,#dd9634,#ffe5a0 60%,#41362d 60%)}
+
+.mini{position:absolute;left:30px;bottom:26px;background:linear-gradient(110deg,#182630,#0a1018);padding:7px 21px 7px 7px;gap:14px;border:1px solid #b09062;border-radius:40px 5px 5px 40px}
+.mini i{width:58px;height:58px;border-radius:50%;background:var(--art) 43% 12%/145%;border:2px solid #e1b875}
+.mini span{text-align:left;min-width:144px}
+.mini strong{font:22px legend;color:var(--bone)}
+.mini small{margin-left:12px;color:var(--gold)}
+.mini em{display:block;height:5px;background:linear-gradient(90deg,#31cdbf,#a1fff5 var(--amount),#000 var(--amount));margin:5px 0}
+
+.dock{gap:5px;position:absolute;bottom:22px;left:50%;translate:-50%;padding:5px 9px;border-radius:8px;border-top:1px solid #b39056}
+.dock button{position:relative;display:flex;align-items:center;padding:0 16px;gap:10px;height:49px;border-radius:3px;color:#e1d7bf;white-space:nowrap}
+.dock button.on,.dock button:hover{background:linear-gradient(#1c544f55,#144e50);box-shadow:inset 0 -2px #60dbce, inset 0 0 0 1px #59dbcb61;color:#a3fff6}
+.dock .ico{width:24px;height:24px}
+.dock kbd{font:11px man;padding:1px 4px;border:1px solid #a28c6d7a;color:#c2b69e;background:#090f16;border-radius:3px}
+
+.mapname{position:absolute;bottom:35px;right:32px;color:#ffe3ad;font:24px legend;text-align:right;filter:drop-shadow(1px 2px 3px #000)}
+.mapname span{display:block;font:12px man;letter-spacing:3px;color:#c5d0cd;text-transform:uppercase;margin-top:5px}
+
+}
+.game .moonHUD .group{display:flex;align-items:center;gap:9px}
+.game .moonHUD .mini{display:flex;align-items:center;gap:14px}
+.moonHUD .mini strong{display:inline-block;max-width:189px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.moonHUD .mini small,.moonHUD .mapname span{letter-spacing:normal;text-transform:none;font-size:13px;vertical-align:middle}
+.moonHUD .mapname span{text-transform:uppercase;letter-spacing:.2em;font-size:12px;margin-top:4px}
+.moonHUD .mapname{max-width:355px}
+.moonHUD .mini em{position:relative;overflow:hidden;background:#030609}
+.moonHUD .mini em:before{content:"";display:block;height:100%;width:var(--amount);background:linear-gradient(90deg,#3acdc0,#c6fffb);transition:width .35s}
+.moonHUD .dock:before{content:"";position:absolute;top:-3px;left:50%;translate:-50%;width:54px;height:6px;background:linear-gradient(90deg,transparent,#ddbe7c,transparent);clip-path:polygon(0 50%,42% 35%,50% 0,58% 35%,100% 50%,58% 65%,50% 100%,42% 65%)}
+.moonHUD .dock button{display:flex;align-items:center;gap:10px}
+.game:has(#matchProfile[open]:not([data-tab="1"])) .dock [data-a="matchProfile"],
+.game:has(#matchProfile[open][data-tab="1"]) .dock [data-a="matchTalents"],
+.game:has(#vault[open]) .dock [data-a="bag"],
+.game:has(.forgeWindow) .dock [data-a="construct"]{
+ background:linear-gradient(#1c544f55,#144e50);box-shadow:inset 0 -2px #60dbce,inset 0 0 0 1px #59dbcb61;color:#a3fff6
+}
+.game .moonHUD .ribbon.mid{
+ display:grid;grid-template-columns:auto auto auto;grid-template-rows:1fr 1fr;grid-template-areas:"icon phase clock" "icon buff buff";align-items:center;
+ gap:1px 11px;top:0;bottom:auto;padding:8px 25px;min-width:207px;
+}
+.game .moonHUD .mid>svg{grid-area:icon;width:39px;height:39px;stroke:none;color:#ffd173;filter:drop-shadow(0 0 6px #f2982970)}
+.game .moonHUD .mid.night>svg{color:#b2dcff;filter:drop-shadow(0 0 6px #488ad7)}
+.game .moonHUD .mid.blood>svg{filter:drop-shadow(0 0 7px #e53320)}
+.game .moonHUD .mid>b{grid-area:phase;font:17px man;color:#ffe5b0;white-space:nowrap}
+.game .moonHUD .mid>time{grid-area:clock;white-space:nowrap;text-align:right;margin-left:0}
+.game .moonHUD .mid>span{grid-area:buff;font:13px man;white-space:nowrap;text-align:center;color:#80e9ba}
+.game .moonHUD .mid .curse,.game .moonHUD .blood>b{color:#ff9286}
+.game .moonHUD .mid>i{transform-origin:left;background:linear-gradient(90deg,#c58c39,#ffe2a4);transition:transform .32s linear}
+.game .moonHUD .waveTag{position:relative;display:flex;align-items:center;gap:10px;font:17px man;color:#f6eedc;white-space:nowrap}
+.game .moonHUD .waveTag.warning{color:#ff9b75}
+.moonHUD :is(.waveTag .forecast,.mid>small){display:none;position:absolute;top:calc(100% + 12px);padding:14px 19px;box-shadow:0 8px 22px #000a;border:1px solid #987348;background:#0e1d2bf7;color:#cddde8;font:14px/1.5 man;width:max-content;max-width:390px;pointer-events:none;letter-spacing:normal;text-transform:none}
+.moonHUD .waveTag .forecast{right:0;top:calc(100% + 20px)}
+.moonHUD .forecast b,.moonHUD .forecast span{display:block}
+.game .moonHUD .mid>small{left:50%;translate:-50%;margin:0;display:none}
+.game .moonHUD .mid:is(:hover,:focus-visible)>small,.game .moonHUD .waveTag:is(:hover,:focus-visible) .forecast{display:block}
+.game .operations{position:absolute;right:24px;top:calc(var(--fit)*72px);display:flex;gap:5px;align-items:center;pointer-events:auto}
+.game .operations button,.game .operations strong{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;min-height:32px;font:13px man;background:var(--ink) padding-box,var(--rim) border-box;border:1px solid transparent}
+.game .operations .team{gap:4px}
+.game #ui .orders{top:calc(var(--fit)*72px + 39px);right:24px}
+.game #ui .landStats{top:calc(var(--fit)*73px);left:24px}
+.game #ui .effectBar{top:calc(var(--fit)*73px + 42px);left:24px}
+.game .boss{top:calc(var(--fit)*78px)}
+.game .radar{left:calc(30px * var(--fit));bottom:calc(118px * var(--fit));width:calc(250px * var(--fit))}
+.game .radar .matchRank{display:none}
+.game .radar #map{width:100%;height:calc(128px * var(--fit))}
+.game #ui .commands:not(.forgeWindow){bottom:calc(105px * var(--fit));max-height:calc(100dvh - 255px * var(--fit) - 80px)}
+.game:has(.commands:not(.forgeWindow)) .mapname{display:none}
+.game #matchProfile[open]{z-index:41;position:fixed;inset:0;pointer-events:auto}
+.game:has(#matchProfile[open],#vault[open],.forgeWindow) #ui > :is(.operations,.orders,.landStats,.radar,.effectBar,.boss,.stopped,.commands:not(.forgeWindow)),
+.game:has(#matchProfile[open],#vault[open]) :is(.forgeWindow,#core),
+.game:has(.forgeWindow) #core{display:none}
+.moonShade{display:none}
+.game:has(#matchProfile[open],#vault[open],.forgeWindow) .moonShade{
+ display:block;position:fixed;inset:0;pointer-events:auto;z-index:38;
+ background:radial-gradient(ellipse at 50% 45%,#020c1805,#030b1996 94%),#02091155;
+ backdrop-filter:blur(3px) brightness(.83);animation:lunarDim .24s ease-out
+}
+@keyframes lunarDim{from{opacity:0}}
+.game #matchProfile .close{top:28px;right:27px}
+.game #matchProfile .lunarLabel small{color:#bcdedc}
+.game #matchProfile .note{color:#b8c7cb}
+.game #matchProfile .tab{border:0;box-shadow:none}
+.game #matchProfile .body{padding:2px 6px 6px}
+.game #matchProfile .name h1{overflow-wrap:anywhere}
+.game #matchProfile .tile{padding:3px}
+.game #matchProfile .tile i{border-radius:4px}
+.game #ui .forgeWindow,.game #vault,.game #fieldSettings{
+ position:fixed;inset:0;z-index:41;margin:auto;zoom:var(--fit);width:1080px;height:598px;max-width:none;max-height:none;
+ padding:40px 61px;overflow:visible;border:3px solid transparent;border-radius:10px;
+ color:#d9e3e6;font:16px man;pointer-events:auto;
+ background:var(--grain),linear-gradient(130deg,#152532,#0b1824 52%,#0a121c) padding-box,var(--rim) border-box;
+ box-shadow:inset 0 0 0 4px #0b121b,inset 0 0 0 5px #b89960,inset 0 0 0 7px #080e14,inset 0 0 49px #040810,0 18px 41px #000c
+}
+.game :is(.forgeWindow,#fieldSettings,#vault) .title{display:flex;gap:13px;align-items:center}
+.game :is(.forgeWindow,#fieldSettings,#vault) .title h2{margin:0;color:#fff0cb;font:41px legend;letter-spacing:normal}
+.game :is(.forgeWindow,#fieldSettings,#vault) .title svg{width:36px;height:36px}
+.game :is(.forgeWindow,#fieldSettings,#vault) .ico{stroke:none;fill:url(#lunar-g);filter:drop-shadow(0 2px 2px black)}
+.game :is(.forgeWindow,#fieldSettings,#vault) :is(.diadem,.gilt){pointer-events:none;position:absolute;stroke:none;filter:drop-shadow(0 3px 1px #000);z-index:2}
+.game .diadem{top:-45px;left:50%;translate:-50%;width:260px;height:88px}
+.game .gilt{width:119px;height:119px}
+.game .gilt.nw{top:-8px;left:-8px}
+.game .gilt.ne{top:-8px;right:-8px;transform:scaleX(-1)}
+.game .gilt.sw{bottom:-8px;left:-8px;transform:scaleY(-1)}
+.game .gilt.se{bottom:-8px;right:-8px;transform:rotate(180deg)}
+.game button.lunarClose{position:absolute;right:27px;top:27px;width:40px;height:40px;z-index:3;box-shadow:none;border:none;background:transparent;padding:0}
+.game button.lunarClose svg{width:100%;height:100%;stroke:none}
+.forgeCols{display:grid;grid-template-columns:1.16fr 1fr;border-top:1px solid #99774488;gap:38px;margin-top:22px;padding-top:23px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.game #ui .forgeWindow .build{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;height:133px;
+ padding:4px 0 7px;position:relative;color:#eee0bf;background:radial-gradient(ellipse at 55% 30%,#2d414f,#0a1725);
+ border:1px solid #8b7653;border-radius:5px;font:16px man;box-shadow:inset 0 0 16px #050710aa,0 4px 6px #0007
+}
+.game #ui .forgeWindow .build:is(:hover,[aria-pressed=true]){background:radial-gradient(#28655e,#0c1d2a);border-color:#f5d894;box-shadow:0 0 14px #daa1474f}
+.forgeWindow .build img{width:82px;height:82px;object-fit:contain;filter:brightness(1.24) drop-shadow(0 3px 4px #04060a)}
+.game #ui .forgeWindow .build kbd{top:6px;left:7px;color:#edcf92;font:13px man;background:none}
+.game #ui .forgeWindow .build span{position:static;display:flex;align-items:center;gap:5px;background:none;font:14px man;color:#f6d28c}
+.game #ui .forgeWindow .build span.costly{color:#ff907e}
+.game #ui .build svg.ico{width:16px;height:16px;margin:0}
+.plotHead,.plotHead span,.sample{display:flex;align-items:center;gap:10px}
+.plotHead{justify-content:space-between;color:#ffda91}
+.plotHead select{background:#0b1722;color:#f0d4a4;text-transform:uppercase;letter-spacing:.15em;font:15px man;border:1px solid #987546;padding:6px 14px}
+.sample{gap:17px;min-height:100px;margin:14px 0;font:15px/1.45 man;color:#adbfce}
+.game #ui .sample h3{font:32px legend;color:#ffe7b9;margin:0 0 5px}
+.sample img{width:100px;height:100px;background:radial-gradient(#324f5f,#08141e);border:1px solid #af8f55;border-radius:5px;filter:brightness(1.2)}
+.inspection .power{padding:10px 0;color:#90e5d9;border-top:1px solid #ac885548}
+.inspection .targets{font:14px/1.45 man;color:#c6cfd4;min-height:42px}
+.evolution{display:flex;justify-content:space-evenly;padding-top:4px;border-top:1px solid #a6855444}
+.evolution figure{margin:0;text-align:center;color:#e1c48a;font:13px man}
+.evolution img{width:68px;height:68px;object-fit:contain;display:block;filter:brightness(1.2)}
+.game .forgeBuy,.fieldButtons button{
+ width:100%;min-height:48px;margin:13px auto 0;font:23px legend;color:#ffedc7;border:1px solid #dbbf8b;
+ background:linear-gradient(#24605b,#143642);box-shadow:inset 0 0 0 3px #111a19,inset 0 0 0 4px #947948,0 2px 8px #000c
+}
+.game .plotBack{border:0;background:transparent;color:#cbd8e3;font:14px man;box-shadow:none;display:block;margin:5px auto 0}
+.game .vaultBody{height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#ae8650 #08131f;overscroll-behavior:contain}
+.game #vault .vaultBody>small{position:absolute;top:56px;right:96px}
+.game #vault .tabs{margin:16px 0}
+.game #vault .slot{width:100%;max-width:72px;max-height:72px}
+.game #vault .stash{gap:9px}
+.game #vault h3{font:28px legend}
+.game #fieldSettings{width:835px;height:598px}
+#fieldSettings .switches{margin-top:20px}
+#fieldSettings label{display:grid;grid-template-columns:1fr 240px 60px;gap:15px;padding:7px 0;border-bottom:1px solid #d7b98230;margin:0;align-items:center;font-size:17px}
+#fieldSettings input{width:100%;accent-color:#64e6db}
+.fieldButtons{display:flex;gap:16px;margin-top:12px}
+.game #fieldSettings::backdrop{backdrop-filter:blur(3px)}
+@media(prefers-reduced-motion:reduce){.game .moonShade,.game #vault[open],.game #matchProfile[open] #lunar-window{animation:none!important}}
+.game .moonHUD .mini{border-radius:40px 5px 5px 40px}
+.game .moonHUD .mini span{white-space:nowrap;min-width:155px}
+.game .moonHUD .mini small{display:inline;margin:0 0 0 11px;vertical-align:middle}
+.game .moonHUD .mid>small{transform:none}
+.game .moonHUD .mid>i{width:76%}
+.game .moonHUD #core-score{color:#ebeee8}
+.game #matchProfile .ico{fill:url(#lunar-g);stroke:none}
+.game #matchProfile .close svg{position:absolute;inset:0;stroke:none}
+.game #matchProfile .close:focus-visible{outline:none;filter:drop-shadow(0 0 4px #ffde93)}
