@@ -1,3 +1,5 @@
+import { trim } from "./lunar-art.mjs";
+import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { items, colors, rarities } from "./items.mjs";
 import { luckCrystal } from "./talent-art.mjs";
 import { towerPrice, factor } from "./progression.mjs";
@@ -92,7 +94,7 @@ function bag(s, i) {
   );
   return `<div class="cols"><section><div class="tokenInventory">${permit} Токены строительства · ${s.permits[i]}</div><h3>Сумка · ${inv.length} / ${limits.pack}</h3><div class="stash" data-dest="-1">${stash.map((uid, j) => (j === limits.pack ? "<small>Резерв</small>" : "") + slot(s, uid, j)).join("")}</div>${it ? tile(it) + `<div class="flex">${!inv.includes(selected) ? btn("bag", "Снять") : ""}${btn("sell", "Продать · " + it.sale)}${current.players.map((p, j) => (j !== i ? btn("give", "Передать P" + (j + 1), 'data-to="' + j + '" ' + (p.online ? "" : "disabled")) : "")).join("")}</div>` : "<p>Выберите предмет в сумке или на башне. Предметы выдаёт огр.</p>"}
  <p>Перетащите предмет в ячейку башни либо выберите предмет и щёлкните по ячейке. Занятые ячейки меняются местами. Повторный щелчок отменяет выбор. Две копии одного предмета дают один бонус.</p></section>
- <section><h3>Атакующие башни</h3>${ts.map(([d, t]) => `<div class="rack"><b>№ ${slotOf(+d, s.map) + 1} · ${towers[t.k][0]} · Ур. ${t.l}</b><div class="pockets">${t.slots.map((uid, j) => slot(s, uid, j, `data-dest="${d}" data-j="${j}"`)).join("")}</div></div>`).join("") || "<p>Постройте атакующую башню.</p>"}</section></div>`;
+ <section><h3>Атакующие башни</h3>${ts.map(([d, t]) => `<div class="rack"><img loading="lazy" alt="" src="${amethystTowerPortrait(t)}"><b>№ ${slotOf(+d, s.map) + 1} · ${towers[t.k][0]} · Ур. ${t.l}</b><div class="pockets">${t.slots.map((uid, j) => slot(s, uid, j, `data-dest="${d}" data-j="${j}"`)).join("")}</div></div>`).join("") || "<p>Постройте атакующую башню.</p>"}</section></div>`;
 }
 function casino(s, i) {
   const n = s.talents?.[i],
@@ -159,7 +161,7 @@ export function refreshGear(room) {
     seen = h.length;
     const scroll = dialog.scrollTop;
     dialog.innerHTML =
-      `<button class="close" data-op="close">×</button><small>Изумрудный рубеж　 /　 P${i + 1}　 <span class="purple" id="crys"></span></small><div class="flex tabs">${Object.entries(
+      `${trim}<button class="close" data-op="close" aria-label="Закрыть">×</button><small>Снаряжение　 /　 P${i + 1}　 <span class="purple" id="crys"></span></small><div class="flex tabs">${Object.entries(
         options,
       )
         .filter(([k]) => k !== "team" || s.n > 1)

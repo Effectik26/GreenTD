@@ -64,7 +64,7 @@ try {
  await wait(()=>js(`document.querySelector('.landStats')?.textContent.includes('/ ${moonfall ? 30 : 15}') && document.querySelector('#map svg polyline')!==null`),90000,"live selected map match");
  await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===${moonfall ? 1 : 5} && !!document.querySelector('canvas')`),45000,"real routes in the active match");
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
- "/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
+ "/lunar-knight.webp","/lunar-runes.webp","/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
  ].map(src=>{const im=new Image();im.src=src;return im.decode().then(()=>im.naturalWidth>0)})).then(all=>all.every(Boolean))`,returnByValue:true,awaitPromise:true});
  assert.equal(ready.result?.value,true,"Native assets did not decode");
  const assets=await post("Runtime.evaluate",{expression:
@@ -75,6 +75,12 @@ try {
  assert.equal(assets.result?.value,true,"Packaged Abyss GLBs or clips missing");
  await js("document.querySelector('[data-a=matchProfile]').click()");
  await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");
+ assert.equal(await js("document.querySelectorAll('#matchProfile .tab').length"),3);
+ assert.ok(await js("!!document.querySelector('#matchProfile [data-level]')?.textContent"));
+ await js("document.querySelectorAll('#matchProfile .tab')[1].click()");
+ assert.equal(await js("document.querySelectorAll('#matchProfile .talentgrid .tile').length"),5);
+ await js("document.querySelectorAll('#matchProfile .tab')[2].click()");
+ assert.ok(await js("!!document.querySelector('#matchProfile .record')"));
  await js("document.querySelector('[data-a=profileMatchClose]').click()");
  await wait(()=>js("!document.querySelector('#matchProfile[open]') && !!document.querySelector('#core-score')"),10000,"same match after profile close");
  await js("document.querySelector('.atlas-match-trigger[data-a=book]').click()");

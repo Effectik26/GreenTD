@@ -1,3 +1,6 @@
+import { trim } from "./lunar-art.mjs";
+import { attachProfile } from "./lunar-profile.mjs";
+import { dock,panelSounds } from "./lunar-hud.mjs";
 import { createAtlasUI } from "./atlas-ui.mjs";
 import { createMerchantUI, merchantButton, merchantVisit } from "./merchant-ui.mjs";
 import { abyssConfig } from "./abyss-config.mjs";
@@ -34,30 +37,14 @@ const matchProfile = document.createElement("dialog");
 matchProfile.id = "matchProfile";
 matchProfile.setAttribute("aria-label", "Мой профиль");
 document.body.append(matchProfile);
-let matchProfileTalent = 0;
-function paintMatchProfile() {
-  const pos = matchProfile.querySelector(".sanctum")?.scrollTop || 0;
-  matchProfile.innerHTML = profileScreen(account, matchProfileTalent, false, -1, true);
-  matchProfile.querySelector(".sanctum").scrollTop = pos;
+const liveProfile=attachProfile(matchProfile,()=>({
+ p:account,totals:s.totals[me.i],count:s.talents[me.i]
+}));
+panelSounds();
+function showMatchProfile(tab=0) {
+  if (!s || document.querySelector("dialog[open]")) return;
+  liveProfile.open(tab);
 }
-function showMatchProfile() {
-  if (!s || matchProfile.open || document.querySelector("dialog[open]")) return;
-  matchProfileTalent = Math.min(account.learned, talents.length - 1);
-  paintMatchProfile();
-  matchProfile.showModal();
-  matchProfile.querySelector('[data-a="profileMatchClose"]').focus();
-}
-matchProfile.addEventListener("click", (event) => {
-  const btn = event.target.closest("button[data-a]");
-  if (!btn) return;
-  if (btn.dataset.a === "profileMatchClose") return matchProfile.close();
-  if (btn.dataset.a !== "talent") return;
-  const j = Number(btn.dataset.j);
-  if (!Number.isInteger(j) || j < 0 || j >= talents.length) return;
-  matchProfileTalent = j;
-  paintMatchProfile();
-  matchProfile.querySelector('.branch [data-j="' + j + '"]').focus({preventScroll: true});
-});
 matchProfile.addEventListener("close", () => {
   if (s?.phase === "fight" || s?.phase === "prep")
     ui.querySelector('[data-a="matchProfile"]')?.focus({preventScroll: true});
@@ -196,7 +183,7 @@ function connect() {
       case "profile": {
         const before = account.xp;
         account = e.profile;
-        if (matchProfile.open) paintMatchProfile();
+        if (s && matchProfile.open) liveProfile.update();
         const announcement = s && matchRank(ui, account, before);
         if (!announcement && !e.fresh.length) break;
         let stack = document.getElementById("quests");
@@ -354,7 +341,7 @@ function draw() {
     ui.classList.add("entering");
   } else ui.classList.remove("entering");
   document.body.className = s ? "game" : "title";
-  if (!s) { updateAbyssUI(null); merchantUI.update(null); }
+  if (!s) { if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); }
   if (["lost","won"].includes(s?.phase) && s.finale >= 5)
     atlasUI.close({restore:false});
 
@@ -461,16 +448,18 @@ function draw() {
         : boss
           ? bosses[boss.boss ?? bossId(s.w)]
           : "");
+    const previousPanel=ui.querySelector(".commands");
     const rank = ui.querySelector(".matchRank");
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
     ui.innerHTML =
       `<header class="command ${room.n === 1 ? "alone" : "party"}">
-   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button><button data-a="bag" title="Снаряжение · I">Сумка ${s.bags[i].length}</button><button class="profileLive" data-a="matchProfile" title="Мой профиль · матч продолжается" aria-haspopup="dialog">Профиль</button><button class="atlas-match-trigger" data-a="book" aria-haspopup="dialog" title="Атлас мира · бой продолжается">${icon("book")} Атлас</button>${merchantButton(s)}</section>
+   <section><strong id="core-score" title="Прочность цитадели">${icon("diamond")} ${s.hp}<em> / ${s.maxHp} HP</em></strong>${room.n > 1 ? `<button class="give" data-a="give" title="Передать золото · G" aria-label="Передать золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span> <span>⇄</span></button>` : `<strong style="color:#fbd47c" title="Золото">${icon("coin")} <span class="balanceGold">${s.gold[i]}</span></strong>`}${s.walls.length ? `<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>` : ""}<button data-a="casino" class="purple" title="Кристаллы фарта · Огр · R">${luckCrystal()} ${s.crystals[i]}</button>${merchantButton(s)}</section>
    <section class="clockRow">${dial(s,i)}${ribbon(s, wave)}</section>
    <section>${room.n === 1 ? "" : meter() + `<button class="team" data-a="team" title="Отряд">${room.players.map((p, j) => `<span style="color:${colors[j]}">P${j + 1} ${p.online ? "●" : "×"}</span>`).join(" ")}</button>`}${s.sync ? "" : `<button data-a="pause" title="Пауза · P">${s.paused ? "▶" : "Ⅱ"}</button>`}${speaker()}<button title="Выйти" aria-label="Выйти" data-a="exit">${icon("exit")}</button></section></header>
    ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
    ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
-   <section class="radar"><div class="matchRank"></div><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
+   ${["lost","won"].includes(s.phase)?"":dock(s.bags[i].length)}
+   <section class="radar"><div class="matchRank" role="button" tabindex="0" aria-label="Открыть профиль"></div><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
    <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${initialPlots(s.map) + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · закрыто ${gameLayouts[s.map].pads[s.gates[i]].length - initialPlots(s.map) - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
    ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " Начать сейчас</button>") : '<span id="leftCount">Идёт бой</span>'}</aside>` +
       (["lost", "won"].includes(s.phase)
@@ -480,21 +469,24 @@ function draw() {
           : t
             ? towerCard(s, t, i)
             : id < 0
-              ? `<div class="guide">Нажмите на врага, башню или руну <b style="color:${colors[i]}">◆</b><br><span>Стрелки · камера　 ПКМ · наклон　 Колесо · масштаб</span></div>`
+              ? ""
               : !isOpen(s, id)
                 ? lockedCard(s, i, id)
-                : `<section class="commands"><button class="close" data-a="close">×</button><small>Сектор P${i + 1}　/　${(slotOf(id, s.map) + 1).toString().padStart(2, "0")}</small>` +
+                : `<section class="commands armory">${trim}<button class="close" data-a="close" aria-label="Закрыть">×</button><small>Сектор P${i + 1}　/　${(slotOf(id, s.map) + 1).toString().padStart(2, "0")}</small>` +
                   '<h3>Строительство</h3><div class="grid">' +
                   towers
                     .map(([name, cost, , , , desc], j) => {
                       const support = j === 7;
                       const base = support ? Math.min(...auras.map(a => a.cost)) : cost;
                       const fee = towerPrice(s.talents[i], base);
-                      return `<button class="build" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} aria-label="${name} · ${desc} · ${support ? "от " : ""}${fee} золота" aria-describedby="build-advice-${j}"><i class="build-art" aria-hidden="true" style="--tower-portrait:url(${amethystTowerPortrait({ k: j })})"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
+                      return `<button class="build" style="--tint:${["#92d97b","#fc913d","#55dafe","#c684ff","#9fe03e","#ffce67","#a9a1ff","#ffe08a","#d6904d"][j]}" data-a="build" data-j="${j}" ${s.gold[i] < fee ? "disabled" : ""} aria-label="${name} · ${desc} · ${support ? "от " : ""}${fee} золота" aria-describedby="build-advice-${j}"><i class="build-art" aria-hidden="true" style="--tower-portrait:url(${amethystTowerPortrait({ k: j })})"></i><kbd>${keys[j]}</kbd><span>${fee}${support ? "+" : ""}</span>${name}</button>`;
                     })
                     .join("") +
                   '</div>' + guideCards() +
                   "</section>");
+    const panel=ui.querySelector(".commands");
+    if(panel && !previousPanel && !matchMedia("(prefers-reduced-motion:reduce)").matches)
+      panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"});
     if (rank) ui.querySelector(".matchRank").replaceWith(rank);
     if (s.finale >= 5) ascend(ui, account, room.matchId);
     signal();
@@ -521,6 +513,7 @@ function draw() {
       };
   }
   matchRank(ui, account);
+  if(matchProfile.open)liveProfile.update();
   const gold = ui.querySelector(".balanceGold");
   if (gold) gold.textContent = s.gold[i];
   updateDial(ui, s);
@@ -577,6 +570,7 @@ function menuHover(e) {
 ui.addEventListener("pointerover", menuHover);
 ui.addEventListener("focusin", menuHover);
 ui.onclick = async (e) => {
+  if (e.target.closest(".matchRank")) return ui.querySelector(".profileLive")?.click();
   if (e.target.closest(".ping")) return showNetwork(worker);
   let el = e.target.closest("button");
   if (!el) return;
@@ -586,7 +580,7 @@ ui.onclick = async (e) => {
     if (atlasUI.open({difficulty:s?.difficulty ?? room?.difficulty,players:s?.n ?? 1,inMatch:!!s,state:s,trigger:el})) cue("bell");
     return;
   }
-  if (a === "matchProfile") return showMatchProfile();
+  if (a === "matchProfile" || a === "matchTalents") return showMatchProfile(a==="matchTalents"?1:0);
   if (a === "merchant") return merchantUI.open(el);
   if (!s) cue("choose");
   if (!room && !s) {
@@ -669,7 +663,7 @@ ui.onclick = async (e) => {
     return openGear(a, room, me.i, send, id, +el.dataset.uid);
   if (a === "land" || a === "token")
     return confirmLand(s, me.i, id, a === "land" ? "gold" : "token", send);
-  if (a === "build" && j === 7) return chooseAura(s, me.i, id, send);
+  if (a === "build" && j === 7) { cue("choose");return chooseAura(s, me.i, id, send); }
   if (a === "full") return window.vale.window("fullscreen");
   if (a === "quit") return window.vale.window("quit");
   if (a === "gate") return send("gate", { gate: j });
@@ -757,6 +751,7 @@ onkeydown = (e) => {
       return;
     }
   }
+  if(e.target.matches(".matchRank") && ["Enter","Space"].includes(e.code)){ e.preventDefault();return e.target.click(); }
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
   const popup = document.querySelector("dialog[open]");
   if (popup && e.key === "Escape" && popup.id === "vault") {
@@ -790,7 +785,7 @@ onkeydown = (e) => {
     return send("pause");
   if (s && (s.sync || ["lost", "won"].includes(s.phase))) return;
   if (s && ["KeyI", "KeyR"].includes(e.code))
-    return openGear(e.code === "KeyI" ? "bag" : "casino", room, me.i, send, id);
+    { cue("choose");return openGear(e.code === "KeyI" ? "bag" : "casino", room, me.i, send, id); }
   if (s && e.code === "KeyV") return scout(s, true);
   if (e.code === "KeyM") {
     const b = ui.querySelector('[data-a="sound"]');

@@ -17,7 +17,7 @@ import { price, life } from "./luck.mjs";
 const fmt = (n) => +n.toFixed(3);
 const bar = (percent) =>
   `<div class="vein"><i style="width:${percent}%"></i></div>`;
-const time = (seconds) =>
+export const time = (seconds) =>
   [
     Math.floor(seconds / 3600),
     Math.floor(seconds / 60) % 60,
@@ -50,7 +50,7 @@ function valueText(k,v) {
   if (k==="fortune") return v+"%";
   return (["build","upgrade","ward"].includes(k) ? "−" : "+")+v+"%";
 }
-const bonuses = mods => Object.entries(mods).map(([k,v]) =>
+export const bonuses = mods => Object.entries(mods).map(([k,v]) =>
   pair(labels[k],valueText(k,v)+(k==="discount" ? " "+luckCrystal() : ""))).join("");
 const details={
   drop:"Относительно базового шанса выпадения за врагов и боссов.",
@@ -60,9 +60,9 @@ const details={
   ward:"Снижает личные штрафы урона, темпа атаки и дохода обеих ночей. Здоровье врагов не меняется.",
   legacy:"Легендарная эмблема, бонус к опыту и кристаллам уникальности.",
 };
-const description=t=>Object.entries(t.mods).map(([k,v])=>labels[k]+" "+valueText(k,v)+" "+(details[k]||"")).join(" · ");
+export const description=t=>Object.entries(t.mods).map(([k,v])=>labels[k]+" "+valueText(k,v)+" "+(details[k]||"")).join(" · ");
 const names = (ids) => ids.map((i) => talents[i].name).join(", ") || "—";
-function records(p) {
+export function records(p) {
   return `<table><thead><tr><th>Карта</th>${Object.values(levels)
     .map((d) => "<th>" + d.name + "</th>")
     .join("")}</tr></thead><tbody>${Object.entries(layouts)

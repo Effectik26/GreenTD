@@ -1,3 +1,12 @@
+import { amethystTowerPortrait } from "./amethyst-variants.mjs";
+export function evolution(k){
+ const steps=[{k,l:1},{k,l:5,branch:1},{k,l:5,branch:2}];
+ if(k===7)steps.push({k,l:5,aura:8});
+ return '<div class="evolution">'+steps.map((t,i)=>
+   `<figure><img loading="lazy" src="${amethystTowerPortrait(t)}" alt=""><figcaption>${["I","V · A","V · Б","V · Око"][i]}</figcaption></figure>`
+ ).join("")+'</div>';
+}
+
 import { stats, towers } from "./defense.mjs";
 // Advice for the base tower. Upgrades do not change this comparison card.
 export const buildAdvice = [
@@ -16,6 +25,6 @@ export function guideCards() {
     buildAdvice.map(([target,reason],j) => {
       const power=towers[j][2], range=stats({k:j,l:1}).range;
       const numbers=power ? '<small>Урон '+power+' · Дальность '+range.toLocaleString("ru")+'</small>' : "";
-      return '<div class="advice-item" id="build-advice-'+j+'" data-advice="'+j+'"><strong>'+target+'</strong><span>'+reason+'</span>'+numbers+'</div>';
+      return '<div class="advice-item" id="build-advice-'+j+'" data-advice="'+j+'"><strong>'+target+'</strong><span>'+reason+'</span>'+numbers+evolution(j)+'</div>';
     }).join("") + '</aside>';
 }
