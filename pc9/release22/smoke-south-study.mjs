@@ -45,6 +45,8 @@ async function js(expression) {
  if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
  return r.result.value;
 }
+const moonfall = process.argv.includes("--moonfall");
+const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
@@ -55,14 +57,14 @@ try {
  await wait(()=>js("document.querySelector('#worldAtlas').textContent.includes('Вейрон')"),10000,"Atlas search");
  await js("document.querySelector('[data-atlas-action=close]').click()");
  await js("document.querySelector('[data-a=solo]').click()");
- await wait(()=>js("!!document.querySelector('#field option[value=south-study]:not(:disabled)')"),20000,"available map");
- await js("(()=>{const e=document.querySelector('#field');e.value='south-study';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
- await wait(()=>js("!!document.querySelector('img[src=\"/south-study.webp\"]') && !document.querySelector('[data-a=start]').disabled"),25000,"New South Gates lobby");
+ await wait(()=>js(`!!document.querySelector('#field option[value=${field}]:not(:disabled)')`),20000,"available map");
+ await js(`(()=>{const e=document.querySelector('#field');e.value='${field}';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+ await wait(()=>js(`!!document.querySelector('img[src=\"/${field}.webp\"]') && !document.querySelector('[data-a=start]').disabled`),25000,"Selected map lobby");
  await js("document.querySelector('[data-a=start]').click()");
- await wait(()=>js("document.querySelector('.landStats')?.textContent.includes('/ 15') && document.querySelector('#map svg polyline')!==null"),90000,"live New South Gates match");
- await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===5 && !!document.querySelector('canvas')`),45000,"real routes in the active match");
+ await wait(()=>js(`document.querySelector('.landStats')?.textContent.includes('/ ${moonfall ? 20 : 15}') && document.querySelector('#map svg polyline')!==null`),90000,"live selected map match");
+ await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===${moonfall ? 1 : 5} && !!document.querySelector('canvas')`),45000,"real routes in the active match");
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
- "/south-study.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
+ "/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
  ].map(src=>{const im=new Image();im.src=src;return im.decode().then(()=>im.naturalWidth>0)})).then(all=>all.every(Boolean))`,returnByValue:true,awaitPromise:true});
  assert.equal(ready.result?.value,true,"Native assets did not decode");
  const assets=await post("Runtime.evaluate",{expression:
@@ -80,5 +82,5 @@ try {
  await js("document.querySelector('[data-atlas-action=close]').click()");
  await delay(2500);
  assert.deepEqual(errors,[]);
- console.log("Windows packaged New South Gates lobby, map start, 15 plots on active lane and five minimap paths and native images decoded");
+ console.log("Packaged map, minimap, lobby, profile, Atlas and models verified",field);
 } finally { ws.close(); }

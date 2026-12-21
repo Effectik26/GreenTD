@@ -4,7 +4,7 @@ ci=bool(os.getenv('GREENTD_RUNTIME'))
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 out=Path('out' if ci else '/workspace/output')
 out.mkdir(exist_ok=True)
-dest=out/f'GreenTD-{version}-Win64.zip'
+dest=out/f'GreenTD-{version}-Moonfall-Test01-Win64.zip'
 assert not dest.exists()
 client=Path('release22/Vale')
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
@@ -36,7 +36,7 @@ with zipfile.ZipFile(dest) as z:
  del exe
  assert read('public/map-catalog.mjs') and read('public/sfx.ogg') and read('public/valefortune.glb')
  assert read('art-source/HouseMaster.blend')
- for rel in ('public/abyss-config.mjs','public/abyss-ui.mjs','public/abyss-visuals.mjs',
+ for rel in ('public/moonfall.mjs','public/lunar-garden.mjs','public/understory.glb','public/abyss-config.mjs','public/abyss-ui.mjs','public/abyss-visuals.mjs',
              'public/merchant-config.mjs','public/merchant-ui.mjs','public/merchant-scene.mjs',
              'public/south-throne.mjs','public/plot-art.mjs','merchant.mjs','abyss.mjs',
              'ABYSS.md','MERCHANT.md','public/atlas-registry.mjs','public/atlas-ui.mjs','public/atlas.css',
@@ -50,7 +50,7 @@ with zipfile.ZipFile(dest) as z:
  for module in ('main.cjs','preload.cjs','client.mjs','transport.mjs','authority.mjs','public/protocol.mjs','game.mjs'):
   assert read(module)==(Path('app')/module).read_bytes(),module
  print('LAN host, client, protocol and transport verified')
- for name in ('solo','duo','trio','pass','demo'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
+ for name in ('solo','duo','trio','pass','demo','moonfall'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
  for name in ('public/vale15.glb','public/pass.webp','public/data.mjs','public/demo-curves.mjs','public/gear-ui.mjs','game.mjs','treasury.mjs','authority.mjs','profile-store.mjs','public/protocol.mjs'):
   assert read(name)==(Path('app' if ci else 'release22/pre22')/name).read_bytes()
  for name in filelist:

@@ -39,7 +39,8 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header=f'''GREENTD · АТЛАС МИРА И СПОСОБНОСТИ БОССОВ · {version}
+header=f'''GREENTD · ЛУННЫЙ ВОДОПАД · ТЕСТ 01 · {version}
+Одиночная игра → Карта → Лунный водопад. Отдельный профиль ValeTD-Moonfall.
 
 Выберите «Южные врата · новый маршрут» в одиночной игре или кооперативном лобби.
 Четыре извилистых тракта без баррикад, 15 лунок на сектор, Грум в центре.

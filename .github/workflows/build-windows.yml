@@ -1,10 +1,8 @@
-name: GreenTD Windows x64
+name: GreenTD Moonfall · isolated Windows test
 
 on:
-  workflow_dispatch:
   push:
-    tags: ['v*.*.*']
-    branches: ['release/v*.*.*']
+    tags: ['moonfall-test-01']
 
 permissions:
   contents: write
@@ -38,7 +36,7 @@ jobs:
           $version = $app.version
           $electron = $app.devDependencies.electron
           if ($version -notmatch '^\d+\.\d+\.\d+$' -or $electron -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
-          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and app version differ' }
+          if ($env:GITHUB_REF_TYPE -ne 'tag' -or $env:GITHUB_REF_NAME -cne "moonfall-test-01" -or $version -ne "0.23.16") { throw 'Tag and app version differ' }
           if ($env:GITHUB_REF_NAME -like "release/v*" -and $env:GITHUB_REF_NAME -cne "release/v$version") { throw 'Release branch and app version differ' }
           $url = "https://github.com/electron/electron/releases/download/v$electron"
           $name = "electron-v$electron-win32-x64.zip"
@@ -70,8 +68,8 @@ jobs:
             }
             if ($s -eq 75) { throw "No responsive game window" }
             Write-Host "Client window ready" $client.MainWindowTitle
-            node release22/smoke-south-study.mjs
-            if ($LASTEXITCODE) { throw "Packaged South Gates match smoke failed" }
+            node release22/smoke-south-study.mjs --moonfall
+            if ($LASTEXITCODE) { throw "Packaged Moonfall match smoke failed" }
           } finally {
             if (!$client.HasExited) {
               $null = $client.CloseMainWindow()

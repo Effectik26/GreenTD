@@ -25,8 +25,8 @@ function arcLengths(path) {
 }
 export function point(i, d, map = "pass") {
   const p = layouts[map].paths[i];
-  if (map === "demo" || map === "south-study") {
-    const ends = (map === "demo" ? demoArcs : studyArcs)[i];
+  if (map === "demo" || map === "south-study" || map === "moonfall") {
+    const ends = (map === "demo" ? demoArcs : map === 'moonfall' ? moonArcs : studyArcs)[i];
     if (d >= ends.at(-1)) return null;
     let lo = 0,
       hi = p.length - 1;
@@ -200,7 +200,9 @@ const southStudy = {
   props: study.props,
 };
 const studyArcs = southStudy.paths.map(arcLengths);
-export const layouts = { ...fields, demo, "south-study":southStudy };
+import { moonfall } from "./moonfall.mjs";
+const moonArcs = moonfall.paths.map(arcLengths);
+export const layouts = { ...fields, demo, "south-study":southStudy, moonfall };
 export const isSquad = (map) => map === "pass" || map === "demo" || map === "south-study";
 for (const f of Object.values(layouts)) {
   f.core ??= [0, 0];

@@ -389,8 +389,10 @@ function draw() {
       const map = ui.querySelector("#field"),
         level = ui.querySelector("#difficulty");
       if (!i)
-        map.onchange = level.onchange = () =>
+        map.onchange = level.onchange = () => {
           send("settings", { map: map.value, difficulty: level.value });
+          if (map.value === "moonfall" && room.players[0].gate < 0) send("gate", { gate: 0 });
+        };
     }
     signal();
     return;

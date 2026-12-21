@@ -18,6 +18,7 @@ import {
 } from "./citadel.mjs";
 import { ground, woodlands } from "./biome.mjs";
 import { ward, living } from "./ward.mjs";
+import { garden, moonLight } from "./lunar-garden.mjs";
 let trees = [],
   fine = true;
 import { ogre } from "./ogre.mjs";
@@ -635,7 +636,7 @@ function altar(f) {
       4.36 - 0.37 * j,
     );
   joint(0, -fall * 0.93, 0, 0, 0.3 * fall, -0.22 * fall, 1, () => {
-    reliquary(match.map, fine);
+    reliquary(match.id === "moonfall" ? "solo" : match.map, fine);
     drum(stone, 0, 0.882, 0, 2.83, 0.769, 2.83);
     windows(14, 1.38, 0.96, 0.386);
     bevel(gold, 0, 1.266, 0, 3.17, 0.168, 3.17);
@@ -656,7 +657,7 @@ function altar(f) {
   for (let d of [-1, 1]) {
     const q = Math.min(1, Math.max(0, (f - 1.55 - d * 0.21) / 1.25)) ** 2;
     joint(d * 1.61, 0.37 * q, -0.89, 0, -0.3 * q, -d * 1.42 * q, 0.83, () => {
-      coreTurret(match.map, fine);
+      coreTurret(match.id === "moonfall" ? "solo" : match.map, fine);
     });
   }
   if (f < 0.7) return;
@@ -782,6 +783,13 @@ export function landscape(group, quality, refresh) {
   quarry();
   seed = fields[match.map].seed ?? 7321;
   trees = [];
+  if (match.id === "moonfall") {
+    fine = quality > 0;
+    garden(group, field, quality, refresh);
+    gate(0);
+    houseOfFortune(...field.ogre, fine, "solo");
+    return;
+  }
   const stones = [];
   const stone = match.demo
     ? (_, x, y, z, w, h, d, a = 0) => stones.push([x, y, z, w, h, d, a])
@@ -892,7 +900,8 @@ export function ambience(t, integrity, impact, s) {
         ? 0xffa21d
         : 0x00ddff;
   flowTime.value = t;
-  living(t, fields[s.map], fine);
+  if (match.id === "moonfall") moonLight(t);
+  else living(t, fields[s.map], fine);
   if (isPass) torches(t);
   if (s.phase === "won") {
     const [x, z] = corePos,
@@ -1032,6 +1041,7 @@ export function ambience(t, integrity, impact, s) {
         0.077,
       );
   }
+  if (match.id === "moonfall") return;
   for (let j = 0; j < 61; j++) {
     let x = ((j * 33.92 + t * 0.77) % 44) - 22;
     box(

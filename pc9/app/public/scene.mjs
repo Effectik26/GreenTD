@@ -306,6 +306,7 @@ export function center(i, initial, variant) {
     if (baked) {
       for (const o of [...base.children])
         if (!o.isInstancedMesh || o.userData.forest) {
+          o.userData.retireGarden?.();
           base.remove(o);
           if (o.userData.forest) o.dispose();
           o.geometry?.dispose();
@@ -1751,7 +1752,7 @@ export function setup(state, select) {
       r.setSize(w, h);
     }
     if (!!book !== prevBook || !prevView) {
-      let d = book ? 3.4 : 34;
+      let d = book ? 3.4 : s?.map === "moonfall" ? 25 : 34;
       Object.assign(sun.shadow.camera, {
         left: -d,
         right: d,
@@ -1759,6 +1760,8 @@ export function setup(state, select) {
         bottom: -d,
         far: 77,
       });
+      if (!book && s?.map === "moonfall") sun.position.set(-21, 19, 13);
+      else sun.position.set(-15, 24, 10);
       sun.shadow.camera.updateProjectionMatrix();
       back.intensity = book ? 2.8 : 0.57;
       sun.shadow.normalBias = book ? 0.004 : 0.03;
@@ -1776,6 +1779,12 @@ export function setup(state, select) {
     if (s && !book && plotArt.update(s, plots)) prevStatic = undefined;
     merchantStage.update(book ? null : s);
     const skyKey = daylight(book ? null : s, scene, sun, back, hemi, mist);
+    if (!book && s?.map === "moonfall") {
+      // Stronger, lower key light. Re-evaluate from the sky state each frame.
+      sun.intensity *= 1.46;
+      hemi.intensity *= .75;
+      scene.environmentIntensity *= .77;
+    }
     wind.value = t;
     if (!book && redMoon !== Math.round(lightState.value.z * 50)) {
       redMoon = Math.round(lightState.value.z * 50);

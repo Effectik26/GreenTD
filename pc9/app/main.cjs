@@ -14,9 +14,13 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "GreenTD · Изумрудный рубеж";
-app.setName("ValeTD");
-app.setAppUserModelId("ValeTD.PC");
+const title = "GreenTD · Лунный водопад · Тест 01";
+app.setName("ValeTD-Moonfall");
+const testHome = path.join(app.getPath("appData"), "ValeTD-Moonfall");
+require("node:fs").mkdirSync(testHome, { recursive: true });
+app.setPath("userData", testHome);
+app.setPath("sessionData", testHome);
+app.setAppUserModelId("ValeTD.Moonfall");
 app.commandLine.appendSwitch("disable-background-networking");
 app.commandLine.appendSwitch("disable-component-update");
 app.commandLine.appendSwitch("disable-sync");

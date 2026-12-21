@@ -21,7 +21,7 @@ export function relief(map) {
       shore.join(" ") +
       '"/><polyline points="' +
       river.join(" ") +
-      '" fill="none" stroke="#134362" stroke-width="1.45"/>' +
+      '" fill="none" stroke="#134362" stroke-width="' + (map === "moonfall" ? "3.7" : "1.45") + '"/>' +
       (f.ridges || [])
         .map(
           ([x, z]) =>

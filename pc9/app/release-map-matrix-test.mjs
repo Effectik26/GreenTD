@@ -3,7 +3,7 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {game,command,tick} from "./game.mjs";
 import {damage} from "./treasury.mjs";
-import {point,layouts,capacity,owner,reward} from "./public/data.mjs";
+import {point,channel,layouts,capacity,owner,reward} from "./public/data.mjs";
 import {available} from "./public/map-catalog.mjs";
 import {count,kindAt,bossAt,finalTiming} from "./public/waves.mjs";
 import {encode,decode} from "./public/protocol.mjs";
@@ -12,7 +12,7 @@ import {abyssConfig as abyss} from "./public/abyss-config.mjs";
 import {items} from "./public/items.mjs";
 import {award,XP} from "./public/progression.mjs";
 
-const expectedMaps=["solo","duo","trio","pass","demo","south-study"];
+const expectedMaps=["solo","duo","trio","pass","demo","south-study","moonfall"];
 const visits=[5,10,15,20,25,30,35];
 const checkpoints=[10,20,30];
 const bosses=new Map([[6,[0]],[12,[1]],[18,[2]],[24,[3]],[30,[4]],[35,[7]],[36,[5]],[37,[0,1,2]],[38,[1,3,2,4]],[39,[4,1,2,3,5]],[40,[6]]]);
@@ -240,12 +240,38 @@ for(const [map,layout] of Object.entries(layouts))for(let n=1;n<=4;n++){
     console.log(scope+": 40 main waves, 7 shop rotations, "+(mode==="accept"?"all 3 Abyss clears":"3 optional offers bypassed")+", "+n+" Veyron deaths");
   }
 }
-assert.equal(totals.matches,36);
-assert.equal(totals.mainWaves,1440);
-assert.equal(totals.stock,252);
-assert.equal(totals.abyssOffers,108);
-assert.equal(totals.abyssClears,54);
+assert.equal(totals.matches,38);
+assert.equal(totals.mainWaves,1520);
+assert.equal(totals.stock,266);
+assert.equal(totals.abyssOffers,114);
+assert.equal(totals.abyssClears,57);
 assert(totals.legendary>0&&totals.serviceExpiry>0);
 assert(timed.every(k=>exercisedServices.has(k))&&exercisedServices.has("xp"));
 console.log("Matrix PASS",JSON.stringify(totals),"service inventory verified:",[...exercisedServices].sort().join(","));
 console.log("Caveat: lethal test inputs after observed movement, deterministic weather-independent assertions; not unaided balance playthrough or native Windows.");
+
+// Moonfall must stay playable on one seat. Compare against the actual path
+// used by the host, including the densely sampled bends at both banks.
+{
+  const { paths:[path], pads:[pads], bridges, core, lengths:[length] } = layouts.moonfall;
+  assert.equal(layouts.moonfall.paths.length,1);
+  assert.deepEqual(path.at(-1),core);
+  assert.equal(pads.length,capacity);
+  const crossings = [];
+  path.slice(1).forEach(([x,z],i)=>{
+    const [a,b]=path[i];
+    const u=b-channel("moonfall",a), v=z-channel("moonfall",x);
+    if (u*v < 0) {
+      assert.equal(a,x);
+      crossings.push(x);
+    }
+  });
+  assert.deepEqual(crossings,bridges);
+  for(const [i,[x,z]] of pads.entries()){
+    for(const [u,v] of pads.slice(i+1)) assert(Math.hypot(u-x,v-z)>2);
+    for(let d=0;d<length;d+=.1){
+      const [u,v]=point(0,d,"moonfall");
+      assert(Math.hypot(u-x,v-z)>2,"Road overlaps plot "+i);
+    }
+  }
+}
