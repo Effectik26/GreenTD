@@ -8,7 +8,7 @@ import subprocess
 
 repo = os.environ['GITHUB_REPOSITORY']
 version = json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
-tag = 'moonfall-test-03'
+tag = 'moonfall-test-03-r1'
 if os.environ['GITHUB_REF'] != 'refs/tags/' + tag:
     raise RuntimeError('Test tag required')
 archive = Path(f'out/GreenTD-{version}-Moonfall-Test03-Win64.zip')
