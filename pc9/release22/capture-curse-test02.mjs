@@ -1,4 +1,5 @@
 import {mkdir,writeFile} from "node:fs/promises";
+import {spawnSync} from "node:child_process";
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 
@@ -34,7 +35,7 @@ ws.addEventListener("message",({data})=>{
 });
 function post(method,params={}) {
  return new Promise((resolve,reject)=>{
-  const id=++seq,t=setTimeout(()=>{ pending.delete(id); reject(new Error(method+" did not respond")); },12000);
+  const id=++seq,t=setTimeout(()=>{ pending.delete(id); reject(new Error(method+" did not respond")); },45000);
   pending.set(id,msg=>{
    clearTimeout(t); pending.delete(id);
    if(msg.error)reject(new Error(msg.error.message)); else resolve(msg.result);
@@ -48,9 +49,47 @@ async function js(expression) {
 }
 const moonfall = true;
 async function capture(name){
- const result=await post("Page.captureScreenshot",{format:"png",fromSurface:true,captureBeyondViewport:false});
- if(!result.data)throw Error("Empty screenshot "+name);
- await writeFile("curse-captures/"+name+".png",Buffer.from(result.data,"base64"));
+ const script=`
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class WinCapture {
+ [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left,Top,Right,Bottom; }
+ [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd,out RECT rect);
+ [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+ [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd,int cmd);
+ [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd,IntPtr hdc,uint flags);
+}
+'@
+$p=Get-Process Vale -ErrorAction Stop | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+if(!$p){throw "No real game window"}
+$h=$p.MainWindowHandle
+[WinCapture]::ShowWindow($h,3)|Out-Null
+[WinCapture]::SetForegroundWindow($h)|Out-Null
+Start-Sleep -Milliseconds 550
+$r=New-Object WinCapture+RECT
+[WinCapture]::GetWindowRect($h,[ref]$r)|Out-Null
+$d=[System.Windows.Forms.Screen]::FromHandle($h).Bounds
+$x=[Math]::Max($r.Left,$d.Left);$y=[Math]::Max($r.Top,$d.Top)
+$w=[Math]::Min($r.Right,$d.Right)-$x;$hgt=[Math]::Min($r.Bottom,$d.Bottom)-$y
+if($w -lt 320 -or $hgt -lt 240){throw "Bad bounds"}
+$bitmap=[Drawing.Bitmap]::new($w,$hgt)
+$g=[Drawing.Graphics]::FromImage($bitmap)
+try {$g.CopyFromScreen($x,$y,0,0,[Drawing.Size]::new($w,$hgt))} catch {
+ $dc=$g.GetHdc(); try {if(![WinCapture]::PrintWindow($h,$dc,2)){throw "Native capture failed"}} finally {$g.ReleaseHdc($dc)}
+}
+$bitmap.Save((Join-Path (Get-Location) 'curse-captures/${name}.png'),[Drawing.Imaging.ImageFormat]::Png)
+$g.Dispose();$bitmap.Dispose()
+`;
+ const r=spawnSync("powershell.exe",["-NoProfile","-NonInteractive","-Command",script],{encoding:"utf8",timeout:18000});
+ if(r.status!==0||r.error){
+  console.log("Native capture fallback",r.stderr,r.error);
+  const result=await post("Page.captureScreenshot",{format:"png",fromSurface:false,captureBeyondViewport:false});
+  if(!result.data)throw Error("Empty screenshot "+name);
+  await writeFile("curse-captures/"+name+".png",Buffer.from(result.data,"base64"));
+ }
  console.log("Captured "+name);
 }
 const curse = true;
@@ -59,7 +98,6 @@ try {
  await post("Runtime.enable");
  await post("Page.enable");
  await mkdir("curse-captures",{recursive:true});
- await post("Emulation.setDeviceMetricsOverride",{width:1600,height:900,deviceScaleFactor:1,mobile:false,screenWidth:1600,screenHeight:900});
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
  assert.ok(await js("document.title.includes('0.23.17')"), 'Wrong packaged window version');
  await js("document.querySelector('.gateway.book[data-a=book]').click()");
