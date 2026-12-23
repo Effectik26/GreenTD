@@ -7,7 +7,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=v=>Number(v??0).toLocaleString("ru-RU",{maximumFractionDigits:3});
 const pct=v=>Math.min(100,Math.max(0,v));
 const thresholds=[0,3,6,10,15,20], tierNames=["I","II","III","IV","V","Финал"];
-const branchIcon={power:"might",control:"chronomancer",resilience:"defender"};
+const branchTag={power:"Урон и наступление",control:"Темп и ослабление",resilience:"Защита и экономика"};
 const keys={damage:"Урон башен",speed:"Скорость атаки",crit:"Шанс крит. попадания",critDamage:"Крит. урон",penetration:"Пробитие сопротивления",giant:"Урон по боссам",magic:"Магический урон башен",spellDamage:"Урон обычных заклинаний",execute:"Урон цели ниже 20% HP",destroyer:"Разрушитель",range:"Дальность атаки",slow:"Эффективность замедления",aura:"Эффективность аур",auraRange:"Радиус аур",debuffDuration:"Длительность ослаблений",shred:"Ослабление сопротивления",stunDuration:"Длительность оглушения",spellCooldown:"Перезарядка заклинаний",spellRadius:"Радиус заклинаний",timeLord:"Повелитель времени",build:"Стоимость строительства",gold:"Доход золота",killGold:"Золото за убийства",sell:"Возврат при продаже",disable:"Длительность отключения",throneDamage:"Урон по трону",drop:"Шанс кристаллов фарта",merchantDiscount:"Цены торговца",heal:"Лечение трона",lowHp:"Последняя надежда",guardian:"Хранитель трона",xp:"Опыт",upgrade:"Стоимость улучшения",items:"Шанс предмета казино",discount:"Цена прокрутки",duration:"Длительность усиления",start:"Стартовое золото",fortune:"Шанс бесплатной прокрутки",guard:"Защита трона",ward:"Сопротивление штрафам",legacy:"Опыт и кристаллы уникальности"};
 const negative=new Set(["build","upgrade","disable","throneDamage","merchantDiscount","spellCooldown"]);
 const special=new Set(["destroyer","timeLord","guardian","lowHp"]);
@@ -29,7 +29,7 @@ function node(t,b,ranks,points,view,ro){
   status=max?"full":cur?"partial":locked?"locked":"available";
  const next=cur<t.maxRank?effects(t,cur+1,view.mode):"Максимальный ранг";
  const other=view.mode==="curse"?"classic":"curse", otherName=other==="curse"?"Проклятие Бездны":"Классика";
- return `<div class="nt-node-wrap ${finish?"final":""} ${status}">
+ return `<div class="nt-node-wrap ${finish?"final":t.tier>=4?"important":""} ${status}">
   <button type="button" data-a="treeAction" data-tree-action="buy" data-tree-id="${esc(t.id)}" class="nt-node ${available?"can-buy":""} ${view.selected===t.id?"inspected":""}" aria-label="${esc(t.name)}, ранг ${cur} из ${t.maxRank}" aria-disabled="${!available}">
   <span class="nt-hex"><img draggable="false" alt="" loading="eager" src="${iconPath(t.id)}">${locked?'<span class="nt-lock">'+lockIcon+'</span>':""}${finish?'<span class="nt-capmark"></span>':""}</span><span class="nt-node-name">${esc(t.name)}</span>
   <span class="nt-ranks" aria-hidden="true">${Array.from({length:t.maxRank},(_,i)=>'<i class="'+(i<cur?"filled":"")+'"></i>').join("")}<small>${cur}/${t.maxRank}</small></span></button>
@@ -37,21 +37,26 @@ function node(t,b,ranks,points,view,ro){
   <p>${esc(t.description)}</p>${t.modeNotes?`<p>${esc(t.modeNotes)}</p>`:""}<dl><dt>Текущий эффект</dt><dd>${effects(t,cur,view.mode)}</dd><dt>Следующий ранг</dt><dd>${next}</dd><dt>${otherName}, следующий ранг</dt><dd>${cur<t.maxRank?effects(t,cur+1,other):effects(t,cur,other)}</dd></dl>
   <small>${thresholds[t.tier-1]} очков в ветке · 1 свободное очко</small><strong class="${available?"ready":""}">${esc(ro?"Таланты меняются до начала матча":max?"Полностью изучен":why||"Нажмите, чтобы изучить следующий ранг")}</strong></div></div>`;
 }
-// Tiers depend on cumulative branch spending, not arbitrary individual prerequisite nodes.
-// Each curved join runs through a rune representing the actual upper tier threshold.
+// Cumulative branch gates: each tier merges into a shared point requirement,
+// then branches to the next available tier. No individual prerequisite is invented.
 function paths(b,spent){
  const y=[0,566,473,380,287,194,74], xs=tier=>tier>=5?[300]:[180,420];
  let lines="";
  for(let tier=1;tier<6;tier++){
    const from=y[tier],to=y[tier+1],mid=(from+to)/2,active=spent>=thresholds[tier];
-   const d=xs(tier).map(x=>`M ${x} ${from-12} C ${x} ${mid+8} 300 ${mid+15} 300 ${mid}`).join(" ")+xs(tier+1).map(x=>`M 300 ${mid} C 300 ${mid-18} ${x} ${mid-10} ${x} ${to+12}`).join(" ");
-   lines+=`<g class="nt-energy ${active?"lit":""}"><path class="nt-energy-halo" d="${d}"/><path class="nt-energy-line" d="${d}"/>${active?`<path class="nt-energy-flow" d="${d}"/>`:""}<path class="nt-energy-rune" d="M300 ${mid-6} l6 6 -6 6 -6 -6Z"/></g>`;
+   const lower=xs(tier),upper=xs(tier+1);
+   let d=`M300 ${mid+12} V${mid-12}`;
+   if(lower.length===2)d+=` M180 ${from-10} C180 ${mid+35} 245 ${mid+12} 300 ${mid+12} M420 ${from-10} C420 ${mid+35} 355 ${mid+12} 300 ${mid+12}`;
+   else d+=` M300 ${from-10} V${mid+12}`;
+   if(upper.length===2)d+=` M300 ${mid-12} C245 ${mid-12} 180 ${mid-35} 180 ${to+10} M300 ${mid-12} C355 ${mid-12} 420 ${mid-35} 420 ${to+10}`;
+   else d+=` M300 ${mid-12} V${to+10}`;
+   lines+=`<g class="nt-energy ${active?"lit":""}"><path class="nt-energy-halo" d="${d}"/><path class="nt-energy-line" d="${d}"/><path class="nt-energy-rune" d="M300 ${mid-5} l5 5 -5 5 -5 -5Z"/></g>`;
  }
  return `<svg class="nt-energy-map" viewBox="0 0 600 600" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
 }
 function branch(b,ranks,points,view,ro){
  const spent=treeSpent(ranks,b.id);
- return `<section class="nt-branch ${esc(b.id)}"><div class="nt-branch-head"><div><h2>${esc(b.name)}</h2><b>${spent} / 21 вложено</b></div></div><div class="nt-tier-list">${paths(b,spent)}${[6,5,4,3,2,1].map(tier=>`<div class="nt-tier ${spent>=thresholds[tier-1]?"open":""}" data-tier="${tier}"><span class="nt-tier-mark">${tierNames[tier-1]}<small>${thresholds[tier-1]} оч.</small></span><div class="nt-tier-nodes">${b.talents.filter(t=>t.tier===tier).map(t=>node(t,b,ranks,points,view,ro)).join("")}</div></div>`).join("")}</div></section>`;
+ return `<section class="nt-branch ${esc(b.id)}"><div class="nt-branch-head"><img alt="" src="/talent-ui-clean/herald-${b.id}.webp"><div><h2>${esc(b.name)}</h2><small>${esc(branchTag[b.id])}</small></div><div class="nt-branch-progress"><b>${spent}<small> / 21</small></b><span><i style="width:${100*spent/21}%"></i></span><small>Вложено</small></div></div><div class="nt-tier-list">${paths(b,spent)}${[6,5,4,3,2,1].map(tier=>`<div class="nt-tier ${spent>=thresholds[tier-1]?"open":""}" data-tier="${tier}"><span class="nt-tier-mark">${tierNames[tier-1]}<small>${thresholds[tier-1]} оч.</small></span><div class="nt-tier-nodes">${b.talents.filter(t=>t.tier===tier).map(t=>node(t,b,ranks,points,view,ro)).join("")}</div></div>`).join("")}</div></section>`;
 }
 function totalPanel(p,view){
  const ranks=readTree(p).ranks, tree=treeBonuses(ranks,view.mode), permanent=achievementBonuses(p);
@@ -66,7 +71,7 @@ function presets(p,view,ro){
 }
 function treeContent(p,view,ro){
  const tree=readTree(p),ranks=tree.ranks,points=gauge(p.xp).points,spent=treeSpent(ranks),free=Math.max(0,points-spent);
- return `<div class="nt-info">Очки талантов — свободная специализация. Достижения — постоянные награды за игровой прогресс.${ro?' <b>В матче только просмотр.</b>':""}</div>
+ return `<div class="nt-info">Вкладывайте очки в любую специализацию. Новый ярус открывается по мере развития ветки.${ro?' <b>В матче только просмотр.</b>':""}</div>
  <div class="nt-tree">${TREE.map(b=>branch(b,ranks,points,view,ro)).join("")}</div>
  <footer class="nt-footer"><div class="nt-points"><span class="nt-crystal"></span><div>Свободные очки <small>Вложено ${spent} / ${points} · максимум 30</small></div><strong>${free}</strong></div>
  <div class="nt-specialization">${specialization(ranks)?esc(TREE.find(b=>b.id===specialization(ranks))?.name):"Смешанный билд"}<div class="nt-spread">${TREE.map(b=>`<span class="${b.id}"><i></i>${treeSpent(ranks,b.id)}</span>`).join("")}</div></div>
@@ -99,7 +104,7 @@ function achReward(r){
  return list.map(([icon,label])=>`<span class="ac-reward"><img alt="" src="/achievement-icons/${icon}.webp">${esc(label)}</span>`).join("");
 }
 function achMeter(r){
- return `<div class="ac-meter"><span style="--fill:${pct(100*achRatio(r))}%"></span><img alt="" src="${artPath("progress")}"></div><div class="ac-meter-numbers nt-ach-meter"><b>${fmt(r.current)} / ${fmt(r.goal)}</b><small>${fmt(Math.floor(100*achRatio(r)))}%</small></div>`;
+ return `<div class="ac-meter"><span style="--fill:${pct(100*achRatio(r))}%"></span><img alt="" src="/talent-ui-clean/progress.webp"></div><div class="ac-meter-numbers nt-ach-meter"><b>${fmt(r.current)} / ${fmt(r.goal)}</b><small>${fmt(Math.floor(100*achRatio(r)))}%</small></div>`;
 }
 const achModIcon=k=>({damage:"might",speed:"quick-strike",crit:"precision",critDamage:"precision",giant:"titan-hunter",range:"long-reach",spellDamage:"mage-fury",build:"economist",gold:"wealth",killGold:"wealth",drop:"luck",guard:"guardian",throneDamage:"guardian",heal:"recovery",start:"wealth",xp:"magic-might",discount:"merchant",merchantDiscount:"merchant",sell:"recycle",upgrade:"economist",items:"luck",fortune:"luck",ward:"defender",slow:"ice-grip",spellCooldown:"chronomancer"}[k]??"defender");
 function achBonuses(p,view){

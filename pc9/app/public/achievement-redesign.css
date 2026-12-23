@@ -1,152 +1,191 @@
-/* GreenTD codex: individually rendered medals, engraved navigation and a living collection. */
-.nt-tab-achievements{--ac-gold:#e9cc92;--ac-text:#f3eee2;--ac-dim:#b8b9b7;--ac-metal:#8c7961;--ac-green:#65e6a0;--ac-side:clamp(210px,22vw,510px)}
-.nt-tab-achievements .ac-hint{color:#c4b7a1;font:500 clamp(12px,1.35vh,19px)/1.4 system-ui;text-align:center;letter-spacing:.05em;flex:none;text-shadow:0 2px 3px #000}
-.ac-layout{display:grid;grid-template-columns:minmax(185px,1fr) minmax(420px,3.4fr) minmax(280px,1.55fr);gap:clamp(10px,1.2vw,30px);flex:1;min-height:0;isolation:isolate;padding:0 0 .1em}
-.ac-layout button{color:inherit}
-.ac-nav,.ac-collection,.ac-side{min-width:0;min-height:0;display:flex;flex-direction:column}
-.ac-nav{position:relative;overflow:auto;scrollbar-width:thin;padding:clamp(5px,.5vw,15px) .6em;background:linear-gradient(90deg,#080b0de8,#0e1015b8 80%,#14191c20);border-right:1px solid #937e4d55}
-.ac-nav h2,.ac-collection h2,.ac-side h2{color:#f9e5b9;font-size:clamp(20px,2.65vh,38px);line-height:1.05;text-shadow:0 3px 4px #000}
-.ac-nav h2{padding:.25em .35em .3em}
-.ac-section-title{position:relative;font-family:Georgia,serif;font-size:1.03em;color:#d7c29c;letter-spacing:.05em;padding:.68em 0 .62em;display:flex;align-items:center;gap:.6em;line-height:1.05;font-weight:bold}
-.ac-section-title::after{content:"";height:10px;flex:1;background:url("/talent-ui-art/divider.webp") center/100% 100% no-repeat;opacity:.7}
+/* Collection of GreenTD: quiet MMO journal, no oversized ornamental frames.
+   The main shell is shared with the talent UI. This sheet owns the collection only. */
+.nt-tab-achievements{
+ --ac-gold:#e8d5ac;--ac-ink:#10171b;--ac-chrome:#62665a;--ac-text:#eceae0;
+ --ac-muted:#b4bcb9;--ac-green:#91e6af;--ac-size:clamp(13px,1.45vh,21px);
+ --ac-surface:#121a1ddd;--ac-seam:#857e6737;
+}
+.nt-tab-achievements .ac-hint{
+ flex:none;text-align:center;color:#bcc4bd;font:500 clamp(12px,1.4vh,18px)/1.35 system-ui;
+ letter-spacing:.025em;text-shadow:0 1px 3px #000;
+}
+.ac-layout{
+ flex:1;min-height:0;display:grid;grid-template-columns:minmax(188px,1.06fr) minmax(470px,3.48fr) minmax(285px,1.65fr);
+ grid-template-rows:minmax(0,1fr);gap:0;isolation:isolate;box-sizing:border-box;
+ background:linear-gradient(115deg,#191e21dc,#11191dec 60%,#141d20db);border:1px solid #77736488;
+ box-shadow:0 6px 24px #0009,inset 0 1px #c1baa931;border-radius:7px;
+ font-size:var(--ac-size);color:var(--ac-text);
+}
+.ac-nav,.ac-collection,.ac-side{min-height:0;min-width:0;display:flex;flex-direction:column;box-sizing:border-box}
+.ac-nav{gap:.2em;padding:.9em .65em .7em;background:linear-gradient(90deg,#11171b75,#181d2070);border-right:1px solid var(--ac-seam);overflow:auto;scrollbar-width:thin}
+.ac-nav>h2{font:700 clamp(21px,2.4vh,34px)/1.1 Georgia,serif;color:var(--ac-gold);padding:.05em .25em .55em;letter-spacing:.01em;margin:0;text-shadow:0 2px #000}
+.ac-nav .ac-section-title{font:600 .72em/1.2 system-ui;text-transform:uppercase;letter-spacing:.1em;padding:0 .35em .55em;color:#949f9d}
 .ac-nav nav{display:flex;flex-direction:column;gap:2px}
-.ac-nav .ac-cat,.game #matchProfile .ac-nav .ac-cat{display:grid;grid-template-columns:clamp(26px,3.9vh,52px) minmax(0,1fr) auto;align-items:center;gap:.48em;position:relative;min-height:clamp(35px,4.8vh,68px);background:transparent;border:0;border-bottom:1px solid #ab947324;box-shadow:none;text-align:left;color:#c9c3b4;padding:.13em .28em;font-size:clamp(12px,1.37vh,18px);line-height:1.15;cursor:pointer;border-radius:0;isolation:isolate}
-.ac-cat>img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:18%;filter:saturate(.8) brightness(.8);background:#080c12}
-.ac-cat small{color:#8f9791;font:600 .78em/1 system-ui}
-.ac-nav .ac-cat.active,.ac-nav .ac-cat:hover{color:#fff6d7;background:linear-gradient(90deg,#194d386f,#87553826 65%,transparent);border-bottom-color:#89dc9366}
-.ac-nav .ac-cat.active::before{content:"";position:absolute;left:-.3em;top:8%;bottom:8%;width:3px;background:#8ffcb4;box-shadow:0 0 14px #4be69b}
-.ac-cat.active>img,.ac-cat:hover>img{filter:brightness(1.14);box-shadow:0 0 12px #73e0ad44}
-.ac-cat.active small{color:#9ef0ba}
-.ac-collection{position:relative;background:linear-gradient(180deg,#151b24b5,#0a0d12e0);box-shadow:0 7px 26px #0008,inset 0 1px #d1b57545;padding:clamp(8px,.85vw,20px);border-radius:2px 2px 20px 20px}
-.ac-collection-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 .25em .8em}
+.ac-cat,.game #matchProfile .ac-cat{
+ position:relative;display:grid;grid-template-columns:clamp(27px,3.5vh,47px) minmax(0,1fr) auto;align-items:center;gap:.55em;
+ min-height:clamp(32px,4.5vh,64px);width:100%;background:none;border:1px solid transparent;border-radius:4px;
+ box-shadow:none;text-align:left;color:#c9d1cd;padding:.18em .35em;line-height:1.15;font:500 .93em/1.17 system-ui;
+ cursor:pointer;transition:background .12s,border-color .12s,color .12s;
+}
+.ac-cat img{width:100%;aspect-ratio:1;object-fit:contain;filter:brightness(.82) saturate(.86);border-radius:7px}
+.ac-cat small{font:600 .77em/1 system-ui;color:#9ba6a2}
+.ac-nav .ac-cat.active,.ac-nav .ac-cat:hover{color:#f8f3dc;background:linear-gradient(90deg,#36534d92,#233b3780);border-color:#83a19067}
+.ac-nav .ac-cat.active{box-shadow:inset 3px 0 #91ddaa}
+.ac-cat.active img,.ac-cat:hover img{filter:brightness(1.12) saturate(1.06)}
+.ac-cat.active small{color:#bcf8c8}
+.ac-collection{padding:.9em 1em .6em;overflow:hidden}
+.ac-collection-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1em;padding:0 .1em .65em}
 .ac-collection-head>div:first-child{min-width:0}
-.ac-collection-head small,.ac-profile-card small{font-size:.75em;letter-spacing:.14em;text-transform:uppercase;color:#ad9c83}
-.ac-collection-head h2{margin:.05em 0 .2em}
-.ac-collection-head span{font-size:.82em;color:#b9b2a6}
-.ac-layout-switch,.ac-panel-tabs,.ac-modes{display:flex;align-items:stretch;gap:.25em}
-.ac-layout-switch .nt-button,.ac-panel-tabs .nt-button,.ac-modes .nt-button{font-size:.82em;white-space:nowrap;padding:.65em .7em}
-.ac-filters{display:flex;gap:.38em .45em;align-items:center;flex-wrap:wrap;flex:none;padding:.3em .25em .9em;border-top:1px solid #fde4b21e}
-.ac-filters .nt-button,.game #matchProfile .ac-filters .nt-button{border:0;border-bottom:1px solid transparent;box-shadow:none;background:none;padding:.32em .3em;color:#b7b8b6;font-size:.82em;white-space:nowrap;border-radius:0}
-.ac-filters .nt-button.selected,.game #matchProfile .ac-filters .nt-button.selected{background:#3380602a;border-bottom-color:#9bcfaa;color:#b9ffd0}
-.ac-filters .nt-sort{margin-left:auto;color:#ebc997}
-.ac-list{overflow:auto;scrollbar-color:#b09266 #0d1518;scrollbar-width:thin;min-height:0;flex:1;padding:.15em .45em .5em .1em;overscroll-behavior:contain}
-.ac-list.is-list{display:flex;flex-direction:column;gap:.45em}
+.ac-collection-head>div>small,.ac-profile-card small{display:block;text-transform:uppercase;letter-spacing:.08em;color:#a8b7b3;font:600 .7em/1.1 system-ui}
+.ac-collection-head h2{margin:.15em 0 .18em;font:700 clamp(22px,2.7vh,39px)/1.04 Georgia,serif;color:var(--ac-gold);text-shadow:0 2px #000}
+.ac-collection-head span{font:.82em/1.2 system-ui;color:var(--ac-muted)}
+.ac-layout-switch,.ac-panel-tabs,.ac-modes{display:flex;align-items:center;gap:.2em;flex:none}
+.ac-layout-switch .nt-button,.ac-panel-tabs .nt-button,.ac-modes .nt-button{
+ font:600 .86em/1.16 system-ui;white-space:nowrap;padding:.5em .8em;min-height:2em
+}
+.ac-filters{display:flex;gap:.18em .28em;flex-wrap:wrap;align-items:center;flex:none;border-block:1px solid var(--ac-seam);padding:.42em 0;margin-bottom:.6em}
+.nt-tab-achievements .ac-filters .nt-button,.game #matchProfile .nt-tab-achievements .ac-filters .nt-button{
+ font:600 .78em/1.15 system-ui;white-space:nowrap;background:transparent;border:1px solid transparent;box-shadow:none;border-radius:3px;
+ color:#b6c0bc;padding:.42em .4em;min-height:0;text-shadow:none;filter:none;
+}
+.nt-tab-achievements .ac-filters .nt-button:hover{background:#9aaaa414;color:#f5f5ef}
+.nt-tab-achievements .ac-filters .nt-button.selected,.game #matchProfile .nt-tab-achievements .ac-filters .nt-button.selected{background:#465e505e;color:#c3f3d1;border-color:#7697858a}
+.nt-tab-achievements .ac-filters .ac-sort,.game #matchProfile .nt-tab-achievements .ac-filters .ac-sort{margin-left:auto;color:#e7d5ad}
+.ac-list{display:flex;flex-direction:column;gap:.45em;overflow:auto;scrollbar-width:thin;scrollbar-color:#839786 #141c1b;min-height:0;flex:1;padding:0 .35em .3em .02em;overscroll-behavior:contain}
 .ac-list.is-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:.65em;align-content:start}
-.ac-entry{position:relative;--grade:#d29d70;--grade-dim:#98674633;flex:none;background:linear-gradient(95deg,var(--grade-dim),#191c226e 45%,#14151a70);border-bottom:1px solid #937b5044;transition:background .16s,box-shadow .16s}
-.ac-entry-silver{--grade:#d6e4ea;--grade-dim:#a1c5d42e}.ac-entry-gold{--grade:#f5d187;--grade-dim:#b689452c}.ac-entry-epic{--grade:#d3a0ff;--grade-dim:#8141aa40}.ac-entry-legendary{--grade:#ffd08b;--grade-dim:#c0863f40}
-.ac-entry.chosen,.ac-entry:hover{background:linear-gradient(90deg,var(--grade-dim),#2d2928b0 60%,#13191f85);box-shadow:inset 3px 0 var(--grade),inset 0 0 22px #d3ab5714}
-.ac-entry.earned{background:linear-gradient(90deg,#45613955,#283023c5 40%,#302b16a3)}
-.ac-entry.claimed .ac-status{color:#8ee4ab}
-.ac-entry.earned .ac-status{color:#ffe391}
-.ac-entry-hit,.game #matchProfile .ac-entry-hit{width:100%;display:grid;align-items:center;grid-template-columns:clamp(55px,7.1vh,100px) minmax(0,1.45fr) minmax(105px,.9fr);gap:.7em;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;padding:clamp(6px,.67vh,10px);color:#e8e6df;cursor:pointer;line-height:1.2;min-height:clamp(106px,12.6vh,180px)}
-.ac-medal{display:inline-grid;place-items:center;position:relative;aspect-ratio:1;width:100%;min-width:0;filter:drop-shadow(0 3px 3px #0009)}
-.ac-medal-icon{position:absolute;width:62%;height:62%;object-fit:cover;border-radius:50%;background:#06070b}
+.ac-list .nt-ach-row.ac-entry{
+ --grade:#d6a582;--grade-wash:#8d5d3330;--ac-card:#1b2426;
+ flex:none;display:block;min-height:0;position:relative;isolation:isolate;box-sizing:border-box;border:1px solid #938a7236;
+ padding:0;align-items:initial;border-radius:5px;
+ color:#e9ede2;background:linear-gradient(115deg,var(--grade-wash),var(--ac-card) 50%,#182124);
+ box-shadow:0 1px 2px #0003;transition:background .16s,border-color .16s,box-shadow .16s;
+}
+.ac-list .ac-entry-silver{--grade:#d4e1ea;--grade-wash:#667a8d30}
+.ac-list .ac-entry-gold{--grade:#f1d28d;--grade-wash:#876a3238}
+.ac-list .ac-entry-epic{--grade:#daa9fb;--grade-wash:#74508d36}
+.ac-list .ac-entry-legendary{--grade:#ffcc85;--grade-wash:#98663145}
+.ac-list .nt-ach-row.ac-entry.earned{background:linear-gradient(115deg,var(--grade-wash),#26352c 48%,#202c27);border-color:#6f947466}
+.ac-list .nt-ach-row.ac-entry.claimed{background:linear-gradient(115deg,#38534848,#1b2b27 46%,#192522);border-color:#5877695a}
+.ac-list .nt-ach-row.ac-entry:hover{border-color:#c1b08b99;box-shadow:0 2px 8px #0007}
+.ac-list .nt-ach-row.ac-entry.chosen{border-color:#d1be8faa;box-shadow:inset 3px 0 #c8b27b,0 1px 5px #0007}
+.ac-entry-hit,.game #matchProfile .ac-entry-hit{
+ display:grid;grid-template-columns:clamp(57px,7.3vh,104px) minmax(0,1fr) minmax(112px,.5fr);grid-template-rows:auto auto;
+ column-gap:.75em;row-gap:.6em;align-items:center;width:100%;padding:.64em .7em;
+ min-height:clamp(102px,12vh,174px);text-align:left;color:#e8e9df;background:transparent;border:0;box-shadow:none;border-radius:0;cursor:pointer;
+}
+.ac-medal{display:inline-grid;place-items:center;position:relative;aspect-ratio:1;width:100%;filter:drop-shadow(0 3px 3px #000a);min-width:0}
+.ac-medal-icon{position:absolute;width:63%;height:63%;object-fit:cover;border-radius:50%;background:#13141a}
 .ac-medal-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.ac-entry-hit:hover .ac-medal{filter:drop-shadow(0 0 8px var(--grade));transition:filter .18s}
-.ac-entry-text{min-width:0;align-self:center}
-.ac-entry-text small{display:block;font:600 .72em/1.2 system-ui;color:var(--grade);letter-spacing:.04em}
-.ac-entry-text h3{font-size:clamp(15px,1.85vh,27px);color:#f1e1c0;font-weight:700;line-height:1.1;margin:.22em 0;text-shadow:0 2px #000}
-.ac-entry-text p{font-size:.84em;line-height:1.28;color:#cbd0cf;overflow-wrap:anywhere}
-.ac-entry-progress{grid-column:3;grid-row:1;align-self:center;min-width:0}
-.ac-entry-reward{grid-column:2/-1;display:flex;align-items:center;gap:.4em .6em;flex-wrap:wrap;padding:0 0 .15em;margin-top:-.2em}
-.ac-reward{display:inline-flex;align-items:center;gap:.4em;line-height:1.22;color:#efcf92;font-size:.76em;overflow-wrap:anywhere}
-.ac-reward img{width:1.65em;height:1.65em;object-fit:cover;border-radius:50%;box-shadow:0 0 4px #000}
-.ac-status{font-size:.76em;line-height:1.25;color:#c0c3bf;font-weight:600;letter-spacing:.015em}
-.ac-entry-reward .ac-status{margin-left:auto}
-.ac-entry .ac-collect{position:relative;margin:0 .6em .5em auto;display:block;font-size:.8em;min-width:8em}
-.ac-meter{height:clamp(11px,1.45vh,21px);position:relative;background:#080b10;box-shadow:inset 0 2px 4px #000;border-radius:10px;overflow:hidden;isolation:isolate}
-.ac-meter span{position:absolute;top:22%;bottom:22%;left:3%;width:calc(var(--fill)*.94);max-width:94%;border-radius:4px;background:linear-gradient(180deg,#c7ffbd,#56e69e 40%,#16824b);box-shadow:0 0 6px #69e5a7;transition:width .25s ease}
-.ac-meter img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ac-meter-numbers{display:flex;gap:5px;justify-content:space-between;align-items:baseline;font-size:.75em;color:#a0bcb2;margin:.25em 0}
-.ac-meter-numbers b{color:#ecf7ec;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0}
-.ac-meter-numbers small{font-size:.9em;white-space:nowrap}
-.ac-list.is-cards .ac-entry-hit{display:grid;grid-template-columns:clamp(56px,7.2vh,96px) minmax(0,1fr);align-content:start;align-items:start;padding:.7em;min-height:clamp(188px,21vh,310px)}
-.ac-list.is-cards .ac-entry-progress,.ac-list.is-cards .ac-entry-reward{grid-column:1/-1;grid-row:auto}
-.ac-list.is-cards .ac-entry-text h3{font-size:clamp(15px,1.78vh,25px)}
-.ac-list.is-cards .ac-entry-reward{align-items:flex-start;gap:.45em}
-.ac-list.is-cards .ac-entry-reward .ac-status{flex-basis:100%;margin:0}
-.ac-side{background:radial-gradient(ellipse at 50% 6%,#244a3ac0,#101a1cf0 45%,#111619e0);border-left:1px solid #a7936755;border-top:1px solid #b4a77a46;padding:.75em;box-shadow:inset 0 0 30px #0006;border-radius:0 2px 18px 0;gap:.45em}
+.ac-entry-hit>.ac-medal{grid-row:1/3}
+.ac-entry-text{min-width:0;align-self:start}
+.ac-entry-text small,.ac-list .nt-ach-row .ac-entry-text small{display:block;color:var(--grade);font:600 .77em/1.2 system-ui;letter-spacing:.025em;text-transform:none}
+.ac-entry-text h3,.ac-list .nt-ach-row .ac-entry-text h3{font:700 clamp(16px,1.8vh,26px)/1.15 system-ui;color:#f5eee0;margin:.2em 0;text-shadow:0 1px #000}
+.ac-entry-text p,.ac-list .nt-ach-row .ac-entry-text p{font:400 .89em/1.27 system-ui;color:#cdd4d0;margin:0;overflow-wrap:anywhere}
+.ac-entry-progress{grid-column:2;grid-row:2;align-self:start;min-width:0}
+.ac-entry-reward{grid-column:3;grid-row:1/3;align-self:start;display:flex;flex-direction:column;gap:.48em;border-left:1px solid #aaac901c;padding:.05em 0 0 .75em;min-width:0}
+.ac-list.is-list .ac-entry:has(.ac-collect) .ac-entry-reward{padding-bottom:2.35em}
+.ac-reward{display:flex;align-items:center;gap:.45em;color:#eddbab;font:500 .78em/1.25 system-ui;overflow-wrap:anywhere}
+.ac-reward img{width:1.65em;height:1.65em;flex:none;object-fit:cover;border-radius:4px;box-shadow:0 1px 4px #0007}
+.ac-status{font:600 .75em/1.22 system-ui;color:#b4c4be;letter-spacing:.015em}
+.ac-entry.earned .ac-status{color:#b6edba}.ac-entry.claimed .ac-status{color:#97c5b4}
+.ac-entry.claimed .ac-status::before{content:"✓ ";color:#98ecc1}
+.ac-list.is-list .ac-entry .ac-collect{position:absolute;right:.65em;bottom:.56em;margin:0;min-width:7.5em;font:600 .73em/1.1 system-ui;padding:.42em .8em;min-height:2em}
+.ac-meter{position:relative;height:clamp(9px,1.16vh,17px);background:#0b1315;border:1px solid #71807879;box-shadow:inset 0 1px 3px #0009;border-radius:3px;overflow:hidden;isolation:isolate}
+.ac-meter span{position:absolute;left:0;top:0;bottom:0;width:var(--fill);max-width:100%;background:linear-gradient(180deg,#a2dfb3 1%,#56b88b 40%,#258462);border-radius:2px;box-shadow:0 0 4px #74d49d;transition:width .22s}
+.ac-meter img{display:none}
+.ac-meter-numbers,.ac-meter-numbers.nt-ach-meter{display:flex;gap:5px;justify-content:space-between;align-items:baseline;text-align:left;font:.78em/1.3 system-ui;color:#a8c2b9;margin:.18em 0}
+.ac-meter-numbers.nt-ach-meter b{display:inline;color:#e1eee4;font-size:1em;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left}
+.ac-meter-numbers small{font-size:.93em;color:#bfcbc5}
+.ac-list.is-cards .ac-entry-hit{grid-template-columns:clamp(59px,7.1vh,97px) minmax(0,1fr);grid-template-rows:auto auto auto;min-height:clamp(176px,19.5vh,275px);padding:.75em;gap:.4em .65em;align-items:start}
+.ac-list.is-cards .ac-entry-hit>.ac-medal{grid-row:1}
+.ac-list.is-cards .ac-entry-progress{grid-column:1/-1;grid-row:2}
+.ac-list.is-cards .ac-entry-reward{grid-column:1/-1;grid-row:3;border:0;padding:0;gap:.35em;flex-direction:row;flex-wrap:wrap}
+.ac-list.is-cards .ac-entry-reward .ac-status{flex-basis:100%;margin-top:.15em}
+.ac-list.is-cards .ac-entry .ac-collect{margin:0 .7em .6em auto;display:block;min-width:7em;font-size:.76em}
+.ac-side{padding:.9em .9em .6em;border-left:1px solid var(--ac-seam);background:linear-gradient(160deg,#263a3195 0%,#1925228a 32%,#172021b0);gap:.65em;overflow:hidden}
 .ac-profile-card{display:flex;align-items:center;gap:.65em;flex:none}
-.ac-profile-card>img{width:clamp(58px,8.4vh,112px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 0 10px #d6ae5840)}
-.ac-profile-card h2{font-size:clamp(26px,3.7vh,55px);color:#b9ffbe}
-.ac-profile-card h2 i{color:#b2ab97;font-size:.55em;font-style:normal}
-.ac-profile-card p{color:#b4c9bf;font-size:.8em;line-height:1.15;margin:.15em 0 0}
-.ac-overall{flex:none;padding-bottom:.4em}
-.ac-panel-tabs{justify-content:stretch;flex:none}.ac-panel-tabs .nt-button{flex:1}
-.ac-side-scroll{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#b09266 #101819;padding-right:.2em}
-.ac-detail{text-align:center;padding:.6em .1em .2em}
-.ac-detail>.ac-medal{width:clamp(80px,11vh,155px);margin:0 auto .25em}
-.ac-detail-rarity{display:block;font-size:.8em;color:#d6bf9b}
-.ac-detail h2{font-size:clamp(21px,2.8vh,40px);line-height:1.1;margin:.18em 0}
-.ac-detail>p{font-size:.84em;color:#d4ded5;line-height:1.3;margin:.5em 0}
-.ac-detail>.ac-meter{margin-top:.9em}
-.ac-detail-rewards{display:flex;flex-direction:column;align-items:flex-start;gap:.4em;text-align:left}
-.ac-detail-rewards .ac-reward{font-size:.87em}
-.ac-detail .ac-status{color:#aee5b7;text-align:left}
-.ac-detail>.nt-button{width:100%;font-size:.92em;margin:.25em 0 .65em}
-.ac-bonus-stack{display:flex;flex-direction:column}
-.ac-bonus,.ac-earned-mod,.ac-cosmetic{display:grid;grid-template-columns:clamp(26px,3.7vh,50px) minmax(0,1fr) auto;align-items:center;text-align:left;gap:.55em;padding:.42em .15em;border-bottom:1px solid #cfccb127}
-.ac-bonus img,.ac-earned-mod img,.ac-cosmetic img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:16%}
-.ac-bonus b,.ac-earned-mod b,.ac-cosmetic b{font-size:.85em;color:#ede0bf;font-weight:600;line-height:1.1}
-.ac-bonus small,.ac-cosmetic p{display:block;font-size:.7em;color:#b6b9b3;line-height:1.3;margin:.22em 0 0;overflow-wrap:anywhere}
-.ac-bonus strong,.ac-earned-mod strong{color:#9bf0af;font-size:1em;font-weight:700;text-align:right}
-.ac-note,.ac-empty{font-size:.82em;line-height:1.45;color:#b0bdb6;margin:.55em .15em}
-.ac-empty{padding:2em;text-align:center}
-.ac-footer{display:flex;align-items:center;gap:.65em;padding:.35em .8em;flex:none;background:linear-gradient(90deg,#23332cea,#1d2224ee,#231931e8);box-shadow:0 -1px #c6a97480,0 4px 15px #000c;border-bottom:2px solid #b59b6a75;color:#e9d6b1}
-.ac-footer>img{width:clamp(34px,5vh,70px);height:clamp(34px,5vh,70px);object-fit:contain;filter:drop-shadow(0 0 7px #66ef9944)}
-.ac-footer small{display:block;font-size:.75em;letter-spacing:.1em}.ac-footer strong{display:block;font-family:Georgia,serif;color:#a7ffaf;font-size:clamp(19px,2.45vh,35px);line-height:1.1}
-.ac-footer-note{color:#c6c7bc;font-size:.8em;text-align:center;flex:1}
-.ac-footer .nt-button{font-size:1em;padding:.65em 1em}
-@media(max-width:1370px){.ac-layout{grid-template-columns:minmax(176px,1fr) minmax(400px,3.1fr) minmax(255px,1.5fr);gap:10px}.ac-nav{padding:3px}.ac-entry-hit,.game #matchProfile .ac-entry-hit{grid-template-columns:56px minmax(0,1.4fr) minmax(89px,.8fr);gap:.45em}.ac-entry-reward{gap:.3em}.ac-entry-text small{font-size:.68em}}
-@media(max-height:800px){.ac-nav .ac-cat,.game #matchProfile .ac-nav .ac-cat{min-height:31px;grid-template-columns:25px minmax(0,1fr) auto;font-size:12px}.ac-nav h2{font-size:20px}.ac-section-title{padding:.48em 0}.ac-entry-hit,.game #matchProfile .ac-entry-hit{min-height:96px}.ac-filters{padding-bottom:.5em}.ac-collection-head{padding-bottom:.48em}.ac-side{padding:.5em}.ac-profile-card>img{width:56px}.ac-detail>.ac-medal{width:80px}}
-@media(max-width:1000px){.ac-layout{grid-template-columns:minmax(145px,1fr) minmax(320px,2.4fr) minmax(220px,1.4fr);gap:5px}.ac-list.is-cards{grid-template-columns:1fr}}
-/* Compatibility selectors used by existing automated checks do not impose the old table layout. */
-.ac-list .nt-ach-row.ac-entry{display:block;min-height:0;padding:0;box-sizing:border-box;border:0;border-bottom:1px solid #937b5044;align-items:initial;border-radius:0}
-.ac-list .nt-ach-row.ac-entry.earned{box-shadow:inset 3px 0 #d6d18b}
-.ac-list .nt-ach-row.ac-entry.claimed:not(.chosen){box-shadow:none}
-.ac-list .nt-ach-row.ac-entry .ac-entry-text h3{font-size:clamp(15px,1.85vh,27px);line-height:1.1;color:#f1e1c0}
-.ac-list .nt-ach-row.ac-entry .ac-entry-text p{font-size:.84em;line-height:1.28;color:#cbd0cf}
-.ac-list .nt-ach-row.ac-entry .ac-entry-text small{font-size:.72em;color:var(--grade)}
-.ac-meter-numbers.nt-ach-meter b{font-size:1em;display:inline;text-align:left}
-/* Fine layout pass: reward and progress remain in the same collectible, not loose table columns. */
-.ac-layout{grid-template-rows:minmax(0,1fr)}
-.ac-nav,.ac-collection,.ac-side{box-sizing:border-box}
-.ac-collection{border-radius:0 0 12px 12px;padding-top:.62em}
-.ac-collection-head{padding-bottom:.5em}
-.ac-filters{padding-bottom:.55em}
-.ac-list.is-list{gap:.36em}
-.ac-list.is-list .ac-entry-hit,.game #matchProfile .ac-list.is-list .ac-entry-hit{grid-template-columns:clamp(61px,7.4vh,106px) minmax(0,1.6fr) minmax(110px,1fr);grid-template-rows:auto auto;min-height:clamp(91px,10.7vh,150px);padding:.4em .7em;gap:.22em .7em}
-.ac-list.is-list .ac-entry-hit>.ac-medal{grid-row:1/3;align-self:center}
-.ac-list.is-list .ac-entry-reward{padding:0;margin:0;align-self:start}
-.ac-list.is-list .ac-entry:has(.ac-collect) .ac-entry-reward{padding-right:8em}
-.ac-list.is-list .ac-entry .ac-collect{position:absolute;right:.45em;bottom:.45em;margin:0;min-width:7em;font-size:.74em}
-.ac-entry{background:linear-gradient(95deg,var(--grade-dim),#262a2a67 35%,#15171a66);border-radius:0 4px 4px 0}
-.ac-entry.earned{background:linear-gradient(95deg,#446f394a,#252e249d 50%,#312d1c8a)}
-.ac-list .nt-ach-row.ac-entry.earned{box-shadow:inset 2px 0 #acbd6170}
-.ac-list .nt-ach-row.ac-entry.chosen{box-shadow:inset 3px 0 var(--grade),inset 0 0 25px var(--grade-dim)}
-.ac-list.is-cards .ac-entry{background:radial-gradient(ellipse at 20% 10%,var(--grade-dim),transparent 62%),linear-gradient(#242725aa,#121719ac);border-radius:14px 3px 10px 3px}
-.ac-list.is-cards .ac-entry-hit{min-height:clamp(149px,17vh,240px)}
-.ac-meter{height:clamp(14px,1.7vh,25px);background:none;border-radius:0;box-shadow:none;overflow:visible}
-.ac-meter span{z-index:2;left:10%;top:33%;bottom:33%;width:calc(var(--fill)*.80);max-width:80%;height:auto;background:linear-gradient(180deg,#c7ffbd,#61eda3 40%,#1b9453);box-shadow:0 0 6px #69e5a7;border-radius:4px}
-.ac-meter img{z-index:1}
-.ac-side .ac-meter,.ac-footer .ac-meter{height:clamp(16px,2vh,27px)}
-.ac-section-title::after{height:clamp(11px,1.5vh,21px)}
-.ac-nav .ac-cat{grid-template-columns:clamp(29px,4.2vh,57px) minmax(0,1fr) auto}
-.ac-nav nav{margin-bottom:.2em}
-.nt-v9.nt-tab-achievements .ac-filters .nt-button,.game #matchProfile .nt-v9.nt-tab-achievements .ac-filters .nt-button{background:transparent;min-height:22px;padding:.24em .36em;filter:none;box-shadow:none;text-shadow:0 1px #000}
-.nt-v9.nt-tab-achievements .ac-filters .nt-button.selected,.game #matchProfile .nt-v9.nt-tab-achievements .ac-filters .nt-button.selected{background:#244c3b90;box-shadow:inset 0 -2px #a6e6a8}
-.ac-nav .ac-cat:focus-visible,.ac-entry-hit:focus-visible{outline-offset:-2px}
-@media(max-height:800px){.ac-nav .ac-cat,.game #matchProfile .ac-nav .ac-cat{grid-template-columns:27px minmax(0,1fr) auto;min-height:29px}.ac-list.is-list .ac-entry-hit,.game #matchProfile .ac-list.is-list .ac-entry-hit{min-height:83px;grid-template-columns:50px minmax(0,1.45fr) minmax(89px,1fr)}.ac-list.is-list .ac-entry:has(.ac-collect) .ac-entry-reward{padding-right:6em}.ac-list.is-list .ac-entry .ac-collect{min-width:6.2em;padding:.45em}}
-/* Reserve the actual transparent column artwork's inner edge; it is ornamental, not an overlay over controls. */
-.nt-v9.nt-tab-achievements>.ac-layout,.nt-v9.nt-tab-achievements>.ac-footer{margin-inline:clamp(22px,1.38vw,38px)}
-.ac-profile-card>img{background:url("/achievement-icons/progress.webp") center/52% auto no-repeat}
-.ac-cosmetic>img{background:url("/achievement-icons/progress.webp") center/40% auto no-repeat}
-.ac-footer .nt-button{min-width:13em;padding-inline:1.6em}
-.ac-footer .nt-button:not(:disabled){color:#ffefc4}
-.ac-nav .ac-cat.active{background:linear-gradient(90deg,#194d386f,#87553826 65%,transparent)}
-.ac-entry-hit:focus-visible{outline:2px solid #ebd79f;outline-offset:-3px}
-@media(max-width:1370px){.ac-layout{grid-template-columns:minmax(172px,1fr) minmax(370px,3.15fr) minmax(245px,1.5fr)}.ac-layout-switch .nt-button{padding-inline:.8em}.ac-filters .nt-button{font-size:.79em}}
-
-.ac-entry.ac-claim-flash{animation:acClaimFlash .65s ease-out both}
-@keyframes acClaimFlash{0%{filter:brightness(1.6);box-shadow:inset 0 0 32px #67ff8880,0 0 15px #92ffa166}100%{filter:none}}
-@media(prefers-reduced-motion:reduce){.ac-entry.ac-claim-flash{animation:none}}
+.ac-profile-card>img{width:clamp(58px,7.8vh,110px);aspect-ratio:1;object-fit:contain;background:url("/achievement-icons/progress.webp") center/49% auto no-repeat;filter:drop-shadow(0 2px 4px #0008)}
+.ac-profile-card h2{font:700 clamp(28px,3vh,48px)/1.1 Georgia,serif;color:#c0f0c9;margin:.1em 0}
+.ac-profile-card h2 i{font-style:normal;font-size:.6em;color:#ded7be}
+.ac-profile-card p{font:500 .83em/1.2 system-ui;color:#b7c7ba;margin:0}
+.ac-overall{flex:none;padding:.05em 0}
+.ac-panel-tabs{justify-content:stretch}.ac-panel-tabs .nt-button{flex:1}
+.ac-side-scroll{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#839786 #141c1b;padding:.05em .25em .2em 0;overscroll-behavior:contain}
+.ac-section-title{display:flex;align-items:center;gap:.7em;color:#dfcfa7;font:700 1em/1.2 system-ui;padding:.65em 0 .55em}
+.ac-section-title::after{content:"";height:1px;background:linear-gradient(90deg,#a7a48868,transparent);flex:1}
+.ac-detail{text-align:center;padding:.4em .1em .15em}
+.ac-detail>.ac-medal{width:clamp(84px,10.7vh,151px);margin:0 auto .2em}
+.ac-detail-rarity{display:block;color:#d7c298;font:500 .85em/1.25 system-ui}
+.ac-detail h2{font:700 clamp(21px,2.4vh,34px)/1.12 Georgia,serif;color:#f1e4c7;margin:.2em 0}
+.ac-detail>p{font:400 .88em/1.4 system-ui;color:#d5dfd6;line-height:1.4;margin:.4em 0}
+.ac-detail>.ac-meter{margin-top:.7em}
+.ac-detail-rewards{display:flex;flex-direction:column;align-items:flex-start;gap:.45em;text-align:left}
+.ac-detail-rewards .ac-reward{font-size:.91em}
+.ac-detail .ac-status{text-align:left;color:#b5d7ba;font:600 .8em/1.2 system-ui;margin:.65em 0}
+.ac-detail>.nt-button{width:100%;padding:.55em;font-size:.9em;margin:.1em 0 .4em}
+.ac-bonus-stack{display:flex;flex-direction:column;gap:.2em}
+.ac-bonus,.ac-earned-mod,.ac-cosmetic{display:grid;grid-template-columns:clamp(30px,3.9vh,54px) minmax(0,1fr) auto;align-items:center;text-align:left;gap:.5em;padding:.39em 0;border-bottom:1px solid #a8b0a127;min-width:0}
+.ac-bonus img,.ac-earned-mod img,.ac-cosmetic img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:4px}
+.ac-cosmetic img{background:url("/achievement-icons/progress.webp") center/43% auto no-repeat}
+.ac-bonus b,.ac-earned-mod b,.ac-cosmetic b{font:600 .86em/1.2 system-ui;color:#e8dec2}
+.ac-bonus small,.ac-cosmetic p{display:block;font:400 .76em/1.35 system-ui;color:#bac4bd;overflow-wrap:anywhere;margin:.16em 0 0}
+.ac-bonus strong,.ac-earned-mod strong{font:700 1.02em/1.15 system-ui;color:#a3e5b5;text-align:right}
+.ac-modes{margin:0 0 .45em}
+.ac-note,.ac-empty{font:400 .82em/1.45 system-ui;color:#bac8bf;margin:.5em 0}
+.ac-empty{padding:1.5em;text-align:center}
+.ac-footer{
+ display:flex;align-items:center;gap:.7em;padding:.4em .75em;box-sizing:border-box;flex:none;min-height:clamp(45px,6vh,85px);
+ border:1px solid #80796682;border-radius:5px;background:linear-gradient(105deg,#27382fef,#1a2424ec,#212129ef);box-shadow:0 4px 14px #0007;
+ color:#dfd7b9;font-size:var(--ac-size)
+}
+.ac-footer>img{width:clamp(32px,4.6vh,65px);height:clamp(32px,4.6vh,65px);object-fit:contain;filter:drop-shadow(0 0 4px #58ad8044)}
+.ac-footer small{display:block;font:600 .72em/1.1 system-ui;letter-spacing:.07em;color:#b9c5b7;text-transform:uppercase}
+.ac-footer strong{font:700 clamp(20px,2.45vh,35px)/1.2 Georgia,serif;color:#abefba}
+.ac-footer-note{flex:1;font:400 .82em/1.2 system-ui;color:#bfc8bd;text-align:center}
+.ac-footer .nt-button{min-width:12em;padding:.55em .95em;font:700 .96em/1.2 system-ui}
+.ac-cat:focus-visible,.ac-entry-hit:focus-visible{outline:2px solid #e4d8a6;outline-offset:-3px}
+.ac-list .nt-ach-row.ac-claim-flash{animation:acClaimFlash .85s ease-out}
+@keyframes acClaimFlash{0%{box-shadow:inset 0 0 0 1px #e7e1ad,0 0 12px #b6f9b0;background-color:#5e8c66}100%{box-shadow:0 1px 2px #0003}}
+@media(max-width:1440px){.ac-layout{grid-template-columns:minmax(170px,1fr) minmax(400px,3.5fr) minmax(244px,1.55fr)}.ac-collection{padding:.7em .72em .48em}.ac-side{padding:.75em .66em .5em}.ac-nav{padding:.72em .43em .5em}.ac-entry-hit,.game #matchProfile .ac-entry-hit{grid-template-columns:clamp(52px,7vh,85px) minmax(0,1fr) minmax(110px,.53fr);gap:.38em .6em}.ac-list.is-cards .ac-entry-hit{grid-template-columns:clamp(55px,7.1vh,90px) minmax(0,1fr)}.ac-filters .nt-button{font-size:.78em}}
+@media(max-height:800px){.ac-nav .ac-cat,.game #matchProfile .ac-nav .ac-cat{grid-template-columns:25px minmax(0,1fr) auto;min-height:30px;font-size:.91em;padding:.09em .3em}.ac-nav>h2{padding-bottom:.36em}.ac-side{gap:.4em}.ac-collection-head{padding-bottom:.43em}.ac-filters{margin-bottom:.36em;padding:.25em 0}.ac-list.is-list .ac-entry-hit,.game #matchProfile .ac-list.is-list .ac-entry-hit{min-height:90px;gap:.32em .5em;padding:.43em .48em}.ac-entry-text h3,.ac-list .nt-ach-row .ac-entry-text h3{font-size:15px}.ac-list.is-list .ac-entry .ac-collect{bottom:.36em;right:.43em;min-width:6.5em;padding:.35em .62em}.ac-list.is-list .ac-entry:has(.ac-collect) .ac-entry-reward{padding-bottom:2.1em}.ac-detail>.ac-medal{width:78px}.ac-profile-card>img{width:56px}.ac-section-title{padding:.48em 0}.ac-footer{min-height:44px}.ac-list.is-cards .ac-entry-hit{min-height:147px}}
+@media(max-width:1000px){.ac-layout{grid-template-columns:minmax(145px,1fr) minmax(320px,2.35fr) minmax(210px,1.42fr)}.ac-list.is-cards{grid-template-columns:1fr}.ac-nav .ac-cat{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ac-layout *{transition:none!important;animation:none!important}}
+/* Rarity uses a soft aura and the authentic frame rather than giant ornamental panel borders. */
+.ac-list .nt-ach-row.ac-entry.ac-entry-silver{--grade:#d4e1ea;--grade-wash:#667a8d30}
+.ac-list .nt-ach-row.ac-entry.ac-entry-gold{--grade:#f1d28d;--grade-wash:#876a3238}
+.ac-list .nt-ach-row.ac-entry.ac-entry-epic{--grade:#daa9fb;--grade-wash:#74508d36}
+.ac-list .nt-ach-row.ac-entry.ac-entry-legendary{--grade:#ffcc85;--grade-wash:#98663145}
+.ac-layout{background:linear-gradient(115deg,#171e22cb,#11191de8 60%,#141d20d0),url("/talent-ui-clean/texture.webp") center/cover}
+.ac-meter{border:0;background:#101819}
+.ac-meter img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:1}
+.ac-meter span{z-index:2;left:3%;top:25%;bottom:25%;width:calc(var(--fill)*.94);max-width:94%;box-shadow:0 0 3px #74d49d}
+/* Legibility pass at the default 1080p and smaller notebook resolutions. */
+.nt-tab-achievements{--ac-size:clamp(13px,1.55vh,22px)}
+.ac-entry-text small,.ac-list .nt-ach-row .ac-entry-text small{font-size:.81em}
+.ac-entry-text p,.ac-list .nt-ach-row .ac-entry-text p{font-size:.91em}
+.ac-reward{font-size:.86em}
+.ac-status{font-size:.81em}
+.ac-list.is-list .ac-entry .ac-collect{font-size:.83em;min-width:7.5em;padding:.44em .85em}
+.ac-bonus b,.ac-earned-mod b,.ac-cosmetic b{font-size:.93em}
+.ac-bonus small,.ac-cosmetic p{font-size:.81em}
+.ac-note,.ac-empty{font-size:.87em}
+.ac-layout-switch .nt-button,.ac-panel-tabs .nt-button,.ac-modes .nt-button{font-size:.87em}
+.nt-tab-achievements .ac-filters .nt-button,.game #matchProfile .nt-tab-achievements .ac-filters .nt-button{font-size:.82em}
+@media(max-height:800px){.ac-list.is-list .ac-entry .ac-collect{min-width:6.4em;font-size:.8em;padding:.35em .55em}.ac-list.is-list .ac-entry:has(.ac-collect) .ac-entry-reward{padding-bottom:2.4em}.ac-filters .nt-button{font-size:.8em}}
+/* Integrate the compact steel controls with the collection. The global in-match
+   HUD sets footer{bottom:12px}; reset it here so scrollbars never hide under it. */
+.nt-tab-achievements>.ac-footer{bottom:0;margin-top:5px}
+.nt-tab-achievements>.ac-hint{margin:0 0 6px}
+.nt-tab-achievements .ac-layout-switch .nt-button,.nt-tab-achievements .ac-panel-tabs .nt-button,.nt-tab-achievements .ac-modes .nt-button,.game #matchProfile .nt-tab-achievements .ac-layout-switch .nt-button,.game #matchProfile .nt-tab-achievements .ac-panel-tabs .nt-button,.game #matchProfile .nt-tab-achievements .ac-modes .nt-button{
+ border:6px solid transparent;border-image:url("/talent-ui-clean/tab.webp") 21 fill stretch;padding:.3em .55em;box-shadow:none;background:none;border-radius:0;line-height:1.1;
+}
+.nt-tab-achievements .ac-layout-switch .nt-button.selected,.nt-tab-achievements .ac-panel-tabs .nt-button.selected,.nt-tab-achievements .ac-modes .nt-button.selected,.game #matchProfile .nt-tab-achievements .ac-panel-tabs .nt-button.selected{
+ border-image:url("/talent-ui-clean/tab-active.webp") 21 fill stretch;background:none;color:#ccf3d1;filter:none
+}
+.nt-tab-achievements .ac-collect,.nt-tab-achievements .ac-detail>.nt-button,.nt-tab-achievements .ac-footer .nt-button,.game #matchProfile .nt-tab-achievements .ac-collect,.game #matchProfile .nt-tab-achievements .ac-detail>.nt-button,.game #matchProfile .nt-tab-achievements .ac-footer .nt-button{
+ border:6px solid transparent;border-image:url("/talent-ui-clean/button.webp") 21 fill stretch;background:none;box-shadow:none;padding:.31em .6em;color:#f0e7cd;border-radius:0
+}
+.nt-tab-achievements .ac-footer .nt-button{padding:.4em .9em}
+.ac-section-title::after{height:5px;background:url("/talent-ui-clean/divider.webp") center/100% 100% no-repeat;opacity:.55}
+.ac-nav .ac-section-title::after{height:1px;background:linear-gradient(90deg,#a7a48868,transparent)}
+.ac-meter span{left:4%;top:24%;bottom:24%;width:calc(var(--fill)*.92);max-width:92%}

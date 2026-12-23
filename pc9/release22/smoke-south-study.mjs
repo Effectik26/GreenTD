@@ -51,9 +51,11 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('0.23.17')&&document.title.includes('Curse TEST 09')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('0.23.17')&&document.title.includes('Curse TEST 10')"), 'Wrong packaged window version');
  await js("document.querySelector('[data-a=profile]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
+ await wait(()=>js("Array.from(document.querySelectorAll('.nt-node img')).length===30 && Array.from(document.querySelectorAll('.nt-node img')).every(x=>x.complete&&x.naturalWidth>0)"),12000,"native talent artwork loaded");
+
  await js("document.querySelector('[data-tree-action=tab][data-value=achievements]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-ach-row').length>100"),18000,"actual achievement catalog in native client");
  await js("document.querySelector('[data-tree-action=achLayout][data-value=cards]').click()");
@@ -128,12 +130,15 @@ try {
  assert.ok(clearances.every(gap=>gap>6),"Overlapping match notices: "+clearances.join(", "));
  await js("document.querySelector('[data-a=matchProfile]').click()");
  await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");
- assert.equal(await js("document.querySelectorAll('#matchProfile .tab').length"),3);
- assert.ok(await js("!!document.querySelector('#matchProfile [data-level]')?.textContent"));
- await js("document.querySelectorAll('#matchProfile .tab')[1].click()");
- assert.equal(await js("document.querySelectorAll('#matchProfile .talentgrid .tile').length"),5);
- await js("document.querySelectorAll('#matchProfile .tab')[2].click()");
- assert.ok(await js("!!document.querySelector('#matchProfile .record')"));
+ assert.equal(await js("document.querySelectorAll('#matchProfile [data-tree-action=tab]').length"),3);
+ assert.ok(await js("!!document.querySelector('#matchProfile .nt-plinth small')?.textContent"));
+ await js("document.querySelector('#matchProfile [data-tree-action=tab][data-value=talents]').click()");
+ await wait(()=>js("document.querySelectorAll('#matchProfile .nt-node').length===30 && document.querySelectorAll('#matchProfile .nt-branch').length===3"),10000,"in-match talent tree");
+ assert.equal(await js("document.querySelectorAll('#matchProfile .nt-node[aria-disabled=true]').length"),30);
+ assert.ok(await js("document.querySelector('#matchProfile [data-tree-action=askReset]').disabled"));
+ await js("document.querySelector('#matchProfile [data-tree-action=tab][data-value=achievements]').click()");
+ await wait(()=>js("document.querySelectorAll('#matchProfile .nt-ach-row').length>100"),10000,"in-match achievement catalog");
+ assert.ok(await js("document.querySelector('#matchProfile [data-tree-action=claimAll]').disabled"));
  await js("document.querySelector('[data-a=profileMatchClose]').click()");
  await wait(()=>js("!document.querySelector('#matchProfile[open]') && !!document.querySelector('#core-score')"),10000,"same match after profile close");
  await wait(()=>js("!!document.querySelector('[data-a=pause]')"),15000,"commands unlocked");

@@ -59,6 +59,18 @@ try{
  await page.locator("#curse-draft[open]").waitFor({state:"hidden"});
  await page.locator("#curse-spellbar .curse-slot.ready").first().waitFor();
  assert.equal(await page.locator("#curse-spellbar .curse-slot").count(),4);
+ await page.locator('[data-a=matchProfile]').first().click();
+ await page.locator('#matchProfile[open]').waitFor();
+ assert.equal(await page.locator('#matchProfile [data-tree-action=tab]').count(),3);
+ await page.locator('#matchProfile [data-tree-action=tab][data-value=talents]').click();
+ assert.equal(await page.locator('#matchProfile .nt-node[aria-disabled=true]').count(),30);
+ assert(await page.locator('#matchProfile [data-tree-action=askReset]').isDisabled());
+ await page.locator('#matchProfile [data-tree-action=tab][data-value=achievements]').click();
+ assert(await page.locator('#matchProfile .nt-ach-row').count()>100);
+ assert(await page.locator('#matchProfile [data-tree-action=claimAll]').isDisabled());
+ await page.locator('#matchProfile [data-a=profileMatchClose]').click();
+ await page.locator('#matchProfile[open]').waitFor({state:"hidden"});
+
  if(process.env.UI_SCREENSHOT)await page.screenshot({path:"/tmp/curse-match.png",timeout:45000});
  await page.locator("#curse-status [data-curse-menu]").click();
  await page.locator("#curse-economy[open]").waitFor();

@@ -62,7 +62,7 @@ try{
    const r=await page.evaluate(()=>{
      const rect=el=>{const r=el.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height};};
      const nodes=[...document.querySelectorAll(".nt-node")],boxes=nodes.map(rect),footer=rect(document.querySelector(".nt-footer"));
-     return {branch:rect(document.querySelector(".nt-branch")),tree:rect(document.querySelector(".nt-tree")),list:rect(document.querySelector(".nt-tier-list")),last:rect(document.querySelector(".nt-tier:last-child")),bad:boxes.filter(x=>x.b>footer.t+.5||x.r>innerWidth),overflow:boxes.some(x=>x.b>footer.t+.5||x.r>innerWidth),overlap:boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.l<b.r-.5&&a.r>b.l+.5&&a.t<b.b-.5&&a.b>b.t+.5)),footer,loaded:nodes.every(x=>x.querySelector("img").complete&&x.querySelector("img").naturalWidth>0)};
+     return {boxes,branch:rect(document.querySelector(".nt-branch")),tree:rect(document.querySelector(".nt-tree")),list:rect(document.querySelector(".nt-tier-list")),last:rect(document.querySelector(".nt-tier:last-child")),bad:boxes.filter(x=>x.b>footer.t+.5||x.r>innerWidth),overflow:boxes.some(x=>x.b>footer.t+.5||x.r>innerWidth),overlap:boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.l<b.r-.5&&a.r>b.l+.5&&a.t<b.b-.5&&a.b>b.t+.5)),footer,loaded:nodes.every(x=>x.querySelector("img").complete&&x.querySelector("img").naturalWidth>0)};
    });
    assert.equal(r.overflow,false,JSON.stringify({w,h,r}));assert.equal(r.overlap,false,JSON.stringify({w,h,r}));assert(r.loaded);assert(r.footer.b<=h+1,JSON.stringify({w,h,r}));
    for(const id of ['destroyer','precision','time-lord','guardian']){
@@ -73,8 +73,8 @@ try{
      assert(box.x>=0&&box.y>=0&&box.x+box.width<=w+1&&box.y+box.height<=h+1, JSON.stringify({id,w,h,box}));
    }
    console.log("Tree viewport",w,h,"all 30 nodes visible and separate, four tooltips bounded");
-   if(process.env.SHOT_DIR){await page.mouse.move(0,0);await page.screenshot({path:process.env.SHOT_DIR+"/TEST09-talents-"+w+".png"});}
+   if(process.env.SHOT_DIR){await page.mouse.move(0,0);await page.screenshot({path:process.env.SHOT_DIR+"/TEST10-talents-"+w+".png"});}
  }
 
- console.log("TEST09 UI tree checks passed");assert.deepEqual(errors,[]);
+ console.log("TEST10 UI tree checks passed");assert.deepEqual(errors,[]);
 }finally{await br?.close();srv.close();}

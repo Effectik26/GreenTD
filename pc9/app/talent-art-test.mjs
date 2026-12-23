@@ -48,3 +48,17 @@ for(const [name,[w,h,alpha]] of Object.entries(redesign)){
 assert.equal(readdirSync(new URL("./public/talent-ui-art/",import.meta.url)).filter(x=>x.endsWith(".webp")).length,Object.keys(redesign).length);
 assert(newBytes<1000000);
 console.log("TEST09: 21 individually loaded sanctuary ornaments, five rarity medals, alpha and exact sizes, unique hashes, <1MB.");
+
+const cleanArt={"button.webp":[440,133,true],"divider.webp":[446,41,true],"herald-control.webp":[192,192,true],"herald-power.webp":[192,192,true],"herald-resilience.webp":[192,192,true],"node-capstone.webp":[320,320,true],"node-important.webp":[256,256,true],"node.webp":[256,256,true],"progress.webp":[440,49,true],"rank.webp":[64,64,true],"tab-active.webp":[440,132,true],"tab.webp":[439,128,true],"texture.webp":[1672,941,false]};
+let cleanBytes=0;
+for(const [name,[w,h,alpha]] of Object.entries(cleanArt)){
+ const path="talent-ui-clean/"+name, buf=readFileSync(new URL("./public/"+path,import.meta.url));
+ assert.equal(buf.toString("ascii",0,4),"RIFF");assert.equal(buf.toString("ascii",8,12),"WEBP");
+ assert.deepEqual(dimensions(buf),[w,h],path);
+ if(alpha)assert(buf.toString("ascii",12,16)==="VP8X"&&(buf[20]&0x10)!==0,path+" requires alpha");
+ const sha=createHash("sha256").update(buf).digest("hex");assert(!hashes.has(sha),"duplicate "+path);hashes.add(sha);
+ cleanBytes+=buf.length;
+}
+assert.equal(readdirSync(new URL("./public/talent-ui-clean/",import.meta.url)).filter(x=>x.endsWith(".webp")).length,Object.keys(cleanArt).length);
+assert(cleanBytes<300000);
+console.log("TEST10: 13 original MMO assets, alpha and sizes verified, unique hashes, <300KB.");
