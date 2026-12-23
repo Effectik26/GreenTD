@@ -79,12 +79,11 @@ function boot() {
   current.on("message", (m) => {
     if (current !== worker) return;
     if (m.type === "progress") {
-      const before = profiles.view().xp;
       const fresh = profiles.credit(m.receipt);
       if (fresh) {
         const profile = profiles.view();
-        if (before !== profile.xp || m.receipt.mode==="curse" || fresh.length || m.receipt.c.wins || m.receipt.c.losses)
-          emit({ type: "profile", profile, fresh });
+        // Talent progress can change without granting XP (builds, spins, buffs).
+        emit({ type: "profile", profile, fresh });
       }
       return;
     }

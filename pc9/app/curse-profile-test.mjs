@@ -3,7 +3,7 @@ import {mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {openStore} from "./profile-store.mjs";
-import {award,tally,createProfile,applyReceipt,XP} from "./public/progression.mjs";
+import {award,tally,createProfile,applyReceipt,XP,profileStats} from "./public/progression.mjs";
 import {curseCareer,initCurseCareer,recordCurse,recordCurseTeam,
   trackCurseSpell,trackCurseSynergy,finishCurse,readCurseProfile,curseAchievements,curseCosmetic,
 } from "./public/curse-career.mjs";
@@ -152,6 +152,12 @@ assert.equal(simulation.phase,"won");
 assert.equal(result.curse.wins,1);
 assert.equal(result.curse.matches,1);
 assert.equal(result.curse.bossKills,simulation.career[0].boss);
+const quest=profileStats(result),actual=simulation.career[0];
+assert.equal(quest.npc,actual.normal+actual.elite);
+for(const k of ["built","upgrades","waves","spins","boss","seconds","earned","effects","wins","losses","perfect"])assert.equal(quest[k],actual[k],k);
+assert(quest.built===1&&quest.npc>=300&&result.done[0],"Curse campaign must unlock NPC quest from real enemy deaths");
+assert.equal(result.stats.npc,0);assert.deepEqual(result.records,{});
+
 assert.equal(result.xp,award(simulation.career[0],simulation.difficulty,0,"curse").xp);
 assert.equal(result.gems,award(simulation.career[0],simulation.difficulty,0,"curse").gems);
 assert(result.curse.achievements.includes("titans"));

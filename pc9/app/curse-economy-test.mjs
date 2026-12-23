@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import {CURSE_CASINO, ABYSS_ARTIFACTS, CURSED_TOWER_BOOSTS, curseSpellModifiers, curseEconomyModifiers, curseKillGoldFactor, curseConstructionFactor} from "./public/curse-economy-config.mjs";
 import {initCurseEconomy, curseEconomyCommand, rotateBlackMarket, offerAbyssDeal, curseDealPending, tickCurseEconomy} from "./curse-economy.mjs";
+import {tally} from "./public/progression.mjs";
 import {initCurseCareer} from "./public/curse-career.mjs";
 const make=(n=1,mode="curse")=>{
-  const s={mode,n,phase:"prep",elapsed:0,w:0,maxHp:10,hp:10,offline:0,gold:Array(n).fill(1000),crystals:Array(n).fill(50),totals:Array.from({length:n},()=>({spent:0,earned:0})),career:Array.from({length:n},()=>({seq:0})),built:{0:{i:0,k:1,power:100,uid:1}}};
+  const s={mode,n,phase:"prep",elapsed:0,w:0,maxHp:10,hp:10,offline:0,gold:Array(n).fill(1000),crystals:Array(n).fill(50),totals:Array.from({length:n},()=>({spent:0,earned:0})),career:Array.from({length:n},tally),built:{0:{i:0,k:1,power:100,uid:1}}};
   initCurseEconomy(s);initCurseCareer(s);return s;
 };
 const command=(s,i,m)=>curseEconomyCommand(s,i,m);
@@ -31,6 +32,8 @@ for(const prize of CURSE_CASINO.results){
   s.elapsed=3;tickCurseEconomy(s);
   assert.equal(p.lastSpin.done,true);
   assert.equal(p.pendingSpin,null);
+  assert.equal(s.career[0].spins,1);
+  assert.equal(s.career[0].effects,["tower","cooldowns"].includes(prize.id)?1:0);
   const gold=s.gold[0],crystals=s.crystals[0];
   if(prize.id==="gold"||prize.id==="jackpot")assert.equal(gold,1000+prize.value);
   if(prize.id==="jackpot")assert.equal(s.curseCareer[0].rareCasino,1);
@@ -41,6 +44,8 @@ for(const prize of CURSE_CASINO.results){
   if(prize.id==="penalty")assert.equal(curseEconomyModifiers(s,s.built[0]).damage,.8);
   tickCurseEconomy(s);
   assert.equal(s.gold[0],gold);assert.equal(s.crystals[0],crystals);
+  assert.equal(s.career[0].spins,1);
+  assert.equal(s.career[0].effects,["tower","cooldowns"].includes(prize.id)?1:0);
   s.elapsed=35;tickCurseEconomy(s);
   assert.equal(curseEconomyModifiers(s,s.built[0]).damage,1);
 }

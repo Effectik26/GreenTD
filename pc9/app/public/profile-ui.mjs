@@ -9,7 +9,7 @@ import {
   perks,
   gauge,
   tally,
-  award,
+  award, profileStats,
 } from "./progression.mjs";
 import { engraving, insignia, glyph, uniqueCrystal, luckCrystal } from "./talent-art.mjs";
 import { levels, layouts } from "./data.mjs";
@@ -82,7 +82,7 @@ export function records(p) {
 }
 export function profileScreen(p, index, confirm, flash, readOnly = false) {
   const chapter=Math.floor(index/5), first=5*chapter;
-  const st = p.stats,
+  const st = profileStats(p),
     g = gauge(p.xp),
     t = talents[index],
     reason = lock(p, index),
@@ -120,8 +120,8 @@ export function profileScreen(p, index, confirm, flash, readOnly = false) {
  <div class="ledger"><section><h3>Военная летопись</h3>
  ${pair("Матчей", st.matches)}${pair("Победы / поражения", st.wins + " / " + st.losses)}${pair("Доля побед", st.matches ? +((100 * st.wins) / st.matches).toFixed(1) + "%" : "—")}
  ${pair("Убито NPC / боссов", st.npc + " / " + st.boss)}${pair("Волны", st.waves)}${pair("Прокрутки", st.spins)}${pair("Башни / улучшения",st.built+" / "+st.upgrades)}${pair("Золото",st.earned)}${pair("Усиления огра",st.effects)}${pair("Победы без потери HP",st.perfect)}${pair("Время в игре", time(st.seconds))}</section>
- <section><h3>Рекорды карт</h3><small>Победы / лучшая пройденная волна</small>${records(p)}${Object.entries(levels).map(([k,d])=>pair("Победы · "+d.name,st[k+"Victories"])).join("")}</section>
- <section class="sumTalents"><h3>Активные бонусы</h3>${bonuses(perks(p.learned)) || '<div class="novice">За каждые три уровня вы получаете очко таланта. Испытания учитываются с первого матча.</div>'}</section></div>
+ <section><h3>Рекорды классических карт</h3><small>Победы / лучшая пройденная волна</small>${records(p)}${Object.entries(levels).map(([k,d])=>pair("Победы · "+d.name, p.stats[k+"Victories"])).join("")}</section>
+ <section class="sumTalents"><h3>Активные бонусы</h3>${bonuses(perks(p.learned)) || '<div class="novice">За каждые три уровня вы получаете очко таланта. Испытания учитываются в обоих режимах с первого матча.</div>'}</section></div>
  ${curseProfileDetails(p)}
  </main></div>`;
 }

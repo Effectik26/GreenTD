@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import {
   createProfile, migrateV1, PROFILE_VERSION,
-  applyReceipt,
+  applyReceipt, ensureCurseTalentStats,
   edit,
   loadout,
   talents,
@@ -76,6 +76,12 @@ export function openStore(dir, warning = console.warn) {
       }
       // The optional Curse sidecar is additive, safely preserving v2 profiles.
       if (next.curse != null) next.curse=readCurseProfile(next);
+      // Keep the original checksummed profile before the one-time talent migration.
+      if(next.curseTalentStats==null&&(next.curse||next.last?.mode==="curse")){
+        try {copyFileSync(f,join(dir,"profile.pre-curse-talents-"+sha256.slice(0,16)+".json"),constants.COPYFILE_EXCL);}
+        catch(err){if(err.code!=="EEXIST"){protectedFormat=true;warning("Не удалось сохранить копию профиля перед обновлением талантов. Запись отключена.");}}
+      }
+      ensureCurseTalentStats(next);
       p = next;
       break;
     } catch {

@@ -42,6 +42,7 @@ export function spinCurseCasino(s,i,m){
   s.crystals[i]-=CURSE_CASINO.price;
   const roll={order:++p.spinOrder,id:result.id,at:s.elapsed,revealAt:s.elapsed+CURSE_CASINO.animationSeconds,done:false,amount:0};
   p.lastSpin=roll;p.pendingSpin=roll.order;
+  track(s,i,"spins");
   return true;
 }
 function settleSpin(s,i,now){
@@ -51,8 +52,8 @@ function settleSpin(s,i,now){
   // Clear the pending transaction before applying the benefit; a reconnect cannot replay it.
   p.pendingSpin=null;r.done=true;
   if(prize.id==="gold"||prize.id==="jackpot"){grantGold(s,i,prize.value);r.amount=prize.value;if(prize.id==="jackpot")recordCurse(s,i,"rareCasino");}
-  else if(prize.id==="tower"){p.buffUntil=Math.max(p.buffUntil,s.elapsed+prize.seconds);invalidate(s);}
-  else if(prize.id==="cooldowns")reduceSpellCooldowns(s,i,prize.value);
+  else if(prize.id==="tower"){p.buffUntil=Math.max(p.buffUntil,s.elapsed+prize.seconds);track(s,i,"effects");invalidate(s);}
+  else if(prize.id==="cooldowns"){if(reduceSpellCooldowns(s,i,prize.value))track(s,i,"effects");}
   else if(prize.id==="crystal"){s.crystals[i]+=prize.value;r.amount=prize.value;}
   else if(prize.id==="goldLoss"){r.amount=-Math.min(s.gold[i],Math.floor(s.gold[i]*prize.value));spendGold(s,i,-r.amount);}
   else if(prize.id==="penalty"){p.penaltyUntil=Math.max(p.penaltyUntil,s.elapsed+prize.seconds);invalidate(s);}

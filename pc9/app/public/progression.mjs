@@ -165,6 +165,24 @@ export const tally = () => ({
   losses: 0,
   seconds: 0,
 });
+const emptyCareerStats=()=>({
+  matches: 0,
+  built: 0, upgrades: 0, earned: 0, effects: 0, perfect: 0, perfectHard: 0,
+  easyVictories: 0, normalVictories: 0, hardVictories: 0, siegeVictories: 0,
+  npc: 0,
+  boss: 0,
+  waves: 0,
+  spins: 0,
+  seconds: 0,
+  wins: 0,
+  losses: 0,
+  normalRun: 0,
+  normalWins: 0,
+  hardReach: 0,
+  hardWins: 0,
+  siegeReach: 0,
+  siegeWins: 0,
+});
 export function createProfile(id, name) {
   return {
     version: PROFILE_VERSION,
@@ -173,24 +191,7 @@ export function createProfile(id, name) {
     xp: 0,
     gems: 0,
     learned: 0,
-    stats: {
-      matches: 0,
-      built: 0, upgrades: 0, earned: 0, effects: 0, perfect: 0, perfectHard: 0,
-      easyVictories: 0, normalVictories: 0, hardVictories: 0, siegeVictories: 0,
-      npc: 0,
-      boss: 0,
-      waves: 0,
-      spins: 0,
-      seconds: 0,
-      wins: 0,
-      losses: 0,
-      normalRun: 0,
-      normalWins: 0,
-      hardReach: 0,
-      hardWins: 0,
-      siegeReach: 0,
-      siegeWins: 0,
-    },
+    stats: emptyCareerStats(),
     records: {},
     done: talents.map(() => false),
     receipts: {},
@@ -226,6 +227,52 @@ export function edit(p, op, i) {
     p.name = i.trim();
   else return false;
   return true;
+}
+// Quest counters are shared across modes, while the legacy career table and
+// classic map records remain strictly classic. Maxima are merged by max, not sum.
+const maxima=new Set(["normalRun","hardReach","siegeReach"]);
+const count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
+function creditStats(st,c,prev,d,first){
+  const delta=k=>count(c[k])-count(prev[k]);
+  if(first)st.matches++;
+  st.npc+=delta("normal")+delta("elite");
+  st[d+"Victories"]+=delta("wins");
+  if(d==="hard"||d==="siege")st.perfectHard+=delta("perfect");
+  for(const k of ["waves","spins","boss","seconds","wins","losses","built","upgrades","earned","effects","perfect"])st[k]+=delta(k);
+  if(d!=="easy"){st.normalRun=Math.max(st.normalRun,count(c.waves));st.normalWins+=delta("wins");}
+  if(d==="hard"||d==="siege"){st.hardReach=Math.max(st.hardReach,count(c.waves));st.hardWins+=delta("wins");}
+  if(d==="siege"){st.siegeReach=Math.max(st.siegeReach,count(c.waves));st.siegeWins+=delta("wins");}
+}
+export function profileStats(p){
+  const out=emptyCareerStats();
+  for(const k of Object.keys(out)){
+    const a=count(p?.stats?.[k]),b=count(p?.curseTalentStats?.[k]);
+    out[k]=maxima.has(k)?Math.max(a,b):Math.min(Number.MAX_SAFE_INTEGER,a+b);
+  }
+  return out;
+}
+// Old builds discarded quest data from Curse receipts. Recover the latest
+// still-retained authoritative receipt, and exact aggregate match outcomes and
+// boss kills from the existing sidecar. Do not invent older NPC/upgrade totals
+// or infer difficulty-specific achievements from unspecified results.
+export function ensureCurseTalentStats(p){
+  if(p.curseTalentStats!=null){
+    const safe=emptyCareerStats();
+    for(const k of Object.keys(safe))safe[k]=count(p.curseTalentStats?.[k]);
+    p.curseTalentStats=safe;
+  }else if(p.curse || p.last?.mode===CURSE_MODE){
+    const st=emptyCareerStats(),last=p.last,raw=last?.c;
+    if(last?.mode===CURSE_MODE && Object.hasOwn(difficultyRate,last.d) &&
+       raw && p.receipts?.[last.id]===raw.seq &&
+       Object.keys(tally()).every(k=>Number.isSafeInteger(raw[k]??0)&&(raw[k]??0)>=0&&(raw[k]??0)<=1e7)){
+      creditStats(st,{...tally(),...raw},tally(),last.d,true);
+    }
+    for(const k of ["matches","wins","losses"])st[k]=Math.max(st[k],count(p.curse?.[k]));
+    st.boss=Math.max(st.boss,count(p.curse?.bossKills));
+    p.curseTalentStats=st;
+  }
+  const total=profileStats(p);
+  talents.forEach(({key,goal},i)=>{if(total[key]>=goal)p.done[i]=true;});
 }
 // A match UUID + monotonically increasing event counter identifies the cumulative
 // receipt. Missing snapshots are harmless, and closed matches cannot be replayed.
@@ -273,6 +320,7 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
     return;
   const previousCurse = first ? curseCareer() : p.last.curse;
   if (cursed && (!previousCurse || !validCurseCareer(curse, previousCurse, c, party))) return;
+  ensureCurseTalentStats(p);
   const delta = (k) => c[k] - prev[k],
     st = p.stats,
     was = lock(p, p.learned);
@@ -282,39 +330,22 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
   if (first) {
     p.last = { id, map, d, n, before: p.xp, newQuests: [], unlocked: [] };
     if (cursed) Object.assign(p.last,{mode,party,newCurse:[]});
-    else st.matches++;
   }
   p.xp = Math.min(cap, p.xp + a.xp - old.xp);
   p.gems += a.gems - old.gems;
   if (cursed) {
+    p.curseTalentStats??=emptyCareerStats();
+    creditStats(p.curseTalentStats,c,prev,d,first);
     p.last.newCurse.push(...applyCurseCareer(p,{c,x:curse,prev,previous:previousCurse,first,party}));
-    if (was && !lock(p, p.learned)) p.last.unlocked.push(p.learned);
-    p.receipts[id] = c.seq;
-    Object.assign(p.last,{ c:{...c}, curse:{...curse}, a, end:!!(c.wins||c.losses) });
-    return fresh;
+  } else {
+    creditStats(st,c,prev,d,first);
+    const rec = (p.records[map + "." + d] ??= { wins: 0, best: 0 });
+    rec.wins += delta("wins");
+    rec.best = Math.max(rec.best, c.waves);
   }
-  st.npc += delta("normal") + delta("elite");
-  st[d+"Victories"] += delta("wins");
-  if (d === "hard" || d === "siege") st.perfectHard += delta("perfect");
-  for (const k of ["waves","spins","boss","seconds","wins","losses","built","upgrades","earned","effects","perfect"])
-    st[k] += delta(k);
-  if (d !== "easy") {
-    st.normalRun = Math.max(st.normalRun, c.waves);
-    st.normalWins += delta("wins");
-  }
-  if (d === "hard" || d === "siege") {
-    st.hardReach = Math.max(st.hardReach, c.waves);
-    st.hardWins += delta("wins");
-  }
-  if (d === "siege") {
-    st.siegeReach = Math.max(st.siegeReach, c.waves);
-    st.siegeWins += delta("wins");
-  }
-  const rec = (p.records[map + "." + d] ??= { wins: 0, best: 0 });
-  rec.wins += delta("wins");
-  rec.best = Math.max(rec.best, c.waves);
+  const total=profileStats(p);
   talents.forEach(({ key, goal }, i) => {
-    if (!p.done[i] && st[key] >= goal) {
+    if (!p.done[i] && total[key] >= goal) {
       p.done[i] = true;
       fresh.push(i);
       p.last.newQuests.push(i);
@@ -322,7 +353,7 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
   });
   if (was && !lock(p, p.learned)) p.last.unlocked.push(p.learned);
   p.receipts[id] = c.seq;
-  Object.assign(p.last, { c: { ...c }, a, end: !!(c.wins || c.losses) });
+  Object.assign(p.last, { c: { ...c }, ...(cursed?{curse:{...curse}}:{}), a, end: !!(c.wins || c.losses) });
   return fresh;
 }
 

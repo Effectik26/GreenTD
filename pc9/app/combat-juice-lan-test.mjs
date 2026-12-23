@@ -7,6 +7,8 @@ import {setTimeout as sleep} from "node:timers/promises";
 import {authority} from "./authority.mjs";
 import {dial} from "./transport.mjs";
 import {decode,wireVersion} from "./public/protocol.mjs";
+import {createProfile,applyReceipt,profileStats} from "./public/progression.mjs";
+import {randomUUID} from "node:crypto";
 import {capacity,point} from "./public/data.mjs";
 const utility=["meteor","hole","ash","freeze","death","rift","chain","greed","overload","cleanse","ward"];
 async function wait(fn,label,ms=12000){
@@ -14,12 +16,14 @@ async function wait(fn,label,ms=12000){
  for(;Date.now()<until;){if(fn())return;await sleep(15);}
  throw Error("timeout "+label);
 }
-function peer(ws){
- const p={ws,errors:[],serial:0,events:new Map(),duplicates:0,seenFX:new Map(),send:m=>ws.send(JSON.stringify(m))};
+function peer(ws,profile=createProfile(randomUUID(),"Tester")){
+ const p={ws,profile,errors:[],serial:0,events:new Map(),duplicates:0,seenFX:new Map(),send:m=>ws.send(JSON.stringify(m))};
  ws.on("message",raw=>{
   const m=decode(JSON.parse(raw));
   if(m.op==="snapshot"){
    p.frame=m;p.send({op:"received",seq:m.seq});
+   const i=p.session?.i,c=m.s?.career?.[i];
+   if(c?.seq)applyReceipt(p.profile,{id:m.matchId,map:m.map,d:m.difficulty,n:m.s.talents[i],c,mode:"curse",party:m.s.n,curse:m.s.curseCareer[i]});
    for(const e of m.s?.curse?.combatEvents??[]){
     // Journal rows may be present in many coalesced frames; receiver de-duplicates by ID.
     if(p.events.has(e.id)){assert.deepEqual(p.events.get(e.id),e);p.duplicates++;}
@@ -34,8 +38,8 @@ function peer(ws){
 const results=[];
 for(const n of [1,2,3,4]){
  const server=await authority(n===1?1:4),host=peer(server.local()),group=[host];
- async function join(token){
-  const p=peer(dial("127.0.0.1",server.port));await once(p.ws,"open");
+ async function join(token,profile){
+  const p=peer(dial("127.0.0.1",server.port),profile);await once(p.ws,"open");
   p.send({op:"join",wire:wireVersion,code:host.session.code,name:"Tester",...(token?{token}:{})});
   await wait(()=>p.session&&p.frame,"guest");return p;
  }
@@ -92,7 +96,7 @@ for(const n of [1,2,3,4]){
    const zones=host.frame.s.curse.spells.zones;
    const combat=host.frame.s.curse.combatEvents;
    old.ws.close();await wait(()=>host.frame.s.offline&(1<<i),"offline");
-   const restored=await join(token);
+   const restored=await join(token,old.profile);
    assert.deepEqual(restored.frame.s.curse.spells.players[i].normal[0],cooldown);
    assert.deepEqual(restored.frame.s.curse.spells.zones,zones);
    assert.deepEqual(restored.frame.s.curse.combatEvents,combat);
@@ -114,6 +118,18 @@ for(const n of [1,2,3,4]){
   const shared=[...host.events.keys()].filter(id=>group.every(p=>p.events.has(id)));
   assert(shared.length,"no common event IDs");
   for(const id of shared)for(const p of group)assert.deepEqual(p.events.get(id),host.events.get(id));
+  await wait(()=>group.every(p=>profileStats(p.profile).built===1),"commissioned towers received in each personal profile",18000);
+  for(const p of group){
+    const c=p.frame.s.career[p.session.i],st=profileStats(p.profile);
+    assert.equal(st.npc,c.normal+c.elite);
+    assert.equal(st.built,c.built);assert.equal(st.earned,c.earned);
+    assert.equal(st.boss,c.boss);assert.equal(st.matches,1);
+    assert.equal(p.profile.stats.npc,0);
+    const before=structuredClone(st);
+    assert.equal(applyReceipt(p.profile,{id:p.frame.matchId,map:p.frame.map,d:p.frame.difficulty,n:p.frame.s.talents[p.session.i],c,mode:"curse",party:p.frame.s.n,curse:p.frame.s.curseCareer[p.session.i]}),undefined);
+    assert.deepEqual(profileStats(p.profile),before);
+  }
+  console.log("Talent credits over actual LAN: each seat earned, commissioned, kills match host; replay/reconnect without double credit",n);
   results.push({n,spells:group.map(p=>p.frame.s.curse.spells.players[p.session.i].normal[0].id),commonEvents:shared.length,coalescedJournalRows:host.duplicates,fxOwners:fxOwners.size,reconnected:n>1});
   console.log("Combat juice LAN PASS",n,JSON.stringify(results.at(-1)));
  }finally{server.stop()}

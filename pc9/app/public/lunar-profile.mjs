@@ -1,4 +1,4 @@
-import { chapters,talents,gauge,ranks,perks } from "./progression.mjs";
+import { chapters,talents,gauge,ranks,perks,profileStats } from "./progression.mjs";
 import { bonuses,description,records,time } from "./profile-ui.mjs";
 import { curseProfileDetails,curseBadge } from "./curse-profile-ui.mjs";
 import { frame,hero,lunarIcon as icon,title,rule,pair } from "./lunar-art.mjs";
@@ -30,16 +30,16 @@ function skills(p,count,id){
  <div class="talentgrid">${Array.from({length:5},(_,j)=>tile(c*5+j,count,id)).join("")}</div>
  <div class="detail"><div class="lunarLabel"><h3>${t.name}</h3><span class="mint">${id<count?"Изучено":"Уровень "+t.level}</span></div>
  <p>${description(t)}</p><small>${t.quest} · <b data-goal></b> / ${fmt(t.goal)}　·　${t.price} кр. уникальности</small></div>
- <p class="note">Изучение доступно между матчами. Свободных очков　<b data-points></b></p>
+ <p class="note">Прогресс из обоих режимов. Изучение между матчами. Свободных очков　<b data-points></b></p>
  ${rule("Все активные бонусы")}${bonuses(perks(count))||"Пока нет"}`;
 }
 function stats(p){
- const a=p.stats;
+ const a=profileStats(p);
  return rule("Военная летопись")+'<div class="record">'+[
  ["Матчи",a.matches],["Победы",a.wins],["Поражения",a.losses],["Победы, %",a.matches?fmt(100*a.wins/a.matches)+"%":"—"],
  ["NPC",a.npc],["Боссы",a.boss],["Волны",a.waves],["Золото",a.earned],["Башни",a.built],["Улучшения",a.upgrades],
  ["Прокрутки",a.spins],["Усиления",a.effects],["Без потерь",a.perfect],["Время",time(a.seconds)]].map(([k,v])=>pair(k,v)).join("")+
- '</div>'+rule("Рекорды карт")+'<p class="note">Победы / лучшая волна</p>'+records(p)+curseProfileDetails(p);
+ '</div>'+rule("Рекорды классических карт")+'<p class="note">Победы / лучшая волна</p>'+records(p)+curseProfileDetails(p);
 }
 export function attachProfile(dialog,state){
  let page=0,id=0,section,revision,previous;
@@ -64,7 +64,7 @@ export function attachProfile(dialog,state){
     const text=fmt(totals[el.dataset.total]);if(el.textContent!==text)el.textContent=text;
    }
   }else if(page===1){
-   const t=talents[id];set("[data-goal]",fmt(Math.min(p.stats[t.key],t.goal)));
+   const t=talents[id];set("[data-goal]",fmt(Math.min(profileStats(p)[t.key],t.goal)));
    set("[data-points]",g.points-p.learned);
   }else if(revision!==p){const expanded=section.querySelector(".curse-profile-section")?.open;section.innerHTML=stats(p);if(expanded)section.querySelector(".curse-profile-section").open=true;revision=p}
  }
