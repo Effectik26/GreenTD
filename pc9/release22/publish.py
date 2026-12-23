@@ -8,10 +8,8 @@ import subprocess
 
 repo = os.environ['GITHUB_REPOSITORY']
 version = json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
-tag = 'moonfall-test-05'
-if os.environ['GITHUB_REF'] != 'refs/tags/' + tag:
-    raise RuntimeError('Test tag required')
-archive = Path(f'out/GreenTD-{version}-Moonfall-Test05-Win64.zip')
+tag = 'v' + version
+archive = Path(f'out/GreenTD-{version}-Win64.zip')
 with archive.open('rb') as stream:
     digest = hashlib.file_digest(stream, 'sha256').hexdigest()
 commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
@@ -40,7 +38,7 @@ while True:
     page += 1
 if not release:
     release = api('releases', 'POST', tag_name=tag, target_commitish=commit,
-                  name=f'GreenTD {version} — Лунный водопад · Тест 05 · Windows x64', draft=True, prerelease=True,
+                  name=f'GreenTD {version} — Лунный водопад и новый звук · Windows x64', draft=True, prerelease=True,
                   body='Распакуйте весь архив и запустите Vale/Vale.exe.')
 if not release['draft']:
     raise RuntimeError('Published release preserved')
@@ -51,12 +49,12 @@ asset = next(a for a in api(path)['assets'] if a['name'] == archive.name)
 if (asset['state'] != 'uploaded' or asset['size'] != archive.stat().st_size
         or asset.get('digest') != 'sha256:' + digest):
     raise RuntimeError('Remote ZIP not verified, leaving draft intact')
-notes = Path(f'../docs/releases/{tag}.md')
+notes = Path(f'../docs/releases/{version}.md')
 if not notes.is_file():
     raise RuntimeError('Release notes required before publication')
 if notes.is_file():
     release['body'] = notes.read_text(encoding='utf-8')
 body = re.sub(r'(?i)SHA-256\s*`?[0-9a-f]{64}`?', '', release['body'] or '').rstrip()
-result = api(path, 'PATCH', draft=False, prerelease=True, make_latest='false', target_commitish=commit,
+result = api(path, 'PATCH', draft=False, prerelease=False, make_latest='true', target_commitish=commit,
              body=body + f'\n\nSHA-256\n`{digest}`')
 print(result['html_url'], asset['browser_download_url'], digest)

@@ -50,7 +50,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('0.23.16')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('0.23.17')"), 'Wrong packaged window version');
  await js("document.querySelector('.gateway.book[data-a=book]').click()");
  await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])') && document.querySelectorAll('[data-atlas-section]').length===12"),16000,"Atlas catalog in Windows client");
  await js("(()=>{const q=document.querySelector('#worldAtlas input[type=search]');q.value='Вейрон';q.dispatchEvent(new Event('input',{bubbles:true}));})()");

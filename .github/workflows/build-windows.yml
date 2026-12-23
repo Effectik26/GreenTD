@@ -1,8 +1,10 @@
-name: GreenTD Moonfall · isolated Windows test
+name: GreenTD Windows x64
 
 on:
+  workflow_dispatch:
   push:
-    tags: ['moonfall-test-05']
+    tags: ['v*.*.*']
+    branches: ['release/v*.*.*']
 
 permissions:
   contents: write
@@ -36,7 +38,7 @@ jobs:
           $version = $app.version
           $electron = $app.devDependencies.electron
           if ($version -notmatch '^\d+\.\d+\.\d+$' -or $electron -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
-          if ($env:GITHUB_REF_TYPE -ne 'tag' -or $env:GITHUB_REF_NAME -cne "moonfall-test-05" -or $version -ne "0.23.16") { throw 'Tag and app version differ' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and app version differ' }
           if ($env:GITHUB_REF_NAME -like "release/v*" -and $env:GITHUB_REF_NAME -cne "release/v$version") { throw 'Release branch and app version differ' }
           $url = "https://github.com/electron/electron/releases/download/v$electron"
           $name = "electron-v$electron-win32-x64.zip"

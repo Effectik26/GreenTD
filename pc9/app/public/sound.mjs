@@ -189,7 +189,7 @@ function syncLoops() {
       v.gain.gain.value = 0;
       v.gain.gain.setValueAtTime(0, ctx.currentTime);
       v.gain.gain.linearRampToValueAtTime(
-        music ? 0.62 : 0.52,
+        music ? 0.62 : 0.43,
         ctx.currentTime + 2.45,
       );
       v.src.start();
@@ -211,10 +211,10 @@ export function menuMusic(inHall) {
 }
 // group, priority, gain, minimum interval, polyphony
 const rules = {
-  shot: ["combat", 1, 0.29, 0.098, 3],
-  hit: ["combat", 2, 0.24, 0.114, 3],
-  hurt: ["combat", 1, 0.14, 0.39, 1],
-  death: ["combat", 3, 0.28, 0.29, 2],
+  shot: ["combat", 2, 0.27, 0.145, 2],
+  hit: ["combat", 1, 0.15, 0.18, 2],
+  hurt: ["combat", 1, 0.085, 0.76, 1],
+  death: ["combat", 2, 0.17, 0.45, 2],
   crit: ["combat", 4, 0.39, 0.19, 2],
   rock: ["combat", 1, 0.18, 0.23, 1],
   wall: ["combat", 2, 0.29, 0.19, 2],
@@ -224,14 +224,15 @@ const rules = {
   hover: ["ui", 1, 0.2, 0.064, 1],
   choose: ["ui", 3, 0.36, 0.082, 2],
   reel: ["ui", 1, 0.23, 0.079, 2],
-  gold: ["ui", 2, 0.23, 0.46, 1],
+  gold: ["ui", 2, 0.14, 0.9, 1],
   crystal: ["ui", 4, 0.4, 0.3, 1],
   boss: ["alert", 9, 0.74, 1.7, 1],
   fall: ["alert", 9, 0.71, 0.9, 1],
   wave: ["alert", 6, 0.54, 0.7, 1],
   breach: ["alert", 7, 0.52, 0.48, 1],
   day: ["alert", 5, 0.39, 1, 1],
-  night: ["alert", 5, 0.39, 1, 1],
+  night: ["alert", 5, 0.43, 1, 1],
+  abyssOpen: ["alert", 8, 0.55, 2.8, 1],
   blood: ["alert", 8, 0.62, 2, 1],
   moon: ["alert", 8, 0.7, 2, 1],
   won: ["alert", 10, 0.8, 3, 1],
@@ -293,7 +294,7 @@ function startVoice({ key, group, channel, weight, distance, amount, pan, limit 
   }
   if (same >= limit) return;
   const victim =
-    channel === "combat" && combat >= 10
+    channel === "combat" && combat >= 7
       ? quiet
       : voices.size >= 18
         ? weakest
@@ -328,32 +329,8 @@ function startVoice({ key, group, channel, weight, distance, amount, pan, limit 
   v.src.start(start, offset, duration);
 }
 
-// Original three-voice abyss opening chord, routed through the existing alert
-// and master buses. It never changes the clip bank or music playback.
-export function cueAbyssOpen(level=1){
- if(!enabled||document.hidden||!levels.master||!levels.alert||scene==="hall")return;
- if(!ctx)wake();
- if(!ctx||ctx.state!=="running")return;
- const now=ctx.currentTime+.014;
- const bus=ctx.createGain(), low=ctx.createBiquadFilter();
- low.type="lowpass";low.frequency.setValueAtTime(620,now);
- low.frequency.exponentialRampToValueAtTime(2600,now+.23);
- low.frequency.exponentialRampToValueAtTime(340,now+.91);
- bus.gain.setValueAtTime(.0001,now);
- bus.gain.exponentialRampToValueAtTime(.13+Math.min(3,Math.max(1,level))*.011,now+.18);
- bus.gain.exponentialRampToValueAtTime(.0001,now+1.13);
- low.connect(bus);bus.connect(buses.alert);
- for(const [j,f] of [57,117,179].entries()){
-   const o=ctx.createOscillator(),g=ctx.createGain();
-   o.type=j===2?"triangle":j===1?"sawtooth":"sine";
-   o.frequency.setValueAtTime(f,now);
-   o.frequency.exponentialRampToValueAtTime(f*(j===0?.68:j===1?1.51:1.86),now+.44);
-   o.frequency.exponentialRampToValueAtTime(f*(j===1?1.16:.79),now+1.08);
-   g.gain.value=[.8,.22,.31][j];
-   o.connect(g);g.connect(low);
-   o.onended=()=>{o.disconnect();g.disconnect();if(j===2){low.disconnect();bus.disconnect();}};
-   o.start(now+j*.028);o.stop(now+1.18+j*.014);
- }
+export function cueAbyssOpen() {
+  cue("abyssOpen");
 }
 
 // Brief original warning/cast motifs, distinct by family and routed through

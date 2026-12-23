@@ -96,3 +96,21 @@
 
 `FantasyOrchestralTheme_1.mp3`
 
+
+
+## Audio Test 2
+
+Новые эффекты и фон используют указанные записи Freesound, CC0 1.0.
+
+- [matthewHoldenSound, #542559](https://freesound.org/people/matthewHoldenSound/sounds/542559/)
+- [bruno.auzet, #718411](https://freesound.org/people/bruno.auzet/sounds/718411/)
+- [surrey_film, #162214](https://freesound.org/people/surrey_film/sounds/162214/)
+- [ReflektWave, #843071](https://freesound.org/people/ReflektWave/sounds/843071/)
+- [rayjensen, #200990](https://freesound.org/people/rayjensen/sounds/200990/)
+- [qubodup, #187767](https://freesound.org/people/qubodup/sounds/187767/)
+- [rifualk, #613466](https://freesound.org/people/rifualk/sounds/613466/)
+- [strongbot, #274137](https://freesound.org/people/strongbot/sounds/274137/)
+- [wwstudioswastaken, #613591](https://freesound.org/people/wwstudioswastaken/sounds/613591/)
+- [LightningMan711, #638628](https://freesound.org/people/LightningMan711/sounds/638628/)
+
+Музыка главного меню в приватной сборке: Summer Countryside Ambience, предоставлена владельцем проекта (Suno). Не входит в перечень CC0. Перед публичным распространением проверить право на коммерческое использование.
