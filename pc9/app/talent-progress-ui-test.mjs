@@ -26,9 +26,9 @@ try{
  const data=()=>({p,totals:s.totals[0],count:0});
  await page.evaluate(async state=>{
   window.profileState=state;const d=document.createElement("dialog");d.id="matchProfile";document.body.append(d);
-  const {attachProfile}=await import("/lunar-profile.mjs");window.liveProfile=attachProfile(d,()=>window.profileState);window.liveProfile.open(1);
+  const {attachProfile}=await import("/lunar-profile.mjs");window.liveProfile=attachProfile(d,()=>window.profileState);window.liveProfile.open(2);
  },JSON.parse(JSON.stringify(data())));
- const goal=page.locator("[data-goal]");assert.equal(await goal.textContent(),"0");
+ const goal=page.locator(".nt-ach-row").filter({has:page.locator("h3",{hasText:"Оружейник"})}).locator(".nt-ach-meter b");assert.equal((await goal.textContent()).split("/")[0].trim(),"0");
  assert(command(s,0,{op:"build",id:0,k:0}));assert(command(s,0,{op:"wave"}));
  const credit=()=>{
   const c=structuredClone(s.career[0]);if(c.seq)applyReceipt(p,{id:matchId,map:s.map,d:s.difficulty,n:0,mode:"curse",party:1,c,curse:structuredClone(s.curseCareer[0])});
@@ -39,12 +39,13 @@ try{
  assert(s.career[0].normal>=5);
  const projected=profileStats(p);assert(projected.npc>=5);assert.equal(p.stats.npc,0);
  await page.evaluate(state=>{window.profileState=state;window.liveProfile.update();},JSON.parse(JSON.stringify(data())));
- assert.equal(await goal.textContent(),String(projected.npc));
- // Main profile and in-match talent/overview use the same accumulated counts.
- await page.locator("#matchProfile .tab[data-page='2']").click();
- const row=page.locator("#matchProfile .record .row").filter({hasText:/^NPC/});assert.equal(await row.locator("b").textContent(),String(projected.npc));
- await page.locator("#matchProfile .tab[data-page='1']").click();assert.equal(await goal.textContent(),String(projected.npc));
+ assert.equal((await goal.textContent()).split("/")[0].trim(),String(projected.npc));
+ // Toggle to the actual talents screen and back; the progress persists.
+ await page.locator("#matchProfile [data-tree-action=tab][data-value=talents]").click();
+ assert.equal(await page.locator("#matchProfile .nt-node").count(),30);
+ await page.locator("#matchProfile [data-tree-action=tab][data-value=achievements]").click();
+ assert.equal((await goal.textContent()).split("/")[0].trim(),String(projected.npc));
  if(process.env.SCREENSHOT)await page.screenshot({path:process.env.SCREENSHOT});
  assert.deepEqual(errors,[]);
- console.log("Actual host Curse NPC deaths update open talent goal immediately:",0,"→",projected.npc,"; classic stats unchanged");
+ console.log("Actual host Curse NPC deaths update open achievement goal immediately:",0,"→",projected.npc,"; classic stats unchanged");
 }finally{await browser?.close();srv.close();}

@@ -4,6 +4,7 @@ import {bossAbilities,bossPhases,bossAbilityScales,bossWarningSeconds} from "./p
 import {distance,point} from "./public/data.mjs";
 import {profile} from "./public/waves.mjs";
 import {invalidate} from "./public/modifiers.mjs";
+import {towerDisableTalent} from "./public/talent-resilience.mjs";
 const eps=1e-6;
 const live=u=>u.k===9&&!u.abyss&&u.hp>0&&bossAbilities[u.boss];
 const scale=s=>bossAbilityScales[s.difficulty]??1;
@@ -51,7 +52,7 @@ function cast(s,u,{skill,targets,pos}){
         (skill.id==="chain"&&(t.curseDisableLockUntil>s.elapsed||t.disabledUntil>s.elapsed)))))continue;
       affected.push(id);
       if(skill.id==="chain"){
-        const deadline=cursed?round(s.elapsed+duration*curseEconomyModifiers(s,t).disableDuration):until;
+        const deadline=round(s.elapsed+duration*(cursed?curseEconomyModifiers(s,t).disableDuration:1)*towerDisableTalent(s,t.i));
         t.disabledUntil=Math.max(t.disabledUntil??0,deadline);
         if(cursed)t.curseDisableLockUntil=deadline+HARDCORE_VARIANTS.towerDisableLock;
         s.shots=s.shots.filter(p=>p.tid!==id);

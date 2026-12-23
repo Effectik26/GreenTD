@@ -42,7 +42,7 @@ const meta={damageType:'electric',critical:true,tower:12,sourcePos:[2,3]};
  raw.s.curse.combatEvents=structuredClone(journal(s));
  assert.deepEqual(decode(raw).s.curse.combatEvents,journal(s));
  delete s.curse.combatEvents;delete s.curse.combatSeq;
- assert.equal(decode(JSON.parse(encode({s}))).s.curse.combatEvents,undefined);assert.equal(wireVersion,20);
+ assert.equal(decode(JSON.parse(encode({s}))).s.curse.combatEvents,undefined);assert.equal(wireVersion,21);
 }
 {
  const s=match(),u=addUnit(s),m={damageType:'poison',tower:7,aggregate:true};

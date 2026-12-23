@@ -2,7 +2,7 @@ import { Worker } from "node:worker_threads";
 import { setTimeout as sleep } from "node:timers/promises";
 import assert from "node:assert/strict";
 import net from "node:net";
-import { cap } from "./public/progression.mjs";
+import { legacyCap as cap } from "./public/progression.mjs";
 import { basePort } from "./transport.mjs";
 const live = [];
 const host = "127.0.0.1";
@@ -214,7 +214,7 @@ try {
         names,
       );
       assert.deepEqual(c.m.s, lead.m.s);
-      assert.equal(c.m.players[0].level, 60);
+      assert.equal(c.m.players[0].level, 50);
       assert.equal(c.m.players[1].level, 1);
       assert.deepEqual(c.m.s.talents, [20, ...Array(n - 1).fill(0)]);
       assert.equal(c.progress.receipt.id, lead.m.matchId);

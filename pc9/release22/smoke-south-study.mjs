@@ -51,9 +51,15 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('0.23.17')&&document.title.includes('Curse TEST 07')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('0.23.17')&&document.title.includes('Curse TEST 08')"), 'Wrong packaged window version');
+ await js("document.querySelector('[data-a=profile]').click()");
+ await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
+ await js("document.querySelector('[data-tree-action=tab][data-value=achievements]').click()");
+ await wait(()=>js("document.querySelectorAll('.nt-ach-row').length>100"),18000,"actual achievement catalog in native client");
+ await js("document.querySelector('[data-a=return]').click()");
+ await wait(()=>js("!!document.querySelector('[data-a=solo]')"),10000,"return from talent profile");
  await js("document.querySelector('.gateway.book[data-a=book]').click()");
- await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])') && document.querySelectorAll('[data-atlas-section]').length===13"),16000,"Atlas catalog in Windows client");
+ await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])') && document.querySelectorAll('[data-atlas-section]').length===14"),16000,"Atlas catalog in Windows client");
  await js("(()=>{const q=document.querySelector('#worldAtlas input[type=search]');q.value='Вейрон';q.dispatchEvent(new Event('input',{bubbles:true}));})()");
  await wait(()=>js("document.querySelector('#worldAtlas').textContent.includes('Вейрон')"),10000,"Atlas search");
  await js("document.querySelector('[data-atlas-action=close]').click()");

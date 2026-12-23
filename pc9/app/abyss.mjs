@@ -2,7 +2,7 @@ import { cursed, CURSE_RULES } from "./public/curse-config.mjs";
 import { abyssConfig } from "./public/abyss-config.mjs";
 import { layouts } from "./public/data.mjs";
 import { abyssEnemyProfile } from "./public/abyss-stats.mjs";
-import { awardAbyssXp } from "./career.mjs";
+import { awardAbyssXp,recordAchievementEvent } from "./career.mjs";
 
 const online=(s,i)=>!(s.offline & (1<<i));
 const seats=s=>Array.from({length:s.n},(_,i)=>i).filter(i=>online(s,i));
@@ -16,13 +16,17 @@ export function offerAbyss(s) {
     level:null,proposer:null,votes:Array(s.n).fill(null),eligible,remaining:0};
 }
 export function endAbyss(s, reason) {
-  const a=s.abyss, success=reason==="cleared", tier=tierAt(a.level);
+  const a=s.abyss;
+  if(!a||a.status==="result"||(reason==="cleared"&&a.status!=="active"))return;
+  const success=reason==="cleared", tier=tierAt(a.level);
   const crystals=success?tier.crystals*(cursed(s)?CURSE_RULES.luckCrystals:1):0, xp=success?tier.xp:0;
   if(success)for(const i of a.eligible){
     if(!online(s,i))continue;
     s.crystals[i]+=crystals;
     s.totals[i].crystals+=crystals;
     awardAbyssXp(s,i,xp);
+    recordAchievementEvent(s,i,"abyssClears");
+    recordAchievementEvent(s,i,"luckEarned",crystals);
   }
   const {wave,level,proposer,eligible,votes}=a;
   s.abyss={wave,level,proposer,eligible,votes,status:"result",deadline:s.elapsed,remaining:0,

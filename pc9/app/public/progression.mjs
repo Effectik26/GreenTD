@@ -2,14 +2,18 @@ import { merchantMaxXp } from "./merchant-config.mjs";
 import { abyssMaxXp } from "./abyss-config.mjs";
 import { CURSE_MODE, curseCareer, validCurseCareer, applyCurseCareer } from "./curse-career.mjs";
 import { CURSE_RULES } from "./curse-config.mjs";
+import {TREE_MAX_POINTS,treePoints,canonicalRanks,validateRanks,treeBonuses,createTree,readTree,talentEdit} from "./talent-tree.mjs";
+import {achievementCareerTally,normalizeAchievementCareer,migrateAchievements,applyAchievementReceipt,claimAchievementRewards,achievementLoadout,permanentBonusMods} from "./achievements.mjs";
+export {TREE_MAX_POINTS,treePoints} from "./talent-tree.mjs";
 
 // Profile balance. XP in thousandths, permanent crystals in ten-thousandths.
-export const MAX = 60,
+export const MAX = 50,
+  LEGACY_MAX = 60,
   STEP = 3,
   XP = 1000,
   GEM = 10000,
   milestone = 10;
-export const PROFILE_VERSION = 2;
+export const PROFILE_VERSION = 3;
 export const cost = (L) => L < 30 ? 300 + 80 * (L - 1) + 3 * (L - 1) ** 2 : 5143 + 35 * (L-30);
 export const chapters = ["Становление защитника","Опытный защитник","Путь полководца","Путь легенды"];
 export const executeThreshold = .20;
@@ -34,8 +38,7 @@ export const ranks = [
   [36, "Хранитель"],
   [42, "Повелитель"],
   [48, "Владыка"],
-  [54, "Чемпион"],
-  [60, "Легенда Южных врат"],
+  [50, "Легенда Южных врат"],
 ];
 export const talents = [
   ["Оружейник", 10, "npc", 300, "Убить NPC", { damage: 3 }],
@@ -96,10 +99,28 @@ for (const t of talents) {
   for (const [k, v] of Object.entries(t.mods)) row[k] = (row[k] || 0) + v;
   bonuses.push(Object.freeze(row));
 }
-for (let l = 1; l < MAX; l++) thresholds.push(thresholds.at(-1) + cost(l) * XP);
-export const cap = thresholds.at(-1);
-export const perks = (n) => bonuses[n] || bonuses[0];
-export const factor = (n, k) => (100 + (perks(n)[k] || 0)) / 100;
+for (let l = 1; l < LEGACY_MAX; l++) thresholds.push(thresholds.at(-1) + cost(l) * XP);
+export const cap = thresholds[MAX-1], legacyCap=thresholds.at(-1);
+const legacyLevel=xp=>Math.max(1,thresholds.findLastIndex(x=>x<=xp)+1);
+const legacyRank=(n,xp=legacyCap)=>Number.isInteger(n)&&n>=0&&n<=Math.min(talents.length,Math.floor(legacyLevel(xp)/STEP))?n:0;
+const perkMemo=new WeakMap();
+export function perks(n,mode="classic"){
+  if(Number.isInteger(n))return bonuses[n]||bonuses[0];
+  if(!n||typeof n!=="object")return bonuses[0];
+  const old=perkMemo.get(n)?.[mode];if(old)return old;
+  // Numeric and old fixture loadouts still resolve the exact approved legacy
+  // prefix. New real profiles have an independently validated rank map.
+  if(!Object.hasOwn(n,"ranks")&&!Object.hasOwn(n,"achievements"))return bonuses[legacyRank(n.learned,n.xp)]||bonuses[0];
+  const out={...treeBonuses(canonicalRanks(n.ranks,gauge(n.xp).points),mode)};
+  const permanent=achievementLoadout(n.achievements);permanent.legacyLearned=legacyRank(permanent.legacyLearned,n.xp);
+  for(const [k,v] of Object.entries(permanentBonusMods(permanent)))out[k]=(out[k]||0)+v;
+  // A legacy percentage bonus does not grant additional copies of capstones.
+  for(const k of ["destroyer","timeLord","guardian","lowHp"])if(out[k])out[k]=1;
+  const frozen=Object.freeze(out),memo=perkMemo.get(n)||{};
+  memo[mode]=frozen;perkMemo.set(n,memo);
+  return frozen;
+}
+export const factor = (n, k,mode="classic") => (100 + (perks(n,mode)[k] || 0)) / 100;
 export function towerPrice(n, base, action = "build") {
   return Math.max(1, Math.round(base * (100 - (perks(n)[action] || 0)) / 100));
 }
@@ -108,29 +129,25 @@ export function personal(n, weather, key) {
   return value < 1 && key !== "health" ? value + (1-value)*(perks(n).ward || 0)/100 : value;
 }
 export function gauge(xp) {
-  const level = thresholds.findLastIndex((x) => x <= xp) + 1,
-    need = level === MAX ? 0 : cost(level);
-  const have = (xp - thresholds[level - 1]) / XP;
-  return {
-    level,
-    need,
-    have,
-    percent: need ? (100 * have) / need : 100,
-    points: Math.floor(level / STEP),
-    rank: ranks.findLastIndex(([l]) => level >= l),
-  };
+  const safe=Number.isFinite(xp)?Math.max(0,xp):0;
+  const level=Math.min(MAX,legacyLevel(safe)),need=level===MAX?0:cost(level);
+  const have=need?(safe-thresholds[level-1])/XP:0;
+  return {level,need,have,percent:need?100*have/need:100,points:treePoints(level),rank:ranks.findLastIndex(([l])=>level>=l)};
 }
 export function loadout(input) {
-  const xp =
-    Number.isSafeInteger(input?.xp) && input.xp >= 0
-      ? Math.min(cap, input.xp)
-      : 0;
-  const n = input?.learned;
-  return {
-    xp,
-    learned: Number.isInteger(n) && n >= 0 && n <= gauge(xp).points ? n : 0,
-  };
+  // Keep old v2 XP exactly (including levels above the new displayed cap).
+  const xp=Number.isSafeInteger(input?.xp)&&input.xp>=0?Math.min(legacyCap,input.xp):0;
+  const src=input?.talentTree?.ranks??input?.ranks;
+  if(!input||(!Object.hasOwn(input,"ranks")&&!Object.hasOwn(input,"talentTree")&&!Object.hasOwn(input,"achievements")))
+    return {xp,learned:legacyRank(input?.learned,xp)};
+  const achievements=achievementLoadout(input?.stats?input:(input.achievements??input));
+  achievements.legacyLearned=legacyRank(achievements.legacyLearned,xp);
+  return {xp,learned:0,ranks:canonicalRanks(src,gauge(xp).points),achievements};
 }
+const canonicalReceiptTalent=n=>Number.isInteger(n)?n>=0&&n<=talents.length?n:null:
+  n&&typeof n==="object"&&!Array.isArray(n)&&Number.isSafeInteger(n.xp)&&n.xp>=0&&n.xp<=legacyCap&&
+  (Object.hasOwn(n,"ranks")?validateRanks(n.ranks,gauge(n.xp).points):Number.isInteger(n.learned)&&legacyRank(n.learned,n.xp)===n.learned)
+  ?loadout(n):null;
 export function award(c, d, n, mode = "classic") {
   let base = 0,
     gems = 0;
@@ -140,7 +157,7 @@ export function award(c, d, n, mode = "classic") {
     gems += Math.round(g * GEM) * v;
   }
   const rate = difficultyRate[d],
-    extra = (perks(n).xp || 0) + (perks(n).legacy || 0);
+    extra = (perks(n,mode).xp || 0) + (perks(n,mode).legacy || 0);
   const abyssXp = c.abyssXp ?? 0, merchantXp=c.merchantXp ?? 0;
   return {
     base,
@@ -150,7 +167,7 @@ export function award(c, d, n, mode = "classic") {
     ...(merchantXp ? { merchantXp } : {}),
     ...(mode === CURSE_MODE ? { modeRate:CURSE_RULES.profileXp } : {}),
     xp: (Math.round(base * rate * (1 + extra/100) * XP) + (abyssXp + merchantXp) * XP) * (mode === CURSE_MODE ? CURSE_RULES.profileXp : 1),
-    gems: Math.round(gems * rate * factor(n,"legacy")),
+    gems: Math.round(gems * rate * factor(n,"legacy",mode)),
   };
 }
 export const tally = () => ({
@@ -164,6 +181,7 @@ export const tally = () => ({
   wins: 0,
   losses: 0,
   seconds: 0,
+  ...achievementCareerTally(),
 });
 const emptyCareerStats=()=>({
   matches: 0,
@@ -183,50 +201,35 @@ const emptyCareerStats=()=>({
   siegeReach: 0,
   siegeWins: 0,
 });
-export function createProfile(id, name) {
-  return {
-    version: PROFILE_VERSION,
-    id,
-    name,
-    xp: 0,
-    gems: 0,
-    learned: 0,
-    stats: emptyCareerStats(),
-    records: {},
-    done: talents.map(() => false),
-    receipts: {},
-    last: null,
-  };
+function baseProfile(id,name,version=PROFILE_VERSION){
+  return {version,id,name,xp:0,gems:0,learned:0,stats:emptyCareerStats(),records:{},
+    done:talents.map(()=>false),receipts:{},last:null};
 }
-export const refund = (p) =>
-  talents.slice(0, p.learned).reduce((v, t) => v + t.price, 0);
-export function lock(p, i) {
-  const t = talents[i],
-    g = gauge(p.xp);
-  if (i < p.learned) return "Изучен";
-  if (i !== p.learned || !t) return "Сначала изучите предыдущий талант";
-  if (g.level < t.level) return "Требуется уровень " + t.level;
-  if (!p.done[i]) return "Завершите испытание";
-  if (g.points <= p.learned) return "Нет свободных очков";
-  if (p.gems < t.price * GEM) return "Нужны кристаллы уникальности";
+export function createProfile(id,name){
+  const p=baseProfile(id,name);
+  p.talentTree=createTree();
+  migrateAchievements(p,0);
+  return p;
+}
+// Retained for exact legacy currency refund only; no linear purchases remain.
+export const refund=(p)=>talents.slice(0,p.learned).reduce((v,t)=>v+t.price,0);
+export function lock(p,i){
+  if(p?.version===PROFILE_VERSION)return "Выберите талант в новом древе";
+  const t=talents[i],level=legacyLevel(p.xp);
+  if(i<p.learned)return "Изучен";
+  if(i!==p.learned||!t)return "Сначала изучите предыдущий талант";
+  if(level<t.level)return "Требуется уровень "+t.level;
+  if(!p.done[i])return "Завершите испытание";
+  if(Math.floor(level/STEP)<=p.learned)return "Нет свободных очков";
+  if(p.gems<t.price*GEM)return "Нужны кристаллы уникальности";
   return "";
 }
-export function edit(p, op, i) {
-  if (op === "learn" && Number.isInteger(i) && !lock(p, i)) {
-    p.gems -= talents[i].price * GEM;
-    p.learned++;
-  } else if (op === "reset" && i === true && p.learned) {
-    p.gems += refund(p) * GEM;
-    p.learned = 0;
-  } else if (
-    op === "name" &&
-    typeof i === "string" &&
-    /^[а-яёa-z0-9 _-]{1,16}$/i.test(i) &&
-    i.trim()
-  )
-    p.name = i.trim();
-  else return false;
-  return true;
+export function edit(p,op,arg){
+  if(typeof op!=="string")return false;
+  if(op.startsWith("tree"))return talentEdit(p,op,arg,gauge(p.xp).points);
+  if(op==="achievementClaim")return claimAchievementRewards(p,arg,cap);
+  if(op==="name"&&typeof arg==="string"&&/^[а-яёa-z0-9 _-]{1,16}$/i.test(arg)&&arg.trim()){p.name=arg.trim();return true;}
+  return false;
 }
 // Quest counters are shared across modes, while the legacy career table and
 // classic map records remain strictly classic. Maxima are merged by max, not sum.
@@ -264,7 +267,7 @@ export function ensureCurseTalentStats(p){
     const st=emptyCareerStats(),last=p.last,raw=last?.c;
     if(last?.mode===CURSE_MODE && Object.hasOwn(difficultyRate,last.d) &&
        raw && p.receipts?.[last.id]===raw.seq &&
-       Object.keys(tally()).every(k=>Number.isSafeInteger(raw[k]??0)&&(raw[k]??0)>=0&&(raw[k]??0)<=1e7)){
+       Object.keys(tally()).every(k=>Number.isSafeInteger(raw[k]??0)&&(raw[k]??0)>=0&&(raw[k]??0)<=(k==="damageDealt"?1e10:1e7))){
       creditStats(st,{...tally(),...raw},tally(),last.d,true);
     }
     for(const k of ["matches","wins","losses"])st[k]=Math.max(st[k],count(p.curse?.[k]));
@@ -278,15 +281,14 @@ export function ensureCurseTalentStats(p){
 // receipt. Missing snapshots are harmless, and closed matches cannot be replayed.
 export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, curse }) {
   const cursed = mode === CURSE_MODE;
+  n=canonicalReceiptTalent(n);
   if (
     (mode !== "classic" && !cursed) ||
     typeof id !== "string" ||
     !/^[a-f0-9-]{36}$/i.test(id) ||
     !Object.hasOwn(difficultyRate, d) ||
     !c ||
-    !Number.isInteger(n) ||
-    n < 0 ||
-    n > talents.length ||
+    n === null ||
     !Number.isInteger(c.seq) ||
     (p.receipts[id] || 0) >= c.seq
   )
@@ -298,18 +300,19 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
       p.last.end ||
       p.last.d !== d ||
       p.last.map !== map ||
-      p.last.n !== n ||
+      JSON.stringify(canonicalReceiptTalent(p.last.n)) !== JSON.stringify(n) ||
       (p.last.mode ?? "classic") !== mode ||
       (cursed && p.last.party !== party))
   )
     return;
   // Existing profiles and pre-feature receipts have no optional-challenge XP.
-  c = { ...c, abyssXp: c.abyssXp ?? 0, merchantXp: c.merchantXp ?? 0 };
-  const prev = first ? tally() : { ...p.last.c, abyssXp: p.last.c.abyssXp ?? 0, merchantXp: p.last.c.merchantXp ?? 0 };
+  c = normalizeAchievementCareer({ ...c, abyssXp: c.abyssXp ?? 0, merchantXp: c.merchantXp ?? 0 });
+  const prev = first ? tally() : normalizeAchievementCareer({ ...p.last.c, abyssXp: p.last.c.abyssXp ?? 0, merchantXp: p.last.c.merchantXp ?? 0 });
   if (
     Object.keys(prev).some(
-      (k) => !Number.isSafeInteger(c[k]) || c[k] < prev[k] || c[k] > 1e7,
+      (k) => !Number.isSafeInteger(c[k]) || c[k] < prev[k] || c[k] > (k==="damageDealt"?1e10:1e7),
     ) ||
+    c.cleanWaveStreak>40 || c.coopMatches>1 || c.coopWins>1 || c.coopWins>c.wins || c.abyssClears>3 || c.curseEliteBonusKills>c.normal ||
     c.abyssXp > abyssMaxXp ||
     c.merchantXp > merchantMaxXp ||
     c.waves > c.reach ||
@@ -322,16 +325,15 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
   if (cursed && (!previousCurse || !validCurseCareer(curse, previousCurse, c, party))) return;
   ensureCurseTalentStats(p);
   const delta = (k) => c[k] - prev[k],
-    st = p.stats,
-    was = lock(p, p.learned);
+    st = p.stats;
   const a = award(c, d, n, mode),
-    old = award(prev, d, n, mode),
-    fresh = [];
+    old = award(prev, d, n, mode);
   if (first) {
     p.last = { id, map, d, n, before: p.xp, newQuests: [], unlocked: [] };
     if (cursed) Object.assign(p.last,{mode,party,newCurse:[]});
+    p.last.newAchievements=[];
   }
-  p.xp = Math.min(cap, p.xp + a.xp - old.xp);
+  p.xp = Math.max(p.xp,Math.min(cap, p.xp + a.xp - old.xp));
   p.gems += a.gems - old.gems;
   if (cursed) {
     p.curseTalentStats??=emptyCareerStats();
@@ -347,11 +349,11 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
   talents.forEach(({ key, goal }, i) => {
     if (!p.done[i] && total[key] >= goal) {
       p.done[i] = true;
-      fresh.push(i);
       p.last.newQuests.push(i);
     }
   });
-  if (was && !lock(p, p.learned)) p.last.unlocked.push(p.learned);
+  const fresh=applyAchievementReceipt(p,{c,prev,first,mode,party,curse,profileStats:total});
+  (p.last.newAchievements??=[]).push(...fresh);
   p.receipts[id] = c.seq;
   Object.assign(p.last, { c: { ...c }, ...(cursed?{curse:{...curse}}:{}), a, end: !!(c.wins || c.losses) });
   return fresh;
@@ -362,9 +364,9 @@ const oldPrices = [10,15,20,30,40,50,65,80,100,125];
 export function migrateV1(old) {
   if (old.version !== 1 || old.done?.length !== oldPrices.length ||
       !old.done.every(v=>typeof v==="boolean") || old.learned>oldPrices.length ||
-      old.learned !== loadout(old).learned || !Number.isSafeInteger(old.gems) || old.gems<0)
+      old.learned !== legacyRank(old.learned,old.xp) || !Number.isSafeInteger(old.gems) || old.gems<0)
     throw Error("Invalid legacy profile");
-  const p = createProfile(old.id, old.name);
+  const p = baseProfile(old.id, old.name,2);
   Object.assign(p.stats, old.stats);
   const st=p.stats;
   st.easyVictories=Math.max(0,st.wins-st.normalWins);
@@ -376,5 +378,25 @@ export function migrateV1(old) {
     migration:{from:1,points:old.learned,returned,achievements:old.done}});
   const previous=[0,1,2,3,4,5,null,6,null,7,null,null,null,null,8];
   p.done=talents.map(({key,goal},i)=>st[key]>=goal || (previous[i]!=null && old.done[previous[i]]));
+  return migrateV2(p);
+}
+
+// V2's accepted receipt history is immutable and old earned bonuses are
+// grandfathered separately from the new points. Currency refund is one-time.
+export function migrateV2(old){
+  if(old?.version!==2||!Number.isSafeInteger(old.xp)||old.xp<0||old.xp>legacyCap||
+    !Number.isInteger(old.learned)||old.learned!==legacyRank(old.learned,old.xp)||
+    !Number.isSafeInteger(old.gems)||old.gems<0||!Array.isArray(old.done)||old.done.length!==talents.length||
+    old.done.some(v=>typeof v!=="boolean"))throw Error("Invalid v2 profile");
+  const p=structuredClone(old);
+  // TEST07 exact backfill for a profile that has not yet opened that build.
+  ensureCurseTalentStats(p);
+  const learned=p.learned,returned=refund(p);
+  migrateAchievements(p,learned);
+  p.gems+=returned*GEM;
+  p.talentTree=createTree();
+  p.migrationTree={from:2,oldLevel:legacyLevel(p.xp),oldLearned:learned,returned};
+  p.learned=0;
+  p.version=PROFILE_VERSION;
   return p;
 }

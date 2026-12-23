@@ -8,6 +8,9 @@ const effectNames = {
   14: "silence",
   15: "bell",
   16: "reveal",
+  17: "talent-destroyer",
+  18: "talent-time",
+  19: "talent-guardian",
 };
 
 export function battleAudio(before, frame, i, play, environment) {
@@ -70,6 +73,6 @@ export function battleAudio(before, frame, i, play, environment) {
     } else if (e.k <= 6) {
       play("hit" + e.k, e.pos, e.source != null && e.source !== i);
     } else if (effectNames[e.k])
-      play(effectNames[e.k], e.pos, e.to != null && e.to !== i);
+      play(effectNames[e.k], e.pos, e.k>=17?e.source!=null&&e.source!==i:e.to != null && e.to !== i);
   }
 }

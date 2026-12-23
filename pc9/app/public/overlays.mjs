@@ -145,6 +145,10 @@ export function feed(r, i, send) {
   push = send;
   lastStamp = performance.now();
   const s = r.s;
+  if(s.guardianUsed&&!shown.has("talent-throne-guardian")){
+    shown.add("talent-throne-guardian");
+    if(!first||s.guardianUntil>s.elapsed)battleCard("gold","Хранитель трона","Трон спасён · 1 HP · неуязвимость 3 секунды");
+  }
   if(s.mode!=="curse")queueCritical(s);
   const sky=skyCards(s,i,previousSky);
   previousSky=sky.current;

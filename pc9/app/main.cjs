@@ -43,6 +43,8 @@ const mime = {
 let win,
   worker,
   active = false,
+  inMatch = false,
+  finalProfileSent = null,
   quitting = false;
 function trusted(event) {
   return (
@@ -71,8 +73,11 @@ ipcMain.handle("game:profile", (event, op, arg) => {
     warnings.clear();
     return { profile, message };
   }
-  if (active) return profiles.view();
-  return profiles.change(op, arg);
+  if (inMatch) return profiles.view();
+  const profile=profiles.change(op,arg);
+  // Lobby changes are server-validated and revoke guest ready status.
+  if(active&&op!=="name")worker?.postMessage({type:"profileLoadout",profile:require("./public/progression.mjs").loadout(profile)});
+  return profile;
 });
 function boot() {
   const current = (worker = new Worker(path.join(__dirname, "client.mjs")));
@@ -87,13 +92,22 @@ function boot() {
       }
       return;
     }
-    if (m.type === "frame" && m.frame.s?.finale >= 5)
-      m.profile = profiles.view();
+    if(m.type==="matchStart")inMatch=true;
+    if(m.type==="frame"){
+      inMatch=!!m.frame.s;
+      if(m.frame.s?.finale>=5){
+        m.profile=profiles.view();
+        if(finalProfileSent!==m.frame.matchId){
+          finalProfileSent=m.frame.matchId;
+          current.postMessage({type:"profileLoadout",profile:require("./public/progression.mjs").loadout(m.profile)});
+        }
+      }
+    }
     if (m.type === "welcome") active = true;
     if (["expired", "left"].includes(m.type)) {
       profiles.flush();
       worker = null;
-      active = false;
+      active = false;inMatch=false;finalProfileSent=null;
       setTimeout(() => current.terminate(), 350);
     }
     emit(m);
@@ -102,7 +116,7 @@ function boot() {
     if (current !== worker) return;
     console.error(e.message);
     worker = null;
-    active = false;
+    active = false;inMatch=false;finalProfileSent=null;
     emit({
       type: "expired",
       message: "Расчёт игры остановлен. Перезапустите матч.",
@@ -116,12 +130,12 @@ ipcMain.on("game:send", (event, m) => {
     !["init", "action", "drawn", "recover", "cancel", "leave"].includes(m.type)
   )
     return;
-  if (m.type === "action" && (!m.action || typeof m.action.op !== "string"))
+  if (m.type === "action" && (!m.action || typeof m.action.op !== "string" || m.action.op==="profileLoadout"))
     return;
   if (m.type === "init" && !worker) boot();
   if (m.type === "action" && ["create", "join"].includes(m.action.op)) {
-    const { xp, learned } = profiles.init(m.action.name);
-    m.action.profile = { xp, learned };
+    const profile=profiles.init(m.action.name);
+    m.action.profile=require("./public/progression.mjs").loadout(profile);
   }
   worker?.postMessage(m);
 });

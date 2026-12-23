@@ -114,6 +114,6 @@ function warn(s,t,id){
 {
  const [s,u]=fixture(3,{unit:{abyss:3}});clock(s,18);clock(s,40);
  assert(!s.bossEvents);assert(!u.bossSkill);
- assert.equal(wireVersion,20);assert.equal(Object.keys(bossAbilities).length,8);
+ assert.equal(wireVersion,21);assert.equal(Object.keys(bossAbilities).length,8);
 }
 console.log("All eight boss ability kits, 3-second telegraphs, phases, AoE targeting, detection, interrupted healing, Aurox shield/×3, summons, expiry, wire19 and Abyss isolation passed.");

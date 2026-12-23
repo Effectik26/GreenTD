@@ -13,16 +13,21 @@ import {
 } from "./public/map-catalog.mjs";
 import { addresses, pair, listen } from "./transport.mjs";
 import { award, loadout, gauge, cap } from "./public/progression.mjs";
+import { specialization } from "./public/talent-tree.mjs";
 validate();
 function levelOf(r, i) {
   const p = r.players[i],
     xp =
       p.profile.xp +
-      (r.s ? award(r.s.career[i], r.difficulty, p.profile.learned, r.mode).xp : 0);
-  return Math.min(cap, xp);
+      (r.s ? award(r.s.career[i], r.difficulty, r.s.talents[i], r.mode).xp : 0);
+  return Math.max(p.profile.xp,Math.min(cap, xp));
 }
 function bank(r) {
-  if (r.s) r.players.forEach((p, i) => (p.profile.xp = levelOf(r, i)));
+  if (r.s) r.players.forEach((p, i) => {
+    const earned=levelOf(r,i);
+    if(p.nextProfile){p.profile=p.nextProfile;delete p.nextProfile;}
+    p.profile.xp=Math.max(p.profile.xp,earned);
+  });
 }
 
 export async function authority(n) {
@@ -64,7 +69,7 @@ export async function authority(n) {
     r.round++;
     r.s = game(r.players.length, {
       ...r,
-      talents: r.players.map((q) => q.profile.learned),
+      talents: r.players.map((q) => q.profile.ranks!=null ? structuredClone(q.profile) : q.profile.learned),
       gates: r.players.map((q) => q.gate),
     });
     r.s.sync = true;
@@ -140,6 +145,7 @@ export async function authority(n) {
       step: r.step,
       players: r.players.map((p, i) => ({
         level: gauge(levelOf(r, i)).level,
+        specialization: specialization(p.profile.ranks??{}),
         online: !!p.ws,
         id: p.id,
         name: p.name,
@@ -303,6 +309,17 @@ export async function authority(n) {
         return;
       }
       if (m.op === "received") return acknowledge(m.seq);
+      if (m.op === "profileLoadout") {
+        const next=loadout(m.profile);
+        if(r.s){
+          if(!["lost","won"].includes(r.s.phase)||r.s.finale<5)return error("Таланты фиксированы до конца матча");
+          // Next round only; original match receipt uses its frozen build.
+          p.nextProfile=next;
+        }else{
+          p.profile=next;p.ready=!i && p.gate>=0;
+        }
+        return snapshot(r);
+      }
       if (m.op === "gate" && !r.s) {
         if (
           !Number.isInteger(m.gate) ||

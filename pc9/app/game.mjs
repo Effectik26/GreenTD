@@ -1,4 +1,5 @@
 import {initCombatJournal,tickCombatJournal,towerDamageType,recordCombatEvent,recordCombatHeal,recordThroneHeal,trackCombatDot,combatDotMeta} from './public/combat-events.mjs';
+import { successfulTalentCrit,weakenResistance,tickTalentPulse } from "./public/talent-combat.mjs";
 import { CURSE_RULES,cursed,validMode } from "./public/curse-config.mjs";
 import { initSpells,openSpellDraft,spellCommand,tickSpells,spellOnDeath,spellDraftPending } from "./curse-spells.mjs";
 import { spellThroneProtected } from "./public/curse-spell-defs.mjs";
@@ -72,6 +73,8 @@ const options = JSON.parse(
 const special = validateSpecial(options),
   sky = skyConfig(options.sky, durations.between);
 import { towerPrice, perks } from "./public/progression.mjs";
+import { saleTalentPrice, guardianActive, applyThroneTalentDamage } from "./public/talent-resilience.mjs";
+import { recordAchievementLeak } from "./career.mjs";
 import { career, commission, participation, finishWave } from "./career.mjs";
 export function game(
   n,
@@ -250,7 +253,7 @@ export function command(s, i, m, fromPlayer = false) {
   let t = s.built[id],
     cost;
   if (op == "sell" && t) {
-    s.gold[i] += Math.floor(t.spent * (cursed(s)?CURSE_RULES.sellRefund:(t.k == 8 && t.branch == 2 ? 0.9 : 0.7)));
+    s.gold[i] += saleTalentPrice(s,t);
     if (t.slots) s.bags[i].push(...t.slots.filter(Boolean));
     delete s.built[id];
     s.totals[i].deployed--;
@@ -386,7 +389,7 @@ export function tick(s, dt = 0.05) {
   if(cursed(s)){tickCombatJournal(s);tickSpells(s,dt);tickCurseEconomy(s);}
   refreshSky(s);
   s.effects = s.effects.filter(
-    (e) => (e.age += dt) < (e.k === 13 ? 1 : e.k === 14 ? 1.2 : 0.58),
+    (e) => (e.age += dt) < (e.k === 13 ? 1 : e.k === 14 || e.k ===17 || e.k===18 || e.k===19 ? 1.2 : 0.58),
   );
   for (const t of Object.values(s.built))
     if (t.disabledUntil && t.disabledUntil <= s.elapsed) {
@@ -415,6 +418,7 @@ export function tick(s, dt = 0.05) {
     return;
   }
   if (s.phase != "fight") return;
+  tickTalentPulse(s,dt,combatStats);
   const field = fields[s.map],
     level = levels[s.difficulty];
 
@@ -587,11 +591,16 @@ export function tick(s, dt = 0.05) {
         continue;
       }
       const magicShare=z.magic*magic/(z.phys*(1-deb.armor*(1-z.arpen))+z.magic*magic);
-      const actual = damage(s, v, strike, p.source, z.gold, magicShare,cursed(s)?{damageType:towerDamageType(p.k,magicShare),critical,tower:p.tid,sourcePos:p.from}:null);
+      // Lucky triple damage supersedes the critical roll; only an actual
+      // positive HP critical advances the personal capstone/journal.
+      const trueCrit=critical&&!lucky,beforeHP=v.hp;
+      const actual = damage(s, v, strike, p.source, z.gold, magicShare,{damageType:towerDamageType(p.k,magicShare),critical:trueCrit,tower:p.tid,sourcePos:p.from});
+      if(trueCrit&&v.hp<beforeHP)successfulTalentCrit(s,p.source,v,z,enemyModifiers,damage);
       if ((critical || lucky) && p.volley) p.volley.total += actual;
       if (z.chill && (p.k === 2 ? deb.res !== 1 : z.phys || deb.res !== 1)) {
         v.chill = v.slow > 0 ? Math.max(v.chill, z.chill) : z.chill;
         v.slow = Math.max(v.slow, z.frostTime ?? 1.7);
+        if(v.hp<beforeHP)weakenResistance(s,v,p.source,z.frostTime??1.7);
       }
       if (
         z.poison &&
@@ -602,12 +611,14 @@ export function tick(s, dt = 0.05) {
         v.dotTid = p.tid;
         v.dotGold = z.gold;
         if(cursed(s))trackCombatDot(s,v,p);
-        v.dot = 3;
+        v.dot = z.poisonTime??3;
+        if(v.hp<beforeHP)weakenResistance(s,v,p.source,v.dot);
         v.poison = p.power * z.poison * magic;
       }
       if (!v.lock && chance(s, z.stun)) {
         v.stun = v.k === 9 ? L.bossStun : z.duration;
         v.lock = v.stun + (v.k === 9 ? L.bossLockout : L.lockout);
+        if(v.hp<beforeHP)weakenResistance(s,v,p.source,v.stun);
       }
     }
     return false;
@@ -696,10 +707,11 @@ export function tick(s, dt = 0.05) {
     u.slow = Math.max(0, u.slow - dt);
     u.pos = point(s.gates[u.i], u.d, s.map);
     if (!u.pos) {
-      if(cursed(s)&&spellThroneProtected(s)){
+      if((cursed(s)&&spellThroneProtected(s))||guardianActive(s)){
         u.d=Math.max(0,field.lengths[s.gates[u.i]]-.01);
         u.pos=point(s.gates[u.i],u.d,s.map);return true;
       }
+      if(!u.abyss&&!u.summon)recordAchievementLeak(s);
       if(u.abyss && abyssFight){s.abyss.leaked++;s.abyss.remaining--;}
       // Counters survive frame coalescing and the switch to prep, even on the final leak.
       const lane = u.originOwner ?? u.i;
@@ -708,9 +720,8 @@ export function tick(s, dt = 0.05) {
         return false;
       }
       if(cursed(s)&&u.k===9&&!u.abyss&&!u.summon)recordCurseTeam(s,"escapedBosses");
-      const leak = Math.min(s.hp, breachDamage(u)*(cursed(s)?hardcoreBreachFactor(s,u):1));
-      s.hp -= leak;
-      s.damageByLane[u.i] += leak;
+      const leak=applyThroneTalentDamage(s,breachDamage(u)*(cursed(s)?hardcoreBreachFactor(s,u):1),field.core);
+      s.damageByLane[u.i] = +(s.damageByLane[u.i]+leak).toFixed(6);
       return false;
     }
     if (!abyssFight&&(invisible(w)||u.bossSkill?.id==="veil"||u.hidden)) sight(s,u);

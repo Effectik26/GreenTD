@@ -3,8 +3,9 @@ import { CURSE_CASINO, ABYSS_ARTIFACTS, ABYSS_KNOWLEDGE, ABYSS_DEALS, CURSED_TOW
 import { invalidate } from "./public/modifiers.mjs";
 import { reduceSpellCooldowns } from "./curse-spells.mjs";
 import { recordCurse } from "./public/curse-career.mjs";
-import { track } from "./career.mjs";
+import { track, recordAchievementEvent } from "./career.mjs";
 import { magicTowers } from "./public/defense.mjs";
+import { merchantTalentPrice } from "./public/talent-resilience.mjs";
 
 const list=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 const random=s=>Math.max(0,Math.min(.999999,(s.curseRandom??s.random??(()=>randomInt(1_000_000)/1_000_000))()));
@@ -54,7 +55,7 @@ function settleSpin(s,i,now){
   if(prize.id==="gold"||prize.id==="jackpot"){grantGold(s,i,prize.value);r.amount=prize.value;if(prize.id==="jackpot")recordCurse(s,i,"rareCasino");}
   else if(prize.id==="tower"){p.buffUntil=Math.max(p.buffUntil,s.elapsed+prize.seconds);track(s,i,"effects");invalidate(s);}
   else if(prize.id==="cooldowns"){if(reduceSpellCooldowns(s,i,prize.value))track(s,i,"effects");}
-  else if(prize.id==="crystal"){s.crystals[i]+=prize.value;r.amount=prize.value;}
+  else if(prize.id==="crystal"){s.crystals[i]+=prize.value;r.amount=prize.value;recordAchievementEvent(s,i,"luckEarned",prize.value);}
   else if(prize.id==="goldLoss"){r.amount=-Math.min(s.gold[i],Math.floor(s.gold[i]*prize.value));spendGold(s,i,-r.amount);}
   else if(prize.id==="penalty"){p.penaltyUntil=Math.max(p.penaltyUntil,s.elapsed+prize.seconds);invalidate(s);}
   return true;
@@ -80,7 +81,9 @@ function marketOffer(s,i,m,type,id){
   const market=s.curseEconomy.market;
   if(!market||market.wave!==m.wave||market.until<=s.elapsed||market.bought[i].includes(id))return null;
   const offer=market.offers.find(x=>x.id===id&&x.type===type);
-  return offer&&s.gold[i]>=offer.price?offer:null;
+  if(!offer)return null;
+  const price=merchantTalentPrice(s,i,offer);
+  return s.gold[i]>=price?{...offer,price}:null;
 }
 export function buyAbyssArtifact(s,i,m){
   const offer=marketOffer(s,i,m,"artifact",m.id);

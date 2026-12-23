@@ -49,18 +49,19 @@
 .merchant-feedback { color: #b4e5cd; font-size: 12px; }
 #merchant-dialog button:focus-visible, #merchant-arrival button:focus-visible { outline: 2px solid #f3dcaa; outline-offset: 2px; }
 #merchant-arrival {
-  position: fixed; z-index: 25; bottom: max(70px, 10vh); left: 50%; transform: translateX(-50%);
-  display: grid; grid-template-columns: 34px auto auto; align-items: center; gap: 9px;
-  width: max-content; max-width: calc(100vw - 20px); box-sizing: border-box;
+  position: fixed; z-index: 42; top: max(60px, calc(80px * var(--fit, 1))); right: max(10px, calc(18px * var(--fit, 1)));
+  display: grid; grid-template-columns: 29px minmax(0, 1fr); align-items: center; gap: 4px 8px;
+  width: min(260px, 40vw); max-width: calc(100vw - 20px); box-sizing: border-box;
   padding: 7px 10px; border: 1px solid #ae935d; border-radius: 6px;
   color: #f9e8bb; background: linear-gradient(115deg,#1c382f,#282033); box-shadow: 0 6px 30px #05030bb0;
 }
 #merchant-arrival[hidden] { display: none; }
-#merchant-arrival i { width: 34px; height: 34px; color: #efcb8a; }
+#merchant-arrival i { grid-row: span 2; width: 29px; height: 29px; color: #efcb8a; }
 #merchant-arrival strong, #merchant-arrival small { display: block; }
 #merchant-arrival strong { font-size: clamp(12px, 2.4vw, 16px); }
 #merchant-arrival small { color: #aee4c8; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
-#merchant-arrival button { white-space: nowrap; padding: 5px 7px; }
+#merchant-arrival button { grid-column: 2; justify-self: start; white-space: nowrap; padding: 3px 6px; font-size: 11px; }
+.panorama #merchant-arrival,.atlas-active #merchant-arrival,body:has(dialog[open]) #merchant-arrival { display:none; }
 @media (max-width: 600px) {
   .merchant-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .merchant-cover > i { flex-basis: 47px; height: 47px; }
@@ -70,3 +71,13 @@
 @media (max-width: 350px) {
   .merchant-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+.lobby-specialization{width:24px;height:24px;object-fit:cover;border:1px solid #bd995d;border-radius:4px;vertical-align:middle;box-shadow:0 0 6px #d8b47166}
+.achievement-corner-notice{position:fixed;right:12px;top:calc(max(60px,80px * var(--fit,1)) + 108px);z-index:44;display:flex;align-items:center;gap:8px;width:min(260px,40vw);box-sizing:border-box;padding:8px;background:linear-gradient(110deg,#1b2922,#1b152a);border:1px solid #d8b471;color:#ffe5ac;pointer-events:none;box-shadow:0 3px 15px #000a;animation:achievement-corner-in .28s ease-out}
+.achievement-corner-notice img{width:36px;height:36px;border:1px solid #c99f53;border-radius:4px}
+.achievement-corner-notice small,.achievement-corner-notice strong{display:block}
+.achievement-corner-notice small{color:#a5e1b9;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.achievement-corner-notice strong{font-size:14px}
+@keyframes achievement-corner-in{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.achievement-corner-notice{animation:none}}
+.panorama .achievement-corner-notice,.atlas-active .achievement-corner-notice,body:has(dialog[open]) .achievement-corner-notice{display:none}

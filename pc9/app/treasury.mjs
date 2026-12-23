@@ -20,7 +20,8 @@ import {
 } from "./public/luck.mjs";
 import { invalidate } from "./public/modifiers.mjs";
 import { factor, perks, personal, executeThreshold } from "./public/progression.mjs";
-import { recordKill, track } from "./career.mjs";
+import { killGoldTalentFactor } from "./public/talent-resilience.mjs";
+import { recordKill, track, recordAchievementEvent } from "./career.mjs";
 function rng() {
   return randomInt(600000) / 600000;
 }
@@ -64,8 +65,8 @@ export function init(n) {
 export function damage(s, v, power, i, gold, magicShare=0, combat=null) {
   if (v.hp <= 0 || power <= 0) return 0;
   const observe=cursed(s)&&!v.hidden, healthBefore=observe?v.hp:0, shieldBefore=observe?combatShieldTotal(v):0;
-  const b=perks(s.talents?.[i]);
-  const conditional=(v.k===9 ? b.giant||0 : 0) + (v.hp < executeThreshold*v.max ? b.execute||0 : 0);
+  const b=perks(s.talents?.[i],s.mode);
+  const conditional=typeof s.talents?.[i]==="object"&&combat?.spell?0:(v.k===9 ? b.giant||0 : 0) + (v.hp < executeThreshold*v.max ? b.execute||0 : 0);
   // The general damage bonus is already in the shot, including poison ticks.
   if(conditional) power *= 1+conditional/(100+(b.damage||0));
   power=bossIncoming(s,v,power);
@@ -82,6 +83,10 @@ export function damage(s, v, power, i, gold, magicShare=0, combat=null) {
   if (!v.hp) {
     v.killer = i;
     v.bounty = gold;
+  }
+  if(dealt>0&&!v.abyss&&!v.summon&&!v.training&&!v.test&&!v.dummy){
+    recordAchievementEvent(s,i,"damageDealt",dealt);
+    if(combat?.critical&&combat.tower!==undefined)recordAchievementEvent(s,i,"critHits");
   }
   if(observe)recordDamageChange(s,v,i,healthBefore,shieldBefore,combat??{damageType:magicShare>.5?"magic":"physical"});
   return dealt+absorbed;
@@ -109,6 +114,7 @@ export function income(s, i, amount, sky = true) {
 }
 export function loot(s, u, reward) {
   if(u.summon)return; // Boss-created helpers must not be farmable or count as a main wave spawn.
+  reward*=killGoldTalentFactor(s,u.originOwner??u.i);
   if(cursed(s))reward*=hardcoreKillFactor(s,u)*(u.abyss?1:curseKillGoldFactor(s,u.originOwner??u.i)*spellLootFactor(s,u));
   if (u.abyss) {
     const a=s.abyss,tier=abyssConfig.levels.find(t=>t.id===u.abyss);
@@ -153,6 +159,7 @@ export function loot(s, u, reward) {
       });
     s.crystals[lane] += amount;
     s.totals[lane].crystals += amount;
+    recordAchievementEvent(s,lane,"luckEarned",amount);
     s.pickups[lane] = { id: u.id, amount, pos: u.pos, at: s.elapsed };
   }
 }
@@ -205,8 +212,12 @@ export function settle(s, clock = s.elapsed) {
     s.pending[i] = null;
     result.done = true;
     if (p.type === "permit") s.permits[i]++;
-    if (p.type === "refund")
+    if (p.type === "refund") {
       s.crystals[i] += p.id === 2 ? (result.paid ?? stake(result.talents)) : p.value;
+      // The six-crystal prize may contain a true gain; ordinary refunds
+      // simply restore a paid stake and never advance the achievement.
+      if(p.id===3)recordAchievementEvent(s,i,"luckEarned",Math.max(0,p.value-(result.paid??stake(result.talents))));
+    }
     if (["gold", "jackpot"].includes(p.type)) income(s, i, p.value, false);
     if (p.type === "buff") {
       s.buffs[i][p.value] = duration(result.talents);

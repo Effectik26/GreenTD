@@ -284,6 +284,7 @@ function flush() {
 const menuCues = new Set(["hover", "choose", "bell", "talent"]);
 const ordinary = ["ui", 4, 0.46, 0.14, 2];
 export function cue(key, pos, ally = false) {
+  if(key==="talent-destroyer"||key==="talent-time"||key==="talent-guardian")return cueCurse(key,{pos,ally,urgent:key==="talent-guardian",impact:true,notice:key==="talent-guardian"});
   if (scene === "hall" && !menuCues.has(key)) return;
   if (!enabled || document.hidden || !levels.master || !clips[key]) return;
   if (!ctx) wake();
@@ -418,6 +419,9 @@ export function setCurseMusic(mode,{critical=false}={}) {
 }
 // frequency, ratio, duration, oscillator shape, chord offsets, percussion
 const CURSE_MOTIFS=Object.freeze({
+  "talent-destroyer":[91,.36,.65,"triangle",[0,-5,12],.42],
+  "talent-time":[350,.45,.86,"sine",[0,6,13],.05],
+  "talent-guardian":[222,1.5,.94,"sine",[0,4,7,12],.08],
   meteor:[112,.48,.53,"triangle",[0,-7],.30],
   freeze:[466,1.15,.40,"sine",[0,7,12],.10],
   overload:[196,1.85,.34,"triangle",[0,12],.17],

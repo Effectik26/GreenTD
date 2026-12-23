@@ -1,5 +1,6 @@
 import { lunarIcon as icon, title } from "./lunar-art.mjs";
 import { gauge } from "./progression.mjs";
+import { displayThroneHp } from "./talent-resilience.mjs";
 import { layouts, isOpen, slotOf, strideOf, towers } from "./data.mjs";
 import { buildAdvice, evolution } from "./build-advice.mjs";
 import { amethystTowerPortrait as portrait } from "./amethyst-variants.mjs";
@@ -21,7 +22,7 @@ export function shell(s,i,w,lan){
  return `<div class="moonHUD">
  <header class="top">
  <div class="ribbon">
- <span class="group" id="core-score" title="Прочность цитадели">${icon("heart")}${s.hp} / ${s.maxHp}</span>${sep}
+ <span class="group" id="core-score" title="Прочность цитадели">${icon("heart")}${displayThroneHp(s.hp)} / ${displayThroneHp(s.maxHp)}</span>${sep}
  <button class="group gold" data-a="${s.n>1?"give":"bag"}" title="${s.n>1?"Передать золото · G":"Золото · Открыть сумку"}">${icon("coin")}<span class="balanceGold"></span></button>${sep}
  <button class="group violet" data-a="casino" title="Кристаллы фарта · Огр · R">${icon("crystal")}${s.crystals[i]}</button></div>
  ${day.replace('class="solar ','class="ribbon mid solar ')}

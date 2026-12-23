@@ -1,6 +1,7 @@
 import { items, colors, rarities } from "./items.mjs";
 import { icon as itemIcon } from "./sigils.mjs";
 import { merchantConfig } from "./merchant-config.mjs";
+import { merchantTalentPrice } from "./talent-resilience.mjs";
 
 const nf = new Intl.NumberFormat("ru-RU");
 const qty = n => nf.format(Number(n) || 0);
@@ -60,7 +61,7 @@ export function createMerchantUI(send) {
   announcement.id = "merchant-arrival";
   announcement.hidden = true;
   announcement.setAttribute("role", "status");
-  announcement.innerHTML = `<i>${emblem}</i><span><small>Гость у цитадели</small><strong>Странствующий торговец прибыл</strong></span><button aria-haspopup="dialog" type="button">Открыть лавку</button>`;
+  announcement.innerHTML = `<i>${emblem}</i><span><small>Сообщение · торговец</small><strong>Торговец прибыл</strong></span><button aria-haspopup="dialog" type="button">Открыть лавку</button>`;
   document.body.append(announcement, dialog);
   let visit, key = "", frame, seat, rebound, announcedUntil = 0, confirmed = new Set(), pending = new Map(), timeout;
   const finish = () => {
@@ -94,7 +95,7 @@ export function createMerchantUI(send) {
     rebound = null;
   });
   const paint = () => {
-    const list = visit.offers.map(card).join("");
+    const list = visit.offers.map((offer,slot)=>card({...offer,price:merchantTalentPrice(frame.s,seat,offer,offer.type==="gear"?items[offer.k]?.sale:0)},slot)).join("");
     const rise = Math.max(0, Math.round((visit.pricePercent ?? 100) - 100));
     const stage = rise ? ` · цены +${qty(rise)}%` : "";
     dialog.innerHTML = `<button type="button" class="merchant-x" data-merchant-close aria-label="Закрыть лавку">×</button><header class="merchant-cover"><i>${emblem}</i><div><small>Путевая лавка · после волны ${qty(visit.wave)}${stage}</small><h2 id="merchant-title" tabindex="-1">Странствующий торговец</h2><p>Ассортимент на этот визит. Каждое предложение доступно вам один раз.</p></div></header><div class="merchant-meter"><b>${gold}<span data-balance></span></b><span data-time></span></div><div class="merchant-grid">${list}</div><footer><span class="merchant-feedback" role="status"></span><button type="button" data-merchant-close>Вернуться к бою</button></footer>`;
@@ -114,7 +115,8 @@ export function createMerchantUI(send) {
       if (!bought.has(slot)) dialog.querySelector(".merchant-feedback").textContent = "Покупка не подтверждена.";
     }
     for (const c of dialog.querySelectorAll("[data-slot]")) {
-      const slot = +c.dataset.slot, offer = visit.offers[slot];
+      const slot = +c.dataset.slot, raw = visit.offers[slot];
+      const offer={...raw,price:merchantTalentPrice(s,seat,raw,raw.type==="gear"?items[raw.k]?.sale:0)};
       const b = c.querySelector("button"), label = b.querySelector("[data-buy-label]");
       const wasBought = bought.has(slot);
       const waiting = pending.has(slot) && !wasBought;

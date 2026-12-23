@@ -1,3 +1,4 @@
+import { perks } from "./progression.mjs";
 // Data shared with the browser; all purchases and rolls are still host-side.
 export const CURSE_CASINO = Object.freeze({
   price: 5, cooldown: 5, animationSeconds: 2.8,
@@ -56,6 +57,12 @@ export const curseKillGoldFactor=(s,i)=>{
 export function curseSpellModifiers(s,i,spellId) {
   const p=curseEconomyPlayer(s,i);
   const out={cooldown:1,damage:1,duration:1,radius:1,protection:1};
+  if(s.mode==="curse"){
+    const b=perks(s.talents?.[i],"curse");
+    out.cooldown*=1-(b.spellCooldown||0)/100;
+    out.damage*=1+(b.spellDamage||0)/100;
+    if(spellId!=="chain")out.radius*=1+(b.spellRadius||0)/100;
+  }
   if(!p)return out;
   for(const a of ABYSS_ARTIFACTS){
     if(!p.artifacts.includes(a.id))continue;

@@ -1,4 +1,5 @@
 import { CURSE_RULES } from "./curse-config.mjs";
+import { saleTalentPrice } from "./talent-resilience.mjs";
 import { CURSED_TOWER_BOOSTS } from "./curse-economy-config.mjs";
 import { ELITES,MUTATIONS } from "./hardcore-enemies.mjs";
 import { bossAbilities, bossPhases, bossAbilityScales } from "./boss-abilities.mjs";
@@ -119,7 +120,7 @@ export function towerCard(s, t, i) {
   return `<section class="commands details" id="towerCard">${close}<small>${owner ? "Ваша башня" : "Союзник"} · P${t.i + 1}</small>
  <img src="${amethystTowerPortrait(t)}" width="57" height="57" alt="" class="tPortrait"><h3>${t.k === 7 ? a.icon + " " + a.name : names[t.k]}</h3><small>${towers[t.k][0]} · уровень ${t.l} / 5</small>
  <p>${t.k === 7 ? (a.key === "detect" ? "Раскрывает невидимых врагов для всего отряда" : a.enemy ? "Ослабляет врагов" : "Усиливает союзников") : towers[t.k][5]}</p>${curseBoost?`<div class="curse-tower-note"><strong>${curseBoost.name}</strong><br>${curseBoost.description}</div>`:""}${category}
- ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${Math.floor(t.spent * (s.mode==="curse"?CURSE_RULES.sellRefund:t.k === 8 && t.branch === 2 ? 0.9 : 0.7))}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
+ ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${saleTalentPrice(s,t)}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
 }
 export function unitCard(s, u) {
   const skin = abyssAppearance(u), tier = skin && abyssLevel(u.abyss);

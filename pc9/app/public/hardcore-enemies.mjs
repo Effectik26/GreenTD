@@ -6,6 +6,7 @@ import { GOLD_WAVE, MIDAS_WAVE, invisible } from "./special.mjs";
 import { bossAt, count, profile } from "./waves.mjs";
 import { CURSE_RULES } from "./curse-config.mjs";
 import { curseEconomyModifiers } from "./curse-economy-config.mjs";
+import { towerDisableTalent } from "./talent-resilience.mjs";
 export const CURSES = Object.freeze({
   plague: { name:"Магическая чума", description:"Магический урон башен −30%", magic:.7, icon:"☣" },
   avarice: { name:"Проклятие алчности", description:"Стоимость строительства новых башен +20%", build:1.2, icon:"¤" },
@@ -239,7 +240,7 @@ function executeMutation(s,u,id,pos) {
     }
   }else if(id==="pulse"){
     for(const t of nearTowers(s,pos,d.radius,Infinity).filter(t=>!(t.spellCleanseImmuneUntil>s.elapsed)&&!(t.curseDisableLockUntil>s.elapsed)&&!(t.disabledUntil>s.elapsed)).slice(0,d.count)){
-      t.disabledUntil=s.elapsed+d.duration*strength*curseEconomyModifiers(s,t).disableDuration;t.curseDisableLockUntil=t.disabledUntil+HARDCORE_VARIANTS.towerDisableLock;
+      t.disabledUntil=s.elapsed+d.duration*strength*curseEconomyModifiers(s,t).disableDuration*towerDisableTalent(s,t.i);t.curseDisableLockUntil=t.disabledUntil+HARDCORE_VARIANTS.towerDisableLock;
       // Do not leave projectiles from disabled towers in flight.
       s.shots=s.shots.filter(p=>p.tid!==t.uid);
       for(const v of s.units)if(v.dotTid===t.uid)v.dot=0;

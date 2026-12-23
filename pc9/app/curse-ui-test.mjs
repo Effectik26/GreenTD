@@ -1,17 +1,18 @@
 // Chromium uses the real browser app and the real Node match client with a
 // narrow IPC shim. This is not a packaged Windows smoke test.
 import assert from "node:assert/strict";
-import { chromium } from "../../node_modules/playwright-core/index.mjs";
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE??"../../node_modules/playwright-core/index.mjs");
 import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
-import { createProfile } from "./public/progression.mjs";
+import { createProfile,edit,loadout,cap,applyReceipt } from "./public/progression.mjs";
+import {randomUUID} from "node:crypto";
 const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html",".css":"text/css",".svg":"image/svg+xml",".woff2":"font/woff2",".ogg":"audio/ogg",".webp":"image/webp",".glb":"model/gltf-binary",".png":"image/png"};
 const publicDir=fileURLToPath(new URL("./public/",import.meta.url));
-const profile=createProfile("curse-ui-test","Test");
+const profile=createProfile(randomUUID(),"Test");profile.xp=cap;
 const srv=createServer(async(req,res)=>{try{let p=join(publicDir,decodeURIComponent(new URL(req.url,"http://local").pathname));const info=await stat(p);if(info.isDirectory())p=join(p,"index.html");res.setHeader("Content-Type",mime[extname(p)]??"application/octet-stream");createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
 await new Promise((r,j)=>srv.listen(0,"127.0.0.1",r).once("error",j));
 let br,worker,errors=[],events=[];
@@ -21,11 +22,27 @@ try{
  page.setDefaultTimeout(30000);
  page.on("pageerror",e=>{errors.push(e.message);console.log("page error",e.message);});
  worker=new Worker(new URL("./client.mjs",import.meta.url));
- worker.on("message",m=>{if(m.type==="progress")return;events.push(m.type);page.evaluate(m=>window._testListen?.(m),m).catch(()=>{});});
- await page.exposeFunction("testSend",m=>{if(m.type==="action"&&["create","join"].includes(m.action.op))m.action.profile={xp:0,learned:0};worker.postMessage(m);});
- await page.addInitScript(({profile})=>{localStorage.valeBackdrop="still";localStorage.valeQuality="0";localStorage.valeSound="off";window.vale={profile:async()=>({profile,message:""}),send:m=>window.testSend(m),listen:f=>window._testListen=f,copy:async()=>true,window:()=>{}};},{profile});
+ worker.on("message",m=>{if(m.type==="progress"){const fresh=applyReceipt(profile,m.receipt);if(fresh)page.evaluate(m=>window._testListen?.(m),{type:"profile",profile,fresh}).catch(()=>{});return;}events.push(m.type);page.evaluate(m=>window._testListen?.(m),m).catch(()=>{});});
+ await page.exposeFunction("testSend",m=>{if(m.type==="action"&&["create","join"].includes(m.action.op))m.action.profile=loadout(profile);worker.postMessage(m);});
+ await page.exposeFunction("testProfile",(op,arg)=>{if(op==="init")return {profile,message:""};edit(profile,op,arg);worker.postMessage({type:"profileLoadout",profile:loadout(profile)});return profile;});
+ await page.addInitScript(({profile})=>{localStorage.valeBackdrop="still";localStorage.valeQuality="0";localStorage.valeSound="off";window.vale={profile:(op,arg)=>window.testProfile(op,arg),send:m=>window.testSend(m),listen:f=>window._testListen=f,copy:async()=>true,window:()=>{}};},{profile});
  await page.goto("http://127.0.0.1:"+srv.address().port+"/index.html");
+ await page.locator(".gateway.profile").click();
+ await page.locator(".nt-node").first().waitFor();
+ assert.equal(await page.locator(".nt-node").count(),30);
+ await page.locator("[data-tree-id=might]").click();
+ assert.equal(profile.talentTree.ranks.might,1);
+ await page.locator("[data-tree-action=tab][data-value=achievements]").click();
+ assert(await page.locator(".nt-ach-row").count()>100);
+ await page.locator("[data-a=return]").click();
  await page.locator(".gateway.solo").click();
+ await page.locator("[data-curse-mode=curse]").waitFor();
+ await page.locator("[data-a=lobbyProfile]").click();
+ // Profile tab remains achievements until the player switches.
+ await page.locator("[data-tree-action=tab][data-value=talents]").click();
+ await page.locator("[data-tree-id=might]").click();
+ assert.equal(profile.talentTree.ranks.might,2);
+ await page.locator("[data-a=return]").click();
  await page.locator("[data-curse-mode=curse]").waitFor();
  const boxes=await page.locator(".lobby").evaluate(el=>({rect:el.getBoundingClientRect().toJSON(),scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,button:el.querySelector("[data-a=start]").getBoundingClientRect().toJSON()}));
  assert(boxes.button.bottom<=1080&&boxes.button.top>=0,JSON.stringify(boxes));

@@ -3,6 +3,7 @@ import { items } from "./public/items.mjs";
 import { merchantConfig, merchantPricePercent, merchantPrice } from "./public/merchant-config.mjs";
 import { invalidate } from "./public/modifiers.mjs";
 import { awardMerchantXp } from "./career.mjs";
+import { merchantTalentPrice, throneHealTalent } from "./public/talent-resilience.mjs";
 
 const rng=()=>randomInt(1_000_000)/1_000_000;
 const EPS=1e-6;
@@ -85,7 +86,8 @@ export function merchantPurchase(s,i,m){
      !Number.isInteger(m.slot)||m.slot<0||m.slot>=visit.offers.length||
      visit.bought[i].includes(m.slot))return false;
   const offer=visit.offers[m.slot];
-  if(!priceOK(offer.price)||s.gold[i]<offer.price)return false;
+  const price=merchantTalentPrice(s,i,offer,offer.type==="gear"?items[offer.k]?.sale:0);
+  if(!priceOK(offer.price)||!priceOK(price)||s.gold[i]<price)return false;
   if(offer.type==="gear"){
     const item=items[offer.k];
     if(!item||item.unique||!Number.isSafeInteger(s.nextItem)||s.nextItem>=Number.MAX_SAFE_INTEGER)return false;
@@ -100,12 +102,12 @@ export function merchantPurchase(s,i,m){
       if(!awardMerchantXp(s,i,svc.value))return false;
     }else if(svc.id==="heal"){
       if(!Number.isSafeInteger(svc.value)||s.hp<=0||s.hp>=s.maxHp)return false;
-      s.hp=Math.min(s.maxHp,s.hp+svc.value);
+      throneHealTalent(s,i,svc.value);
     }else if(supported.has(svc.id)&&Number.isFinite(svc.duration)&&svc.duration>0)grantBuff(s,i,svc);
     else return false;
   }else return false;
-  s.gold[i]-=offer.price;
-  s.totals[i].spent+=offer.price;
+  s.gold[i]-=price;
+  s.totals[i].spent+=price;
   visit.bought[i].push(m.slot);
   return true;
 }

@@ -133,6 +133,7 @@ function incoming(data) {
     }
     return;
   }
+  if (m.op === "matchStart") { emit("matchStart",{matchId:m.matchId}); return; }
   if (m.op === "welcome") {
     lastRx = now;
     session = { code: m.code, i: m.i, token: m.token };
@@ -204,8 +205,8 @@ function incoming(data) {
         map: m.map,
         d: m.difficulty,
         n: m.s.talents[session.i],
-        c,
-        ...(m.s.mode==="curse"?{mode:"curse",party:m.s.n,curse:m.s.curseCareer?.[session.i]}:{}),
+        c, party:m.s.n,
+        ...(m.s.mode==="curse"?{mode:"curse",curse:m.s.curseCareer?.[session.i]}:{}),
       },
     });
   }
@@ -343,6 +344,9 @@ parentPort.on("message", (m) => {
     socket?.close(4002);
     server?.stop();
     emit("left");
+  } else if(m.type==="profileLoadout"){
+    if(session && socket?.readyState===1 && (!latestFrame?.s||(["lost","won"].includes(latestFrame.s.phase)&&latestFrame.s.finale>=5)))
+      send({op:"profileLoadout",profile:m.profile,wire:wireVersion,matchId});
   } else if (m.type === "action") {
     if (["create", "join"].includes(m.action.op)) return void begin(m.action);
     if (

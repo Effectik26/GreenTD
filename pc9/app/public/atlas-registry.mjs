@@ -19,7 +19,9 @@ import { abyssConfig } from "./abyss-config.mjs";
 import { abyssRoster } from "./abyss-roster.mjs";
 import { abyssEnemyProfile } from "./abyss-stats.mjs";
 import { bossAbilities,bossPhases,bossAbilityScales,bossWarningSeconds } from "./boss-abilities.mjs";
-import { MAX,cost,ranks,talents,rewards,milestone,difficultyRate,chapters } from "./progression.mjs";
+import { MAX,cost,ranks,rewards,milestone,difficultyRate } from "./progression.mjs";
+import { TREE,treeTalents,talentEffectText,tierRequirements } from "./talent-tree.mjs";
+import { achievementDefinitions,achievementCategories } from "./achievements.mjs";
 import { limits } from "./limits.mjs";
 
 const f=new Intl.NumberFormat("ru",{maximumFractionDigits:4});
@@ -146,7 +148,12 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
  ];
  const profileRows=[
   row("profile","Профиль и звания","Прогресс","Опыт, уровни и кристаллы уникальности сохраняются между матчами.",{stats:[stat("Максимум",MAX+" уровней"),stat("До уровня 2",cost(1)+" XP"),stat("Текущая сложность",levels[d].name),stat("Множитель",difficultyRate[d]),...ranks.map(([l,t])=>stat("Уровень "+l,t))],sections:[text("Награды",Object.entries(rewards).map(([k,v])=>({normal:"Враг",elite:"Элита",boss:"Босс",waves:"Волна",milestones:"Каждые "+milestone+" волн",wins:"Победа"}[k]??k)+": "+fmt(v[0])+" XP / "+fmt(v[1])+" кр.").join(" · "))]}),
-  ...talents.map(t=>row("talent-"+t.level,t.name,"Талант",chapters[Math.floor((t.level-1)/15)]??"Дерево талантов",{stats:[stat("Уровень",t.level),stat("Кристаллы уникальности",t.price),stat("Условие",t.quest+" ×"+fmt(t.goal))],sections:[text("Эффект",Object.entries(t.mods).map(([k,v])=>namedBonus(v,k)).join(" · "))]})),
+
+ ];
+ const talentRows=[
+  row("talent-rules","Таланты и достижения","Правила","Три независимые ветки; очки профиля распределяются вручную и могут быть сброшены бесплатно.",{stats:[stat("Очки","30 максимум"),stat("Уровни","2–31"),stat("Веток",TREE.length),stat("Талантов",treeTalents.length),stat("Пресетов",3)],sections:[text("Доступ к рангу","I — сразу; II — 3; III — 6; IV — 10; V — 15; финальный — 20 вложенных очков в нижних ярусах. Финальный ранг стоит ещё одно очко."),text("Билды","Разрушитель: 21 Сила / 6 Контроль / 3 Устойчивость; Архимаг: 6 / 21 / 3; Хранитель: 3 / 6 / 21; Гибрид: 15 Сила / 15 Контроль."),text("Кооп","Билд фиксируется хостом в момент старта. Командные импульсы ограничены: одинаковое замедление не суммируется, Хранитель трона срабатывает один раз на команду."),text("Достижения","Автоматический прогресс из авторитетных событий обоих режимов. Награду можно получить в меню, постоянные бонусы применяются со следующего матча. Ранги цепочек не складывают максимальный бонус повторно.")] }),
+  ...TREE.flatMap(b=>b.talents.map(t=>row("new-talent-"+t.id,t.name,"Талант",b.name+" · ярус "+(t.tier===6?"Финальный":t.tier),{portrait:"/"+t.icon,tags:[b.name],stats:[stat("Ярус",t.tier===6?"Финальный":t.tier),stat("Вложено в нижние ярусы",t.requirement),stat("Цена ранга","1 очко"),stat("Максимум рангов",t.maxRank)],sections:[...t.values.map((v,i)=>text("Ранг "+(i+1),talentEffectText(t,i+1,"classic")+(t.modeNotes?" · Проклятие: "+talentEffectText(t,i+1,"curse"):""))),...(t.modeNotes?[text("Режимы",t.modeNotes)]:[])]}))),
+  ...achievementDefinitions.map(a=>row("new-achievement-"+a.id,a.name,"Достижение",a.description,{portrait:"/achievement-icons/"+(a.icon??a.category)+".webp",tags:[achievementCategories.find(c=>c.id===a.category)?.name??a.category],stats:[stat("Цель",a.goal),stat("Ступень",a.rarity),stat("Режим",a.mode==="all"?"Все режимы":a.mode==="curse"?"Проклятие Бездны":"Классика"),stat("Опыт",a.reward.xp??0)],sections:[text("Награда",[Object.entries(a.reward.mods??{}).map(([k,v])=>namedBonus(v,k)).join(" · "),a.reward.title,a.reward.frame,a.reward.badge].filter(Boolean).join(" · ")||"Отметка профиля")]})),
  ];
  const maps=Object.entries(catalog).map(([id,m])=>row("map-"+id,m.name,"Карта",m.description,{tags:[m.paths.length===1?"Соло":"Кооп"],
   stats:[stat("Игроков","1–"+m.paths.length),stat("Путей",m.paths.length),stat("Открыто на старте",initialPlots(id)),stat("Площадок",m.pads.map(p=>p.length).join(" / ")),stat("Баррикады",m.walls.length?"Есть":"Нет")],
@@ -160,12 +167,12 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
    return row("wave-"+w,"Волна "+w,"Календарь",data.label,{tags:specials,stats:[stat("Врагов на линии",units.length),stat("Всего",data.total),...Array.from(grouping,([k,v])=>stat(k,v))],sections:[text("События",specials.join(" · ")||"Обычная волна")]});
  });
  const basics=[
-  row("economy","Экономика и валюты","Правила","Золото расходуется в матче. Валюты не взаимозаменяемы.",{stats:[stat("Стартовое золото",money(levels[d].gold)),stat("Трон",throneHP(n)+" HP")],sections:[text("Золото","Награда за убийство идёт хозяину исходной линии. Тратить можно на башни, улучшения, заслон и товары."),text("Валюты","Кристаллы фарта для Грума. Кристаллы уникальности для талантов. Токены строительства открывают новые площадки.")]}),
+  row("economy","Экономика и валюты","Правила","Золото расходуется в матче. Валюты не взаимозаменяемы.",{stats:[stat("Стартовое золото",money(levels[d].gold)),stat("Трон",throneHP(n)+" HP")],sections:[text("Золото","Награда за убийство идёт хозяину исходной линии. Тратить можно на башни, улучшения, заслон и товары."),text("Валюты","Кристаллы фарта для Грума. Кристаллы уникальности — постоянная валюта профиля. Таланты используют очки профиля. Токены строительства открывают новые площадки.")]}),
   row("build","Строительство","Правила","Поставь башню на открытой площадке, затем выбери улучшение.",{stats:[stat("Открытые площадки в начале",initialPlots(live.map)),stat("Ремонт заслона",money(repairCost))],sections:[text("Подбор","Воздушные цели доступны не всем башням. Оцени броню, сопротивление, дальность и поддержку.")] }),
   row("match-rules","Победа, поражение и кооп","Правила","Доведите оборону до финала; если трон разрушен, матч проигран.",{stats:[stat("Основных волн",waves.length),stat("Первый старт",seconds(durations.initial)),stat("Обычная подготовка",seconds(durations.between))],sections:[text("Подключение","Создайте лобби, сообщите адрес и код комнаты, выберите свободные позиции и подтвердите готовность. Используйте одинаковую версию клиента."),text("Сложность","Доступны: "+Object.values(levels).map(x=>x.name).join(", ")+"."),text("Интерфейс","Атлас и профиль можно смотреть во время матча, не ставя его на паузу.")] }),
  ];
  return [sec("towers","Башни",towers.map((_,k)=>tower(k,s.special))),sec("npcs","Обычные противники",npc),sec("bosses","Боссы",bosses),
   sec("casino","Казино Грума",casino),sec("merchant","Таинственный торговец",shop),sec("abyss","Врата бездны",abyss),sec("events","Игровые события",events),
-  sec("items","Предметы и эффекты",[...allItems,...effects]),sec("profile","Профиль и таланты",profileRows),sec("maps","Карты",maps),
+  sec("items","Предметы и эффекты",[...allItems,...effects]),sec("profile","Профиль и звания",profileRows),sec("talent-tree","Таланты и достижения",talentRows),sec("maps","Карты",maps),
   sec("waves","Календарь волн",calendar),sec("basics","Основы игры",basics),hardcoreAtlas()].filter(x=>x.entries.length);
 }

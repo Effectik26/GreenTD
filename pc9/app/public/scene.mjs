@@ -12,6 +12,7 @@ import { createAbyssVisualStage } from "./abyss-visuals.mjs";
 import { createPlotArt, builtTowerY, builtTowerShadowY } from "./plot-art.mjs";
 import { syncSouthThrone } from "./south-throne.mjs";
 import { createFinaleClock, finaleDuration, finalePresentation } from "./finale-clock.mjs";
+import { guardianActive, displayThroneHp, RESILIENCE_RULES } from "./talent-resilience.mjs";
 import { openTowerStage, closeTowerStage, resetTowerStage, readyTower, drawTower, artRevision } from "./imported-towers.mjs";
 import { sphinx, sphinxAura } from "./aurum.mjs";
 import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
@@ -358,6 +359,7 @@ export function center(i, initial, variant) {
     cinema = null;
     finaleClock.reset();
     lastState = previousCore = null;
+    guardianVisualKey=null;
     strikes = [];
     flashes = [];
     particles = [];
@@ -506,13 +508,18 @@ function update(s, time, seat=0, detail=quality) {
   for (let e of s.effects)
     if (e.id > latest) {
       latest = e.id;
-      if (e.k === 9 || e.k === 16) continue;
+      if (e.k === 9 || e.k === 16 || e.k===19) continue;
       if(typed&&(e.k<=6||e.k===13))continue; // actual typed impact/crit events drive the bounded pool
       if (e.k === 13) {
         flashes.push({ pos: e.pos, born: time, c: 0xffbd33, k: 0, y: 1.45 });
         continue;
       }
       if (e.k === 14) continue;
+      if(e.k===17||e.k===18){
+        // One bounded capstone ring effect per owner; no extra emitters/lights.
+        flashes.push({pos:e.pos,born:time,c:e.k===17?0xff7b27:0x62bcff,k:e.k,radius:e.radius||2});
+        continue;
+      }
       if (e.k === 15) {
         flashes.push({pos:e.pos,born:time,c:0x87ffde});
         continue;
@@ -553,6 +560,16 @@ function particlesAt(time, delta) {
     let [x, z] = f.pos,
       w = (f.k === 2 ? f.radius * 2 : f.k === 1 ? 4.2 : 1.42) * (0.2 + 0.8 * a);
     glow(f.c, x, f.y || 0.39, z, (1 - a) * (f.k === 1 ? 3.45 : 1.51));
+    if(f.k===17||f.k===18){
+      const radius=(f.radius||2)*(.18+.82*a),c=shine+f.c;
+      ring(c,x,.12,z,radius*2,radius*2,radius*2,a*2,PI/2);
+      ring(c,x,.26,z,radius*1.45,radius*1.45,radius*1.45,-a*3,PI/2);
+      for(let j=0;j<8;j++){
+        const ang=j*TAU/8+a*(f.k===18?1.5:.3);
+        gem(c,x+sin(ang)*radius*.78,.16+sin(a*PI)*.9,z+cos(ang)*radius*.78,.09,.34*(1-a),.09,ang,a);
+      }
+      return true;
+    }
     if (f.k === 1) {
       for (let j = 0; j < 11; j++) {
         const ang = j * 2.399,
@@ -700,6 +717,7 @@ let previousCore,
   impactTime = -10,
   strikes = [],
   labelIdx = 0;
+let guardianVisualKey=null, guardianVisualStart=0;
 function coreFeedback(s, t) {
   cam.updateMatrixWorld();
   const field = fields[s.map],
@@ -722,7 +740,7 @@ function coreFeedback(s, t) {
   if (previousCore !== s) {
     const amount = previousCore ? previousCore.hp - s.hp : 0;
     if (previousCore?.hp !== s.hp) {
-      durability.textContent = s.hp + " / " + s.maxHp + " HP";
+      durability.textContent = displayThroneHp(s.hp) + " / " + displayThroneHp(s.maxHp) + " HP";
       document.body.style.setProperty(
         "--core-color",
         pct > 0.5 ? "#6df1b9" : pct > 0.25 ? "#ffc260" : "#ff6756",
@@ -732,7 +750,7 @@ function coreFeedback(s, t) {
     if (amount > 0) {
       impactTime = t;
       const label = document.createElement("b");
-      label.textContent = (shown ? "" : "Ядро  ") + "−" + amount + " HP";
+      label.textContent = (shown ? "" : "Ядро  ") + "−" + displayThroneHp(amount) + " HP";
       if (!labels.childElementCount) labelIdx = 0;
       const lane = labelIdx++ % 3;
       labels.querySelector('[data-lane="' + lane + '"]')?.remove();
@@ -775,6 +793,30 @@ function coreFeedback(s, t) {
     previousCore = s;
   }
   joint(cx, 0, cz, 0, 0, 0, 1, () => {
+    // A single bounded emerald/gold protective dome. The host owns the
+    // three-second deadline; interpolated local time only animates geometry.
+    if(guardianActive(s)){
+      const age=Math.max(0,RESILIENCE_RULES.guardianSeconds-(s.guardianUntil-s.elapsed));
+      if(guardianVisualKey!==s.guardianUntil){guardianVisualKey=s.guardianUntil;guardianVisualStart=t-age;}
+      const a=Math.max(age,t-guardianVisualStart),p=Math.min(1,a/RESILIENCE_RULES.guardianSeconds);
+      const pulse=reduceMotion.matches?1:1+.035*sin(t*8);
+      const radius=3.0*pulse, top=3.9;
+      glow(0x34f2b1,0,1.4,0,4.2);
+      const rows=reduceMotion.matches?2:4;
+      for(let i=0;i<rows;i++){
+        const h=(i+.1)/rows*.90, r=2*radius*Math.sqrt(1-h*h);
+        ring(shine+(i%2?0xffd47b:0x76ffbe),0,.14+top*h,0,r,r,r,0,PI/2);
+      }
+      if(!reduceMotion.matches){
+        for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+          const theta=i*TAU/4+t*.4,u=j*PI/8,v=(j+1)*PI/8;
+          beam(shine+(i%2?0xffde8b:0x72ffc0),
+            [cos(theta)*radius*cos(u),.13+top*sin(u),sin(theta)*radius*cos(u)],
+            [cos(theta)*radius*cos(v),.13+top*sin(v),sin(theta)*radius*cos(v)],.035);
+        }
+        if(a<1.1){const r=2.4+8.5*a;ring(shine+(p<.17?0xffeaa2:0x48ce91),0,.18,0,r,r,r,0,PI/2);}
+      }
+    }
     strikes = strikes.filter(({ born, a, b, big }) => {
       const f = (t - born) / 0.82;
       if (f >= 1) return false;

@@ -14,7 +14,9 @@ import {curseAchievements} from "./public/curse-career.mjs";
 const find=(a,k)=>a.find(x=>x.id===k).entries;
 const get=(x,k)=>x.stats.find(s=>s.label===k).value;
 const a=buildAtlas("normal",2);
-assert.equal(a.length,13);
+assert.equal(a.length,14);
+assert.equal(find(a,"talent-tree").filter(x=>x.kind==="Талант").length,30);
+assert(find(a,"talent-tree").some(x=>x.kind==="Достижение"));
 assert.equal(find(a,"towers").length,towers.length);
 assert.equal(find(a,"maps").length,Object.keys(catalog).length);
 assert.equal(find(a,"waves").length,pattern.length);
@@ -46,4 +48,4 @@ for(const d of ["easy","normal","hard","siege"]){
 }
 const f=(d)=>get(find(buildAtlas(d,1),"npcs")[0],"Здоровье").replace(/[^0-9]/g,"");
 assert(+f("easy")<+f("hard"));
-console.log("Atlas: all 13 sections derive real units, towers, maps, 40 waves, odds, shop prices, phases and difficulty from registries.");
+console.log("Atlas: all 14 sections derive real units, towers, maps, 40 waves, odds, shop prices, phases and difficulty from registries.");

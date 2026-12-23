@@ -28,8 +28,10 @@ import { gatesCard, clean } from "./lobby.mjs";
 import { front, soundLabel } from "./front.mjs";
 import { luckCrystal } from "./talent-art.mjs";
 import { auras } from "./auras.mjs";
-import { talents, towerPrice } from "./progression.mjs";
-import { profileScreen, ascend, matchRank } from "./profile-ui.mjs";
+import { talents, towerPrice, gauge } from "./progression.mjs";
+import { profileScreen, profileAction, ascend, matchRank } from "./profile-ui.mjs";
+import { treeSpent } from "./talent-tree.mjs";
+import { achievementRows } from "./achievements.mjs";
 const initial = await window.vale.profile("init", clean(localStorage.valeName));
 let account = initial.profile,
   selectedTalent = Math.min(account.learned, talents.length - 1),
@@ -83,6 +85,9 @@ let nick = account.name,
   page = "",
   postMatch = "",
   partySize = 3;
+const talentPoints=xp=>gauge(xp).points;
+const specializationIcon=type=>({power:"might",control:"long-reach",resilience:"defender"}[type]);
+const specializationName=type=>({power:"Сила",control:"Контроль",resilience:"Устойчивость"}[type]??"Гибрид");
 function menuPage(next, focus) {
   resetting = false;
   page = next;
@@ -144,6 +149,29 @@ let me,
   n = 3,
   timeout,
   last = "";
+const achievementQueue=[];let achievementShowing=false;
+function enqueueAchievements(rows){
+ for(const row of rows)if(achievementQueue.length<24)achievementQueue.push(row);
+ if(achievementShowing)return;
+ const next=()=>{
+  const row=achievementQueue.shift();
+  if(!row){achievementShowing=false;return;}
+  achievementShowing=true;
+  const card=document.createElement("aside");card.className="achievement-corner-notice";card.setAttribute("role","status");
+  const icon=document.createElement("img");icon.alt="";icon.src="/achievement-icons/"+(row.icon??"challenges")+".webp";icon.onerror=()=>{icon.onerror=null;icon.src="/talent-icons/guardian.webp";};
+  const title=document.createElement("strong");title.textContent=row.name;
+  const label=document.createElement("small");label.textContent="Достижение открыто"+(row.rarity?" · "+row.rarity:"");
+  const text=document.createElement("div");text.append(label,title);
+  const reward=document.createElement("small"),parts=[];
+  if(row.reward?.xp)parts.push("+"+row.reward.xp+" XP");
+  if(row.reward?.gems)parts.push("+"+row.reward.gems+" крист.");
+  if(row.reward?.mods&&Object.keys(row.reward.mods).length)parts.push("постоянный бонус");
+  if(row.reward?.title)parts.push(row.reward.title);
+  if(parts.length){reward.textContent="Награда: "+parts.join(" · ");text.append(reward);}
+  card.append(icon,text);document.body.append(card);
+  cue("talent");setTimeout(()=>{card.remove();next();},3700);
+ };next();
+}
 function note(t) {
   toast.textContent = t;
   clearTimeout(timeout);
@@ -215,6 +243,7 @@ function connect() {
         const before = account.xp;
         account = e.profile;
         if (s)updateCompact(ui,account);
+        if(!s&&page==="profile")draw();
         if (s && matchProfile.open) liveProfile.update();
         const announcement = s && matchRank(ui, account, before);
         if (!announcement && !e.fresh.length) break;
@@ -231,13 +260,8 @@ function connect() {
           announcement.addEventListener("animationend", () => announcement.remove(), { once: true });
         }
         if (e.fresh.length) {
-          const msg = document.createElement("div");
-          msg.className = "questNotice";
-          msg.textContent =
-            "Испытание выполнено · " +
-            e.fresh.map((j) => talents[j].name).join(", ");
-          stack.append(msg);
-          setTimeout(() => msg.remove(), 4500);
+          const rows=achievementRows(account);
+          enqueueAchievements(e.fresh.map(j=>typeof j==="number"?{name:talents[j]?.name??"Испытание"}:rows.find(a=>a.id===j)??{name:String(j)}));
         }
         break;
       }
@@ -381,7 +405,7 @@ function draw() {
   let i = me?.i;
   if (!s) {
     document.getElementById("core").hidden = true;
-    if (!room) {
+    if (!room || page === "profile") {
       ui.innerHTML =
         page === "profile"
           ? profileScreen(account, selectedTalent, resetting, flash)
@@ -398,10 +422,10 @@ function draw() {
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
           (l, j) =>
-            `<div class="slot" style="color:${colors[j]}">P${j + 1} · ${l ? clean(l.name) + " · Ур. " + l.level : "Свободно"} ${i == j ? "(вы)" : ""}<span>${!room.players[j]?.online ? "Ожидание" : room.players[j].ready ? "✓ Готов" : "В лобби"}</span></div>`,
+            `<div class="slot" style="color:${colors[j]}">P${j + 1} · ${l ? (specializationIcon(l.specialization)?`<img class="lobby-specialization" src="/talent-icons/${specializationIcon(l.specialization)}.webp" title="${specializationName(l.specialization)}" alt="${specializationName(l.specialization)}"> `:"")+clean(l.name) + " · Ур. " + l.level : "Свободно"} ${i == j ? "(вы)" : ""}<span>${!room.players[j]?.online ? "Ожидание" : room.players[j].ready ? "✓ Готов" : "В лобби"}</span></div>`,
         )
         .join("") +
-      `<br><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.some((p) => p.online && (!p.ready || p.gate < 0)) ? "disabled" : ""}>${i ? "Готов к бою" : "Начать матч"} · ${room.players.filter((p) => p.ready && p.online).length}/${room.players.filter((p) => p.online).length}</button><button class="wide" data-a="exit">Выйти</button>` +
+      `<br><button class="wide" data-a="lobbyProfile">Таланты и достижения · ${Math.max(0, (account.xp!=null?talentPoints(account.xp):0)-treeSpent(account.talentTree?.ranks??{}))} свободн.</button><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.some((p) => p.online && (!p.ready || p.gate < 0)) ? "disabled" : ""}>${i ? "Готов к бою" : "Начать матч"} · ${room.players.filter((p) => p.ready && p.online).length}/${room.players.filter((p) => p.online).length}</button><button class="wide" data-a="exit">Выйти</button>` +
       "</div>" +
       gatesCard(room, i) +
       "</div>";
@@ -606,6 +630,20 @@ function menuHover(e) {
 }
 ui.addEventListener("pointerover", menuHover);
 ui.addEventListener("focusin", menuHover);
+async function treeAction(el){
+ if(s||page!=="profile")return;
+ const result=profileAction(el,account);
+ if(!result)return;
+ if(result.op){
+  el.disabled=true;
+  const before=treeSpent(account.talentTree?.ranks??{});account=await window.vale.profile(result.op,result.arg);
+  if(treeSpent(account.talentTree?.ranks??{})>before)cue("talent");
+ }
+ draw();
+}
+ui.addEventListener("change",e=>{
+ if(e.target.matches("[data-tree-action]")&&page==="profile"&&!s)void treeAction(e.target);
+});
 ui.onclick = async (e) => {
   if(s&&e.target.hasAttribute("data-dismiss"))return changePanel("");
   if (e.target.closest(".matchRank")) return ui.querySelector(".profileLive")?.click();
@@ -644,38 +682,15 @@ ui.onclick = async (e) => {
   }
   if (a === "matchProfile" || a === "matchTalents") return showMatchProfile(a==="matchTalents"?1:0);
   if (a === "merchant") return merchantUI.open(el);
+  if(a==="lobbyProfile"&&!s)return menuPage("profile");
+  if(a==="treeAction"&&!s)return treeAction(el);
+  if(a==="return"&&page==="profile"&&!s)return menuBack();
   if (!s) cue("choose");
   if (!room && !s) {
     if (["options", "coop", "profile", "leave"].includes(a)) {
       return menuPage(a);
     }
     if (a === "return") return menuBack();
-    if (page === "profile") {
-      if (a === "talent") {
-        selectedTalent = j;
-        resetting = false;
-        return draw();
-      }
-      if (a === "reset" || a === "cancelReset") {
-        resetting = a === "reset";
-        return draw();
-      }
-      if (a === "learn" || (a === "resetYes" && resetting)) {
-        el.disabled = true;
-        const previous = account.learned;
-        account = await window.vale.profile(
-          a === "learn" ? "learn" : "reset",
-          a === "learn" ? selectedTalent : true,
-        );
-        if (account.learned > previous) {
-          flash = previous;
-          cue("talent");
-        }
-        if (a === "resetYes") selectedTalent = 0;
-        resetting = false;
-        return draw();
-      }
-    }
     if (a === "saveName") {
       const input = ui.querySelector("#heroName"),
         name = clean(input.value).trim();

@@ -9,14 +9,16 @@ import {
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import {
-  createProfile, migrateV1, PROFILE_VERSION,
+  createProfile, migrateV1, migrateV2, PROFILE_VERSION,
   applyReceipt, ensureCurseTalentStats,
-  edit,
+  edit, gauge,
   loadout,
   talents,
 } from "./public/progression.mjs";
 import { layouts as fields } from "./public/data.mjs";
 import { readCurseProfile } from "./public/curse-career.mjs";
+import { readTree } from "./public/talent-tree.mjs";
+import { migrateAchievements } from "./public/achievements.mjs";
 
 const checksum = (payload) =>
   createHash("sha256").update(payload).digest("hex");
@@ -28,7 +30,7 @@ function valid(p) {
     typeof p.name === "string" &&
     /^[а-яёa-z0-9 _-]{1,16}$/i.test(p.name) &&
     p.xp === loadout(p).xp &&
-    p.learned === loadout(p).learned &&
+    p.learned===0 &&
     Number.isSafeInteger(p.gems) &&
     p.gems >= 0 &&
     p.done.length === talents.length &&
@@ -60,19 +62,20 @@ export function openStore(dir, warning = console.warn) {
         warning("Профиль создан более новой версией игры. Запись отключена.");
         break;
       }
-      const next = row.version === 1 ? migrateV1(row) : row;
+      const next = row.version === 1 ? migrateV1(row) : row.version===2 ? migrateV2(row) : row;
       if (!valid(next)) throw Error();
       if (next !== row) {
         try {
-          copyFileSync(f,join(dir,"profile.v1-"+sha256.slice(0,16)+".json"),constants.COPYFILE_EXCL);
+          copyFileSync(f,join(dir,"profile.v"+row.version+"-"+sha256.slice(0,16)+".json"),constants.COPYFILE_EXCL);
         } catch (err) {
           if (err.code !== "EEXIST") {
             protectedFormat = true;
             warning("Не удалось сохранить копию профиля. Запись отключена.");
           }
         }
-        warning("Таланты обновлены · 20 талантов. Возврат очков — " + next.migration.points +
-          ", кристаллов уникальности — " + next.migration.returned + ".");
+        warning("Новая система талантов · сохранены опыт и прогресс. Очков для распределения — "
+          +gauge(next.xp).points+", возвращено кристаллов уникальности — "
+          +((row.version===1?(next.migration?.returned??0):0)+(next.migrationTree?.returned??0))+".");
       }
       // The optional Curse sidecar is additive, safely preserving v2 profiles.
       if (next.curse != null) next.curse=readCurseProfile(next);
@@ -82,6 +85,10 @@ export function openStore(dir, warning = console.warn) {
         catch(err){if(err.code!=="EEXIST"){protectedFormat=true;warning("Не удалось сохранить копию профиля перед обновлением талантов. Запись отключена.");}}
       }
       ensureCurseTalentStats(next);
+      // The original profile remains backed up. Normalize optional additive
+      // state without erasing the valid core xp, statistics or currency.
+      next.talentTree=readTree(next,gauge(next.xp).points);
+      migrateAchievements(next,0);
       p = next;
       break;
     } catch {

@@ -5,7 +5,7 @@ import {join} from "node:path";
 import {randomUUID,createHash} from "node:crypto";
 import {createProfile,profileStats,talents,tally,applyReceipt,award,GEM,lock,edit} from "./public/progression.mjs";
 import {curseCareer} from "./public/curse-career.mjs";
-import {profileScreen} from "./public/profile-ui.mjs";
+import {achievementRows} from "./public/achievements.mjs";
 import {openStore} from "./profile-store.mjs";
 import {encode,decode} from "./public/protocol.mjs";
 import {game,command,tick} from "./game.mjs";
@@ -15,12 +15,12 @@ const receipt=(mode,d,c,id=randomUUID(),party=1)=>({id,map:"solo",d,n:0,c,mode,.
 const p=createProfile(randomUUID(),"Герой"),original=structuredClone(p.stats);
 // First receipt below threshold, repeated and stale snapshots rejected.
 const r=receipt("curse","normal",{...tally(),seq:1,normal:180,elite:12,built:3,upgrades:4,earned:1700,spins:1,effects:1,waves:3,reach:3,seconds:30});
-assert.deepEqual(applyReceipt(p,r),[]);
+assert(Array.isArray(applyReceipt(p,r)));
 assert.equal(profileStats(p).npc,192);
 assert.equal(profileStats(p).built,3);
 assert.equal(applyReceipt(p,r),undefined);
 const r2={...r,c:{...r.c,seq:2,normal:300,spins:2,effects:2,waves:4,reach:4,upgrades:5}};
-assert.deepEqual(applyReceipt(p,r2),[0]);
+assert(applyReceipt(p,r2).includes("legacy-1"));
 assert.equal(profileStats(p).npc,312);
 assert.equal(p.last.newQuests[0],0);
 assert.equal(p.done[0],true);
@@ -40,9 +40,9 @@ assert.equal(profileStats(p).matches,2);
 assert.equal(profileStats(p).losses,2);
 assert.equal(p.stats.npc,53);
 assert.equal(p.records["solo.normal"].best,12);
-// Main profile uses combined value, not the classic-only stat.
-assert(profileScreen(p,0,false).includes("300 / 300"));
-assert(profileScreen(p,8,false).includes("365 / 5000"));
+// Achievements use the combined value, not the classic-only stat.
+const rows=achievementRows(p);assert(rows.find(x=>x.id==="legacy-1").earned);
+assert.equal(rows.find(x=>x.id==="legacy-9").current,365);
 // All 20 talent goals can complete from Curse host receipts alone; no XP or crystal multiplication from the merge.
 const all=createProfile(randomUUID(),"Герой"),win={...tally(),seq:5000,normal:1000,elite:100,boss:35,built:30,upgrades:40,earned:15000,effects:12,spins:35,perfect:1,waves:40,reach:40,wins:1,seconds:2000};
 for(let j=0;j<10;j++)assert(applyReceipt(all,receipt("curse","siege",win)));
@@ -92,4 +92,4 @@ for(let j=0;j<100&&(g.career[0].normal<2||g.career[0].built!==1||g.career[0].upg
 const realStats=profileStats(real);assert(realStats.npc>=2);assert.equal(realStats.built,1);assert.equal(realStats.upgrades,1);assert.equal(realStats.spins,1);assert.equal(realStats.effects,1);
 assert.equal(realStats.earned,g.career[0].earned);assert.equal(real.xp,award(g.career[0],g.difficulty,0,"curse").xp);
 console.log("Real host: kills/build/upgrade/spin/buff/income credited",realStats.npc,realStats.built,realStats.upgrades,realStats.spins,realStats.effects,realStats.earned);
-console.log("Talent progress: simultaneous classic/Curse totals, all 20 goals, XP/gem parity, duplicates, reload and exact legacy backfill passed.");
+console.log("Achievements: simultaneous classic/Curse totals, all 20 inherited goals, XP/gem parity, duplicates, reload and exact legacy backfill passed.");

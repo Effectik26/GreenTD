@@ -14,7 +14,7 @@ import {
   award,
   difficultyRate,
   gauge,
-  cap,
+  cap, legacyCap,
   refund,
   perks,
   XP,
@@ -22,6 +22,7 @@ import {
   applyReceipt,
   edit,
 } from "./public/progression.mjs";
+import {TREE,treeSpent,rankLock} from "./public/talent-tree.mjs";
 import { duration, stake, prizes, weight } from "./public/luck.mjs";
 import { levels, fields } from "./public/data.mjs";
 import { count } from "./public/waves.mjs";
@@ -46,9 +47,11 @@ const won = {
   seconds: 2000,
   seq: 4000,
 };
-assert.equal(cap, 233837 * XP);
+assert.equal(cap, 173832 * XP);
+assert.equal(legacyCap,233837*XP);
 assert.equal(gauge(64322*XP).level,30);
-assert.equal(gauge(cap).points,20);
+assert.equal(gauge(cap).points,30);
+assert.equal(gauge(legacyCap).level,50);
 assert.deepEqual(loadout({ xp: 22, learned: 10 }), { xp: 22, learned: 0 });
 assert.equal(gauge(683 * XP).level, 3);
 assert.equal(gauge(684 * XP).have, 1);
@@ -91,25 +94,24 @@ assert.equal(p.stats.wins, 25);
 assert.equal(p.records["solo.siege"].best, 40);
 assert(p.done.every(Boolean));
 assert.equal(p.learned, 0);
-assert.equal(store.change("learn", 1).learned, 0);
-const saved = p.gems;
-for (let i = 0; i < 20; i++) {
-  assert.equal(store.change("learn", i).learned, i + 1);
-  assert.equal(store.change("learn", i).learned, i + 1);
+assert.equal(store.change("learn",1).learned,0); // retired operation
+const saved=p.gems;
+for(const t of TREE[0].talents)for(let j=0;j<t.maxRank;j++) {
+  p=store.change("treeBuy",t.id);
+  assert.equal(p.talentTree.ranks[t.id],j+1);
 }
-p = store.view();
-assert.equal(refund(p), 3535);
-assert.equal(p.gems, saved - 3535 * GEM);
-assert.equal(store.change("reset", false).learned, 20);
+assert.equal(treeSpent(p.talentTree.ranks),21);
+assert.equal(p.gems,saved);
+assert.equal(perks(loadout(p)).damage,15);
+assert.equal(treeSpent(store.change("treeReset",false).talentTree.ranks),21);
 writeFileSync(join(dir, "profile.json"), "{corrupt");
-store = openStore(dir, (m) => w.push(m));
-p = store.init();
-assert.equal(w.length, 1);
-assert.equal(p.learned, 20);
-assert.equal(p.id, id);
-p = store.change("reset", true);
-assert.equal(p.learned, 0);
-assert.equal(p.gems, saved);
+store=openStore(dir,(m)=>w.push(m));p=store.init();
+assert.equal(w.length,1);
+assert.equal(treeSpent(p.talentTree.ranks),21);
+assert.equal(p.id,id);
+p=store.change("treeReset",true);
+assert.equal(treeSpent(p.talentTree.ranks),0);
+assert.equal(p.gems,saved);
 assert(p.done.every(Boolean));
 assert.deepEqual(perks(20), {
   damage: 8,
@@ -244,8 +246,8 @@ for (const [idx, map] of ["solo", "duo", "trio", "pass"].entries()) {
   const test = createProfile(uuid(), "Проверка");
   let wins = 0;
   while (test.xp < cap) {
-    applyReceipt(test, packet(f.career[0], "normal", map, test.learned));
-    while (edit(test, "learn", test.learned)) {}
+    applyReceipt(test, packet(f.career[0], "normal", map, loadout(test)));
+    for(const t of TREE[0].talents)while(!rankLock(test.talentTree.ranks,t.id,gauge(test.xp).points)){assert(edit(test,"treeBuy",t.id));}
     wins++;
   }
   console.log(
@@ -262,7 +264,7 @@ for (const [idx, map] of ["solo", "duo", "trio", "pass"].entries()) {
   );
 }
 console.log(
-  "Profile v2, fractions, backup, replay, challenges, respec, owner, upgrades, casino, all maps and difficulties OK",
+  "Profile v3, fractions, backup, replay, challenges, tree respec, owner, upgrades, casino, all maps and difficulties OK",
 );
 
 // Real v1 envelope, exact historic refund, migration once and replay safety.
@@ -281,7 +283,7 @@ console.log(
   for(let j=0;j<2;j++) {
     const db=openStore(folder,m=>notices.push(m));
     const v=db.init("Другой");
-    assert.equal(v.version,2);
+    assert.equal(v.version,3);
     assert.equal(v.id,legacy.id);
     assert.equal(v.gems,legacy.gems+535*GEM);
     assert.equal(v.xp,legacy.xp);

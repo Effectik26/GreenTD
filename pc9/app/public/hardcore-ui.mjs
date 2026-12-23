@@ -7,6 +7,7 @@ import { SPELLS, ULTIMATES, SYNERGIES, spellSpec, SPELL_TUNING } from "./curse-s
 import { CURSES, ELITES, MUTATIONS, hardcoreCooldownFactor } from "./hardcore-enemies.mjs";
 import { CURSE_CASINO, ABYSS_ARTIFACTS, ABYSS_DEALS, CURSED_TOWER_BOOSTS, ABYSS_KNOWLEDGE, CURSE_ECONOMY, curseSpellModifiers } from "./curse-economy-config.mjs";
 import { cue } from "./sound.mjs";
+import { merchantTalentPrice } from "./talent-resilience.mjs";
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = v => Number.isFinite(Number(v)) ? new Intl.NumberFormat("ru",{maximumFractionDigits:1}).format(v) : "—";
@@ -314,7 +315,8 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   const m=marketOpen();if(!m)return "<p>Чёрный рынок открывается вместе со странствующим торговцем.</p>";
   const bought=new Set(m.bought?.[seat]??[]);
   const free=Object.entries(s.built).filter(([,t])=>t.i===seat&&t.k<7&&!t.curseBoost);
-  return `<p>До закрытия: <span data-curse-market-time>${remaining(m.until,s.elapsed)}</span> с · Ваше золото: ${fmt(s.gold[seat])}</p><div class="curse-shop-grid">${m.offers.map(o=>{
+  return `<p>До закрытия: <span data-curse-market-time>${remaining(m.until,s.elapsed)}</span> с · Ваше золото: ${fmt(s.gold[seat])}</p><div class="curse-shop-grid">${m.offers.map(raw=>{
+   const o={...raw,price:merchantTalentPrice(s,seat,raw)};
    const tower=o.type==="tower",eligibleTowers=free.filter(([,t])=>o.id!=="magic"||[2,3,4].includes(t.k)),d=tower?get(CURSED_TOWER_BOOSTS,o.id):get(ABYSS_ARTIFACTS,o.id),done=bought.has(o.id);
    return `<article><i>${iconSvg(o.id)}</i><b>${esc(label(d)||o.id)}</b><p>${esc(desc(d))}</p>${tower?`<label>Выберите башню<select data-curse-tower-for="${esc(o.id)}">${eligibleTowers.map(([id,t])=>`<option value="${id}" ${String(id)===String(lastSelectedTower)?"selected":""}>№${Number(id)+1} · ${esc(towers[t.k]?.[0])} · ур.${t.l}</option>`).join("")}</select></label>` :o.id==="book"?`<label>Заклинание<select data-curse-book-spell>${(player()?.normal??[]).map(a=>`<option value="${esc(a.id)}">${esc(label(get(SPELLS,a.id)))}</option>`).join("")}</select></label><label>Параметр<select data-curse-book-param>${ABYSS_KNOWLEDGE.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("")}</select></label>`:""}${cta(done?"✓ Куплено":"Купить · "+fmt(o.price)+" зол.",`data-curse-purchase="${esc(o.id)}" data-curse-type="${esc(o.type)}" ${blocked()||done||s.gold[seat]<o.price||(tower&&!eligibleTowers.length)||(o.id==="book"&&!player()?.normal?.length)||(!tower&&(ownerEconomy()?.artifacts?.length??0)>=CURSE_ECONOMY.artifactLimit)?"disabled":""}`)}</article>`;
   }).join("")}</div>`;

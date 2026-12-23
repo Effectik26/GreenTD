@@ -7,6 +7,9 @@ import {profile} from './public/waves.mjs';
 import {enemyModifiers,invalidate} from './public/modifiers.mjs';
 import {damage} from './treasury.mjs';
 import {hardcoreCooldownFactor} from './public/hardcore-enemies.mjs';
+import {recordAchievementEvent} from './career.mjs';
+import {modePercent} from './public/talent-combat.mjs';
+import {throneHealTalent} from './public/talent-resilience.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const get=s=>s.mode==='curse'?s.curse?.spells:null;
 const active=(s,o,k)=>o?.[k]>s.elapsed;
@@ -175,7 +178,7 @@ function applyMeteor(s,i,pos,d,scale){
   let ratio=d.power*scale;if(active(s,u,'spellFrozenUntil')){ratio*=1.25;synergy(s,i,'thermal',u.pos);}
   hurt(s,i,u,ratio,{pierce:d.pierce,physical:.2,spell:'meteor',sourcePos:pos});
  }
- if(d.burn)zone(s,i,'ash',pos,{...d,power:.3*scale,duration:d.burn,dpsDuration:d.burn,burst:0,slow:0},{sourceSpell:'meteor'});
+ if(d.burn)zone(s,i,'ash',pos,{...d,power:.3*scale*(1+modePercent(s,i,'spellDamage')),duration:d.burn,dpsDuration:d.burn,burst:0,slow:0},{sourceSpell:'meteor'});
 }
 function applyRift(s,i,pos,d){
  fx(s,'rift',pos,d.radius,1.15,{kind:'impact',owner:i});
@@ -216,7 +219,7 @@ function lightning(s,i,first,d){
  chain(first,1,Math.min(18,d.jumps));
  if(d.extra){const next=allUnits(s).filter(x=>!x.hidden&&!hit.has(x.id)&&nearby(first.pos,d.radius,x)).sort((a,b)=>dist(a.pos,first.pos)-dist(b.pos,first.pos)||a.id-b.id)[0];from=first.pos;chain(next,.5,Math.min(8,d.jumps));}
 }
-function heal(s,f,i,spell){const hp=s.hp;if(s.hp>0)s.hp=Math.min(s.maxHp,s.hp+Math.round(s.maxHp*f));recordThroneHeal(s,i,s.hp-hp,core(s),spell);}
+function heal(s,f,i,spell){const healed=throneHealTalent(s,i,Math.round(s.maxHp*f));recordThroneHeal(s,i,healed,core(s),spell);}
 function cast(s,i,m){
  const h=get(s),p=h.players[i];if(!Number.isInteger(m.slot)||m.slot<0||m.slot>3||spellDraftPending(s)||!['prep','fight'].includes(s.phase))return false;
  const ultimate=m.slot===3,q=ultimate?p.ultimate:p.normal[m.slot];if(!q|| (ultimate?q.charge!==1:q.readyAt>s.elapsed+1e-6))return false;
@@ -240,6 +243,7 @@ function cast(s,i,m){
  if(ultimate&&(['armageddon','permafrost','loop','seal'].includes(q.id)&&!alive.some(u=>q.id!=='loop'||u.k!==9)||q.id==='intervention'&&(s.hp<=0||s.hp>=s.maxHp)||q.id==='fury'&&!Object.values(s.built).some(t=>t.power)))return false;
  if(ultimate){q.charge=0;recordCurse(s,i,'ultimateUses');}
  else q.readyAt=s.elapsed+d.cooldown*hardcoreCooldownFactor(s);
+ recordAchievementEvent(s,i,'spellCasts');
  fx(s,q.id,pos,d.radius??0,ultimate?2.4:1.2,{kind:ultimate?'ultimate':'cast',owner:i,legendary:!!q.upgrades?.includes('legend')});
  switch(q.id){
   case 'meteor':{
@@ -299,7 +303,7 @@ export function spellOnDeath(s,u){
   for(const x of targets){curseEnemy(s,q.i,x,{duration:Math.min(5,q.duration),vulnerability:q.vulnerability,shred:q.shred,spread:q.count,spreadDepth:q.remaining},q.depth+1);fx(s,'death',x.pos,.5,.6,{kind:'spread'});}
  }
  const z=h.zones.find(z=>z.id===u.spellBurnZone&&z.burst&&z.bursts<4&&z.until+.5>=s.elapsed);
- if(z){z.bursts++;delete u.spellBurnZone;fx(s,'ash',u.pos,1.6,.7,{kind:'impact'});for(const x of unitsAt(s,u.pos,1.6))if(x!==u)hurt(s,z.owner,x,.2,{spell:z.sourceSpell??'ash',sourcePos:u.pos});}
+ if(z){const radius=1.6*(1+modePercent(s,z.owner,'spellRadius'));z.bursts++;delete u.spellBurnZone;fx(s,'ash',u.pos,radius,.7,{kind:'impact'});for(const x of unitsAt(s,u.pos,radius))if(x!==u)hurt(s,z.owner,x,.2*(1+modePercent(s,z.owner,'spellDamage')),{spell:z.sourceSpell??'ash',sourcePos:u.pos});}
 }
 function zoneTick(s,z,period){
  if(z.kind==='greed')return;
