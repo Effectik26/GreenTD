@@ -187,7 +187,10 @@ app
         !type ||
         !(/^[\w-]+\.[a-z0-9]+$/.test(name) ||
           /^boss-models\/boss-[0-7]\.glb$/.test(name) ||
-          /^abyss-models\/(?:possessed(?:-low)?|brute|lord)\.glb$/.test(name))
+          /^abyss-models\/(?:possessed(?:-low)?|brute|lord)\.glb$/.test(name) ||
+          // Only one level of named, bundled UI WebP files. Do not relax the
+          // origin check or permit arbitrary paths, other formats or traversal.
+          /^(?:talent-icons|talent-backdrops|achievement-icons|talent-ui-art|talent-ui-clean)\/[\w-]+\.webp$/.test(name))
       )
         return new Response(null, { status: 404 });
       try {

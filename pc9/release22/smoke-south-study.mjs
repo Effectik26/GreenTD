@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
+import { readdir } from "node:fs/promises";
 
 async function wait(check, ms, label) {
   const until=Date.now()+ms;
@@ -41,7 +42,7 @@ function post(method,params={}) {
  });
 }
 async function js(expression) {
- const r=await post("Runtime.evaluate",{expression,returnByValue:true});
+ const r=await post("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});
  if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
  return r.result.value;
 }
@@ -55,6 +56,15 @@ try {
  await js("document.querySelector('[data-a=profile]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
  await wait(()=>js("Array.from(document.querySelectorAll('.nt-node img')).length===30 && Array.from(document.querySelectorAll('.nt-node img')).every(x=>x.complete&&x.naturalWidth>0)"),12000,"native talent artwork loaded");
+ // Exercise every actual packaged WebP through the native vale:// renderer,
+ // including CSS textures which are invisible to <img> selector smoke.
+ const assetFolders=["talent-icons","talent-backdrops","achievement-icons","talent-ui-art","talent-ui-clean"];
+ const artwork=(await Promise.all(assetFolders.map(async dir=>(await readdir("release22/Vale/resources/app/public/"+dir)).filter(f=>f.endsWith(".webp")).map(f=>"/"+dir+"/"+f)))).flat();
+ assert.equal(artwork.length,79);
+ const artBad=await js(`Promise.all(${JSON.stringify(artwork)}.map(src=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0?null:src);img.onerror=()=>resolve(src);img.src=src;}))).then(list=>list.filter(Boolean))`);
+ assert.deepEqual(artBad,[],"Native renderer failed to load packaged WebP: "+JSON.stringify(artBad));
+ console.log("Native renderer decoded all "+artwork.length+" nested talent/achievement assets.");
+
 
  await js("document.querySelector('[data-tree-action=tab][data-value=achievements]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-ach-row').length>100"),18000,"actual achievement catalog in native client");
