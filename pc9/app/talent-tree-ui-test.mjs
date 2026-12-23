@@ -66,10 +66,31 @@ try{
    });
    assert.equal(r.overflow,false,JSON.stringify({w,h,r}));assert.equal(r.overlap,false,JSON.stringify({w,h,r}));assert(r.loaded);assert(r.footer.b<=h+1,JSON.stringify({w,h,r}));
    console.log("Tree viewport",w,h,"all 30 nodes visible and separate");
-   if((w===1920||w===2560)&&process.env.SHOT_DIR){await page.mouse.move(0,0);await page.screenshot({path:process.env.SHOT_DIR+"/TEST08-talents-"+w+".png"});}
+   if(process.env.SHOT_DIR){await page.mouse.move(0,0);await page.screenshot({path:process.env.SHOT_DIR+"/TEST09-talents-"+w+".png"});}
  }
  await page.setViewportSize({width:1920,height:1080});await page.locator('[data-tree-action="tab"][data-value="achievements"]').click();
  const initial=await page.locator(".nt-ach-row").count();assert(initial>=100);
+ for(const [w,h] of [[1920,1080],[1280,720],[2560,1440]]){
+   await page.setViewportSize({width:w,height:h});await page.waitForTimeout(150);
+   const r=await page.evaluate(()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return {f:q(".ac-footer").bottom,l:q(".ac-list").height,a:q(".ac-nav").right,b:q(".ac-collection").left,c:q(".ac-collection").right,d:q(".ac-side").left};});
+   assert(r.f<=h+1 && r.l>100 && r.a<=r.b+1 && r.c<=r.d+1,JSON.stringify({w,h,r}));
+   if(process.env.SHOT_DIR){await page.mouse.move(0,0);await page.screenshot({path:process.env.SHOT_DIR+"/TEST09-achievements-"+w+".png"});}
+ }
+ await page.setViewportSize({width:1920,height:1080});
+ await page.locator('[data-tree-action="achLayout"][data-value="cards"]').click();
+ assert(await page.locator(".ac-list.is-cards").isVisible());
+ assert.equal(await page.locator(".nt-ach-row").count(),initial);
+ await page.locator('[data-tree-action="category"][data-value="boss"]').click();
+ await page.locator('[data-tree-action="achSelect"]').nth(1).click();
+ assert.equal(await page.locator(".ac-detail h2").innerText(),await page.locator(".ac-entry.chosen h3").innerText());
+ await page.locator('[data-tree-action="achPanel"][data-value="bonuses"]').click();
+ assert(await page.locator(".ac-bonus-stack").isVisible());
+ if(process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+"/TEST09-achievements-cards.png"});
+ await page.locator('[data-tree-action="achPanel"][data-value="detail"]').click();
+ await page.locator('[data-tree-action="category"][data-value="all"]').click();
+ await page.locator('[data-tree-action="achLayout"][data-value="list"]').click();
+ assert(await page.locator(".ac-list.is-list").isVisible());
+
  await page.locator('[data-tree-action="filter"][data-value="earned"]').click();
  assert((await page.locator(".nt-ach-row.earned").count())>0);
  const claim=page.locator('[data-tree-action="claim"]').first(),id=await claim.getAttribute("data-tree-id");
@@ -77,7 +98,7 @@ try{
  await page.locator('[data-tree-action="filter"][data-value="all"]').click();
  assert.equal(await page.locator(".nt-ach-row").count(),initial);
  await page.waitForTimeout(200);
- if(process.env.SHOT_DIR){await page.mouse.move(0,0);await page.screenshot({path:process.env.SHOT_DIR+"/TEST08-achievements-1920.png"});await page.setViewportSize({width:2560,height:1440});await page.waitForTimeout(150);await page.screenshot({path:process.env.SHOT_DIR+"/TEST08-achievements-2560.png"});await page.setViewportSize({width:1920,height:1080});}
+
  await page.locator('[data-tree-action="category"][data-value="combat"]').click();
  assert((await page.locator(".nt-ach-row").count())<initial);
  await page.locator('[data-tree-action="sort"]').click();assert((await page.locator('[data-tree-action="sort"]').innerText()).includes("Категория"));

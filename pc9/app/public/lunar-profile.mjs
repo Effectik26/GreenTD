@@ -5,11 +5,14 @@ export function attachProfile(dialog,state){
  dialog.classList.add("nt-dialog");
  const paint=()=>{
   const {p,totals}=state();
-  const scroll=dialog.querySelector(".nt-ach-list")?.scrollTop??0;
+  const oldList=dialog.querySelector(".ac-list"), scroll=oldList?.scrollTop??0, sideScroll=dialog.querySelector(".ac-side-scroll")?.scrollTop??0;
+  const signature=()=>["category","filter","achLayout"].map(a=>dialog.querySelector('[data-tree-action="'+a+'"][aria-pressed="true"]')?.dataset.value).join("|");
+  const oldSig=oldList?signature():null;
   const panelScroll=dialog.querySelector(".nt-profile")?.scrollTop??0;
   dialog.dataset.tab=view.tab==="talents"?"1":view.tab==="achievements"?"2":"0";
   dialog.innerHTML=renderTreeProfile(p,view,{readOnly:true,totals});
-  const list=dialog.querySelector(".nt-ach-list");if(list)list.scrollTop=scroll;
+  const list=dialog.querySelector(".ac-list"),side=dialog.querySelector(".ac-side-scroll");
+  if(list&&oldList&&signature()===oldSig){list.scrollTop=scroll;if(side)side.scrollTop=sideScroll;}
   if(previousTab===view.tab)dialog.querySelector(".nt-profile").scrollTop=panelScroll;
   previousTab=view.tab;revision=p;lastPaint=performance.now();treeSignature=JSON.stringify([gauge(p.xp).points,p.talentTree?.ranks,p.achievements?.claimed]);
  };

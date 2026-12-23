@@ -33,3 +33,18 @@ for(const a of achievementDefinitions)assert(categories.has(a.icon??a.category),
 for(const [dir,count] of [["talent-icons",30],["achievement-icons",12]])assert.equal(readdirSync(new URL("./public/"+dir,import.meta.url)).filter(x=>x.endsWith(".webp")).length,count);
 for(const branch of TREE)check("talent-backdrops/"+branch.id+".webp",480,960);
 console.log("Original talent and achievement art: 42 distinct 256x256 WebP icons and 3 480x960 branch backdrops, every talent and achievement icon mapping validated.");
+
+const redesign={"button.webp":[507,158,true],"capstone-frame.webp":[448,448,true],"column-left.webp":[192,498,true],"column-right.webp":[192,501,true],"crystal.webp":[332,491,true],"divider.webp":[508,142,true],"header-control.webp":[480,200,true],"header-power.webp":[488,194,true],"header-resilience.webp":[501,183,true],"medal-bronze.webp":[320,320,true],"medal-epic.webp":[320,320,true],"medal-gold.webp":[320,320,true],"medal-legendary.webp":[320,320,true],"medal-silver.webp":[320,320,true],"progress.webp":[501,105,true],"purple-crystals.webp":[339,338,true],"rank-crystal.webp":[96,96,true],"rune.webp":[381,346,true],"sanctuary.webp":[1672,941,false],"talent-frame.webp":[320,320,true],"tooltip.webp":[356,377,true]};
+let newBytes=0;
+for(const [name,[w,h,alpha]] of Object.entries(redesign)){
+ const path="talent-ui-art/"+name, buf=readFileSync(new URL("./public/"+path,import.meta.url));
+ assert.equal(buf.toString("ascii",0,4),"RIFF");assert.equal(buf.toString("ascii",8,12),"WEBP");
+ assert.deepEqual(dimensions(buf),[w,h],path);
+ if(alpha)assert(buf.toString("ascii",12,16)==="VP8X"&&(buf[20]&0x10)!==0,path+" requires alpha");
+ const sha=createHash("sha256").update(buf).digest("hex");
+ assert(!hashes.has(sha),"duplicate "+path);hashes.add(sha);
+ assert(buf.length>1000);newBytes+=buf.length;
+}
+assert.equal(readdirSync(new URL("./public/talent-ui-art/",import.meta.url)).filter(x=>x.endsWith(".webp")).length,Object.keys(redesign).length);
+assert(newBytes<1000000);
+console.log("TEST09: 21 individually loaded sanctuary ornaments, five rarity medals, alpha and exact sizes, unique hashes, <1MB.");

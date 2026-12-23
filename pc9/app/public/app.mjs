@@ -406,10 +406,21 @@ function draw() {
   if (!s) {
     document.getElementById("core").hidden = true;
     if (!room || page === "profile") {
+      // Preserve position in the real achievement collection when a reward is
+      // claimed, a row is inspected, or an authoritative receipt repaints it.
+      const oldList=page==="profile"?ui.querySelector(".ac-list"):null;
+      const oldSide=oldList?ui.querySelector(".ac-side-scroll"):null;
+      const scroll=oldList?.scrollTop??0, sideScroll=oldSide?.scrollTop??0;
+      const signature=()=>["category","filter","achLayout"].map(a=>ui.querySelector('[data-tree-action="'+a+'"][aria-pressed="true"]')?.dataset.value).join("|");
+      const oldSig=oldList?signature():null;
       ui.innerHTML =
         page === "profile"
           ? profileScreen(account, selectedTalent, resetting, flash)
           : front(page, nick, partySize, account);
+      if(oldList&&oldSig===signature()){
+        const list=ui.querySelector(".ac-list"),side=ui.querySelector(".ac-side-scroll");
+        if(list)list.scrollTop=scroll;if(side)side.scrollTop=sideScroll;
+      }
       flash = -1;
       if(page==="options")ui.querySelector(".config")?.insertAdjacentHTML("beforeend",hardcoreUI.settingsHTML());
       return;

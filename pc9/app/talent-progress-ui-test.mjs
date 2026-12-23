@@ -39,6 +39,10 @@ try{
  assert(s.career[0].normal>=5);
  const projected=profileStats(p);assert(projected.npc>=5);assert.equal(p.stats.npc,0);
  await page.evaluate(state=>{window.profileState=state;window.liveProfile.update();},JSON.parse(JSON.stringify(data())));
+ // TEST09 renders fast enough that the first update can fall inside the
+ // production 400ms refresh throttle. Simulate the next game snapshot.
+ await page.waitForTimeout(450);
+ await page.evaluate(()=>window.liveProfile.update());
  assert.equal((await goal.textContent()).split("/")[0].trim(),String(projected.npc));
  // Toggle to the actual talents screen and back; the progress persists.
  await page.locator("#matchProfile [data-tree-action=tab][data-value=talents]").click();
