@@ -1,0 +1,35 @@
+import * as T from "./three.js";
+import * as E from "./curse-effects.mjs";
+import * as P from "./curse-fx-pool.mjs";
+import { layouts } from "./data.mjs";
+import { SPELLS,ULTIMATES } from "./curse-spell-defs.mjs";
+// Render a small offscreen WebGL scene in the packaged client, independent
+// of gameplay state. This tests actual shaders, geometry, and GPU uploads;
+// it is not a hardware FPS benchmark or a replacement for real match QA.
+export function verifyCurseGpu(){
+ const renderer=new T.WebGLRenderer({antialias:false});
+ renderer.setSize(320,240,false);
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-12,12,9,-9,.1,100);
+ const site=layouts.solo.paths[0][0];
+ cam.position.set(site[0],20,site[1]+13);cam.lookAt(site[0],0,site[1]);
+ scene.fog=new T.Fog(0x24123a,30,80);
+ const pool=P.createCurseFxPool(scene);
+ const spells=[...Object.keys(SPELLS),...Object.keys(ULTIMATES)];
+ const fx=spells.map((spell,id)=>({id,spell,position:site,radius:2.2,at:0,until:3,kind:id<12?"cast":"ultimate",legendary:id%2===0}));
+ const units=Array.from({length:216},(_,id)=>({id,k:1,elite:"berserker",hp:10,pos:[site[0]+id%10*.5,site[1]+Math.floor(id/10)*.3],spellFrozenUntil:3}));
+ const s={mode:"curse",curse:{spells:{fx,zones:[{kind:"hole",pos:site,radius:2.2,at:0,until:3}]},alerts:[]},map:"solo",hp:16,maxHp:16,elapsed:1,w:3,phase:"fight",gates:[0],units,built:{}};
+ let draws=0,triangles=0,maxInstances=0;
+ try{
+  for(let i=0;i<3;i++){
+   E.setCurseDetail(2);P.beginCurseFx(pool,true,2);
+   E.drawCurseEffects(s,i*.05,2);
+   for(const u of units)E.drawCurseUnit(s,u,u.pos[0],0,u.pos[1],2,i*.05,2);
+   P.endCurseFx();renderer.render(scene,cam);
+   const gl=renderer.getContext();gl.finish();
+   if(gl.getError()!==gl.NO_ERROR)throw Error("Curse GPU error");
+   draws=Math.max(draws,renderer.info.render.calls);triangles=Math.max(triangles,renderer.info.render.triangles);
+   maxInstances=Math.max(maxInstances,pool.used);
+  }
+  return {draws,triangles,maxInstances,shaderPrograms:renderer.info.programs.length};
+ }finally{renderer.dispose();renderer.forceContextLoss();}
+}

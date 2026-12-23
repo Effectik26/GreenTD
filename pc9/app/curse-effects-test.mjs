@@ -45,22 +45,46 @@ globalThis.fetch=async name=>{
 const F=await import("./public/forge.mjs"),T=await import("./public/three.js");
 const E=await import("./public/curse-effects.mjs"),S=await import("./public/sound.mjs");
 const L=await import("./public/data.mjs"),D=await import("./public/curse-spell-defs.mjs");
-const group=new T.Group(),batch=F.batch(group),site=L.layouts.solo.paths[0][0];
+const P=await import("./public/curse-fx-pool.mjs");
+const group=new T.Group(),pool=P.createCurseFxPool(group),site=L.layouts.solo.paths[0][0];
 const fixture={mode:"curse",curse:{spells:{fx:[],zones:[],players:[{normal:[]}]},alerts:[]},map:"solo",hp:16,maxHp:16,elapsed:1,w:3,phase:"fight",gates:[0],units:[],built:{}};
 fixture.curse.spells.fx=Object.keys(D.SPELLS).concat(Object.keys(D.ULTIMATES)).map((spell,id)=>({id,spell,position:site,radius:2.2,at:0,until:2,kind:id<12?"cast":"ultimate",legendary:id%2===0}));
 fixture.curse.spells.fx.push({id:99,spell:"chain",position:site,radius:.5,at:.9,until:2,kind:"beam",from:site,to:[site[0]+1,site[1]+1]});
 fixture.curse.spells.zones=[{id:100,kind:"hole",pos:site,radius:2,at:0,until:10}];
 const elite={id:9,k:1,elite:"berserker",hp:15,max:18,pos:site};
 fixture.units=[elite];fixture.built={"0":{curseBoost:"ruin",pos:site}};
-const count=()=>group.children.reduce((n,m)=>n+(m.visible?m.count:0),0);
+const count=()=>pool.group.visible?pool.group.children.reduce((n,m)=>n+(m.visible?m.count:0),0):0;
+const triangles=()=>pool.group.children.reduce((n,m)=>n+(m.visible?m.count*(m.geometry.index?.count??m.geometry.attributes.position.count)/3:0),0);
+const originalMeshes=pool.group.children.slice();
 const instanceCounts={};
 for(const pref of ["full","reduced","off"]){
  localStorage.valeCurseFX=pref;
- F.begin(batch);E.drawCurseEffects(fixture,1,1);E.drawCurseUnit(fixture,elite,site[0],0,site[1],2,1,1);F.end();
+ const d=E.curseDetail(1);E.setCurseDetail(d);P.beginCurseFx(pool,true,d);E.drawCurseEffects(fixture,1,1);E.drawCurseUnit(fixture,elite,site[0],0,site[1],2,1,1);P.endCurseFx();
+ assert(count()<=pool.limit);assert(pool.alpha<=pool.alphaLimit&&pool.alphaArea<=pool.areaLimit);assert(triangles()<20000);
+ assert(pool.group.children.every(m=>!m.castShadow&&!m.receiveShadow));
  instanceCounts[pref]=count();
 }
-F.begin(batch);E.drawCurseEffects({...fixture,mode:"classic"},1,1);F.end();instanceCounts.classic=count();
+P.beginCurseFx(pool,false);E.drawCurseEffects({...fixture,mode:"classic"},1,1);P.endCurseFx();instanceCounts.classic=count();
 assert(instanceCounts.full>instanceCounts.reduced&&instanceCounts.reduced>instanceCounts.off&&instanceCounts.classic===0);
+// Every spell, including both targeted and global ultimates, must retain
+// an actual visible effect on its own at all quality levels.
+for(const event of fixture.curse.spells.fx){
+ const single={...fixture,gates:[],units:[],built:{},curse:{...fixture.curse,spells:{...fixture.curse.spells,fx:[event],zones:[]}}};
+ for(const d of [2,1,0]){
+  E.setCurseDetail(d);P.beginCurseFx(pool,true,d);E.drawCurseEffects(single,1,2);P.endCurseFx();assert(count()>0,event.spell+":"+d);
+ }
+}
+const budget=P.createCurseFrameBudget();assert.equal(budget.sample(16,true,2),2);
+for(let i=0;i<4;i++)budget.sample(100,true,2);
+assert.equal(budget.sample(100,true,2),0);
+for(let i=0;i<46;i++)budget.sample(16,false,2);
+assert.equal(budget.sample(16,false,2),2);
+const fullStress={...fixture,units:Array.from({length:216},(_,i)=>({...elite,id:i,spellFrozenUntil:5})),built:Object.fromEntries(Array.from({length:40},(_,i)=>[i,{curseBoost:"ruin",pos:site}]))};
+const times=[];
+for(let i=0;i<160;i++){const t=performance.now();E.setCurseDetail(2);P.beginCurseFx(pool,true,2);E.drawCurseEffects(fullStress,i/60,2);for(const u of fullStress.units)E.drawCurseUnit(fullStress,u,site[0],0,site[1],2,i/60,2);P.endCurseFx();times.push(performance.now()-t);assert(count()<=180);assert(pool.alpha<=10&&pool.alphaArea<=54);}
+assert.deepEqual(pool.group.children,originalMeshes);
+P.beginCurseFx(pool,true,2,[100,101,100,101]);E.drawCurseEffects(fullStress,1,2);P.endCurseFx();assert.equal(count(),0);
+times.sort((a,b)=>a-b);console.log("Curse FX CPU only stress p95",times[Math.floor(times.length*.95)].toFixed(3),"ms, fixed instance pools");
 localStorage.valeCurseFX="full";
 // Existing classic scene must not request any Curse tracks.
 S.environment("day");await new Promise(r=>setImmediate(r));assert(!fetched.some(n=>n.includes("curse-")));

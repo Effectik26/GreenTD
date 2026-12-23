@@ -2,7 +2,8 @@
 // moving forge batch. Each event comes from the authoritative snapshot.
 // No gameplay state is mutated and classic mode exits before rendering.
 import * as T from "./three.js";
-import { PI,TAU,sin,cos,shine,box,gem,jewel,orb,rock,ring,rim,contour,beam,glow,smoke } from "./forge.mjs";
+import { PI,TAU,sin,cos,shine } from "./forge.mjs";
+import { box,gem,jewel,orb,rock,ring,rim,contour,beam,glow,smoke,visibleCurseFx } from "./curse-fx-pool.mjs";
 import { layouts } from "./data.mjs";
 import { ELITES,MUTATIONS } from "./hardcore-enemies.mjs";
 import { cueCurse,setCurseMusic,resetCurseAudio } from "./sound.mjs";
@@ -20,7 +21,9 @@ const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const valid=p=>Array.isArray(p)&&p.length>=2&&p.every(Number.isFinite);
 const curse=s=>s?.mode==="curse"&&s.curse;
 const active=(s,x,k)=>x?.[k]>s.elapsed;
-function detail(q){const pref=localStorage.valeCurseFX??"full";return pref==="off"?0:pref==="reduced"||q===0?1:2;}
+let frameDetail=2;
+export function curseDetail(q){const pref=localStorage.valeCurseFX??"full";return pref==="off"?0:pref==="reduced"||q===0?1:2;}
+export function setCurseDetail(d){frameDetail=d;}
 const tint=c=>shine+(c??0xbb75ff);
 function circle(x,z,r,c,y=.20){
  if(r<=.01)return;
@@ -47,11 +50,11 @@ function pulse(x,z,r,c,p,d){
 function lightning(from,to,c,t,wide=false){
  if(!valid(from)||!valid(to))return;
  let a=[from[0],1.22,from[1]];
- const n=6;
+ const n=wide?5:4;
  for(let j=1;j<=n;j++){
   const f=j/n,w=j===n?0:.19*(wide?1.5:1);
   const b=[from[0]+(to[0]-from[0])*f+w*sin(j*9+t*26),1.2+.55*sin(f*PI)+w*cos(j*5+t*21),from[1]+(to[1]-from[1])*f+w*sin(j*14+t*22)];
-  beam(tint(c),a,b,wide?.10:.065);beam(tint(0xeef5ff),a,b,wide?.030:.021);a=b;
+  beam(tint(c),a,b,wide?.10:.085);a=b;
  }
  glow(c,to[0],1.16,to[1],1.3);
 }
@@ -128,16 +131,16 @@ export function curseAtmosphereVisual(s,scene,sun,hemi,mist){
 let unitBudget=0;
 const unitLabels=new Map();
 export function drawCurseUnit(s,u,x,y,z,height,t,quality){
- if(!curse(s)||u.hidden||u.hp<=0)return;
+ if(!curse(s)||u.hidden||u.hp<=0||!visibleCurseFx(x,z,2))return;
  const elite=ELITES[u.elite],mutation=u.mutations?.length?u.mutations[0]:null;
- const d=detail(quality),h=y+height;
+ const d=frameDetail,h=y+height;
  if(elite||mutation){
   const c=eliteColor[u.elite]??mutationColor[mutation]??0xb675ff;
   unitLabels.set(u.id,{x,z,h:h+.52});
   // Distinguishable luminous diamond just above the existing HP bar.
   gem(tint(c),x,h+.34,z,.19,.27,.19,t*1.3);
   circle(x,z,u.k===9?.81:.49,c,.145);
-  if(d&&unitBudget++<(d===2?26:12)){
+  if(d&&unitBudget++<(d===2?10:4)){
    glow(c,x,y+.5,z,u.k===9?2.8:1.25);
    const rr=u.k===9?.85:.42;
    const n=d===2?3:1;
@@ -149,7 +152,7 @@ export function drawCurseUnit(s,u,x,y,z,height,t,quality){
  if(active(s,u,"spellFrozenUntil")||active(s,u,"spellDeathUntil")||active(s,u,"spellSealUntil")){
   const c=active(s,u,"spellFrozenUntil")?COLORS.freeze:active(s,u,"spellSealUntil")?COLORS.seal:COLORS.death;
   circle(x,z,u.k===9?.86:.48,c,.19);
-  if(d&&unitBudget++<(d===2?30:12)){
+  if(d&&unitBudget++<(d===2?12:5)){
    const rr=u.k===9?.86:.39;
    for(let j=0;j<(d===2?3:1);j++){const a=j*2.1+t*.2;gem(tint(c),x+cos(a)*rr,y+.3,z+sin(a)*rr,.11,.37,.1,a);}
   }
@@ -158,11 +161,54 @@ export function drawCurseUnit(s,u,x,y,z,height,t,quality){
 export function drawCurseEffects(s,t,quality){
  unitBudget=0;
  if(!curse(s)){unitLabels.clear();return;}
- const liveIds=new Set(s.units.map(x=>x.id));
- for(const id of unitLabels.keys())if(!liveIds.has(id))unitLabels.delete(id);
- const d=detail(quality),sp=s.curse.spells,clock=s.elapsed;
+ unitLabels.clear();
+ const d=frameDetail,sp=s.curse.spells,clock=s.elapsed;
  const field=layouts[s.map];
  if(!field)return;
+ let zones=0;
+ for(const zone of sp?.zones??[]){
+  if(zone.until<=clock||!valid(zone.pos)||!visibleCurseFx(zone.pos[0],zone.pos[1],zone.radius??2))continue;
+  if(zones++>=(d===2?5:3))break;
+  const r=clip(zone.radius??2,.3,10),p=clip((clock-zone.at)/Math.max(.01,zone.until-zone.at));
+  areaFx(zone.kind,zone.pos,r,COLORS[zone.kind]??0xb875ff,t,p,d,true);
+ }
+ let events=0,beams=0;
+ const fx=sp?.fx??[];
+ for(let i=fx.length-1;i>=0;i--){
+  const e=fx[i];
+  if(e.until<=clock||!valid(e.position)||e.kind==="zone"||e.kind==="draft")continue;
+  if(!visibleCurseFx(e.position[0],e.position[1],Math.max(1,e.radius??2)))continue;
+  if(e.kind==="cast"&&(sp?.zones??[]).some(z=>z.kind===e.spell&&z.until>clock&&Math.hypot(z.pos[0]-e.position[0],z.pos[1]-e.position[1])<.25))continue;
+  if(events++>=(d===2?10:d===1?6:4))break;
+  const [x,z]=e.position,c=COLORS[e.spell]??0xbc94ff;
+  const p=clip((clock-e.at)/Math.max(.01,e.until-e.at)),r=clip(e.radius||2.2,.3,10);
+  if(e.kind==="beam"){if(beams++<(d===2?5:2))lightning(e.from,e.to,c,t);continue;}
+  if(e.spell==="meteor"&&e.kind==="cast"){
+   circle(x,z,r,c);
+   if(d){const h=1+9*(1-clip((clock-e.at)/1))**1.7;
+    rock(0x7b4739,x+h*.20,h,z-h*.12,.65,.62,.68,t*2);
+    glow(0xff984f,x+h*.20,h,z-h*.12,2.15);
+    if(d===2)for(let j=0;j<5;j++)gem(tint(j<2?0xffd07c:c),x+h*.20+j*.13,h+j*.41,z-h*.12-j*.078,.13,.25,.12,j);
+   }continue;
+  }
+  if(e.kind==="impact"){
+   pulse(x,z,r,c,p,d);
+   if(d){sparks(x,z,r,c,t*2,d===2?13:5,.12);if(e.spell==="meteor"||e.spell==="ash")smoke(x,.75,z,Math.min(r*1.3,4.5),p,t);}
+   continue;
+  }
+  if(e.kind==="ultimate"){
+   areaFx(e.spell,e.position,Math.max(r,3.0),c,t,p,d);
+   const sites=s.units.filter(u=>!u.hidden&&u.hp>0).slice(0,d===2?5:2);
+   if(d)for(const u of sites){const pos=u.pos;if(!valid(pos))continue;
+    pulse(pos[0],pos[1],u.k===9?1.7:1.05,c,p,d);
+    if(e.spell==="armageddon")beam(tint(c),[pos[0]+.5,4*(1-p)+2,pos[1]],[pos[0],.35,pos[1]],.14);
+   }
+   continue;
+  }
+  if(e.kind==="synergy"||e.kind==="spread"){pulse(x,z,Math.min(1.5,r),c,p,d);continue;}
+  areaFx(e.spell,e.position,r,c,t,p,d);
+  if(e.legendary&&d){seal(x,z,r*1.065,0xffd477,-t,d===2?10:5);sparks(x,z,r*.75,0xffd477,t*1.5,d===2?8:3,.10);}
+ }
  // Compact persistent geometry: only active route entrances.
  for(const gate of s.gates){
   const pos=field.paths[gate]?.[0];if(!valid(pos))continue;
@@ -183,51 +229,11 @@ export function drawCurseEffects(s,t,quality){
   seal(x,z,r,c,t,d===2?12:5);
   if(d)glow(c,x,1.2,z,2.2+.45*sin(t*3));
  }
- let zones=0;
- for(const zone of sp?.zones??[]){
-  if(zones++>=(d===2?12:7))break;
-  if(zone.until<=clock||!valid(zone.pos))continue;
-  const r=clip(zone.radius??2,.3,10),p=clip((clock-zone.at)/Math.max(.01,zone.until-zone.at));
-  areaFx(zone.kind,zone.pos,r,COLORS[zone.kind]??0xb875ff,t,p,d,true);
- }
- let events=0,beams=0;
- for(const e of [...(sp?.fx??[])].reverse()){
-  if(events++>=(d===2?24:d===1?12:8))break;
-  if(e.until<=clock||!valid(e.position)||e.kind==="zone"||e.kind==="draft")continue;
-  const [x,z]=e.position,c=COLORS[e.spell]??0xbc94ff;
-  const p=clip((clock-e.at)/Math.max(.01,e.until-e.at)),r=clip(e.radius||2.2,.3,10);
-  if(e.kind==="beam"){if(d&&beams++<(d===2?9:4))lightning(e.from,e.to,c,t);continue;}
-  if(e.spell==="meteor"&&e.kind==="cast"){
-   circle(x,z,r,c);
-   if(d){const h=1+9*(1-clip((clock-e.at)/1))**1.7;
-    rock(0x7b4739,x+h*.20,h,z-h*.12,.65,.62,.68,t*2);
-    glow(0xff984f,x+h*.20,h,z-h*.12,2.15);
-    if(d===2)for(let j=0;j<5;j++)gem(tint(j<2?0xffd07c:c),x+h*.20+j*.13,h+j*.41,z-h*.12-j*.078,.13,.25,.12,j);
-   }continue;
-  }
-  if(e.kind==="impact"){
-   pulse(x,z,r,c,p,d);
-   if(d){sparks(x,z,r,c,t*2,d===2?13:5,.12);if(e.spell==="meteor"||e.spell==="ash")smoke(x,.75,z,Math.min(r*1.3,4.5),p,t);}
-   continue;
-  }
-  if(e.kind==="ultimate"){
-   areaFx(e.spell,e.position,Math.max(r,3.0),c,t,p,d);
-   const sites=s.units.filter(u=>!u.hidden&&u.hp>0).slice(0,d===2?12:5);
-   if(d)for(const u of sites){const pos=u.pos;if(!valid(pos))continue;
-    pulse(pos[0],pos[1],u.k===9?1.7:1.05,c,p,d);
-    if(e.spell==="armageddon")beam(tint(c),[pos[0]+.5,4*(1-p)+2,pos[1]],[pos[0],.35,pos[1]],.14);
-   }
-   continue;
-  }
-  if(e.kind==="synergy"||e.kind==="spread"){pulse(x,z,Math.min(1.5,r),c,p,d);continue;}
-  areaFx(e.spell,e.position,r,c,t,p,d);
-  if(e.legendary&&d){seal(x,z,r*1.065,0xffd477,-t,d===2?10:5);sparks(x,z,r*.75,0xffd477,t*1.5,d===2?8:3,.10);}
- }
  // Buff/debuff silhouettes on existing towers and the boss's mutation casts.
  let visibleTowers=0;
  for(const tower of Object.values(s.built)){
   if(!valid(tower.pos)||!(tower.curseBoost||active(s,tower,"spellHasteUntil")||active(s,tower,"spellFuryUntil")||active(s,tower,"spellCleanseImmuneUntil")))continue;
-  if(visibleTowers++>=(d===2?32:14))break;
+  if(visibleTowers++>=(d===2?12:6))break;
   const [x,z]=tower.pos,c=tower.curseBoost?0xb871ff:active(s,tower,"spellCleanseImmuneUntil")?COLORS.cleanse:COLORS.overload;
   circle(x,z,.78,c,.24);
   if(d){gem(tint(c),x+.60,.60,z+.60,.12,.36,.12,t);glow(c,x,.9,z,1.35);}
@@ -296,7 +302,7 @@ export function labelCurseEffects(s,seat=0,project){
  }
  const spin=s.curseEconomy?.players?.[seat]?.lastSpin;
  if(spin?.order&&spin.order!==lastSpin){if(!first)cueCurse("casino");lastSpin=spin.order;}
- if(typeof project!=="function"||detail(1)===0){hideLabels();return;}
+ if(typeof project!=="function"||curseDetail(1)===0){hideLabels();return;}
  const eligible=s.units.filter(u=>u.hp>0&&!u.hidden&&(u.elite||u.mutations?.length));
  if(!eligible.length){hideLabels();return;}
  labelNodes();labelLayer.hidden=false;let n=0;

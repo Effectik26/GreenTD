@@ -1,4 +1,5 @@
-import { drawCurseEffects, drawCurseUnit, labelCurseEffects, resetCurseEffects, curseAtmosphereVisual } from "./curse-effects.mjs";
+import { createCurseFxPool, beginCurseFx, endCurseFx, prewarmCurseFx, createCurseFrameBudget } from "./curse-fx-pool.mjs";
+import { drawCurseEffects, drawCurseUnit, labelCurseEffects, resetCurseEffects, curseAtmosphereVisual, curseDetail, setCurseDetail } from "./curse-effects.mjs";
 import { drawBossEffects, drawBossStatus, labelBossEffects, resetBossEffects } from "./boss-effects.mjs";
 import { merchantSite, activeMerchant, createMerchantStage } from "./merchant-scene.mjs";
 import { abyssAppearance, abyssRoster, possessedLow } from "./abyss-roster.mjs";
@@ -166,6 +167,8 @@ const base = new T.Group(),
   atlas = batch(base),
   plotArt = createPlotArt(base);
 scene.add(base, actors);
+const curseFxPool=createCurseFxPool(actors), curseFrameBudget=createCurseFrameBudget();
+let curseLastFrame=0;
 const abyssStage=createAbyssVisualStage(actors,cueAbyssOpen);
 const keep = new T.Group(),
   masonry = batch(keep);
@@ -340,7 +343,7 @@ export function center(i, initial, variant) {
     }
     document.documentElement.classList.remove("panorama");
     resetOverlays();
-    resetBossEffects(); resetCurseEffects();
+    resetBossEffects(); resetCurseEffects(); curseFrameBudget.reset(); curseLastFrame=0;
     latest = 0;
     lastRadar = 0;
     lastFootprint = "";
@@ -1506,6 +1509,7 @@ export function setup(state, select) {
     // Rebuild the static depth/colour pass before drawing any actor.
     prevView = "";
     titleView?.reset();
+    curseFxPool.warmed=false;
     r.shadowMap.needsUpdate = true;
   });
 
@@ -1823,7 +1827,7 @@ export function setup(state, select) {
     structures(book ? null : s);
     begin(moving);
     abyssStage.begin(book?null:s,t,quality);
-    if (book) { labelBossEffects(null); labelCurseEffects(null); showcase(book, t, aspect, dt); }
+    if (book) { curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); showcase(book, t, aspect, dt); }
     else {
       cam.top = Math.max(19.35, 27.9 / aspect) / zoom;
       cam.bottom = -cam.top;
@@ -1875,10 +1879,19 @@ export function setup(state, select) {
         return [(mark.x+1)*innerWidth*.5,(1-mark.y)*innerHeight*.5];
       });
       drawBossEffects(s,t,quality);
+      const curseMode=s.mode==="curse";
+      const spellState=s.curse?.spells;
+      const casting=curseMode&&((spellState?.fx??[]).some(e=>e.until>s.elapsed&&e.kind!=="draft"&&e.kind!=="zone")||(spellState?.zones??[]).some(e=>e.until>s.elapsed));
+      const spellDetail=curseFrameBudget.sample(curseLastFrame?ms-curseLastFrame:16,casting,curseDetail(quality));
+      curseLastFrame=ms;
+      setCurseDetail(spellDetail);
+      beginCurseFx(curseFxPool,curseMode,spellDetail,[focus[0]-cam.right-3,focus[0]+cam.right+3,focus[1]-cam.top/sin(angle)-4,focus[1]+cam.top/sin(angle)+4]);
       drawCurseEffects(s,t,quality);
-      labelCurseEffects(atlasOpen?null:s,localPlayer,projectGround);
       objects(s);
       combat(s, t, dt, selectedUnit);
+      endCurseFx();
+      if(curseMode&&s.phase==="prep")prewarmCurseFx(curseFxPool);
+      labelCurseEffects(atlasOpen?null:s,localPlayer,projectGround);
       if (id >= 0 || hover >= 0) {
         let j = id >= 0 ? id : hover,
           [x, z] = plots[j],

@@ -78,6 +78,11 @@ try {
    await js("document.querySelector('[data-curse-confirm]').click()");
    await wait(()=>js("!document.querySelector('dialog[open] [data-curse-card]') && !!document.querySelector('[data-curse-slot=\"0\"]:not([disabled])')"),16000,"host confirmed spell and live ability slot");
    await wait(()=>js("!!document.querySelector('[data-curse-slot] img.curse-spell-illustration')?.naturalWidth"),10000,"live spell hotbar portrait");
+   const fxGpu=await post("Runtime.evaluate",{expression:"import('/curse-fx-gpu-test.mjs').then(m=>m.verifyCurseGpu())",returnByValue:true,awaitPromise:true});
+   if(fxGpu.exceptionDetails)throw new Error(fxGpu.exceptionDetails.exception?.description??"Curse GPU test failed");
+   const metrics=fxGpu.result?.value;
+   assert(metrics?.draws>0&&metrics.draws<=10&&metrics.maxInstances<=180&&metrics.triangles<20000,JSON.stringify(metrics));
+   console.log("Packaged WebGL spell stress (not FPS)",JSON.stringify(metrics));
  }
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
  "/lunar-knight.webp","/lunar-runes.webp","/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
