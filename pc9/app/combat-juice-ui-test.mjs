@@ -6,8 +6,9 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { game, command } from "./game.mjs";
-import { layouts } from "./public/data.mjs";
+import { game, command, tick } from "./game.mjs";
+import { layouts, point, distance } from "./public/data.mjs";
+import { encode, decode } from "./public/protocol.mjs";
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE??"../../node_modules/playwright-core/index.mjs");
 const root=fileURLToPath(new URL("./public/",import.meta.url));
 const html='<html><head><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/regalia.css"><link rel="stylesheet" href="/hardcore.css"></head><body class="game"><canvas style="position:fixed;inset:0;width:100%;height:100%"></canvas><section id="ui"></section><div class="siegeLayer"><div class="battle-notices"></div></div></body></html>';
@@ -88,7 +89,9 @@ try{
  const nums=page.locator(".curse-juice-number:not([hidden])");
  assert.equal(await nums.count(),6);assert.equal(await page.locator('.curse-juice-number[data-type=physical]:not([hidden])').textContent(),"20");
  const crit=page.locator(".curse-juice-number[data-type=critical]:not([hidden])");
- assert.equal(await crit.textContent(),"30");
+ assert.equal(await crit.textContent(),"КРИТ! 30");
+ assert.equal(await page.locator(".curse-juice-number:not([hidden])").filter({hasText:"КРИТ!"}).count(),1);
+ assert.equal(await page.locator(".curse-juice-number[data-type=shield]:not([hidden])").textContent(),"БЛОК 7");
  const transform=await crit.evaluate(el=>el.style.transform);
  await page.evaluate(()=>renderCom(cState,.32));
  assert.notEqual(await crit.evaluate(el=>el.style.transform),transform);
@@ -109,6 +112,48 @@ try{
  await page.evaluate(()=>{juice.resetCombatJuice();renderCom(cState,1.6);});
  assert.equal(await page.locator(".curse-juice-card").count(),0);
  assert.equal(await page.locator(".curse-juice-number").count(),64);
+ // Exercise the real host's tower roll, projectile collision and protocol
+ // round-trip, then render the resulting event on the client. The legacy
+ // crit animation must remain Classic-only, including when both events exist.
+ function criticalTowerFixture(mode){
+  const match=game(1,{map:"solo",mode,talents:[9]});
+  if(match.curse)match.curse.spells.draft=null;
+  match.sync=false;match.phase="fight";match.w=1;match.left=0;match.timer=100;match.elapsed=10;
+  match.gold[0]=20000;match.random=()=>0;
+  assert(command(match,0,{op:"build",id:0,k:0}));
+  const tower=match.built[0],gate=match.gates[0],len=layouts[match.map].lengths[gate];
+  let best={d:0,dist:Infinity};
+  for(let d=0;d<len;d+=.08){const pos=point(gate,d,match.map),dist=distance(tower.pos,pos);if(dist<best.dist)best={d,dist};}
+  assert(best.dist<tower.range);
+  const u={id:++match.uid,i:0,k:0,originOwner:0,originGate:gate,d:best.d,pos:point(gate,best.d,match.map),speed:0,armor:0,res:0,stun:0,slow:0,dot:0,max:100,baseMax:100,hp:1,curseDecorated:true};
+  match.units.push(u);
+  const before=decode(JSON.parse(encode({s:match}))).s;
+  for(let i=0;i<120&&match.units.some(v=>v.id===u.id);i++)tick(match,.05);
+  assert(!match.units.some(v=>v.id===u.id));
+  return {before,after:decode(JSON.parse(encode({s:match}))).s};
+ }
+ const authoritative=criticalTowerFixture("curse"),classic=criticalTowerFixture("classic");
+ assert(authoritative.after.curse.combatEvents.some(e=>e.kind==="hit"&&e.critical&&e.tower!==null&&e.amount===1));
+ assert(authoritative.after.effects.some(e=>e.k===13)&&classic.after.effects.some(e=>e.k===13));
+ await page.evaluate(async({before,after})=>{
+  window.legacy=await import("/overlays.mjs");
+  localStorage.valeCrit="all";
+  juice.resetCombatJuice();pref("damage","all");
+  renderCom(before,2);renderCom(after,2.1);renderCom(after,2.22);
+  legacy.feed({s:after,matchId:"curse-crit-real",players:[{name:"Tester"}]},0,()=>{});
+  legacy.renderOverlays(after,([x,z])=>[900+x*7,540+z*7],-1);
+ },authoritative);
+ assert.equal(await crit.textContent(),"КРИТ! 1");
+ assert.equal(await page.locator(".critHit:not([hidden])").count(),0);
+ await page.evaluate(({after})=>{renderCom(after,2.33);},authoritative);
+ assert.equal(await crit.count(),1);
+ await page.evaluate(({after})=>{
+  juice.resetCombatJuice();
+  legacy.feed({s:after,matchId:"classic-crit-real",players:[{name:"Tester"}]},0,()=>{});
+  legacy.renderOverlays(after,([x,z])=>[900+x*7,540+z*7],-1);
+ },classic);
+ assert.equal(await page.locator(".critHit:not([hidden]) span").textContent(),"КРИТ! 1");
+ assert.equal(await crit.count(),0);
  assert.deepEqual(errors,[]);
- console.log("Combat Juice UI · real host cast, valid/invalid targeting, cancellation, interpolated/paused cooldown, readiness, settings, exact aggregated damage, all streak thresholds, named ally ultimate and deduplicated reconnect passed.");
+ console.log("Combat Juice UI · real host cast, valid/invalid targeting, cancellation, interpolated/paused cooldown, readiness, settings, exact aggregated damage, all streak thresholds, named ally ultimate, deduplicated reconnect and real host critical hit label in both modes passed.");
 }finally{await br?.close();srv.close();}

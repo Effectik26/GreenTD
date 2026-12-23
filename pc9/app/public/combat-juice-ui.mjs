@@ -55,7 +55,15 @@ function damageClass(e){
  if(["shield","immune","heal"].includes(e.kind))return e.kind;
  return e.critical?"critical":Object.hasOwn(DAMAGE_COLORS,e.damageType)?e.damageType:"physical";
 }
-function damageText(row){const amount=Math.max(0,row.amount);if(row.kind==="immune")return "ИММУН";if(row.kind==="shield")return amount?"БЛОК "+fmt(amount):"БЛОК";if(row.kind==="heal")return "+"+fmt(amount);return fmt(amount);}
+function damageText(row){
+ const amount=Math.max(0,row.amount);
+ if(row.kind==="immune")return "ИММУН";
+ if(row.kind==="shield")return amount?"БЛОК "+fmt(amount):"БЛОК";
+ if(row.kind==="heal")return "+"+fmt(amount);
+ // Only the authoritative hit event can mark a critical. The legacy
+ // overlay is intentionally suppressed in Curse mode to avoid duplicates.
+ return (row.kind==="hit"&&row.critical?"КРИТ! ":"")+fmt(amount);
+}
 function wantsDamage(e,prefs,seat){
  if(e.owner!==seat&&e.owner>=0&&!prefs.allies)return false;
  if(!["hit","shield","immune","heal"].includes(e.kind))return false;

@@ -11,6 +11,7 @@ import { abyssAppearance, abyssRoster, possessedLow } from "./abyss-roster.mjs";
 import { createAbyssVisualStage } from "./abyss-visuals.mjs";
 import { createPlotArt, builtTowerY, builtTowerShadowY } from "./plot-art.mjs";
 import { syncSouthThrone } from "./south-throne.mjs";
+import { createFinaleClock, finaleDuration, finalePresentation } from "./finale-clock.mjs";
 import { openTowerStage, closeTowerStage, resetTowerStage, readyTower, drawTower, artRevision } from "./imported-towers.mjs";
 import { sphinx, sphinxAura } from "./aurum.mjs";
 import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
@@ -355,6 +356,7 @@ export function center(i, initial, variant) {
     lastFootprint = "";
     motionStart.clear();
     cinema = null;
+    finaleClock.reset();
     lastState = previousCore = null;
     strikes = [];
     flashes = [];
@@ -952,7 +954,7 @@ function motes(k, id, x, y, z, r, t, impact, ability = false) {
       ring(shine + c, x, y + 0.041 + 0.08 * q, z, d, d, d, 0, PI / 2);
   }
 }
-function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality) {
+function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale=s.finale) {
   targets.length = 0;
   const curseMode=s.mode==="curse";
   update(s,t,seat,qualityDetail);
@@ -1237,7 +1239,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality) {
     );
   }
   for (const v of s.fallenWardens ?? []) {
-    const since = s.elapsed + s.finale - v.at;
+    const since = s.elapsed + visualFinale - v.at;
     if (since < finalTiming.death)
       warden(actors, s, v, v.pos[0], v.pos[1], yaw(v), t, dt, 0, false, since);
   }
@@ -1529,6 +1531,7 @@ export function radar(s) {
     '"/></svg>';
 }
 let cinema = null;
+const finaleClock = createFinaleClock();
 export function setup(state, select) {
   let clock = 0;
   const canvas = r.domElement;
@@ -1704,6 +1707,10 @@ export function setup(state, select) {
   function frame(ms) {
     requestAnimationFrame(frame);
     const { s, id, book, selectedUnit, localPlayer, atlasOpen } = state();
+    const f = finaleClock.frame(s,ms);
+    const finishing = s?.phase === "lost" || s?.phase === "won";
+    const activeFinale = finishing && f < finaleDuration;
+    const presentation = finalePresentation(s,f);
     if(!book?.atlas){atlasWheel=1;atlasMotionKey="";}
     if (document.hidden) {
       titleView?.reset();
@@ -1762,10 +1769,9 @@ export function setup(state, select) {
         zoom = 2.3;
       }
     }
-    if (!atlasOpen && (s?.phase === "lost" || s?.phase === "won")) {
+    if (finishing && !cinema) cinema = { from: [...focus], angle, zoom };
+    if (!atlasOpen && finishing) {
       document.documentElement.classList.remove("panorama");
-      const f = s.finale;
-      if (!cinema) cinema = { from: [...focus], angle, zoom };
       if(s.mode!=="curse"){
         const last = s.fallenWardens?.at(-1);
         const slain = last?.at === s.elapsed && s.phase === "won";
@@ -1793,7 +1799,7 @@ export function setup(state, select) {
     if (
       soft &&
       view === prevView &&
-      ms - viewTime < (book ? 99 : s.phase === "fight" ? (busyCurse?50:105) :
+      ms - viewTime < (book ? 99 : activeFinale ? 16 : s.phase === "fight" ? (busyCurse?50:105) :
         s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length ? 42 : 275) &&
       !drag
     ) {
@@ -1803,7 +1809,7 @@ export function setup(state, select) {
     viewTime = ms;
     let dt = Math.min(0.12, t - lastTime);
     lastTime = t;
-    if (!book && (s?.paused || s?.sync || (s?.phase === "lost" && s.finale >= 5))) dt = 0;
+    if (!book && (s?.paused || s?.sync || (s?.phase === "lost" && f >= finaleDuration))) dt = 0;
     if (!book) clock += dt;
     t = book ? ms * .001 : clock;
     if(s?.mode==="curse"){
@@ -1842,7 +1848,7 @@ export function setup(state, select) {
     if (syncSouthThrone(base, s)) prevView = "";
     if (s && !book && plotArt.update(s, plots)) prevStatic = undefined;
     merchantStage.update(book ? null : s);
-    const skyKey = daylight(book ? null : s, scene, sun, back, hemi, mist);
+    const skyKey = daylight(book ? null : presentation, scene, sun, back, hemi, mist);
     if (!book && s?.map === "moonfall") {
       // Stronger, lower key light. Re-evaluate from the sky state each frame.
       sun.intensity *= 1.46;
@@ -1885,9 +1891,9 @@ export function setup(state, select) {
         cam.lookAt(focus[0], 0, focus[1]);
       }
       radar(s, t);
-      ambience(t, s.hp / s.maxHp, coreFeedback(s, t), s);
+      ambience(t, s.hp / s.maxHp, coreFeedback(s, t), presentation);
       abyssStage.gates(t,quality);
-      if (s.phase === "lost" && s.finale >= 2.25 && !cinema.sounded) {
+      if (s.phase === "lost" && f >= 2.25 && !cinema.sounded) {
         cinema.sounded = true;
         cue("collapse");
       }
@@ -1937,7 +1943,7 @@ export function setup(state, select) {
       drawCurseEffects(s,t,quality,localPlayer);
       drawCombatJuiceVfx(s,t,localPlayer,spellDetail);
       objects(s);
-      combat(s,t,dt,selectedUnit,localPlayer,spellDetail);
+      combat(s,t,dt,selectedUnit,localPlayer,spellDetail,finishing ? f : s.finale);
       endCurseFx();
       if(curseMode&&s.phase==="prep")prewarmCurseFx(curseFxPool);
       labelCurseEffects(atlasOpen?null:s,localPlayer,projectGround);

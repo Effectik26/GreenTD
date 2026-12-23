@@ -17,7 +17,7 @@ const immutable = {
   "public/dealer-motion.mjs": "aede9927f33fbba1f631c7164dd3ce141dc02eae3eb520ed91d0d88fefb32b53",
   "public/gear-ui.mjs": "b01da9d986a4dcea260d926d8820ec78614e5f6bc426916cd4877c88a0fe4898",
   "public/front.mjs": "d447f63a0d335d8340f0ee89f71ff736af38d073d25f1b3920594ebafa77b369",
-  "public/index.html": "e3ba9e1ad7f29044c9121832bd12085d2ccfa730702ca40d4c2173a2b034a8a6",
+  "public/index.html": "cab89f36fd02ff1f9632596801c2e94ff4548a3710cf15c69a0caa47b1341598",
   "public/pass.webp": "f7325880d57e1dc68bef30f84b70c0fcb2fc840f315f45b8734b522ee3a89db2",
   "public/demo.webp": "281a628ebf2476c121270524872d88fa7aecb83145c88bb58330c341792e8196",
   "public/valefortune.glb": "13a522b8374b23c3f921c9390d4ef11a85361292bc06f6a857a5bb36fa69ebac",
