@@ -1,0 +1,92 @@
+name: Publish Curse TEST 10 Hotfix 2 prerelease
+on:
+  push:
+    branches: ['test/publish-curse-test10']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: curse-test10-publish-only
+  cancel-in-progress: false
+jobs:
+  prerelease:
+    if: github.repository == 'Effectik26/GreenTD' && github.ref == 'refs/heads/test/publish-curse-test10'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: Effectik26/GreenTD
+      SOURCE_RUN: '51467904977'
+      SOURCE_COMMIT: 'e5966d81b2deccdd4dce07e0f5c818235b6d72fa'
+      TAG: curse-test-10
+    steps:
+      - name: Wait for exact verified Windows build
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$REPO/releases/latest" --jq .tag_name)"
+          stable="$(gh api "repos/$REPO/git/ref/tags/v0.23.17" --jq .object.sha)"
+          test "$latest" = "v0.23.17"
+          test "$stable" = "052e033ec63fa8e96b5eeb790bb216a70fa719e9"
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "cf35865281b7aa6bdb6158784e756a65789ddd36"
+          test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .head_sha)" = "$SOURCE_COMMIT"
+          test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .head_branch)" = "test/curse-of-the-abyss"
+          for i in $(seq 1 100); do
+            status="$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .status)"
+            if [ "$status" = completed ]; then
+              test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .conclusion)" = success
+              break
+            fi
+            sleep 10
+          done
+          test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .conclusion)" = success
+          mkdir -p artifact
+          gh run download "$SOURCE_RUN" --repo "$REPO" --name GreenTD-Curse-Test10-Hotfix2-Win64 --dir artifact
+          mapfile -t files < <(find artifact -type f -name '*.zip')
+          test "${#files[@]}" = 1
+          mv "${files[0]}" GreenTD-Curse-Test10-Hotfix2-Win64.zip
+          python - <<'PY'
+          import hashlib,zipfile
+          p='GreenTD-Curse-Test10-Hotfix2-Win64.zip'
+          with zipfile.ZipFile(p) as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))
+              assert z.testzip() is None
+              assert 'Vale/Vale.exe' in names
+              assert 'Curse TEST 10' in z.read('Vale/resources/app/public/index.html').decode('utf-8')
+              for name in ('talent-tree-ui.mjs','talent-redesign.css','achievement-redesign.css','talent-tree.mjs','achievements.mjs','lunar-shell.mjs','lunar.css'):
+                  assert 'Vale/resources/app/public/'+name in names
+              prefix='Vale/resources/app/public/'
+              dirs=('talent-icons','talent-backdrops','achievement-icons','talent-ui-art','talent-ui-clean')
+              art=[n for n in names if any(n.startswith(prefix+d+'/') for d in dirs) and n.endswith('.webp')]
+              assert len(art)==79, len(art)
+              assert all(z.read(n).startswith(b'RIFF') for n in art)
+              main=z.read('Vale/resources/app/main.cjs').decode()
+              assert all(d in main for d in dirs)
+              assert 'fieldSettingsBody' in z.read(prefix+'lunar-shell.mjs').decode()
+              assert 'fieldSettingsBody' in z.read(prefix+'lunar.css').decode()
+              assert 'controls(s,s.mode' in z.read(prefix+'app.mjs').decode()
+              assert 'Vale/resources/app/native-assets-test.mjs' in names
+          print(hashlib.file_digest(open(p,'rb'),'sha256').hexdigest(),p)
+          PY
+          sha256sum GreenTD-Curse-Test10-Hotfix2-Win64.zip > SHA256SUMS.txt
+          gh api "repos/$REPO/contents/docs/curse-test-10.md?ref=$SOURCE_COMMIT" --jq .content | base64 -d > notes.md
+          printf '\n\nNative Windows CI: https://github.com/Effectik26/GreenTD/actions/runs/51467904977 (success).\nСкачайте Windows ZIP, полностью распакуйте и запустите Vale/Vale.exe.\nСетевые проверки TCP: 1–4 клиента в тестовом окружении; отдельные физические ПК через Radmin VPN не проверены.\n' >> notes.md
+      - name: Publish explicitly non-Latest prerelease only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/test/curse-of-the-abyss" --jq .object.sha)" = "$SOURCE_COMMIT"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release already exists; refusing overwrite."
+            exit 1
+          fi
+          gh release create "$TAG" GreenTD-Curse-Test10-Hotfix2-Win64.zip SHA256SUMS.txt --repo "$REPO" --target "$SOURCE_COMMIT" --prerelease --latest=false --title "GreenTD · Curse TEST 10 Hotfix 2 — Talents, Achievements & Settings" --notes-file notes.md
+          test "$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease)" = true
+          test "$(gh api "repos/$REPO/releases/tags/$TAG" --jq .draft)" = false
+          test "$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_COMMIT"
+          test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "v0.23.17"
+          test "$(gh api "repos/$REPO/git/ref/tags/v0.23.17" --jq .object.sha)" = "052e033ec63fa8e96b5eeb790bb216a70fa719e9"
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "cf35865281b7aa6bdb6158784e756a65789ddd36"
+          test "$(gh api "repos/$REPO/releases/tags/$TAG" --jq '.assets[] | select(.name=="GreenTD-Curse-Test10-Hotfix2-Win64.zip") | .state')" = uploaded
+          gh release view "$TAG" --repo "$REPO" --json url,isPrerelease,assets,tagName
