@@ -1,3 +1,6 @@
+import { isCurseMode, hardcoreEnemyModifiers, hardcoreCombatStats, ELITES } from "./hardcore-enemies.mjs";
+import { spellTowerStats, spellEnemyStats } from "./curse-spell-defs.mjs";
+import { curseEconomyModifiers } from "./curse-economy-config.mjs";
 import {bossPhases,bossAbilityScales} from "./boss-abilities.mjs";
 import { attackRangeFactor } from "./upgrades.mjs";
 import { boosts } from "./luck.mjs";
@@ -50,7 +53,23 @@ export function enemyModifiers(s, u) {
   );
   const resist=u.boss===6&&!u.abyss&&u.bossPhase===3?
     bossPhases[2].slowResistance*(bossAbilityScales[s.difficulty]??1):0;
-  return { armor, res, slow:slow*(1-resist), eff };
+  const z={ armor, res, slow:slow*(1-resist), eff };
+  if(!isCurseMode(s))return z;
+  const e=hardcoreEnemyModifiers(s,u,z),q=spellEnemyStats(s,u,e);
+  // Spell slows still respect existing final-boss resistance and the ghostly
+  // elite's slow resistance; a stronger spell cannot bypass those caps.
+  const f=(1-resist)*(u.elite==="ghostly"&&!(u.spellSealUntil>s.elapsed)?ELITES.ghostly.slow:1);
+  return f<1&&q.slow>e.slow?{...q,slow:Math.max(e.slow,q.slow*f)}:q;
+}
+// All transient hardcore modifiers are recomputed outside the classic WeakMap.
+function applyHardcore(s,t,z) {
+  if(!isCurseMode(s))return z;
+  const e=curseEconomyModifiers(s,t);
+  const c=hardcoreCombatStats(s,t,z);
+  const f=spellTowerStats(s,t,{...c,phys:c.phys*e.damage,magic:c.magic*e.damage*e.magic,
+    delay:c.delay/e.rate,range:c.range*e.range,mult:Math.min(L.critDamage*1.25,c.mult*e.critMult)});
+  return {...f,phys:Math.min(f.phys,z.phys*3),magic:Math.min(f.magic,z.magic*3),
+    delay:Math.max(.12,z.delay/2.5,Math.min(z.delay*2.5,f.delay)),range:Math.min(f.range,z.range*1.5)};
 }
 export function combatStats(s, t) {
   const c = collect(s);
@@ -64,7 +83,7 @@ export function combatStats(s, t) {
   const n = s.talents?.[t.i],
     powerFactor = personal(n, sky, "damage") * factor(n, "damage"),
     rate = personal(n, sky, "speed") * factor(n, "speed");
-  if (c.attack.has(t)) return c.attack.get(t);
+  if (c.attack.has(t)) return applyHardcore(s,t,c.attack.get(t));
   const aura = bonuses(c.ally, t.pos),
     mods = itemBonuses(s, t),
     b = s.buffs?.[t.i] || {};
@@ -127,5 +146,5 @@ export function combatStats(s, t) {
     aura,
   };
   c.attack.set(t, stats);
-  return stats;
+  return applyHardcore(s,t,stats);
 }

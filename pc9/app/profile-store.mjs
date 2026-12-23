@@ -16,6 +16,7 @@ import {
   talents,
 } from "./public/progression.mjs";
 import { layouts as fields } from "./public/data.mjs";
+import { readCurseProfile } from "./public/curse-career.mjs";
 
 const checksum = (payload) =>
   createHash("sha256").update(payload).digest("hex");
@@ -73,6 +74,8 @@ export function openStore(dir, warning = console.warn) {
         warning("Таланты обновлены · 20 талантов. Возврат очков — " + next.migration.points +
           ", кристаллов уникальности — " + next.migration.returned + ".");
       }
+      // The optional Curse sidecar is additive, safely preserving v2 profiles.
+      if (next.curse != null) next.curse=readCurseProfile(next);
       p = next;
       break;
     } catch {

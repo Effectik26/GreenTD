@@ -46,13 +46,14 @@ async function js(expression) {
  return r.result.value;
 }
 const moonfall = process.argv.includes("--moonfall");
+const curse = process.argv.includes("--curse");
 const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
  assert.ok(await js("document.title.includes('0.23.17')"), 'Wrong packaged window version');
  await js("document.querySelector('.gateway.book[data-a=book]').click()");
- await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])') && document.querySelectorAll('[data-atlas-section]').length===12"),16000,"Atlas catalog in Windows client");
+ await wait(()=>js("!!document.querySelector('#worldAtlas:not([hidden])') && document.querySelectorAll('[data-atlas-section]').length===13"),16000,"Atlas catalog in Windows client");
  await js("(()=>{const q=document.querySelector('#worldAtlas input[type=search]');q.value='Вейрон';q.dispatchEvent(new Event('input',{bubbles:true}));})()");
  await wait(()=>js("document.querySelector('#worldAtlas').textContent.includes('Вейрон')"),10000,"Atlas search");
  await js("document.querySelector('[data-atlas-action=close]').click()");
@@ -60,9 +61,19 @@ try {
  await wait(()=>js(`!!document.querySelector('#field option[value=${field}]:not(:disabled)')`),20000,"available map");
  await js(`(()=>{const e=document.querySelector('#field');e.value='${field}';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
  await wait(()=>js(`!!document.querySelector('img[src=\"/${field}.webp\"]') && !document.querySelector('[data-a=start]').disabled`),25000,"Selected map lobby");
+ if(curse){
+   await js("document.querySelector('[data-curse-mode=curse]').click()");
+   await wait(()=>js("document.querySelector('[data-curse-mode=curse]')?.getAttribute('aria-pressed')==='true'"),16000,"Curse lobby mode replicated");
+ }
  await js("document.querySelector('[data-a=start]').click()");
  await wait(()=>js(`document.querySelector('.landStats')?.textContent.includes('/ ${moonfall ? 30 : 15}') && document.querySelector('#map svg polyline')!==null`),90000,"live selected map match");
  await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===${moonfall ? 1 : 5} && !!document.querySelector('canvas')`),45000,"real routes in the active match");
+ if(curse){
+   await wait(()=>js("document.querySelectorAll('[data-curse-card]').length===3 && !!document.querySelector('[data-curse-card]:not([disabled])')"),25000,"three real spell draft cards");
+   await js("document.querySelector('[data-curse-card]').click()");
+   await js("document.querySelector('[data-curse-confirm]').click()");
+   await wait(()=>js("!document.querySelector('dialog[open] [data-curse-card]') && !!document.querySelector('[data-curse-slot=0]:not([disabled])')"),16000,"host confirmed spell and live ability slot");
+ }
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
  "/lunar-knight.webp","/lunar-runes.webp","/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
  ].map(src=>{const im=new Image();im.src=src;return im.decode().then(()=>im.naturalWidth>0)})).then(all=>all.every(Boolean))`,returnByValue:true,awaitPromise:true});

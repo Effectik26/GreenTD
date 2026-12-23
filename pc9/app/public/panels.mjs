@@ -1,3 +1,6 @@
+import { CURSE_RULES } from "./curse-config.mjs";
+import { CURSED_TOWER_BOOSTS } from "./curse-economy-config.mjs";
+import { ELITES,MUTATIONS } from "./hardcore-enemies.mjs";
 import { bossAbilities, bossPhases, bossAbilityScales } from "./boss-abilities.mjs";
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { abyssLevel } from "./abyss-config.mjs";
@@ -42,12 +45,12 @@ export function settings(room, i) {
           `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${v.name}</option>`,
       )
       .join("")}</select></label>`;
-  const d = levels[difficulty];
+  const d = levels[difficulty], hc=room.mode==="curse";
   const desc =
     layoutOf(map) === "pass"
       ? "Башни атакуют врагов с любой линии в пределах дальности. Золото и кристаллы фарта идут владельцу линии."
       : fields[map].description;
-  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length}))}　Скорость ×${num(d.speed)}　Золото ${d.gold}　Трон ${throneHP(n)} HP<br>Опыт и кристаллы уникальности ×${num(difficultyRate[difficulty])}</div></div>`;
+  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length})*(hc?CURSE_RULES.enemyHealth:1))}　Скорость ×${num(d.speed*(hc?CURSE_RULES.enemySpeed:1))}　Золото ${d.gold}　Трон ${Math.max(1,Math.floor(throneHP(n)*(hc?CURSE_RULES.throneHealth:1)))} HP<br>Опыт ×${num(difficultyRate[difficulty]*(hc?CURSE_RULES.profileXp:1))} · Кристаллы уникальности ×${num(difficultyRate[difficulty])}${hc?" · Кристаллы фарта ×"+CURSE_RULES.luckCrystals:""}</div></div>`;
 }
 export function towerCard(s, t, i) {
   const z = t.power && combatStats(s, t),
@@ -98,7 +101,7 @@ export function towerCard(s, t, i) {
       ? ""
       : (t.l === 2
           ? t.k === 8
-            ? ["Доход", "Выкуп 90%"]
+            ? ["Доход", s.mode==="curse"?"Выкуп 50%":"Выкуп 90%"]
             : t.k === 7
               ? a.key === "detect"
                 ? ["Расширить круг"]
@@ -112,10 +115,11 @@ export function towerCard(s, t, i) {
           )
           .join("");
   const owner = t.i === i;
+  const curseBoost=s.mode==="curse"?CURSED_TOWER_BOOSTS.find(b=>b.id===t.curseBoost):null;
   return `<section class="commands details" id="towerCard">${close}<small>${owner ? "Ваша башня" : "Союзник"} · P${t.i + 1}</small>
  <img src="${amethystTowerPortrait(t)}" width="57" height="57" alt="" class="tPortrait"><h3>${t.k === 7 ? a.icon + " " + a.name : names[t.k]}</h3><small>${towers[t.k][0]} · уровень ${t.l} / 5</small>
- <p>${t.k === 7 ? (a.key === "detect" ? "Раскрывает невидимых врагов для всего отряда" : a.enemy ? "Ослабляет врагов" : "Усиливает союзников") : towers[t.k][5]}</p>${category}
- ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${Math.floor(t.spent * (t.k === 8 && t.branch === 2 ? 0.9 : 0.7))}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
+ <p>${t.k === 7 ? (a.key === "detect" ? "Раскрывает невидимых врагов для всего отряда" : a.enemy ? "Ослабляет врагов" : "Усиливает союзников") : towers[t.k][5]}</p>${curseBoost?`<div class="curse-tower-note"><strong>${curseBoost.name}</strong><br>${curseBoost.description}</div>`:""}${category}
+ ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${Math.floor(t.spent * (s.mode==="curse"?CURSE_RULES.sellRefund:t.k === 8 && t.branch === 2 ? 0.9 : 0.7))}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
 }
 export function unitCard(s, u) {
   const skin = abyssAppearance(u), tier = skin && abyssLevel(u.abyss);
@@ -172,6 +176,7 @@ export function refreshUnit(s, u) {
     if(u.bossSkill?.until>s.elapsed&&skill)effects.push(skill.name+" · ещё "+Math.ceil(u.bossSkill.until-s.elapsed)+" с");
     if(u.bossShield>0)effects.push("Щит · "+num(u.bossShield)+" HP");
   }
+  if(s.mode==="curse"){if(u.elite&&ELITES[u.elite])effects.push("Элита · "+ELITES[u.elite].name+": "+ELITES[u.elite].description);for(const m of u.mutations??[])if(MUTATIONS[m])effects.push("Мутация · "+MUTATIONS[m].name);}
   if (deb.slow) effects.push("Замедление −" + num(deb.slow * 100) + "%");
   if (u.stun > 0) effects.push("Оглушение · " + num(u.stun) + " с");
   if (u.dot > 0) effects.push("Горение / яд · " + num(u.dot) + " с");

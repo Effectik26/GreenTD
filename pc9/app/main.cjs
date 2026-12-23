@@ -14,9 +14,9 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "GreenTD · Изумрудный рубеж";
-app.setName("ValeTD");
-app.setAppUserModelId("ValeTD.PC");
+const title = "GreenTD · Проклятие Бездны (TEST)";
+app.setName("ValeTD-CurseTest");
+app.setAppUserModelId("ValeTD.CurseTest");
 app.commandLine.appendSwitch("disable-background-networking");
 app.commandLine.appendSwitch("disable-component-update");
 app.commandLine.appendSwitch("disable-sync");
@@ -83,7 +83,7 @@ function boot() {
       const fresh = profiles.credit(m.receipt);
       if (fresh) {
         const profile = profiles.view();
-        if (before !== profile.xp || fresh.length || m.receipt.c.wins || m.receipt.c.losses)
+        if (before !== profile.xp || m.receipt.mode==="curse" || fresh.length || m.receipt.c.wins || m.receipt.c.losses)
           emit({ type: "profile", profile, fresh });
       }
       return;

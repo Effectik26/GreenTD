@@ -25,7 +25,9 @@ export function allowed(ip) {
 export function addresses(port) {
   if (!port) return [];
   const list = [];
-  for (const [name, adapters] of Object.entries(networkInterfaces()))
+  let interfaces;
+  try { interfaces=networkInterfaces(); } catch { interfaces={}; }
+  for (const [name, adapters] of Object.entries(interfaces))
     for (const a of adapters || []) {
       if (a.internal || !allowed(a.address)) continue;
       const label = /radmin/i.test(name)

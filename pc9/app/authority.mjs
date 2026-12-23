@@ -1,3 +1,4 @@
+import {validMode} from "./public/curse-config.mjs";
 import { merchantOpen } from "./merchant.mjs";
 import { abyssPending, checkAbyssClock } from "./abyss.mjs";
 import { detects } from "./public/auras.mjs";
@@ -17,7 +18,7 @@ function levelOf(r, i) {
   const p = r.players[i],
     xp =
       p.profile.xp +
-      (r.s ? award(r.s.career[i], r.difficulty, p.profile.learned).xp : 0);
+      (r.s ? award(r.s.career[i], r.difficulty, p.profile.learned, r.mode).xp : 0);
   return Math.min(cap, xp);
 }
 function bank(r) {
@@ -134,6 +135,7 @@ export async function authority(n) {
       lan: n > 1,
       map: r.map,
       difficulty: r.difficulty,
+      mode:r.mode,
       matchId: r.id,
       step: r.step,
       players: r.players.map((p, i) => ({
@@ -224,14 +226,15 @@ export async function authority(n) {
           do {
             code = crypto.randomUUID().slice(0, 5).toUpperCase();
           } while (rooms.has(code));
-          const { map = Object.keys(fields)[n - 1], difficulty = "normal" } = m;
-          if (!validSettings(map, difficulty))
+          const { map = Object.keys(fields)[n - 1], difficulty = "normal", mode="classic" } = m;
+          if (!validMode(mode)||!validSettings(map, difficulty))
             return error("Некорректные параметры матча");
           r = {
             code,
             round: 0,
             map,
             difficulty,
+            mode,
             n: n === 1 ? 1 : fields[map].paths.length,
             players: [],
             seq: 0,
@@ -311,6 +314,11 @@ export async function authority(n) {
           return error("Эти ворота уже заняты");
         p.gate = m.gate;
         p.ready = !i && p.gate >= 0;
+        return snapshot(r);
+      }
+      if (m.op === "mode") {
+        if(i!==0||r.s||!validMode(m.mode))return error("Режим выбирает ведущий в лобби");
+        if(r.mode!==m.mode){r.mode=m.mode;for(const q of r.players.slice(1))q.ready=false;}
         return snapshot(r);
       }
       if (m.op === "settings") {
@@ -472,6 +480,7 @@ export async function authority(n) {
           visitClock = merchantClock(r.s), buffs = r.s.merchantBuffs;
         tick(r.s);
         if (
+          (r.mode==="curse"&&(r.flip=!r.flip)) ||
           sky !== r.s.weather ||
           abyssStatus !== r.s.abyss?.status || clock !== abyssClock(r.s) ||
           visitClock !== merchantClock(r.s) || buffs !== r.s.merchantBuffs ||

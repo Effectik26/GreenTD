@@ -1,0 +1,101 @@
+name: GreenTD Curse Test Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['test/curse-of-the-abyss']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: greentd-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  client:
+    if: github.ref == 'refs/heads/test/curse-of-the-abyss'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      GREENTD_RUNTIME: ${{ github.workspace }}/electron-x64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools and verified Windows x64 runtime
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $app = Get-Content pc9/app/package.json -Raw | ConvertFrom-Json
+          $version = $app.version
+          $electron = $app.devDependencies.electron
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $electron -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and app version differ' }
+          if ($env:GITHUB_REF_NAME -like "release/v*" -and $env:GITHUB_REF_NAME -cne "release/v$version") { throw 'Release branch and app version differ' }
+          $url = "https://github.com/electron/electron/releases/download/v$electron"
+          $name = "electron-v$electron-win32-x64.zip"
+          foreach ($file in @($name, 'SHASUMS256.txt')) {
+            curl.exe -fsSL --retry 3 "$url/$file" -o $file
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          $sha = (Get-FileHash $name -Algorithm SHA256).Hash
+          $pattern = "^$sha\s+\*?" + [regex]::Escape($name) + '$'
+          if (!(Select-String -Path SHASUMS256.txt -Pattern $pattern -Quiet)) { throw 'Electron SHA256 mismatch' }
+          Expand-Archive -LiteralPath $name -DestinationPath $env:GREENTD_RUNTIME
+      - name: Stage standalone client, brand EXE and verify ZIP
+        working-directory: pc9
+        shell: cmd
+        run: |
+          python release22/stage.py && node brand22.mjs && python release22/build.py
+      - name: Validate the client, boss waves and packaged Windows launch
+        working-directory: pc9
+        run: |
+          npm --prefix app test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          try {
+            for ($s=0; $s -lt 75; $s++) {
+              Start-Sleep -Seconds 1
+              $client.Refresh()
+              if ($client.HasExited) { throw "Unexpected client exit" }
+              if ($client.MainWindowHandle -ne 0 -and $client.Responding) { break }
+            }
+            if ($s -eq 75) { throw "No responsive game window" }
+            Write-Host "Client window ready" $client.MainWindowTitle
+            node release22/smoke-south-study.mjs --moonfall
+            if ($LASTEXITCODE) { throw "Packaged Moonfall match smoke failed" }
+          } finally {
+            if (!$client.HasExited) {
+              $null = $client.CloseMainWindow()
+              if (!$client.WaitForExit(6000)) { $client.Kill($true) }
+            }
+          }
+      - name: Launch Windows client and select Curse mode
+        working-directory: pc9
+        run: |
+          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          try {
+            node release22/smoke-south-study.mjs --moonfall --curse
+            if ($LASTEXITCODE) { throw "Native Curse match smoke failed" }
+          } finally {
+            if (!$client.HasExited) {
+              $null = $client.CloseMainWindow()
+              if (!$client.WaitForExit(6000)) { $client.Kill($true) }
+            }
+          }
+      - name: Upload test artifact (no release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: GreenTD-Curse-Test01-Win64
+          path: pc9/out/*.zip
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error

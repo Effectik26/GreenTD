@@ -205,6 +205,7 @@ function incoming(data) {
         d: m.difficulty,
         n: m.s.talents[session.i],
         c,
+        ...(m.s.mode==="curse"?{mode:"curse",party:m.s.n,curse:m.s.curseCareer?.[session.i]}:{}),
       },
     });
   }
@@ -301,7 +302,7 @@ async function begin(a) {
         return;
       }
       server = next;
-      initial = { op: "create", n: a.n, name, profile: a.profile };
+      initial = { op: "create", n: a.n, name, profile: a.profile, ...(a.mode?{mode:a.mode}:{}) };
     } else {
       if (!/^[A-F0-9]{5}$/.test(a.code))
         throw Error("Нужен пятизначный код комнаты.");

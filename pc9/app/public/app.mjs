@@ -1,3 +1,7 @@
+import { createHardcoreUI } from "./hardcore-ui.mjs";
+import { hardcoreBuildFactor, hardcoreBuildBlocked, CURSES } from "./hardcore-enemies.mjs";
+import { curseConstructionFactor } from "./curse-economy-config.mjs";
+import { groundAt, projectGround, enemyAt } from "./scene.mjs";
 import { shell,updateCompact,fit,forge,inspect,sites,controls } from "./lunar-shell.mjs";
 import { attachProfile } from "./lunar-profile.mjs";
 import { panelSounds } from "./lunar-hud.mjs";
@@ -55,7 +59,8 @@ fieldSettings.onclick=e=>{
 const vault=document.querySelector("#vault");
 let selection=0;
 function priceOf(k){
- return towerPrice(s.talents[me.i], k===7?Math.min(...auras.map(a=>a.cost)):towers[k][1]);
+ const base=towerPrice(s.talents[me.i], k===7?Math.min(...auras.map(a=>a.cost)):towers[k][1]);
+ return s.mode==="curse"?Math.ceil(base*hardcoreBuildFactor(s)*curseConstructionFactor(s,me.i)):base;
 }
 function resetPlot(){
  if(ui.querySelector(".forgeWindow")){id=-1;draw()}
@@ -161,6 +166,7 @@ function send(op, data = {}) {
 const updateAbyssUI = createAbyssUI(send);
 const merchantUI = createMerchantUI(send);
 const atlasUI = createAtlasUI();
+const hardcoreUI = createHardcoreUI({send,note,groundAt,projectGround,enemyAt,closeAtlas:()=>atlasUI.close({restore:false}),isAtlasOpen:()=>atlasUI.isOpen()});
 async function leave(message) {
   const oldRoom = room;
   connected = false;
@@ -269,6 +275,7 @@ function connect() {
           connected = false;
           updateAbyssUI(s, room, me?.i, connected);
           merchantUI.update(s, room, me?.i, connected, ui);
+          hardcoreUI.update(s,room,me?.i,connected);
         }
         signal(e);
         clearTimeout(timeout);
@@ -367,7 +374,7 @@ function draw() {
     ui.classList.add("entering");
   } else ui.classList.remove("entering");
   document.body.className = s ? "game" : "title";
-  if (!s) { fieldSettings.close();if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); }
+  if (!s) { fieldSettings.close();if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); hardcoreUI.update(null,room,me?.i,connected); }
   if (["lost","won"].includes(s?.phase) && s.finale >= 5)
     atlasUI.close({restore:false});
 
@@ -380,13 +387,14 @@ function draw() {
           ? profileScreen(account, selectedTalent, resetting, flash)
           : front(page, nick, partySize, account);
       flash = -1;
+      if(page==="options")ui.querySelector(".config")?.insertAdjacentHTML("beforeend",hardcoreUI.settingsHTML());
       return;
     }
     if (room.map === "demo") prepareDemo();
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.lan && room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${!room.lan ? `<small>Одиночная игра · без сети</small>${abyssConfig.enabled ? '<p class="abyss-solo-note">Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.</p>' : ''}` : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
-      settings(room, i) +
+      `<h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.lan && room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${!room.lan ? `<small>Одиночная игра · без сети</small>${room.mode==="curse"?'<p class="abyss-solo-note">Испытания Врат обязательны после 10/20/30-й волн.</p>':abyssConfig.enabled ? '<p class="abyss-solo-note">Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.</p>' : ''}` : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
           (l, j) =>
@@ -459,6 +467,7 @@ function draw() {
     s.weather.key,
     s.w,
     s.walls,
+    ...(s.mode==="curse"?[s.curse?.curse,s.curse?.spells?.draft?.wave,s.curseEconomy?.players?.[i]?.deals,t?.curseBoost]:[]),
     room.players,
     boss?.id,
     soundOn(),
@@ -546,14 +555,16 @@ function draw() {
   buffs(s);
   updateAbyssUI(s, room, i, connected);
   merchantUI.update(s, room, i, connected, ui);
+  hardcoreUI.update(s,room,i,connected);
   if (["lost", "won"].includes(s.phase)) return;
   scout(s);
   if (unit) refreshUnit(s, unit);
   const clock = ui.querySelector("#clock");
+  if(s.mode==="curse"){const b=ui.querySelector("[data-a=wave]");if(b){const pending=s.curse?.spells?.draft?.players?.some(p=>p.chosen===null)||s.curse?.checkpoint||s.curseEconomy?.deal?.status==="pending";b.disabled=!!pending||b.dataset.rush==="1"&&s.countdown<=s.sky?.warning;}}
   if (clock)
     clock.textContent = ["offer", "vote"].includes(s.abyss?.status)
       ? "Врата бездны · выбор отряда"
-      : "Волна через " + Math.ceil(s.countdown - 1e-6) + " с";
+      : s.mode==="curse"&&s.curse?.spells?.draft?.players?.some(p=>p.chosen===null) ? "Дар Бездны · выбор отряда" : "Волна через " + Math.ceil(s.countdown - 1e-6) + " с";
   if (boss)
     ui.querySelector(".boss div").style.width =
       (100 * boss.hp) / boss.max + "%";
@@ -608,11 +619,12 @@ ui.onclick = async (e) => {
     changePanel(same?"":a);
     if(same)return;
     if(a==="fieldSettings"){
-      fieldSettings.innerHTML=controls(s);
+      fieldSettings.innerHTML=controls(s)+(s.mode==="curse"?hardcoreUI.settingsHTML():"");
       return fieldSettings.showModal();
     }
     if(a==="construct"){
       if(s.sync||s.paused)return note("Строительство доступно после возобновления боя");
+      if(hardcoreBuildBlocked(s))return note("Проклятие: строительство запрещено на этой волне.");
       const free=sites(s,me.i);
       if(!free.length)return note("Все участки заняты");
       selectedUnit=null;
@@ -713,6 +725,7 @@ ui.onclick = async (e) => {
     return openGear(a, room, me.i, send, id, +el.dataset.uid);
   if (a === "land" || a === "token")
     return confirmLand(s, me.i, id, a === "land" ? "gold" : "token", send);
+  if(a==="build" && hardcoreBuildBlocked(s))return note("Проклятие: строительство запрещено на этой волне.");
   if (a === "build" && j === 7) { cue("choose");return chooseAura(s, me.i, id, send); }
   if (a === "full") return window.vale.window("fullscreen");
   if (a === "quit") return window.vale.window("quit");
@@ -762,6 +775,7 @@ ui.onclick = async (e) => {
   } else send(a, { id, k: j, branch: j, n });
 };
 onkeydown = (e) => {
+  if(hardcoreUI.onKey(e)) return;
   if (atlasUI.isOpen() && !document.querySelector("dialog[open]")) {
     if (e.key === "Escape") { e.preventDefault(); atlasUI.close(); }
     return;

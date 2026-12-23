@@ -1,3 +1,5 @@
+import { cursed, CURSE_RULES } from "./curse-config.mjs";
+import { hardcoreProfile } from "./hardcore-enemies.mjs";
 import {bossAbilities} from "./boss-abilities.mjs";
 import {
   defaults,
@@ -84,20 +86,21 @@ export function profile(s, w, k, boss = bossAt(w, count(w))) {
   const golden = w === GOLD_WAVE,
     shadow = invisible(w);
   const factor = s.special?.goldMultiplier ?? defaults.goldMultiplier;
-  const baseMax = Math.round(
+  const modeHealth=cursed(s)?(k===9?CURSE_RULES.bossHealth:CURSE_RULES.enemyHealth):1;
+  const baseMax = Math.round(modeHealth *
     enemyHealthFactor(s) *
       (44 + w * 9) *
       1.067 ** (w - 1) *
       mh *
       (late ? [0.78, 0.82, 0.86, 0.92][w - 37] : 1),
   );
-  return {
+  const p = {
     k,
     label: golden ? "Золотая волна" : label,
     baseMax,
     max: Math.round(baseMax * (s.weather?.health ?? 1)),
     speed:
-      levels[s.difficulty].speed *
+      (cursed(s)?CURSE_RULES.enemySpeed:1) * levels[s.difficulty].speed *
       (1.65 + w * 0.028) *
       ms *
       (late ? 0.85 + 0.025 * (w - 37) : 1),
@@ -115,6 +118,7 @@ export function profile(s, w, k, boss = bossAt(w, count(w))) {
         : help,
     name: golden ? "Золотой гоблин" : k === 9 ? label : monsters[k],
   };
+  return cursed(s)?hardcoreProfile(s,p,w,k):p;
 }
 export function preview(s, w) {
   if (w < 1 || w > 40) return null;

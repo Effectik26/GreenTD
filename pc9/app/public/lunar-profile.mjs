@@ -1,5 +1,6 @@
 import { chapters,talents,gauge,ranks,perks } from "./progression.mjs";
 import { bonuses,description,records,time } from "./profile-ui.mjs";
+import { curseProfileDetails,curseBadge } from "./curse-profile-ui.mjs";
 import { frame,hero,lunarIcon as icon,title,rule,pair } from "./lunar-art.mjs";
 
 const fmt=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:3});
@@ -38,7 +39,7 @@ function stats(p){
  ["Матчи",a.matches],["Победы",a.wins],["Поражения",a.losses],["Победы, %",a.matches?fmt(100*a.wins/a.matches)+"%":"—"],
  ["NPC",a.npc],["Боссы",a.boss],["Волны",a.waves],["Золото",a.earned],["Башни",a.built],["Улучшения",a.upgrades],
  ["Прокрутки",a.spins],["Усиления",a.effects],["Без потерь",a.perfect],["Время",time(a.seconds)]].map(([k,v])=>pair(k,v)).join("")+
- '</div>'+rule("Рекорды карт")+'<p class="note">Победы / лучшая волна</p>'+records(p);
+ '</div>'+rule("Рекорды карт")+'<p class="note">Победы / лучшая волна</p>'+records(p)+curseProfileDetails(p);
 }
 export function attachProfile(dialog,state){
  let page=0,id=0,section,revision,previous;
@@ -50,6 +51,10 @@ export function attachProfile(dialog,state){
   const g=gauge(p.xp);
   function set(k,v){const e=q(k);if(e&&e.textContent!==String(v))e.textContent=v}
   set(".name h1",p.name);set(".name .flourish",ranks[g.rank][1]);
+  const badge=q(".name .curse-profile-title"),nextBadge=curseBadge(p);
+  if(nextBadge&&!badge)q(".name").insertAdjacentHTML("beforeend",nextBadge);
+  else if(badge&&!nextBadge)badge.remove();
+  else if(badge&&!nextBadge.includes(badge.textContent)){badge.remove();q(".name").insertAdjacentHTML("beforeend",nextBadge)}
   if(page===0){
    set("[data-level]",g.level);set("[data-title]","Уровень "+g.level);
    set("[data-xp]",g.need?fmt(g.have)+" / "+fmt(g.need)+" XP":"Максимум");
@@ -61,7 +66,7 @@ export function attachProfile(dialog,state){
   }else if(page===1){
    const t=talents[id];set("[data-goal]",fmt(Math.min(p.stats[t.key],t.goal)));
    set("[data-points]",g.points-p.learned);
-  }else if(revision!==p){section.innerHTML=stats(p);revision=p}
+  }else if(revision!==p){const expanded=section.querySelector(".curse-profile-section")?.open;section.innerHTML=stats(p);if(expanded)section.querySelector(".curse-profile-section").open=true;revision=p}
  }
  function paint(){
   dialog.dataset.tab=page;

@@ -1,0 +1,60 @@
+// Chromium uses the real browser app and the real Node match client with a
+// narrow IPC shim. This is not a packaged Windows smoke test.
+import assert from "node:assert/strict";
+import { chromium } from "../../node_modules/playwright-core/index.mjs";
+import { createServer } from "node:http";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { join, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Worker } from "node:worker_threads";
+import { createProfile } from "./public/progression.mjs";
+const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html",".css":"text/css",".svg":"image/svg+xml",".woff2":"font/woff2",".ogg":"audio/ogg",".webp":"image/webp",".glb":"model/gltf-binary",".png":"image/png"};
+const publicDir=fileURLToPath(new URL("./public/",import.meta.url));
+const profile=createProfile("curse-ui-test","Test");
+const srv=createServer(async(req,res)=>{try{let p=join(publicDir,decodeURIComponent(new URL(req.url,"http://local").pathname));const info=await stat(p);if(info.isDirectory())p=join(p,"index.html");res.setHeader("Content-Type",mime[extname(p)]??"application/octet-stream");createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
+await new Promise((r,j)=>srv.listen(0,"127.0.0.1",r).once("error",j));
+let br,worker,errors=[],events=[];
+try{
+ br=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM??"/usr/bin/chromium",args:["--no-sandbox","--enable-unsafe-swiftshader","--use-angle=swiftshader","--disable-dev-shm-usage","--mute-audio"]});
+ const page=await br.newPage({viewport:{width:1920,height:1080}});
+ page.setDefaultTimeout(30000);
+ page.on("pageerror",e=>{errors.push(e.message);console.log("page error",e.message);});
+ worker=new Worker(new URL("./client.mjs",import.meta.url));
+ worker.on("message",m=>{if(m.type==="progress")return;events.push(m.type);page.evaluate(m=>window._testListen?.(m),m).catch(()=>{});});
+ await page.exposeFunction("testSend",m=>{if(m.type==="action"&&["create","join"].includes(m.action.op))m.action.profile={xp:0,learned:0};worker.postMessage(m);});
+ await page.addInitScript(({profile})=>{localStorage.valeBackdrop="still";localStorage.valeQuality="0";localStorage.valeSound="off";window.vale={profile:async()=>({profile,message:""}),send:m=>window.testSend(m),listen:f=>window._testListen=f,copy:async()=>true,window:()=>{}};},{profile});
+ await page.goto("http://127.0.0.1:"+srv.address().port+"/index.html");
+ await page.locator(".gateway.solo").click();
+ await page.locator("[data-curse-mode=curse]").waitFor();
+ const boxes=await page.locator(".lobby").evaluate(el=>({rect:el.getBoundingClientRect().toJSON(),scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,button:el.querySelector("[data-a=start]").getBoundingClientRect().toJSON()}));
+ assert(boxes.button.bottom<=1080&&boxes.button.top>=0,JSON.stringify(boxes));
+ await page.locator("[data-curse-mode=curse]").click();
+ await page.locator("[data-curse-mode=curse][aria-pressed=true]").waitFor();
+ if(process.env.UI_SCREENSHOT)await page.screenshot({path:"/tmp/curse-lobby.png"});
+ const start=page.locator("[data-a=start]");
+ if(await start.isDisabled())await page.locator(".station:not(:disabled)").first().click();
+ await start.click();
+ await page.locator("#curse-draft[open]").waitFor({timeout:45000});
+ assert.equal(await page.locator("[data-curse-card]").count(),3);
+ await page.locator("[data-curse-card]").first().click();
+ await page.locator("[data-curse-confirm]:enabled").click();
+ await page.locator("#curse-draft[open]").waitFor({state:"hidden"});
+ await page.locator("#curse-spellbar .curse-slot.ready").first().waitFor();
+ assert.equal(await page.locator("#curse-spellbar .curse-slot").count(),4);
+ if(process.env.UI_SCREENSHOT)await page.screenshot({path:"/tmp/curse-match.png",timeout:45000});
+ await page.locator("#curse-status [data-curse-menu]").click();
+ await page.locator("#curse-economy[open]").waitFor();
+ await page.locator("[data-curse-tab=casino]").click();
+ await page.getByText("Проклятая прокрутка ·").waitFor();
+ await page.locator("#curse-economy [data-curse-close]").click();
+ await page.locator(".moonHUD [data-a=book]").first().click();
+ await page.locator("[data-atlas-section=curse-mode]").click();
+ assert(await page.locator("[data-atlas-entry]").count()>60);
+ assert.deepEqual(errors,[]);
+ console.log("Curse UI: 1920×1080 lobby, host mode select, authoritative initial draft pick, HUD four slots, economy/tab and full Atlas section pass.");
+}finally{
+ await worker?.terminate();
+ await br?.close();
+ srv.close();
+}

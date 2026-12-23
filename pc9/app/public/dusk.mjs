@@ -25,8 +25,10 @@ export function cycle(s) {
     if (preparingBoss(s)) red = Math.max(red, ease(1 - s.countdown / fade));
   } else if (s.phase === "won" || s.phase === "lost")
     red = bossWave(s.w) ? 1 - ease(s.finale / 2) : 0;
+  if(s.mode==="curse"&&s.weather?.forcedNight)return [0,1,red];
   return [dusk, night, red];
 }
+const curseFog=new T.Color(0x26103d),curseBack=new T.Color(0x8d49ef);
 const pal = [
   0xfbe2bf, 0xff8c4b, 0x92b3ed, 0xe4474a, 0x9bbee2, 0xb5a0d6, 0x7091cb,
   0xb19cb8, 0x142437, 0x472634, 0x0c1b36, 0x501d30,
@@ -73,6 +75,10 @@ export function daylight(s, scene, sun, back, hemi, fog) {
   back.intensity = 0.55 + 0.3 * N + 0.14 * R;
   back.color.setRGB(0.22, 0.51, 0.94);
   scene.environmentIntensity = 0.17 - 0.038 * N;
+  if(s.mode==="curse"){
+    fog.color.lerp(curseFog,.22+.12*N+.16*R);
+    back.color.lerp(curseBack,.4+.15*R);
+  }
   return [D, N, R].map((v) => Math.round(v * 4)).join("-");
 }
 // Baked irradiance field shared by the terrain, masonry, character and water shaders.

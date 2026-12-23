@@ -1,3 +1,5 @@
+import { isCurseMode, decorateEnemy, HARDCORE_VARIANTS } from "./public/hardcore-enemies.mjs";
+import { curseEconomyModifiers } from "./public/curse-economy-config.mjs";
 import {bossAbilities,bossPhases,bossAbilityScales,bossWarningSeconds} from "./public/boss-abilities.mjs";
 import {distance,point} from "./public/data.mjs";
 import {profile} from "./public/waves.mjs";
@@ -33,17 +35,25 @@ function warning(s,u,a,skill,when=s.elapsed+bossWarningSeconds){
 }
 function cast(s,u,{skill,targets,pos}){
   if(skill.phase&&u.bossPhase!==skill.phase)return;
-  const duration=(skill.duration??0)*(["chain","veil"].includes(skill.id)?scale(s):1),until=round(s.elapsed+duration),value=(skill.value??0)*scale(s);
+  const cursed=isCurseMode(s);
+  if(cursed&&u.boss!==6&&u.spellSealUntil>s.elapsed)return;
+  // Blood moon slightly intensifies classic boss control, but never the key
+  // final-boss phase mechanics; sealed mutations cannot cancel the story phases.
+  const bloodStrength=cursed&&u.boss!==6&&s.weather?.key<0?HARDCORE_VARIANTS.bloodMutationStrength:1;
+  const duration=(skill.duration??0)*(["chain","veil"].includes(skill.id)?scale(s):1),until=round(s.elapsed+duration),value=(skill.value??0)*scale(s)*bloodStrength;
   if(skill.id==="nature"&&u.stun>0)return;
   const affected=[];
   const rows=new Map(Object.values(s.built).map(t=>[t.uid,t]));
   if(skill.id==="eruption"||skill.id==="suppression"||skill.id==="chain"){
     for(const id of targets){
       const t=rows.get(id);
-      if(!t)continue;
+      if(!t||(cursed&&(t.spellCleanseImmuneUntil>s.elapsed||
+        (skill.id==="chain"&&(t.curseDisableLockUntil>s.elapsed||t.disabledUntil>s.elapsed)))))continue;
       affected.push(id);
       if(skill.id==="chain"){
-        t.disabledUntil=Math.max(t.disabledUntil??0,until);
+        const deadline=cursed?round(s.elapsed+duration*curseEconomyModifiers(s,t).disableDuration):until;
+        t.disabledUntil=Math.max(t.disabledUntil??0,deadline);
+        if(cursed)t.curseDisableLockUntil=deadline+HARDCORE_VARIANTS.towerDisableLock;
         s.shots=s.shots.filter(p=>p.tid!==id);
         for(const v of s.units)if(v.dotTid===id)v.dot=0;
       }else{
@@ -58,9 +68,11 @@ function cast(s,u,{skill,targets,pos}){
     const baseMax=Math.round(p.baseMax*scale(s)),max=Math.round(p.max*scale(s));
     for(let i=0;i<skill.count;i++){
       const d=Math.max(0,u.d-(i+1)*.28);
-      s.units.push({i:u.i,originOwner:u.originOwner??u.i,originGate:g,
+      const summoned={i:u.i,originOwner:u.originOwner??u.i,originGate:g,
         k:skill.summonKind,id:++s.uid,pos:point(g,d,s.map),d,baseMax,max,hp:max,
-        speed:p.speed,armor:p.armor,res:p.res,slow:0,dot:0,summon:true});
+        speed:p.speed,armor:p.armor,res:p.res,slow:0,dot:0,summon:true};
+      if(cursed)decorateEnemy(s,summoned);
+      s.units.push(summoned);
     }
   }else if(skill.id==="greed"){
     u.bossShield=Math.round(u.max*value);

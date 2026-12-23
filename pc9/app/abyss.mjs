@@ -1,3 +1,4 @@
+import { cursed, CURSE_RULES } from "./public/curse-config.mjs";
 import { abyssConfig } from "./public/abyss-config.mjs";
 import { layouts } from "./public/data.mjs";
 import { abyssEnemyProfile } from "./public/abyss-stats.mjs";
@@ -16,7 +17,7 @@ export function offerAbyss(s) {
 }
 export function endAbyss(s, reason) {
   const a=s.abyss, success=reason==="cleared", tier=tierAt(a.level);
-  const crystals=success?tier.crystals:0, xp=success?tier.xp:0;
+  const crystals=success?tier.crystals*(cursed(s)?CURSE_RULES.luckCrystals:1):0, xp=success?tier.xp:0;
   if(success)for(const i of a.eligible){
     if(!online(s,i))continue;
     s.crystals[i]+=crystals;
@@ -25,7 +26,7 @@ export function endAbyss(s, reason) {
   }
   const {wave,level,proposer,eligible,votes}=a;
   s.abyss={wave,level,proposer,eligible,votes,status:"result",deadline:s.elapsed,remaining:0,
-    result:{success,reason,leaked:a.leaked??0,gold:a.gold??Array(s.n).fill(0),crystals,xp}};
+    result:{success,reason,leaked:a.leaked??0,gold:a.gold??Array(s.n).fill(0),crystals,xp:xp*(cursed(s)?CURSE_RULES.profileXp:1)}};
 }
 function activate(s) {
   const a=s.abyss, tier=tierAt(a.level);
@@ -35,6 +36,15 @@ function activate(s) {
   a.leaked=0;a.gold=Array(s.n).fill(0);
   s.phase="fight";
 }
+// No votes and no skip in Curse mode; all original routes remain active.
+export function startMandatoryAbyss(s) {
+  const level=CURSE_RULES.mandatoryAbyss[s.w];
+  if(!cursed(s)||!level||s.phase!=="prep"||s.abyss?.wave===s.w)return false;
+  const eligible=Array.from({length:s.n},(_,i)=>i);
+  s.abyss={wave:s.w,status:"offer",level,proposer:null,votes:Array(s.n).fill(true),eligible,remaining:0,mandatory:true};
+  activate(s);
+  return true;
+}
 export function checkAbyssClock(s) {
   const a=s.abyss;
   if(!abyssPending(s))return;
@@ -43,7 +53,7 @@ export function checkAbyssClock(s) {
   else if(s.elapsed>=a.deadline-1e-6)endAbyss(s,"timeout");
 }
 export function abyssCommand(s,i,m) {
-  if(!abyssConfig.enabled||s.phase!=="prep"||!online(s,i)||m.wave!==s.w||m.wave!==s.abyss?.wave)return false;
+  if(cursed(s)||!abyssConfig.enabled||s.phase!=="prep"||!online(s,i)||m.wave!==s.w||m.wave!==s.abyss?.wave)return false;
   checkAbyssClock(s);
   const a=s.abyss;
   if(m.op==="abyssSkip"){

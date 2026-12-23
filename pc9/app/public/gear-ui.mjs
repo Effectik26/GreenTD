@@ -1,3 +1,5 @@
+import { hardcoreBuildFactor } from "./hardcore-enemies.mjs";
+import { curseConstructionFactor } from "./curse-economy-config.mjs";
 import { title } from "./lunar-art.mjs";
 import { ornaments } from "./lunar-shell.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
@@ -121,7 +123,7 @@ function casino(s, i) {
  ${reel(r)}
  <div class="payout" style="color:${p ? shade(r) : "#c7dad7"}">${p ? (r.k != null ? tile(items[r.k]) : reward(r)) : r ? "Барабан вращается…" : "Выберите момент для розыгрыша"}</div>
  ${btn("spin", s.freeSpin[i] ? "Фортуна · бесплатно" : "Разыграть · " + price + " "+luckCrystal(), 'class="main wide"')}
- <p>Кристаллы фарта получает владелец линии. Шанс за врага — ${percent(0)}%, за босса — ${percent(1)}%. За Аурекса — 3 кристалла фарта гарантированно.</p>
+ <p>Кристаллы фарта получает владелец линии. Шанс за врага — ${percent(0)}%, за босса — ${percent(1)}%. За Аурекса — ${s.mode==="curse"?6:3} кристалла фарта гарантированно.${s.mode==="curse"?" Каждое обычное выпадение даёт вдвое больше кристаллов.":""}</p>
  <p class="tokenInventory">${permit} Токены строительства · ${s.permits[i]}</p>
  <p>Токен открывает одну площадку. Строительство оплачивается отдельно. Предметы остаются до конца матча. Усиления длятся ${duration(n)} с.</p></section>
  <section><details class="odds"><summary>Шансы за один розыгрыш</summary>${prizes.map((p) => `<div class="stat"><span>${prizeName(p, n)}</span><b>${+(weight(p, n) / 100).toFixed(4)}%</b></div>`).join("")}<p>Сумма 100%. Уникальные предметы идут отдельной строкой. Внутри каждой группы шансы равны.</p></details></section></div>`;
@@ -278,7 +280,8 @@ export function chooseAura(s, i, id, send) {
   const d = document.createElement("dialog");
   d.id = "choose";
   document.body.append(d);
-  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < towerPrice(s.talents[i],a.cost) ? "disabled" : ""}><em style="color:#${a.color.toString(16)}">${a.icon}</em><strong>${a.name} · ${towerPrice(s.talents[i],a.cost)}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${auraRange(a, 1, 0, s.special.detectionRadius)}</button>`).join("")}</div>`;
+  const cost=a=>{const b=towerPrice(s.talents[i],a.cost);return s.mode==="curse"?Math.ceil(b*hardcoreBuildFactor(s)*curseConstructionFactor(s,i)):b};
+  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < cost(a) ? "disabled" : ""}><em style="color:#${a.color.toString(16)}">${a.icon}</em><strong>${a.name} · ${cost(a)}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${auraRange(a, 1, 0, s.special.detectionRadius)}</button>`).join("")}</div>`;
   d.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;

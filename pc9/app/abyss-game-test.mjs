@@ -148,5 +148,5 @@ for(const lethal of [false,true]){
  eq(s.abyss.result.crystals,0);eq(s.career[0].abyssXp,0);
  assert(s.abyss.result.gold[0]>=paid);
 }
-eq(wireVersion,19);
+eq(wireVersion,20);
 console.log("Abyss: checkpoint offers, solo/unanimous and stale votes, pauses/timeouts/leave, three tiers, per-lane origin/gold, exact success XP/crystals, guards/leaks/loss and ordinary next wave PASS");

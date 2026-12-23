@@ -14,6 +14,7 @@ import {
 import { engraving, insignia, glyph, uniqueCrystal, luckCrystal } from "./talent-art.mjs";
 import { levels, layouts } from "./data.mjs";
 import { price, life } from "./luck.mjs";
+import { curseProfileDetails, curseEarnedText, curseBadge } from "./curse-profile-ui.mjs";
 const fmt = (n) => +n.toFixed(3);
 const bar = (percent) =>
   `<div class="vein"><i style="width:${percent}%"></i></div>`;
@@ -89,7 +90,8 @@ export function profileScreen(p, index, confirm, flash, readOnly = false) {
   return `<div class="sanctum"><main class="folio">${engraving()}
  <div class="crestline"><div class="vita">${insignia(g.rank,p.learned===talents.length)}<div>
  <small title="ID · ${p.id}">Профиль　 /　${ranks[g.rank][1]}</small>
- ${readOnly ? `<strong class="matchHeroName">${p.name}</strong>` : `<div class="rename"><input aria-label="Имя игрока" id="heroName" maxlength="16" value="${p.name}" spellcheck="false"><button data-a="saveName" title="Сохранить имя">Сохранить</button></div>`}</div></div>
+ ${readOnly ? `<strong class="matchHeroName">${p.name}</strong>` : `<div class="rename"><input aria-label="Имя игрока" id="heroName" maxlength="16" value="${p.name}" spellcheck="false"><button data-a="saveName" title="Сохранить имя">Сохранить</button></div>`}
+ ${curseBadge(p)}</div></div>
  <div class="account">${pair("Уровень " + g.level + " / " + MAX, g.need ? fmt(g.need - g.have) + " XP до уровня" : "Высшее звание")}${bar(g.percent)}<span>${g.need ? fmt(g.have) + " / " + g.need + " XP" : "Опыт получен полностью"}</span></div>
  <div class="purse" title="Постоянная валюта профиля · отдельно от кристаллов фарта">${uniqueCrystal()}<div><small>Кристаллы уникальности</small><strong>${Math.floor(p.gems / GEM)}</strong></div></div>
  ${readOnly ? `<button data-a="profileMatchClose">В матч　Esc</button>` : `<button data-a="book">Атлас</button><button data-a="return">Назад　Esc</button>`}</div>
@@ -120,20 +122,22 @@ export function profileScreen(p, index, confirm, flash, readOnly = false) {
  ${pair("Убито NPC / боссов", st.npc + " / " + st.boss)}${pair("Волны", st.waves)}${pair("Прокрутки", st.spins)}${pair("Башни / улучшения",st.built+" / "+st.upgrades)}${pair("Золото",st.earned)}${pair("Усиления огра",st.effects)}${pair("Победы без потери HP",st.perfect)}${pair("Время в игре", time(st.seconds))}</section>
  <section><h3>Рекорды карт</h3><small>Победы / лучшая пройденная волна</small>${records(p)}${Object.entries(levels).map(([k,d])=>pair("Победы · "+d.name,st[k+"Victories"])).join("")}</section>
  <section class="sumTalents"><h3>Активные бонусы</h3>${bonuses(perks(p.learned)) || '<div class="novice">За каждые три уровня вы получаете очко таланта. Испытания учитываются с первого матча.</div>'}</section></div>
+ ${curseProfileDetails(p)}
  </main></div>`;
 }
 export function summaryBlock(room, p, i) {
   const s = room.s,
     receipt = p.last?.id === room.matchId ? p.last : null,
     c = receipt?.c || tally(),
-    a = receipt?.a || award(c, s.difficulty, s.talents[i]);
+    a = receipt?.a || award(c, s.difficulty, s.talents[i],s.mode);
   const b = gauge(receipt?.before ?? p.xp),
     g = gauge(p.xp);
   return `<div class="report19">${engraving()}<div class="honour">${insignia(g.rank,p.learned===talents.length)}<div><small>${layouts[s.map].name}　·　${levels[s.difficulty].name}</small><h2>${s.phase === "won" ? "Победа" : "Цитадель пала"}</h2><span>${time(s.elapsed)}　·　Пройдено волн ${c.waves}　·　NPC ${c.normal + c.elite}　·　Боссов ${c.boss}</span></div></div>
- <div class="payout19"><div>${pair("Базовый опыт", a.base + " XP")}${pair("Сложность", "×" + a.rate)}${pair("Таланты", "+" + a.extra + "%")}${a.abyssXp ? pair("Врата бездны", "+" + fmt(a.abyssXp) + " XP") : ""}${a.merchantXp ? pair("Записки скитальца", "+" + fmt(a.merchantXp) + " XP") : ""}</div>
+ <div class="payout19"><div>${pair("Базовый опыт", a.base + " XP")}${pair("Сложность", "×" + a.rate)}${pair("Таланты", "+" + a.extra + "%")}${a.modeRate ? pair("Проклятие Бездны","×"+a.modeRate) : ""}${a.abyssXp ? pair("Врата бездны", "+" + fmt(a.abyssXp) + " XP") : ""}${a.merchantXp ? pair("Записки скитальца", "+" + fmt(a.merchantXp) + " XP") : ""}</div>
  <div>${pair("Заработано опыта", "+" + fmt(a.xp / XP) + " XP")}${pair("Кристаллы уникальности", "+" + fmt(a.gems / GEM) + " " + uniqueCrystal())}${pair("Очки талантов", "+" + (g.points - b.points))}</div></div>
  ${pair("Уровень " + b.level + " → " + g.level, '<span id="ascending"></span>')}${bar(b.percent)}
  ${pair("Испытания", names(receipt?.newQuests || []))}${pair("Доступны таланты", names(receipt?.unlocked || []))}
+ ${s.mode==="curse" ? pair("Достижения Бездны",curseEarnedText(receipt?.newCurse ?? [])) : ""}
  ${!receipt ? "<p>Нет подтверждённого участия в матче.</p>" : ""}</div>`;
 }
 export function ascend(ui, p, id) {

@@ -1,0 +1,46 @@
+// Source-level DOM integration against host game state. No WebGL dependency.
+import assert from "node:assert/strict";
+import { chromium } from "../../node_modules/playwright-core/index.mjs";
+import { createServer } from "node:http";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { join, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { game, command } from "./game.mjs";
+const root=fileURLToPath(new URL("./public/",import.meta.url));
+const html='<html><head><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/hardcore.css"></head><body class="game"><canvas></canvas><section id="ui"></section></body></html>';
+const mime={".mjs":"text/javascript",".js":"text/javascript",".css":"text/css",".webp":"image/webp",".woff2":"font/woff2"};
+const srv=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://local").pathname;if(path==="/")return res.writeHead(200,{"Content-Type":"text/html"}).end(html);let p=join(root,path);await stat(p);res.setHeader("Content-Type",mime[extname(p)]??"application/octet-stream");createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
+await new Promise((r,j)=>srv.listen(0,"127.0.0.1",r).once("error",j));
+let br;const errors=[],actions=[];
+try{
+ br=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM??"/usr/bin/chromium",args:["--no-sandbox","--disable-dev-shm-usage","--mute-audio"]});
+ const page=await br.newPage({viewport:{width:1920,height:1080}});
+ page.on("pageerror",e=>errors.push(e.message));
+ const s=game(1,{mode:"curse",map:"solo",difficulty:"normal"});s.sync=false;
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ const frame={mode:"curse",matchId:"c-test",players:[{name:"Tester"}]};
+ await page.goto("http://127.0.0.1:"+srv.address().port);
+ await page.exposeFunction("hostSend",async(op,m)=>{actions.push([op,m]); if(op==="mode")return;const ok=command(s,0,{op,...m});if(!ok)console.log("Host refused",op,m);await page.evaluate(([ss,f])=>window.testUI.update(ss,f,0,true),[copy(s),frame]);});
+ await page.evaluate(async([s,f])=>{localStorage.valeSound="off";const {createHardcoreUI}=await import("/hardcore-ui.mjs");window.testUI=createHardcoreUI({send:(op,data)=>window.hostSend(op,data),groundAt:()=>[0,0],projectGround:([x,z])=>[500+x*10,500+z*10],enemyAt:()=>null});document.querySelector("#ui").innerHTML=window.testUI.lobby({mode:"classic"},0);window.testUI.update(null,{mode:"classic",matchId:"lobby",players:f.players},0,true);},[copy(s),frame]);
+ await page.locator("[data-curse-mode=curse]").click();
+ await page.waitForTimeout(100);
+ assert.equal(actions[0][0],"mode");
+ await page.evaluate(([s,f])=>testUI.update(s,f,0,true),[copy(s),frame]);
+ await page.locator("#curse-draft[open]").waitFor();
+ assert.equal(await page.locator("[data-curse-card]").count(),3);
+ const card=page.locator("[data-curse-card]").first();await card.click();
+ await page.locator("[data-curse-confirm]:enabled").click();
+ await page.locator("#curse-draft[open]").waitFor({state:"hidden"});
+ assert(s.curse.spells.players[0].normal.length===1);
+ await page.locator("#curse-spellbar .curse-slot.ready").first().waitFor();
+ await page.locator("#curse-status [data-curse-menu]").click();
+ await page.locator("#curse-economy[open]").waitFor();
+ await page.locator("[data-curse-tab=casino]").click();
+ await page.locator("[data-curse-spin]").waitFor();
+ assert.equal(await page.locator(".curse-odds>div").count(),7);
+ await page.locator("[data-curse-close]").click();
+ assert.deepEqual(errors,[]);
+ if(process.env.UI_SCREENSHOT)await page.screenshot({path:"/tmp/curse-ui-component.png"});
+ console.log("Curse UI component: mode command, real host draft, live spell slots and economy casino all pass at 1920x1080.");
+}finally{await br?.close();srv.close();}

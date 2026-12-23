@@ -1,3 +1,4 @@
+import { hardcoreAtlas } from "./hardcore-atlas.mjs";
 // Read-only projection of the same registries/estimators used by the game.
 import { towers,stats,airTowers,magicTowers } from "./defense.mjs";
 import { names } from "./tower-names.mjs";
@@ -166,5 +167,5 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
  return [sec("towers","Башни",towers.map((_,k)=>tower(k,s.special))),sec("npcs","Обычные противники",npc),sec("bosses","Боссы",bosses),
   sec("casino","Казино Грума",casino),sec("merchant","Таинственный торговец",shop),sec("abyss","Врата бездны",abyss),sec("events","Игровые события",events),
   sec("items","Предметы и эффекты",[...allItems,...effects]),sec("profile","Профиль и таланты",profileRows),sec("maps","Карты",maps),
-  sec("waves","Календарь волн",calendar),sec("basics","Основы игры",basics)].filter(x=>x.entries.length);
+  sec("waves","Календарь волн",calendar),sec("basics","Основы игры",basics),hardcoreAtlas()].filter(x=>x.entries.length);
 }

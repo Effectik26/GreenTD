@@ -1,3 +1,7 @@
+import { cursed,CURSE_RULES } from "./public/curse-config.mjs";
+import { spellIncoming,spellLootFactor } from "./public/curse-spell-defs.mjs";
+import { hardcoreIncoming,hardcoreKillFactor } from "./public/hardcore-enemies.mjs";
+import { curseKillGoldFactor } from "./public/curse-economy-config.mjs";
 import {bossIncoming} from "./boss-engine.mjs";
 import { abyssConfig } from "./public/abyss-config.mjs";
 import { MIDAS } from "./public/special.mjs";
@@ -56,13 +60,14 @@ export function init(n) {
     })),
   };
 }
-export function damage(s, v, power, i, gold) {
+export function damage(s, v, power, i, gold, magicShare=0) {
   if (v.hp <= 0 || power <= 0) return 0;
   const b=perks(s.talents?.[i]);
   const conditional=(v.k===9 ? b.giant||0 : 0) + (v.hp < executeThreshold*v.max ? b.execute||0 : 0);
   // The general damage bonus is already in the shot, including poison ticks.
   if(conditional) power *= 1+conditional/(100+(b.damage||0));
   power=bossIncoming(s,v,power);
+  if(cursed(s))power=hardcoreIncoming(s,v,spellIncoming(s,v,power),magicShare);
   const absorbed=Math.min(v.bossShield??0,power);
   if(absorbed){
     v.bossShield-=absorbed;
@@ -101,6 +106,7 @@ export function income(s, i, amount, sky = true) {
 }
 export function loot(s, u, reward) {
   if(u.summon)return; // Boss-created helpers must not be farmable or count as a main wave spawn.
+  if(cursed(s))reward*=hardcoreKillFactor(s,u)*(u.abyss?1:curseKillGoldFactor(s,u.originOwner??u.i)*spellLootFactor(s,u));
   if (u.abyss) {
     const a=s.abyss,tier=abyssConfig.levels.find(t=>t.id===u.abyss);
     if(a?.status==="active"&&a.level===u.abyss&&tier){
@@ -128,7 +134,7 @@ export function loot(s, u, reward) {
   laneTotals.extra -= bonus;
   const { chance, amount: base } = drops[+boss],
     special = u.boss === MIDAS;
-  const amount = base * (special ? 3 : 1);
+  const amount = base * (special ? 3 : 1) * (cursed(s)?CURSE_RULES.luckCrystals:1);
   if (
     special ||
     (s.random || rng)() <

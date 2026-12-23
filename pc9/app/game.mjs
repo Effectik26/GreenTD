@@ -1,6 +1,13 @@
+import { CURSE_RULES,cursed,validMode } from "./public/curse-config.mjs";
+import { initSpells,openSpellDraft,spellCommand,tickSpells,spellOnDeath,spellDraftPending } from "./curse-spells.mjs";
+import { spellThroneProtected } from "./public/curse-spell-defs.mjs";
+import { chooseCurse,prepareMutations,decorateEnemy,hardcoreEnemyTick,hardcoreSpeedFactor,hardcoreOnDeath,hardcoreBreachFactor,hardcoreBuildFactor,hardcoreBuildBlocked } from "./public/hardcore-enemies.mjs";
+import { initCurseEconomy,curseEconomyCommand,rotateBlackMarket,offerAbyssDeal,tickCurseEconomy,curseDealPending } from "./curse-economy.mjs";
+import { curseConstructionFactor } from "./public/curse-economy-config.mjs";
+import { initCurseCareer,recordCurse,recordCurseTeam,finishCurse } from "./public/curse-career.mjs";
 import {initBoss,tickBossAbilities,bossSpeedFactor,bossHealing} from "./boss-engine.mjs";
 import { openMerchant, merchantPurchase, expireMerchantBuffs } from "./merchant.mjs";
-import { offerAbyss, abyssCommand, checkAbyssClock, spawnAbyss, endAbyss } from "./abyss.mjs";
+import { offerAbyss, abyssCommand, checkAbyssClock, spawnAbyss, endAbyss, startMandatoryAbyss } from "./abyss.mjs";
 import { throneHP } from "./public/economy.mjs";
 import { position, isOpen, landPrice } from "./public/data.mjs";
 import {
@@ -70,6 +77,7 @@ export function game(
   {
     map = "pass",
     difficulty = "normal",
+    mode = "classic",
     talents = [],
     gates = Array.from({ length: n }, (_, i) => i),
   } = {},
@@ -78,6 +86,7 @@ export function game(
     !Number.isInteger(n) ||
     n < 1 ||
     n > 4 ||
+    !validMode(mode) ||
     !Object.hasOwn(fields, map) ||
     !Object.hasOwn(levels, difficulty)
   )
@@ -131,6 +140,12 @@ export function game(
     event: 0,
     uid: 0,
   };
+  if(mode==="curse"){
+    s.mode=mode;s.curse={};
+    s.hp=s.maxHp=Math.max(1,Math.floor(s.hp*CURSE_RULES.throneHealth));
+    initCurseCareer(s);initSpells(s);initCurseEconomy(s);
+    openSpellDraft(s,0);prepareMutations(s,1);
+  }
   refreshSky(s);
   return s;
 }
@@ -152,6 +167,12 @@ export function command(s, i, m, fromPlayer = false) {
     return true;
   }
   if (s.paused) return false;
+  if(cursed(s)){
+    if(s.offline&(1<<i))return false;
+    if(["cursePick","curseReroll","curseCast"].includes(op))return spellCommand(s,i,m);
+    if(["curseSpin","abyssArtifact","curseTower","abyssDealVote"].includes(op))return curseEconomyCommand(s,i,m);
+    if(op==="build"&&hardcoreBuildBlocked(s))return false;
+  }
   if(op==="merchantBuy"){
     const bought=merchantPurchase(s,i,m);
     if(bought&&s.merchant.offers[m.slot].id==="reveal")refreshSight(s);
@@ -181,7 +202,7 @@ export function command(s, i, m, fromPlayer = false) {
     return true;
   }
   if (op == "wave" && i === 0 && s.phase == "prep") {
-    if (s.abyss?.status === "vote") return false;
+    if (s.abyss?.status === "vote" || (cursed(s)&&(spellDraftPending(s)||s.curse.checkpoint||curseDealPending(s)))) return false;
     if (s.abyss) delete s.abyss;
     // A host may shorten the delay, but all clients get the entire warning.
     if (fromPlayer && preparingBoss(s)) {
@@ -226,7 +247,7 @@ export function command(s, i, m, fromPlayer = false) {
   let t = s.built[id],
     cost;
   if (op == "sell" && t) {
-    s.gold[i] += Math.floor(t.spent * (t.k == 8 && t.branch == 2 ? 0.9 : 0.7));
+    s.gold[i] += Math.floor(t.spent * (cursed(s)?CURSE_RULES.sellRefund:(t.k == 8 && t.branch == 2 ? 0.9 : 0.7)));
     if (t.slots) s.bags[i].push(...t.slots.filter(Boolean));
     delete s.built[id];
     s.totals[i].deployed--;
@@ -263,6 +284,7 @@ export function command(s, i, m, fromPlayer = false) {
     };
   } else return false;
   cost = towerPrice(s.talents[i],cost,op==="up"?"upgrade":"build");
+  if(cursed(s)&&op==="build")cost=Math.ceil(cost*hardcoreBuildFactor(s)*curseConstructionFactor(s,i));
   if (s.gold[i] < cost) return false;
   s.gold[i] -= cost;
   s.totals[i].spent += cost;
@@ -306,7 +328,7 @@ function mergeLimits(s, field, dt) {
   let next = -Infinity;
   for (const {u, left} of traffic) {
     const radius = u.k === 9 ? .79 : .28;
-    const step = (u.stun || 0) > dt ? 0 : dt*u.speed*bossSpeedFactor(s,u)*(1-enemyModifiers(s,u).slow);
+    const step = (u.stun || 0) > dt ? 0 : dt*u.speed*bossSpeedFactor(s,u)*(cursed(s)?hardcoreSpeedFactor(s,u):1)*(1-enemyModifiers(s,u).slow);
     // The approaches stay separate until they funnel into the central paving.
     const bound = Math.max(queued[u.i]+radius, Math.min(u.k === 9 ? 16.7 : 13.5, next+radius));
     const remaining = Math.min(left, Math.max(left-step, bound));
@@ -316,10 +338,40 @@ function mergeLimits(s, field, dt) {
   }
   return limits;
 }
+function curseCheckpoint(s){
+  const c=s.curse.checkpoint;
+  if(!c)return false;
+  if(spellDraftPending(s)||curseDealPending(s))return true;
+  if(c.phase==="draft"){
+    chooseCurse(s);prepareMutations(s,s.w+1);
+    refreshSky(s);
+    if(s.w===15||s.w===25)offerAbyssDeal(s);
+    c.phase="deal";c.until=s.elapsed+CURSE_RULES.abyssPrelude;
+    return true;
+  }
+  if(c.phase==="deal"){
+    if(s.elapsed<c.until)return true;
+    if(CURSE_RULES.mandatoryAbyss[s.w]){
+      c.phase="abyss";startMandatoryAbyss(s);return true;
+    }
+    c.phase="merchant";
+  }
+  if(c.phase==="abyss"){
+    if(s.abyss?.status!=="result"||s.elapsed<s.abyss.deadline+2)return true;
+    c.phase="merchant";
+  }
+  if(c.phase==="merchant"){
+    openMerchant(s);rotateBlackMarket(s);
+    delete s.curse.checkpoint;
+    return false;
+  }
+  return true;
+}
 export function tick(s, dt = 0.05) {
   if (s.phase === "lost" || s.phase === "won") {
     s.finale = Math.min(5, s.finale + dt);
     settle(s, s.elapsed + s.finale);
+    if(cursed(s)){tickSpells(s,dt);tickCurseEconomy(s,s.elapsed+s.finale);}
     if (s.finale >= 5) s.crystals.fill(0);
     return;
   }
@@ -328,6 +380,7 @@ export function tick(s, dt = 0.05) {
   if(expireMerchantBuffs(s))refreshSight(s);
   const abyssFight = s.abyss?.status === "active";
   participation(s, dt);
+  if(cursed(s)){tickSpells(s,dt);tickCurseEconomy(s);}
   refreshSky(s);
   s.effects = s.effects.filter(
     (e) => (e.age += dt) < (e.k === 13 ? 1 : e.k === 14 ? 1.2 : 0.58),
@@ -348,6 +401,7 @@ export function tick(s, dt = 0.05) {
   if (s.phase === "prep") {
     tickBossAbilities(s);
     checkAbyssClock(s);
+    if(cursed(s)&&(spellDraftPending(s)||curseCheckpoint(s)||curseDealPending(s)))return;
     if (s.abyss?.status === "vote") return;
     s.countdown = Math.max(0, s.countdown - dt);
     // Unclaimed offers never delay the next regular wave. A decided vote or
@@ -393,9 +447,11 @@ export function tick(s, dt = 0.05) {
       if (invisible(w)) sight(s, s.units.at(-1));
       if (w === 40) s.units.at(-1).spawnAt = s.elapsed;
       if (k === 9) initBoss(s,s.units.at(-1));
+      if(cursed(s))decorateEnemy(s,s.units.at(-1));
     }
   }
   tickBossAbilities(s);
+  if(cursed(s))hardcoreEnemyTick(s,dt);
   if(!abyssFight)for(const u of s.units){
     if(u.boss===5&&(u.bossSkill?.id==="veil"||u.hidden))sight(s,u);
     else if(u.summon&&u.hidden===undefined&&invisible(w))sight(s,u);
@@ -440,7 +496,7 @@ export function tick(s, dt = 0.05) {
         t.k === 1
           ? point(
               s.gates[u.i],
-              u.d + u.speed * duration * (1 - enemyModifiers(s, u).slow),
+              u.d + u.speed * duration * (cursed(s)?hardcoreSpeedFactor(s,u):1) * (1 - enemyModifiers(s, u).slow),
               s.map,
             )
           : null;
@@ -524,7 +580,8 @@ export function tick(s, dt = 0.05) {
       const strike =
         (z.phys * (1 - deb.armor * (1 - z.arpen)) + z.magic * magic) * factor;
       if (strike <= 0) continue;
-      const actual = damage(s, v, strike, p.source, z.gold);
+      const magicShare=z.magic*magic/(z.phys*(1-deb.armor*(1-z.arpen))+z.magic*magic);
+      const actual = damage(s, v, strike, p.source, z.gold, magicShare);
       if ((critical || lucky) && p.volley) p.volley.total += actual;
       if (z.chill && (p.k === 2 ? deb.res !== 1 : z.phys || deb.res !== 1)) {
         v.chill = v.slow > 0 ? Math.max(v.chill, z.chill) : z.chill;
@@ -562,6 +619,7 @@ export function tick(s, dt = 0.05) {
           Math.min(dt, u.dot) * u.poison,
           u.dotOwner ?? u.i,
           u.dotGold || 0,
+          1,
         );
       u.dot -= dt;
     }
@@ -581,6 +639,14 @@ export function tick(s, dt = 0.05) {
           id: u.id,
           at: s.elapsed,
         });
+      if(cursed(s)){
+        spellOnDeath(s,u);hardcoreOnDeath(s,u);
+        if(!u.summon&&!u.abyss){
+          const killer=u.killer??u.i;
+          if(u.k===9){if(Number.isInteger(u.killer))recordCurse(s,killer,"bossKills");recordCurseTeam(s,"teamBosses");}
+          if(u.elite)recordCurse(s,killer,"eliteKills");
+        }
+      }
       loot(s, u, reward(u));
       if(u.abyss && abyssFight)s.abyss.remaining--;
 
@@ -594,7 +660,7 @@ export function tick(s, dt = 0.05) {
       u.stun > 0 ||
       (u.boss === 6 &&
         s.elapsed - u.spawnAt < finalTiming.intro + finalTiming.cast - 1e-6);
-    let advance = stopped ? 0 : dt * u.speed * bossSpeedFactor(s,u) * (1 - enemyModifiers(s, u).slow);
+    let advance = stopped ? 0 : dt * u.speed * bossSpeedFactor(s,u) * (cursed(s)?hardcoreSpeedFactor(s,u):1) * (1 - enemyModifiers(s, u).slow);
     const wall = u.i;
     const stop = !field.walls.length
       ? Infinity
@@ -620,6 +686,10 @@ export function tick(s, dt = 0.05) {
     u.slow = Math.max(0, u.slow - dt);
     u.pos = point(s.gates[u.i], u.d, s.map);
     if (!u.pos) {
+      if(cursed(s)&&spellThroneProtected(s)){
+        u.d=Math.max(0,field.lengths[s.gates[u.i]]-.01);
+        u.pos=point(s.gates[u.i],u.d,s.map);return true;
+      }
       if(u.abyss && abyssFight){s.abyss.leaked++;s.abyss.remaining--;}
       // Counters survive frame coalescing and the switch to prep, even on the final leak.
       const lane = u.originOwner ?? u.i;
@@ -627,7 +697,8 @@ export function tick(s, dt = 0.05) {
         s.guards[lane]--;
         return false;
       }
-      const leak = Math.min(s.hp, breachDamage(u));
+      if(cursed(s)&&u.k===9&&!u.abyss&&!u.summon)recordCurseTeam(s,"escapedBosses");
+      const leak = Math.min(s.hp, breachDamage(u)*(cursed(s)?hardcoreBreachFactor(s,u):1));
       s.hp -= leak;
       s.damageByLane[u.i] += leak;
       return false;
@@ -640,6 +711,7 @@ export function tick(s, dt = 0.05) {
       endAbyss(s,"leak");
       s.phase="lost";
       finishWave(s); // a real throne defeat remains a normal match loss
+      if(cursed(s))finishCurse(s);
       refreshSky(s);
       s.crystals.fill(0);
       s.shots=[];
@@ -669,11 +741,19 @@ export function tick(s, dt = 0.05) {
     finishWave(s);
     refreshSky(s);
     if(s.phase === "prep") {
-      offerAbyss(s);
-      openMerchant(s);
+      if(cursed(s)){
+        if(s.w%5===0){
+          s.curse.checkpoint={wave:s.w,phase:"draft"};
+          openSpellDraft(s,s.w);
+        }else prepareMutations(s,s.w+1);
+      }else{
+        offerAbyss(s);
+        openMerchant(s);
+      }
     }
   }
   if (["lost", "won"].includes(s.phase)) {
+    if(cursed(s))finishCurse(s);
     s.crystals.fill(0);
     s.shots = [];
   }

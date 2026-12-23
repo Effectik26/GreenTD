@@ -1,5 +1,7 @@
 import { merchantMaxXp } from "./merchant-config.mjs";
 import { abyssMaxXp } from "./abyss-config.mjs";
+import { CURSE_MODE, curseCareer, validCurseCareer, applyCurseCareer } from "./curse-career.mjs";
+import { CURSE_RULES } from "./curse-config.mjs";
 
 // Profile balance. XP in thousandths, permanent crystals in ten-thousandths.
 export const MAX = 60,
@@ -129,7 +131,7 @@ export function loadout(input) {
     learned: Number.isInteger(n) && n >= 0 && n <= gauge(xp).points ? n : 0,
   };
 }
-export function award(c, d, n) {
+export function award(c, d, n, mode = "classic") {
   let base = 0,
     gems = 0;
   for (const [key, [x, g]] of Object.entries(rewards)) {
@@ -146,7 +148,8 @@ export function award(c, d, n) {
     extra,
     ...(abyssXp ? { abyssXp } : {}),
     ...(merchantXp ? { merchantXp } : {}),
-    xp: Math.round(base * rate * (1 + extra/100) * XP) + (abyssXp + merchantXp) * XP,
+    ...(mode === CURSE_MODE ? { modeRate:CURSE_RULES.profileXp } : {}),
+    xp: (Math.round(base * rate * (1 + extra/100) * XP) + (abyssXp + merchantXp) * XP) * (mode === CURSE_MODE ? CURSE_RULES.profileXp : 1),
     gems: Math.round(gems * rate * factor(n,"legacy")),
   };
 }
@@ -226,8 +229,10 @@ export function edit(p, op, i) {
 }
 // A match UUID + monotonically increasing event counter identifies the cumulative
 // receipt. Missing snapshots are harmless, and closed matches cannot be replayed.
-export function applyReceipt(p, { id, map, d, n, c }) {
+export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, curse }) {
+  const cursed = mode === CURSE_MODE;
   if (
+    (mode !== "classic" && !cursed) ||
     typeof id !== "string" ||
     !/^[a-f0-9-]{36}$/i.test(id) ||
     !Object.hasOwn(difficultyRate, d) ||
@@ -246,7 +251,9 @@ export function applyReceipt(p, { id, map, d, n, c }) {
       p.last.end ||
       p.last.d !== d ||
       p.last.map !== map ||
-      p.last.n !== n)
+      p.last.n !== n ||
+      (p.last.mode ?? "classic") !== mode ||
+      (cursed && p.last.party !== party))
   )
     return;
   // Existing profiles and pre-feature receipts have no optional-challenge XP.
@@ -264,18 +271,28 @@ export function applyReceipt(p, { id, map, d, n, c }) {
     (c.wins && (c.reach !== 40 || !c.waves))
   )
     return;
+  const previousCurse = first ? curseCareer() : p.last.curse;
+  if (cursed && (!previousCurse || !validCurseCareer(curse, previousCurse, c, party))) return;
   const delta = (k) => c[k] - prev[k],
     st = p.stats,
     was = lock(p, p.learned);
-  const a = award(c, d, n),
-    old = award(prev, d, n),
+  const a = award(c, d, n, mode),
+    old = award(prev, d, n, mode),
     fresh = [];
   if (first) {
     p.last = { id, map, d, n, before: p.xp, newQuests: [], unlocked: [] };
-    st.matches++;
+    if (cursed) Object.assign(p.last,{mode,party,newCurse:[]});
+    else st.matches++;
   }
   p.xp = Math.min(cap, p.xp + a.xp - old.xp);
   p.gems += a.gems - old.gems;
+  if (cursed) {
+    p.last.newCurse.push(...applyCurseCareer(p,{c,x:curse,prev,previous:previousCurse,first,party}));
+    if (was && !lock(p, p.learned)) p.last.unlocked.push(p.learned);
+    p.receipts[id] = c.seq;
+    Object.assign(p.last,{ c:{...c}, curse:{...curse}, a, end:!!(c.wins||c.losses) });
+    return fresh;
+  }
   st.npc += delta("normal") + delta("elite");
   st[d+"Victories"] += delta("wins");
   if (d === "hard" || d === "siege") st.perfectHard += delta("perfect");

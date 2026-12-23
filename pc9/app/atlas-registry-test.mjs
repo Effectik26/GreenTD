@@ -7,14 +7,25 @@ import {items} from "./public/items.mjs";
 import {bossAbilities,bossPhases} from "./public/boss-abilities.mjs";
 import {abyssConfig} from "./public/abyss-config.mjs";
 import {merchantConfig} from "./public/merchant-config.mjs";
+import {SPELLS,ULTIMATES,SYNERGIES} from "./public/curse-spell-defs.mjs";
+import {CURSES,ELITES,MUTATIONS} from "./public/hardcore-enemies.mjs";
+import {ABYSS_ARTIFACTS,CURSED_TOWER_BOOSTS,ABYSS_DEALS,CURSE_CASINO} from "./public/curse-economy-config.mjs";
+import {curseAchievements} from "./public/curse-career.mjs";
 const find=(a,k)=>a.find(x=>x.id===k).entries;
 const get=(x,k)=>x.stats.find(s=>s.label===k).value;
 const a=buildAtlas("normal",2);
-assert.equal(a.length,12);
+assert.equal(a.length,13);
 assert.equal(find(a,"towers").length,towers.length);
 assert.equal(find(a,"maps").length,Object.keys(catalog).length);
 assert.equal(find(a,"waves").length,pattern.length);
 assert.equal(find(a,"basics").length,3);
+const hc=find(a,"curse-mode");
+for(const [prefix,defs] of [["spell-",Object.values(SPELLS)],["ult-",Object.values(ULTIMATES)],["synergy-",Object.entries(SYNERGIES).map(([id,v])=>({id,...v}))],["curse-",Object.entries(CURSES).map(([id,v])=>({id,...v}))],["elite-",Object.entries(ELITES).map(([id,v])=>({id,...v}))],["mutation-",Object.entries(MUTATIONS).map(([id,v])=>({id,...v}))],["artifact-",ABYSS_ARTIFACTS],["boost-",CURSED_TOWER_BOOSTS],["deal-",ABYSS_DEALS],["achievement-",curseAchievements]]){
+ for(const d of defs){const actual=hc.find(r=>r.id===prefix+d.id);assert.equal(actual?.name,d.name,prefix+d.id);assert(actual.summary.length);}
+}
+assert.equal(get(hc.find(r=>r.id==="casino"),"Ставка"),CURSE_CASINO.price+" кристаллов");
+for(const d of Object.values(SPELLS))assert(hc.find(r=>r.id==="spell-"+d.id).sections.some(v=>v.title.includes(d.legendary.name)));
+
 assert.equal(find(a,"casino").filter(x=>x.id.startsWith("item-")).length,items.length);
 assert.equal(find(a,"merchant").filter(x=>x.kind==="Услуга").length,merchantConfig.services.length);
 assert.equal(find(a,"abyss").filter(x=>x.kind==="Уровень сложности").length,abyssConfig.levels.length);
@@ -35,4 +46,4 @@ for(const d of ["easy","normal","hard","siege"]){
 }
 const f=(d)=>get(find(buildAtlas(d,1),"npcs")[0],"Здоровье").replace(/[^0-9]/g,"");
 assert(+f("easy")<+f("hard"));
-console.log("Atlas: all 12 sections derive real units, towers, maps, 40 waves, odds, shop prices, phases and difficulty from registries.");
+console.log("Atlas: all 13 sections derive real units, towers, maps, 40 waves, odds, shop prices, phases and difficulty from registries.");

@@ -2,12 +2,12 @@
 // Keep full JS precision and supply the same game objects as the local simulation.
 const layouts = {
   units:
-    "id i k max hp d pos slow dot speed armor res poison attack chill stun lock dotOwner dotGold dotTid originGate originOwner boss rolled hidden goldFactor spawnAt baseMax abyss bossPhase bossSkill bossShield summon",
+    "id i k max hp d pos slow dot speed armor res poison attack chill stun lock dotOwner dotGold dotTid originGate originOwner boss rolled hidden goldFactor spawnAt baseMax abyss bossPhase bossSkill bossShield summon curseDecorated elite mutations curseArcaneShield curseArcaneUntil curseBarrier curseBarrierUntil curseCommandUntil curseAdaptUntil curseAdaptShare curseAdaptMagic curseSummoner spellSealUntil curseNext curseWarning spellSlowUntil spellSlow spellFrozenUntil spellFrozenDamage spellAfterFreezeUntil spellDeathUntil spellVulnerability spellShred spellSealVulnerability spellRiftUntil spellBurnZone spellHoleUntil spellSpread",
   shots:
     "k lane target from to origin end power age duration altitude source tid",
   effects: "id k pos age y type material amount radius source to coins boss abyss",
   built:
-    "i k l pos spent cd cost power range delay boost income branch yaw uid aura slots disabledUntil baseRange firedAt bossSlowUntil bossSlow bossPowerUntil bossPower",
+    "i k l pos spent cd cost power range delay boost income branch yaw uid aura slots disabledUntil baseRange firedAt bossSlowUntil bossSlow bossPowerUntil bossPower curseBoost curseDisabledUntil curseSlowUntil curseSlow cursePowerUntil cursePower curseRate curseRateUntil curseDisableLockUntil spellCleanseImmuneUntil spellHasteUntil spellHaste spellPowerUntil spellPower spellFuryUntil spellCleanseUntil",
 };
 for (const k in layouts) layouts[k] = layouts[k].split(" ");
 function pack(row, fields) {
@@ -29,7 +29,7 @@ function transform(s, fn) {
     obj.built[id] = fn(t, layouts.built);
   return obj;
 }
-export const wireVersion = 19;
+export const wireVersion = 20;
 export function encode(msg) {
   if (!msg.s) return JSON.stringify(msg);
   return JSON.stringify({

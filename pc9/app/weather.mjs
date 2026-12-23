@@ -1,3 +1,4 @@
+import { hardcoreForcedNight } from "./public/hardcore-enemies.mjs";
 // Only the authority rolls. Keep the ordinary clock running beneath the boss override.
 import { personal } from "./public/progression.mjs";
 import { bossWave, weatherRules } from "./public/sky.mjs";
@@ -21,15 +22,16 @@ function roll(key, day, blood, pick) {
 export function refreshSky(s, pick = randomInt) {
   const blood = s.phase === "fight" && s.abyss?.status !== "active" && bossWave(s.w);
   const span = s.sky.day + s.sky.night;
-  const day = s.elapsed % span < s.sky.day;
-  const key = blood ? -s.w : 2 * Math.floor(s.elapsed / span) + (day ? 0 : 1);
+  const forced=hardcoreForcedNight(s)&&!blood;
+  const day = !forced&&s.elapsed % span < s.sky.day;
+  const key = blood ? -s.w : forced ? 1000000+s.curse.curse.start : 2 * Math.floor(s.elapsed / span) + (day ? 0 : 1);
   const prev = s.weather ?? { speed: 1, health: 1 };
   if (prev.key === key) return;
 
   // Reuse the interrupted effect only if its original phase is still running.
   if (!blood && s.ordinary?.key !== key)
     s.ordinary = roll(key, day, false, pick);
-  const next = blood ? roll(key, false, true, pick) : s.ordinary;
+  const next = blood ? roll(key, false, true, pick) : forced ? {...s.ordinary,forcedNight:true} : s.ordinary;
   s.weather = next;
   if (prev.speed !== next.speed)
     for (const t of Object.values(s.built))

@@ -1,3 +1,4 @@
+import { drawCurseEffects, drawCurseUnit, labelCurseEffects, resetCurseEffects, curseAtmosphereVisual } from "./curse-effects.mjs";
 import { drawBossEffects, drawBossStatus, labelBossEffects, resetBossEffects } from "./boss-effects.mjs";
 import { merchantSite, activeMerchant, createMerchantStage } from "./merchant-scene.mjs";
 import { abyssAppearance, abyssRoster, possessedLow } from "./abyss-roster.mjs";
@@ -286,6 +287,27 @@ let angle = 0.927295218,
   hover = -1;
 const ray = new T.Raycaster(),
   plane = new T.Plane(new T.Vector3(0, 1, 0), -0.26);
+// Ground projection uses the same orthographic camera and plane as normal picking.
+export function groundAt(e) {
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+  const v=ray.ray.intersectPlane(plane,new T.Vector3());
+  return v?[v.x,v.z]:null;
+}
+export function projectGround(p,y=.26) {
+  const v=new T.Vector3(p[0],y,p[1]).project(cam);
+  return [(v.x+1)*innerWidth*.5,(1-v.y)*innerHeight*.5];
+}
+export function enemyAt(e){
+  const p=groundAt(e);if(!p)return null;
+  let best=1.15,found=null;
+  for(const u of targets){
+    const top=u.z-(u.y+u.height-.26)/Math.tan(angle),bottom=u.z-(u.y-.26)/Math.tan(angle);
+    const gap=Math.max(0,top-p[1],p[1]-bottom);
+    const score=((u.x-p[0])**2+(gap*sin(angle))**2)/u.r**2;
+    if(score<best){best=score;found={id:u.id,pos:[u.x,u.z]};}
+  }
+  return found;
+}
 let mapName = "pass",
   chosen = [...fields[mapName].paths.keys()];
 function camera() {
@@ -318,7 +340,7 @@ export function center(i, initial, variant) {
     }
     document.documentElement.classList.remove("panorama");
     resetOverlays();
-    resetBossEffects();
+    resetBossEffects(); resetCurseEffects();
     latest = 0;
     lastRadar = 0;
     lastFootprint = "";
@@ -1178,6 +1200,7 @@ function combat(s, t, dt, selectedUnit) {
     if (hit) glow(0xffba81, x, y + 0.85 * scale, z + 0.2, hit * 1.19);
     const healthY=abyssDrawn ? skin.y + (skin.height + .19)*scale : y + (k === 3 ? 1.82 : k >= 9 ? 2.78 : 2.41) * scale;
     if(u.abyss) abyssStage.unit({u,x,y,z,k,scale,yaw:angle,angle:cameraAngleForAbyss(),healthY,t,authored:abyssDrawn});
+    if(s.mode==="curse")drawCurseUnit(s,u,x,y,z,healthY-y,t,quality);
     health(
       x,
       healthY,
@@ -1658,7 +1681,7 @@ export function setup(state, select) {
     canvas.hidden = false;
     if (!book && !s) {
       meter.hidden = true;
-      labelBossEffects(null);
+      labelBossEffects(null); labelCurseEffects(null);
       canvas.title = "";
       core.hidden = true;
       const still=(localStorage.valeBackdrop ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "on")) === "still";
@@ -1790,6 +1813,7 @@ export function setup(state, select) {
       redMoon = Math.round(lightState.value.z * 50);
       document.body.style.setProperty("--redMoon", String(redMoon / 50));
     }
+    curseAtmosphereVisual(book?null:s,scene,sun,hemi,mist);
     scene.fog = book ? null : mist;
     base.visible = !book;
     hideWardens();
@@ -1799,7 +1823,7 @@ export function setup(state, select) {
     structures(book ? null : s);
     begin(moving);
     abyssStage.begin(book?null:s,t,quality);
-    if (book) { labelBossEffects(null); showcase(book, t, aspect, dt); }
+    if (book) { labelBossEffects(null); labelCurseEffects(null); showcase(book, t, aspect, dt); }
     else {
       cam.top = Math.max(19.35, 27.9 / aspect) / zoom;
       cam.bottom = -cam.top;
@@ -1851,6 +1875,8 @@ export function setup(state, select) {
         return [(mark.x+1)*innerWidth*.5,(1-mark.y)*innerHeight*.5];
       });
       drawBossEffects(s,t,quality);
+      drawCurseEffects(s,t,quality);
+      labelCurseEffects(atlasOpen?null:s,localPlayer,projectGround);
       objects(s);
       combat(s, t, dt, selectedUnit);
       if (id >= 0 || hover >= 0) {

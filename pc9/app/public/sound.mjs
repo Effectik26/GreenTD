@@ -28,6 +28,7 @@ let enabled = localStorage.valeSound !== "off",
   ctx,
   bank,
   scene = "",
+  curseMusic = "",
   listener = [0, 0],
   width = 26,
   depth = 22;
@@ -168,10 +169,11 @@ function route(buffer, channel, pan = 0) {
 function syncLoops() {
   if (!ctx) return;
   const wanted = scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
+  if (curseMusic && scene !== "hall") wanted.push(curseMusic);
   for (const [key, v] of loops)
     if (!wanted.includes(key)) {
       loops.delete(key);
-      if (v) release(v, key === "theme" ? 0.8 : 2.35);
+      if (v) release(v, key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
     }
   for (const key of wanted) {
     if (loops.has(key)) continue;
@@ -182,14 +184,14 @@ function syncLoops() {
         loops.delete(key);
         return;
       }
-      const music = key === "theme",
+      const music = key === "theme" || key.startsWith("curse-"),
         v = route(b, music ? "music" : "environment");
       loops.set(key, v);
       v.src.loop = true;
       v.gain.gain.value = 0;
       v.gain.gain.setValueAtTime(0, ctx.currentTime);
       v.gain.gain.linearRampToValueAtTime(
-        music ? 0.62 : 0.43,
+        music ? (key.startsWith("curse-") ? .38 : 0.62) : 0.43,
         ctx.currentTime + 2.45,
       );
       v.src.start();
@@ -200,6 +202,7 @@ export function environment(key) {
   if (key === scene) return;
   scene = key;
   if (key === "hall") {
+    curseMusic="";
     pending.clear();
     for (const v of voices) release(v, 0.06);
   }
@@ -357,4 +360,105 @@ export function cueBossAbility(boss, stage) {
   o.onended=()=>{o.disconnect();gainNode.disconnect();};
   o.start(start);o.stop(start+span+.02);
  }
+}
+
+// Curse-mode original music and brief original sound motifs. Routes through the
+// existing mixer and compressor; no classic cues or loops are replaced.
+export function setCurseMusic(mode) {
+  const key=mode==="final"?"curse-finale":mode==="battle"?"curse-theme":"";
+  if(curseMusic===key)return;
+  curseMusic=key;
+  if(key && scene!=="hall" && enabled)wake();
+  else syncLoops();
+}
+// frequency, ratio, duration, oscillator shape, chord offsets, percussion
+const CURSE_MOTIFS=Object.freeze({
+  meteor:[112,.48,.53,"triangle",[0,-7],.30],
+  freeze:[466,1.15,.40,"sine",[0,7,12],.10],
+  overload:[196,1.85,.34,"triangle",[0,12],.17],
+  rift:[220,.58,.37,"sine",[0,6,12],.09],
+  ward:[182,1.01,.64,"sine",[0,7,12],0],
+  death:[130,.61,.44,"triangle",[0,3],.08],
+  ash:[142,.82,.48,"triangle",[0,7],.27],
+  cleanse:[349,1.2,.52,"sine",[0,4,12],.025],
+  greed:[392,1.02,.32,"sine",[0,7,12],.05],
+  distortion:[277,.5,.50,"sine",[0,3,10],.05],
+  chain:[270,1.7,.21,"triangle",[0,9],.32],
+  hole:[83,.42,.62,"sine",[0,6],.17],
+  armageddon:[82,.43,.86,"triangle",[0,-5,12],.44],
+  permafrost:[523,.85,.74,"sine",[0,5,12],.12],
+  intervention:[294,1.14,.88,"sine",[0,4,7,12],.04],
+  fury:[165,1.36,.78,"triangle",[0,7,12],.19],
+  loop:[220,.43,.81,"sine",[0,5,12],.10],
+  seal:[123,.89,.82,"sine",[0,6,12],.22],
+  curse:[110,.63,.72,"triangle",[0,6],.10],
+  mutation:[131,.8,.42,"triangle",[0,7],.10],
+  rarity:[440,1.1,.38,"sine",[0,7],.02],
+  legendary:[392,1.12,.72,"sine",[0,4,7,12],.02],
+  synergy:[330,1.3,.37,"sine",[0,5,12],.025],
+  ready:[523,1,.19,"sine",[0,7],0],
+  draft:[294,1.25,.43,"sine",[0,5],.02],
+  casino:[392,.93,.54,"sine",[0,3,9],.10]
+});
+let lastCurseGlobal=-Infinity,curseNoise;
+const curseVoices=new Set(),lastCurse=new Map();
+function noiseBuffer(){
+  if(curseNoise)return curseNoise;
+  curseNoise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.95),ctx.sampleRate);
+  const d=curseNoise.getChannelData(0);
+  let n=0;for(let i=0;i<d.length;i++){n=.67*n+.33*(Math.random()*2-1);d[i]=n;}
+  return curseNoise;
+}
+export function resetCurseAudio() {
+  lastCurse.clear();lastCurseGlobal=-Infinity;setCurseMusic("");
+  if(ctx)for(const voice of curseVoices){
+    const t=ctx.currentTime;voice.master.gain.setTargetAtTime(.0001,t,.012);
+    for(const node of voice.nodes)try{node.stop(t+.06);}catch{}
+  }
+}
+export function cueCurse(key,{pos,ally=false,urgent=false,impact=false}={}) {
+  const motif=CURSE_MOTIFS[key];
+  if(!motif||!enabled||document.hidden||!levels.master||scene==="hall")return;
+  const channel=urgent?"alert":key==="draft"||key==="ready"||key==="rarity"||key==="legendary"||key==="casino"?"ui":"combat";
+  if(!levels[channel])return;
+  if(!ctx)wake();
+  if(!ctx||ctx.state!=="running")return;
+  const now=ctx.currentTime;
+  if(now-lastCurseGlobal<.09||now-(lastCurse.get(key)??-Infinity)<.32||curseVoices.size>=4||voices.size+curseVoices.size>=20)return;
+  const [distance,pan]=perspective(pos,ally);
+  if(distance<.05)return;
+  lastCurse.set(key,now);lastCurseGlobal=now;
+  const [root,ratio,span,type,chord,noise]=motif, duration=impact?span*.62:span,
+    start=now+.006, master=ctx.createGain(), out=pan?ctx.createStereoPanner():null;
+  const amount=(urgent?.16:.11)*distance*(impact?1.12:1);
+  master.gain.setValueAtTime(amount,start);
+  if(out){out.pan.value=pan;master.connect(out);out.connect(buses[channel]);}
+  else master.connect(buses[channel]);
+  const nodes=[],timer={nodes,master,out};
+  curseVoices.add(timer);
+  let remaining=0;
+  const connect=(node,amp,attack,release,st)=>{
+    const gainNode=ctx.createGain();
+    gainNode.gain.setValueAtTime(.0001,st);
+    gainNode.gain.exponentialRampToValueAtTime(Math.max(.001,amp),st+attack);
+    gainNode.gain.exponentialRampToValueAtTime(.0001,st+release);
+    node.connect(gainNode);gainNode.connect(master);nodes.push(node);remaining++;
+    node.onended=()=>{node.disconnect();gainNode.disconnect();if(!--remaining){curseVoices.delete(timer);master.disconnect();out?.disconnect();}};
+    node.start(st);node.stop(st+release+.005);
+  };
+  for(let i=0;i<chord.length;i++){
+    const st=start+i*.028,osc=ctx.createOscillator(),f=root*2**(chord[i]/12)*(impact?.89:1);
+    osc.type=type;osc.frequency.setValueAtTime(f,st);
+    osc.frequency.exponentialRampToValueAtTime(f*ratio,st+duration*.58);
+    connect(osc,.68/Math.sqrt(chord.length),.022,duration,st);
+  }
+  if(noise){
+    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+    src.buffer=noiseBuffer();filter.type="lowpass";filter.frequency.value=key==="freeze"?2500:900;
+    // Route the noise with a fast independent envelope; avoid noisy sustains.
+    const g=ctx.createGain();g.gain.setValueAtTime(noise,start);g.gain.exponentialRampToValueAtTime(.0001,start+Math.min(.48,duration));
+    src.connect(filter);filter.connect(g);g.connect(master);nodes.push(src);remaining++;
+    src.onended=()=>{src.disconnect();filter.disconnect();g.disconnect();if(!--remaining){curseVoices.delete(timer);master.disconnect();out?.disconnect();}};
+    src.start(start);src.stop(start+Math.min(.49,duration+.01));
+  }
 }
