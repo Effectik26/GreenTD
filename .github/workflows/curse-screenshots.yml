@@ -1,0 +1,52 @@
+name: Capture Curse TEST 02 screenshots
+on:
+  push:
+    branches: ['test/curse-screenshots']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/test/curse-screenshots'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            pc9/release22/capture-curse-test02.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: GreenTD-Curse-Test02-Win64
+          run-id: 51377300163
+          github-token: ${{ github.token }}
+          path: test-build
+      - name: Launch exact tested Windows artifact
+        run: |
+          $archive = Get-ChildItem test-build -Filter *.zip | Select-Object -First 1
+          if (!$archive) { throw 'No Windows ZIP in verified artifact' }
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath extracted
+          $client = Start-Process -PassThru -FilePath "extracted/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          try {
+            node pc9/release22/capture-curse-test02.mjs
+            if ($LASTEXITCODE) { throw "Screenshot capture failed" }
+          } finally {
+            if (!$client.HasExited) {
+              $null = $client.CloseMainWindow()
+              if (!$client.WaitForExit(6000)) { $client.Kill($true) }
+            }
+          }
+      - name: Upload screenshots even if a later capture fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Curse-Test02-screenshots
+          path: curse-captures/*.png
+          retention-days: 7
+          if-no-files-found: error
