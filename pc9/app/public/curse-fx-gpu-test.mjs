@@ -30,6 +30,17 @@ export function verifyCurseGpu(){
    draws=Math.max(draws,renderer.info.render.calls);triangles=Math.max(triangles,renderer.info.render.triangles);
    maxInstances=Math.max(maxInstances,pool.used);
   }
-  return {draws,triangles,maxInstances,shaderPrograms:renderer.info.programs.length};
+  // Render six actual WebGL frames from one frozen simulation snapshot.
+  // The meteor must advance smoothly even though host elapsed is unchanged.
+  E.drawCurseEffects({mode:"classic"},0,2);
+  const frozen={...s,elapsed:0,gates:[],units:[],curse:{...s.curse,spells:{zones:[],fx:[{id:555,spell:"meteor",kind:"cast",position:site,radius:2,at:0,until:1.2}]}}};
+  const mat=new T.Matrix4(),heights=[];
+  for(let i=0;i<6;i++){
+   E.setCurseDetail(2);P.beginCurseFx(pool,true,2);E.drawCurseEffects(frozen,i/60,2);P.endCurseFx();
+   renderer.render(scene,cam);
+   pool.items.rock.mesh.getMatrixAt(0,mat);heights.push(mat.elements[13]);
+  }
+  if(!heights.every((h,i)=>!i||h<heights[i-1]))throw Error("Spell animation locked to simulation snapshot "+heights);
+  return {draws,triangles,maxInstances,shaderPrograms:renderer.info.programs.length,smoothFrames:heights.length};
  }finally{renderer.dispose();renderer.forceContextLoss();}
 }

@@ -74,6 +74,26 @@ for(const event of fixture.curse.spells.fx){
   E.setCurseDetail(d);P.beginCurseFx(pool,true,d);E.drawCurseEffects(single,1,2);P.endCurseFx();assert(count()>0,event.spell+":"+d);
  }
 }
+// Hold one authoritative snapshot completely still. The meteor and pulse
+// must move at the rendering cadence, not wait for the next network packet.
+E.drawCurseEffects({mode:"classic"},0,2);
+const frozenSnapshot={...fixture,elapsed:0,gates:[],units:[],built:{},curse:{...fixture.curse,spells:{...fixture.curse.spells,zones:[],fx:[{id:777,spell:"meteor",kind:"cast",position:site,radius:2,at:0,until:1.2}]}}};
+const mat=new T.Matrix4(),heights=[];
+function drawAt(s,t){E.setCurseDetail(2);P.beginCurseFx(pool,true,2);E.drawCurseEffects(s,t,2);P.endCurseFx();}
+for(let i=0;i<6;i++){drawAt(frozenSnapshot,i/60);assert.equal(pool.items.rock.mesh.count,1);pool.items.rock.mesh.getMatrixAt(0,mat);heights.push(mat.elements[13]);}
+assert(heights.every((h,i)=>!i||h<heights[i-1]),JSON.stringify(heights));
+const updated={...frozenSnapshot,elapsed:.1};
+drawAt(updated,6/60);pool.items.rock.mesh.getMatrixAt(0,mat);assert(mat.elements[13]<heights.at(-1)&&heights.at(-1)-mat.elements[13]<.4);
+// Hold authoritative elapsed fixed through a pause; local visual time freezes.
+drawAt({...updated,paused:true},.2);pool.items.rock.mesh.getMatrixAt(0,mat);const pausedHeight=mat.elements[13];
+drawAt({...updated,paused:true},.6);pool.items.rock.mesh.getMatrixAt(0,mat);assert.equal(mat.elements[13],pausedHeight);
+drawAt(updated,.7);drawAt(updated,.7+1/60);pool.items.rock.mesh.getMatrixAt(0,mat);assert(mat.elements[13]<pausedHeight);
+E.drawCurseEffects({mode:"classic"},0,2);
+const pulseSnapshot={...frozenSnapshot,curse:{...frozenSnapshot.curse,spells:{...frozenSnapshot.curse.spells,fx:[{id:778,spell:"meteor",kind:"impact",position:site,radius:2,at:0,until:1.15}]}}};
+const radii=[];
+for(let i=0;i<6;i++){drawAt(pulseSnapshot,i/60);pool.items.contour.mesh.getMatrixAt(0,mat);radii.push(Math.hypot(mat.elements[0],mat.elements[1],mat.elements[2]));}
+assert(radii.every((r,i)=>!i||r>radii[i-1]),JSON.stringify(radii));
+console.log("Fixed snapshot animation: 6 distinct 60 Hz meteor heights and pulse radii",heights.map(x=>x.toFixed(3)),radii.map(x=>x.toFixed(3)));
 const budget=P.createCurseFrameBudget();assert.equal(budget.sample(16,true,2),2);
 for(let i=0;i<4;i++)budget.sample(100,true,2);
 assert.equal(budget.sample(100,true,2),0);

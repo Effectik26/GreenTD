@@ -2,6 +2,8 @@
 // moving forge batch. Each event comes from the authoritative snapshot.
 // No gameplay state is mutated and classic mode exits before rendering.
 import * as T from "./three.js";
+import { createCurseFxClock } from "./curse-fx-clock.mjs";
+const effectClock=createCurseFxClock();
 import { PI,TAU,sin,cos,shine } from "./forge.mjs";
 import { box,gem,jewel,orb,rock,ring,rim,contour,beam,glow,smoke,visibleCurseFx } from "./curse-fx-pool.mjs";
 import { layouts } from "./data.mjs";
@@ -47,16 +49,16 @@ function pulse(x,z,r,c,p,d){
  circle(x,z,a,c,.27);
  if(d>0){circle(x,z,a*.85,c,.30);glow(c,x,.85,z,Math.min(5.6,r*2)*(1-.6*p));}
 }
-function lightning(from,to,c,t,wide=false){
+function lightning(from,to,c,t,wide=false,progress=0){
  if(!valid(from)||!valid(to))return;
  let a=[from[0],1.22,from[1]];
- const n=wide?5:4;
+ const n=wide?5:4,fade=1-.65*clip(progress);
  for(let j=1;j<=n;j++){
   const f=j/n,w=j===n?0:.19*(wide?1.5:1);
   const b=[from[0]+(to[0]-from[0])*f+w*sin(j*9+t*26),1.2+.55*sin(f*PI)+w*cos(j*5+t*21),from[1]+(to[1]-from[1])*f+w*sin(j*14+t*22)];
-  beam(tint(c),a,b,wide?.10:.085);a=b;
+  beam(tint(c),a,b,(wide?.10:.085)*fade);a=b;
  }
- glow(c,to[0],1.16,to[1],1.3);
+ glow(c,to[0],1.16,to[1],1.3*fade);
 }
 function areaFx(id,pos,r,c,t,p,d,zone=false){
  const [x,z]=pos;
@@ -160,16 +162,17 @@ export function drawCurseUnit(s,u,x,y,z,height,t,quality){
 }
 export function drawCurseEffects(s,t,quality){
  unitBudget=0;
- if(!curse(s)){unitLabels.clear();return;}
+ if(!curse(s)){unitLabels.clear();effectClock.reset();return;}
  unitLabels.clear();
  const d=frameDetail,sp=s.curse.spells,clock=s.elapsed;
+ effectClock.begin(clock,t,!!(s.paused||s.sync));
  const field=layouts[s.map];
  if(!field)return;
  let zones=0;
  for(const zone of sp?.zones??[]){
   if(zone.until<=clock||!valid(zone.pos)||!visibleCurseFx(zone.pos[0],zone.pos[1],zone.radius??2))continue;
   if(zones++>=(d===2?5:3))break;
-  const r=clip(zone.radius??2,.3,10),p=clip((clock-zone.at)/Math.max(.01,zone.until-zone.at));
+  const r=clip(zone.radius??2,.3,10),p=effectClock.progress(zone,"zone");
   areaFx(zone.kind,zone.pos,r,COLORS[zone.kind]??0xb875ff,t,p,d,true);
  }
  let events=0,beams=0;
@@ -181,11 +184,11 @@ export function drawCurseEffects(s,t,quality){
   if(e.kind==="cast"&&(sp?.zones??[]).some(z=>z.kind===e.spell&&z.until>clock&&Math.hypot(z.pos[0]-e.position[0],z.pos[1]-e.position[1])<.25))continue;
   if(events++>=(d===2?10:d===1?6:4))break;
   const [x,z]=e.position,c=COLORS[e.spell]??0xbc94ff;
-  const p=clip((clock-e.at)/Math.max(.01,e.until-e.at)),r=clip(e.radius||2.2,.3,10);
-  if(e.kind==="beam"){if(beams++<(d===2?5:2))lightning(e.from,e.to,c,t);continue;}
+  const age=effectClock.age(e),p=clip(age/Math.max(.01,e.until-e.at)),r=clip(e.radius||2.2,.3,10);
+  if(e.kind==="beam"){if(beams++<(d===2?5:2))lightning(e.from,e.to,c,t,false,p);continue;}
   if(e.spell==="meteor"&&e.kind==="cast"){
    circle(x,z,r,c);
-   if(d){const h=1+9*(1-clip((clock-e.at)/1))**1.7;
+   if(d){const h=1+9*(1-clip(age/1))**1.7;
     rock(0x7b4739,x+h*.20,h,z-h*.12,.65,.62,.68,t*2);
     glow(0xff984f,x+h*.20,h,z-h*.12,2.15);
     if(d===2)for(let j=0;j<5;j++)gem(tint(j<2?0xffd07c:c),x+h*.20+j*.13,h+j*.41,z-h*.12-j*.078,.13,.25,.12,j);
@@ -241,7 +244,7 @@ export function drawCurseEffects(s,t,quality){
  for(const alert of (s.curse.alerts??[]).slice(-12)){
   if(alert.until<=clock||!valid(alert.pos)||!["warning","mutation-cast","elite-cast"].includes(alert.type))continue;
   const [x,z]=alert.pos,c=mutationColor[alert.kind]??eliteColor[alert.kind]??COLORS.seal;
-  const r=clip(alert.radius||1.45,.5,8),p=clip((clock-alert.at)/Math.max(.01,alert.until-alert.at));
+  const r=clip(alert.radius||1.45,.5,8),p=effectClock.progress(alert,"alert");
   if(alert.type==="warning")seal(x,z,r,c,t,d===2?12:5);
   else pulse(x,z,r,c,p,d);
  }
@@ -263,7 +266,7 @@ function labelNodes(){
 function hideLabels(){if(labelLayer)labelLayer.hidden=true;}
 export function resetCurseEffects(){
  heard.clear();lastElapsed=-1;lastDraft=null;lastSpin=null;lastActive=false;priorReady=[];
- unitLabels.clear();hideLabels();resetCurseAudio();
+ unitLabels.clear();effectClock.reset();hideLabels();resetCurseAudio();
 }
 function once(id,fn){if(heard.has(id))return;heard.add(id);fn();}
 export function labelCurseEffects(s,seat=0,project){
