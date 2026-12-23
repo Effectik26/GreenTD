@@ -152,6 +152,18 @@ try {
  await js("document.querySelector('[data-a=profileMatchClose]').click()");
  await wait(()=>js("!document.querySelector('#matchProfile[open]') && !!document.querySelector('#core-score')"),10000,"same match after profile close");
  await wait(()=>js("!!document.querySelector('[data-a=pause]')"),15000,"commands unlocked");
+ await js("document.querySelector('[data-a=fieldSettings]').click()");
+ await wait(()=>js("!!document.querySelector('#fieldSettings[open] .fieldSettingsBody')"),10000,"native match settings");
+ if(curse){
+   await js("document.querySelector('#fieldSettings .curse-juice-settings summary').click()");
+   await js("document.querySelector('#fieldSettings .curse-setting summary').click()");
+   await js("document.querySelector('#fieldSettings [data-curse-key=\"3\"]').scrollIntoView({block:'center'})");
+   assert.ok(await js("document.querySelector('#fieldSettings .fieldSettingsBody').scrollTop>0"),"Expanded settings must scroll inside their viewport");
+ }
+ assert.ok(await js(`(()=>{const d=document.querySelector('#fieldSettings'),rect=x=>x.getBoundingClientRect(),b=rect(d),s=rect(d.querySelector('.fieldSettingsBody')),f=rect(d.querySelector('.fieldButtons'));return b.top>=0&&b.bottom<=innerHeight+1&&s.bottom<=f.top+1&&f.bottom<b.bottom&&d.querySelector('.fieldSettingsBody').scrollWidth<=d.querySelector('.fieldSettingsBody').clientWidth+1})()`),"Native settings overflow");
+ await js("document.querySelector('#fieldSettings [data-action=dismiss]').click()");
+ await wait(()=>js("!document.querySelector('#fieldSettings[open]')"),10000,"close native match settings");
+
  await js("document.querySelector('.dock [data-a=construct]').click()");
  assert.equal(await js("document.querySelectorAll('.forgeWindow .choices button').length"),9);
  await js("document.querySelector('.forgeWindow [data-a=close]').click()");

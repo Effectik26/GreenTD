@@ -668,7 +668,7 @@ ui.onclick = async (e) => {
     changePanel(same?"":a);
     if(same)return;
     if(a==="fieldSettings"){
-      fieldSettings.innerHTML=controls(s)+(s.mode==="curse"?hardcoreUI.settingsHTML():"");
+      fieldSettings.innerHTML=controls(s,s.mode==="curse"?hardcoreUI.settingsHTML():"");
       return fieldSettings.showModal();
     }
     if(a==="construct"){

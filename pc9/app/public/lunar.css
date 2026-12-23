@@ -397,9 +397,25 @@ svg.ico{stroke:none;fill:url(#lunar-g);width:26px;height:26px;filter:drop-shadow
 .game #vault .stash{gap:9px}
 .game #vault h3{font:28px legend}
 .game #fieldSettings{width:835px;height:598px}
-#fieldSettings .switches{margin-top:20px}
-#fieldSettings label{display:grid;grid-template-columns:1fr 240px 60px;gap:15px;padding:7px 0;border-bottom:1px solid #d7b98230;margin:0;align-items:center;font-size:17px}
-#fieldSettings input{width:100%;accent-color:#64e6db}
+#fieldSettings .switches{margin-top:0}
+#fieldSettings .switches label{display:grid;grid-template-columns:minmax(0,1fr) 240px 60px;gap:15px;padding:7px 0;border-bottom:1px solid #d7b98230;margin:0;align-items:center;font-size:17px}
+#fieldSettings .switches input{width:100%;accent-color:#64e6db}
+/* Keep ornaments outside the panel, but constrain interactive content to its
+   own viewport. Header and action buttons remain visible as settings expand. */
+.game #fieldSettings[open]{display:flex;flex-direction:column;gap:14px;height:640px;padding:40px 56px 32px}
+#fieldSettings>.title{flex:0 0 auto;min-height:45px;padding-right:46px}
+#fieldSettings .fieldSettingsBody{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ad9360 #08131f;scrollbar-gutter:stable;padding:0 12px 8px 0;outline-offset:-2px}
+#fieldSettings .fieldSettingsBody:focus-visible{outline:1px solid #ad9360}
+#fieldSettings .fieldButtons{flex:0 0 auto;gap:12px;margin-top:0}
+#fieldSettings .fieldButtons button{flex:1 1 0;min-width:0;margin:0}
+#fieldSettings .curse-juice-settings,#fieldSettings .curse-setting{margin:12px 0 0;padding:10px;border:1px solid #856bae88;border-radius:5px;background:#19142b40}
+#fieldSettings .curse-juice-settings summary,#fieldSettings .curse-setting summary{font-size:15px;cursor:pointer;color:#e5c8ff;font-weight:bold}
+#fieldSettings .curse-juice-settings-grid,#fieldSettings .curse-key-settings{gap:9px 18px;padding-top:10px}
+#fieldSettings .curse-juice-settings-grid label,#fieldSettings .curse-key-settings label{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;margin:0;padding:5px 0;font-size:14px;border-bottom:1px solid #d7b98220}
+#fieldSettings .curse-juice-settings-grid select,#fieldSettings .curse-key-settings select{flex:0 1 auto;max-width:54%;font-size:14px;min-width:0}
+#fieldSettings .curse-juice-settings-grid input[type=checkbox]{width:16px;height:16px;flex:none}
+#fieldSettings .curse-juice-settings-grid input[type=range]{max-width:180px;min-width:0;flex:1}
+#fieldSettings .curse-juice-settings p,#fieldSettings .curse-setting p{font-size:12px;line-height:1.4;margin:8px 0 0}
 .fieldButtons{display:flex;gap:16px;margin-top:12px}
 .game #fieldSettings::backdrop{backdrop-filter:blur(3px)}
 @media(prefers-reduced-motion:reduce){.game .moonShade,.game #vault[open],.game #matchProfile[open] #lunar-window{animation:none!important}}

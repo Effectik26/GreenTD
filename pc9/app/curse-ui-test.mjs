@@ -59,6 +59,18 @@ try{
  await page.locator("#curse-draft[open]").waitFor({state:"hidden"});
  await page.locator("#curse-spellbar .curse-slot.ready").first().waitFor();
  assert.equal(await page.locator("#curse-spellbar .curse-slot").count(),4);
+ await page.locator('[data-a=fieldSettings]').first().click();
+ const settings=page.locator('#fieldSettings[open]');await settings.waitFor();
+ await settings.locator('.curse-juice-settings summary').click();
+ await settings.locator('.curse-setting summary').click();
+ const quality=settings.locator('[data-juice-setting="quality"]');await quality.selectOption("1");
+ const key=settings.locator('[data-curse-key="3"]');await key.scrollIntoViewIfNeeded();
+ assert(await settings.locator('.fieldSettingsBody').evaluate(x=>x.scrollTop>0));
+ assert(await key.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.closest('.fieldSettingsBody').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1;}));
+ assert(await settings.locator('.fieldButtons').evaluate(el=>el.getBoundingClientRect().bottom<el.closest('dialog').getBoundingClientRect().bottom));
+ if(process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+"/TEST10-Hotfix2-settings-live.png"});
+ await settings.locator('[data-action=dismiss]').click();await settings.waitFor({state:"hidden"});
+
  await page.locator('[data-a=matchProfile]').first().click();
  await page.locator('#matchProfile[open]').waitFor();
  assert.equal(await page.locator('#matchProfile [data-tree-action=tab]').count(),3);

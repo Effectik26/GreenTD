@@ -73,9 +73,9 @@ export function inspect(s,i,k,cost){
  <button class="forgeBuy" data-a="build" data-j="${k}" ${cost>s.gold[i]?"disabled":""}>${price}</button>`;
 }
 export const ornaments=`<svg class="diadem"><use href="#lunar-diadem"/></svg>`+["nw","ne","sw","se"].map(c=>`<svg class="gilt ${c}"><use href="#lunar-filigree"/></svg>`).join("");
-export function controls(s){
+export function controls(s,advanced=""){
  return ornaments+`<button class="lunarClose" data-action="dismiss" aria-label="Закрыть"><svg><use href="#lunar-close"/></svg></button>
  ${title("Настройки матча","settings")}
- <div class="switches">${Object.keys(channels).map(k=>`<label>${channels[k]} <input type="range" data-mix="${k}" min="0" max="100" value="${volume(k)}"><output>${volume(k)}%</output></label>`).join("")}</div>
+ <div class="fieldSettingsBody" tabindex="0" role="region" aria-label="Параметры звука и боевых эффектов"><div class="switches">${Object.keys(channels).map(k=>`<label>${channels[k]} <input type="range" data-mix="${k}" min="0" max="100" value="${volume(k)}"><output>${volume(k)}%</output></label>`).join("")}</div>${advanced}</div>
  <div class="fieldButtons"><button data-action="sound">Звук · ${soundOn()?"вкл":"выкл"}</button><button data-action="pause" ${s.sync?"disabled":""}>${s.paused?"Продолжить":"Пауза"}</button><button data-action="book">Атлас мира</button><button data-action="exit">Выйти</button></div>`;
 }

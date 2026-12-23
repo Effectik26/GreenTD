@@ -94,7 +94,7 @@ jobs:
       - name: Upload test artifact (no release)
         uses: actions/upload-artifact@v4
         with:
-          name: GreenTD-Curse-Test10-Hotfix1-Win64
+          name: GreenTD-Curse-Test10-Hotfix2-Win64
           path: pc9/out/*.zip
           retention-days: 14
           compression-level: 0
