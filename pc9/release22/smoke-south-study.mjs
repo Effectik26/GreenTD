@@ -81,7 +81,7 @@ try {
    const fxGpu=await post("Runtime.evaluate",{expression:"import('/curse-fx-gpu-test.mjs').then(m=>m.verifyCurseGpu())",returnByValue:true,awaitPromise:true});
    if(fxGpu.exceptionDetails)throw new Error(fxGpu.exceptionDetails.exception?.description??"Curse GPU test failed");
    const metrics=fxGpu.result?.value;
-   assert(metrics?.draws>0&&metrics.draws<=10&&metrics.maxInstances<=180&&metrics.triangles<20000&&metrics.smoothFrames===6,JSON.stringify(metrics));
+   assert(metrics?.draws>0&&metrics.draws<=10&&metrics.maxInstances<=240&&metrics.triangles<20000&&metrics.smoothFrames===6&&metrics.quality?.length===4&&metrics.quality.every((m,i)=>m.peak<=[42,100,180,240][i]),JSON.stringify(metrics));
    console.log("Packaged WebGL spell stress (not FPS)",JSON.stringify(metrics));
  }
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([

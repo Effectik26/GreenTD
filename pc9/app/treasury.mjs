@@ -1,3 +1,4 @@
+import {combatShieldTotal,recordDamageChange} from './public/combat-events.mjs';
 import { cursed,CURSE_RULES } from "./public/curse-config.mjs";
 import { spellIncoming,spellLootFactor } from "./public/curse-spell-defs.mjs";
 import { hardcoreIncoming,hardcoreKillFactor } from "./public/hardcore-enemies.mjs";
@@ -60,8 +61,9 @@ export function init(n) {
     })),
   };
 }
-export function damage(s, v, power, i, gold, magicShare=0) {
+export function damage(s, v, power, i, gold, magicShare=0, combat=null) {
   if (v.hp <= 0 || power <= 0) return 0;
+  const observe=cursed(s)&&!v.hidden, healthBefore=observe?v.hp:0, shieldBefore=observe?combatShieldTotal(v):0;
   const b=perks(s.talents?.[i]);
   const conditional=(v.k===9 ? b.giant||0 : 0) + (v.hp < executeThreshold*v.max ? b.execute||0 : 0);
   // The general damage bonus is already in the shot, including poison ticks.
@@ -81,6 +83,7 @@ export function damage(s, v, power, i, gold, magicShare=0) {
     v.killer = i;
     v.bounty = gold;
   }
+  if(observe)recordDamageChange(s,v,i,healthBefore,shieldBefore,combat??{damageType:magicShare>.5?"magic":"physical"});
   return dealt+absorbed;
 }
 export function credit(s, i, amount) {

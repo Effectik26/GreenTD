@@ -16,6 +16,9 @@ export function createCurseFxClock(){
    // Stale entries can never accumulate across successive waves.
    for(const [key,e] of starts)if(frame-e.seen>120)starts.delete(key);
   },
+  // Continuous visual elapsed time freezes through pause and resumes without
+  // replaying snapshots. Cosmetic status/zone fades share this clock.
+  time(){return local;},
   age(event,kind="fx"){
    const span=Math.max(.01,event.until-event.at),key=kind+":"+event.id+":"+event.at;
    let anchor=starts.get(key);

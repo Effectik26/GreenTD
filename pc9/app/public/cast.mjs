@@ -1,3 +1,4 @@
+import { applyDeathMaterial } from "./combat-death-tint.mjs";
 import * as T from "./three.js";
 import { GLTFLoader } from "./GLTFLoader.js";
 import { clone } from "./SkeletonUtils.js";
@@ -145,6 +146,7 @@ export function actor(
   rate = 1,
   phase = null,
   opacity = 1,
+  deathTint = null,
 ) {
   const id =
     k === "fortune"
@@ -188,8 +190,9 @@ export function actor(
     active.set(key, p);
   }
   p.gen = gen;
-  // Only a fading body needs an independent material. Textures stay shared.
-  if (opacity < 1 && !p.fade) {
+  // Only a fading or elementally tinted body needs an independent material. Textures stay shared.
+  const independent=opacity<1||!!deathTint;
+  if (independent && !p.fade) {
     p.fade = [];
     p.root.traverse((o) => {
       if (!o.isSkinnedMesh) return;
@@ -208,9 +211,11 @@ export function actor(
   if (p.fade)
     for (const { o, original, mat } of p.fade) {
       mat.opacity = opacity;
-      o.material = opacity < 1 ? mat : original;
+      if(deathTint||p.tintActive)applyDeathMaterial(original,mat,deathTint);
+      o.material = independent ? mat : original;
       o.castShadow = opacity > 0.42;
     }
+  p.tintActive=!!deathTint;
   const a = p.actions[clip];
   if (p.anim !== a) {
     a.reset().play();

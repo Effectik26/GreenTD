@@ -45,7 +45,7 @@ globalThis.fetch=async name=>{
 const F=await import("./public/forge.mjs"),T=await import("./public/three.js");
 const E=await import("./public/curse-effects.mjs"),S=await import("./public/sound.mjs");
 const L=await import("./public/data.mjs"),D=await import("./public/curse-spell-defs.mjs");
-const P=await import("./public/curse-fx-pool.mjs");
+const P=await import("./public/curse-fx-pool.mjs"),Q=await import("./public/combat-juice-settings.mjs");
 const group=new T.Group(),pool=P.createCurseFxPool(group),site=L.layouts.solo.paths[0][0];
 const fixture={mode:"curse",curse:{spells:{fx:[],zones:[],players:[{normal:[]}]},alerts:[]},map:"solo",hp:16,maxHp:16,elapsed:1,w:3,phase:"fight",gates:[0],units:[],built:{}};
 fixture.curse.spells.fx=Object.keys(D.SPELLS).concat(Object.keys(D.ULTIMATES)).map((spell,id)=>({id,spell,position:site,radius:2.2,at:0,until:2,kind:id<12?"cast":"ultimate",legendary:id%2===0}));
@@ -57,20 +57,20 @@ const count=()=>pool.group.visible?pool.group.children.reduce((n,m)=>n+(m.visibl
 const triangles=()=>pool.group.children.reduce((n,m)=>n+(m.visible?m.count*(m.geometry.index?.count??m.geometry.attributes.position.count)/3:0),0);
 const originalMeshes=pool.group.children.slice();
 const instanceCounts={};
-for(const pref of ["full","reduced","off"]){
- localStorage.valeCurseFX=pref;
+for(const [pref,tier] of [["ultra",3],["full",2],["reduced",1],["off",0]]){
+ Q.setJuiceSetting("quality",tier);
  const d=E.curseDetail(1);E.setCurseDetail(d);P.beginCurseFx(pool,true,d);E.drawCurseEffects(fixture,1,1);E.drawCurseUnit(fixture,elite,site[0],0,site[1],2,1,1);P.endCurseFx();
- assert(count()<=pool.limit);assert(pool.alpha<=pool.alphaLimit&&pool.alphaArea<=pool.areaLimit);assert(triangles()<20000);
+ assert(count()<=pool.limit);assert(pool.alpha<=pool.alphaLimit&&pool.alphaArea<=pool.areaLimit);assert(triangles()<(tier===3?32000:20000));
  assert(pool.group.children.every(m=>!m.castShadow&&!m.receiveShadow));
  instanceCounts[pref]=count();
 }
 P.beginCurseFx(pool,false);E.drawCurseEffects({...fixture,mode:"classic"},1,1);P.endCurseFx();instanceCounts.classic=count();
-assert(instanceCounts.full>instanceCounts.reduced&&instanceCounts.reduced>instanceCounts.off&&instanceCounts.classic===0);
+assert(instanceCounts.ultra>=instanceCounts.full&&instanceCounts.full>instanceCounts.reduced&&instanceCounts.reduced>instanceCounts.off&&instanceCounts.classic===0);
 // Every spell, including both targeted and global ultimates, must retain
 // an actual visible effect on its own at all quality levels.
 for(const event of fixture.curse.spells.fx){
  const single={...fixture,gates:[],units:[],built:{},curse:{...fixture.curse,spells:{...fixture.curse.spells,fx:[event],zones:[]}}};
- for(const d of [2,1,0]){
+ for(const d of [3,2,1,0]){
   E.setCurseDetail(d);P.beginCurseFx(pool,true,d);E.drawCurseEffects(single,1,2);P.endCurseFx();assert(count()>0,event.spell+":"+d);
  }
 }
@@ -93,9 +93,17 @@ const pulseSnapshot={...frozenSnapshot,curse:{...frozenSnapshot.curse,spells:{..
 const radii=[];
 for(let i=0;i<6;i++){drawAt(pulseSnapshot,i/60);pool.items.contour.mesh.getMatrixAt(0,mat);radii.push(Math.hypot(mat.elements[0],mat.elements[1],mat.elements[2]));}
 assert(radii.every((r,i)=>!i||r>radii[i-1]),JSON.stringify(radii));
+// Scheduled upgraded meteors share their authoritative job addresses. The
+// renderer shows one meteor for the basic cast and additional ones only when
+// the host really queued them; no duplicate initial cast.
+E.drawCurseEffects({mode:"classic"},0,2);
+const queued={...frozenSnapshot,elapsed:.66,curse:{...frozenSnapshot.curse,spells:{...frozenSnapshot.curse.spells,fx:[{id:779,owner:0,spell:"meteor",kind:"cast",position:site,radius:2,at:0,until:1.2}],jobs:[{i:0,kind:"meteor",pos:site,at:1,d:{radius:2}}]}}};
+drawAt(queued,0);assert.equal(pool.items.rock.mesh.count,1);
+const upgraded={...queued,curse:{...queued.curse,spells:{...queued.curse.spells,jobs:[...queued.curse.spells.jobs,{i:0,kind:"meteor",pos:[site[0]+.75,site[1]],at:1.55,d:{radius:2}}]}}};
+drawAt(upgraded,1/60);assert.equal(pool.items.rock.mesh.count,2);
 console.log("Fixed snapshot animation: 6 distinct 60 Hz meteor heights and pulse radii",heights.map(x=>x.toFixed(3)),radii.map(x=>x.toFixed(3)));
 const budget=P.createCurseFrameBudget();assert.equal(budget.sample(16,true,2),2);
-for(let i=0;i<4;i++)budget.sample(100,true,2);
+for(let i=0;i<6;i++)budget.sample(100,true,2);
 assert.equal(budget.sample(100,true,2),0);
 for(let i=0;i<46;i++)budget.sample(16,false,2);
 assert.equal(budget.sample(16,false,2),2);
@@ -105,11 +113,33 @@ for(let i=0;i<160;i++){const t=performance.now();E.setCurseDetail(2);P.beginCurs
 assert.deepEqual(pool.group.children,originalMeshes);
 P.beginCurseFx(pool,true,2,[100,101,100,101]);E.drawCurseEffects(fullStress,1,2);P.endCurseFx();assert.equal(count(),0);
 times.sort((a,b)=>a-b);console.log("Curse FX CPU only stress p95",times[Math.floor(times.length*.95)].toFixed(3),"ms, fixed instance pools");
-localStorage.valeCurseFX="full";
+// Four players cast the same high-load families simultaneously. Authoritative
+// circle/beam positions remain present on low quality and without ally cosmetics.
+const crowd={...fullStress,elapsed:.45,w:39,phase:"fight",gates:[0],curse:{...fixture.curse,spells:{...fixture.curse.spells,fx:[],zones:[]}}};
+for(let owner=0;owner<4;owner++){
+ const loc=[site[0]+owner*.8,site[1]+owner*.4];
+ for(const spell of ["meteor","freeze","chain","armageddon"]){
+  const kind=spell==="chain"?"beam":spell==="armageddon"?"ultimate":"cast";
+  crowd.curse.spells.fx.push({id:1000+crowd.curse.spells.fx.length,owner,spell,kind,position:loc,radius:2.75,at:0,until:2,from:loc,to:[loc[0]+1,loc[1]+1]});
+ }
+ crowd.curse.spells.zones.push({id:1100+owner,owner,kind:"hole",pos:loc,radius:2.6,at:0,until:8});
+}
+for(const d of [0,1,2,3]){
+ Q.setJuiceSetting("quality",d);
+ const timings=[];
+ for(let i=0;i<100;i++){
+  const now=performance.now();E.setCurseDetail(d);P.beginCurseFx(pool,true,d);E.drawCurseEffects(crowd,i/60,d,0);P.endCurseFx();timings.push(performance.now()-now);
+  assert(count()<=pool.limit);assert(pool.items.contour.mesh.count>=8);
+ }
+ timings.sort((a,b)=>a-b);console.log("4-player spell FX quality",d,"instance",count(),"CPU p95",timings[95].toFixed(3),"ms");
+}
+Q.setJuiceSetting("allies",false);E.setCurseDetail(3);P.beginCurseFx(pool,true,3);E.drawCurseEffects(crowd,3,3,0);P.endCurseFx();
+assert(pool.items.contour.mesh.count>=8);Q.setJuiceSetting("allies",true);
+Q.setJuiceSetting("quality",2);
 // Existing classic scene must not request any Curse tracks.
 S.environment("day");await new Promise(r=>setImmediate(r));assert(!fetched.some(n=>n.includes("curse-")));
-E.labelCurseEffects(fixture);await new Promise(r=>setImmediate(r));assert(fetched.includes("/curse-theme.ogg"));
-fixture.elapsed=2;fixture.w=40;E.labelCurseEffects(fixture);await new Promise(r=>setImmediate(r));assert(fetched.includes("/curse-finale.ogg"));
+S.setCurseMusic("battle");E.labelCurseEffects(fixture);await new Promise(r=>setImmediate(r));assert(fetched.includes("/curse-theme.ogg"));
+fixture.elapsed=2;fixture.w=40;S.setCurseMusic("final");E.labelCurseEffects(fixture);await new Promise(r=>setImmediate(r));assert(fetched.includes("/curse-finale.ogg"));
 for(const id of [...Object.keys(D.SPELLS),...Object.keys(D.ULTIMATES)]){audioNow+=1;const before=scheduled.length;S.cueCurse(id);assert(scheduled.length>before,id);}
 E.resetCurseEffects();assert.equal(loopStarts,1);
 S.environment("hall");await new Promise(r=>setImmediate(r));assert(fetched.includes("/hall.ogg")&&fetched.includes("/theme.ogg"));

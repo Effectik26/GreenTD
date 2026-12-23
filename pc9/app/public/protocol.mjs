@@ -10,6 +10,12 @@ const layouts = {
     "i k l pos spent cd cost power range delay boost income branch yaw uid aura slots disabledUntil baseRange firedAt bossSlowUntil bossSlow bossPowerUntil bossPower curseBoost curseDisabledUntil curseSlowUntil curseSlow cursePowerUntil cursePower curseRate curseRateUntil curseDisableLockUntil spellCleanseImmuneUntil spellHasteUntil spellHaste spellPowerUntil spellPower spellFuryUntil spellCleanseUntil",
 };
 for (const k in layouts) layouts[k] = layouts[k].split(" ");
+// Optional presentation-only rows: shorter snapshots without a new wire
+// version. Older TEST04 clients ignore this additional curse property;
+// TEST05 accepts snapshots from hosts with no journal or plain object rows.
+const combatFields="id at kind owner target pos amount damageType critical spell tower elite boss unitKind sourcePos".split(" ");
+const packCombat=row=>pack(row,combatFields);
+const unpackCombat=row=>Array.isArray(row)?Object.fromEntries(row.map((v,i)=>[combatFields[i],v])):row;
 function pack(row, fields) {
   const a = fields.map((f) => row[f]);
   while (a.length && a.at(-1) === undefined) a.pop();
@@ -22,6 +28,7 @@ function unpack(a, fields) {
 }
 function transform(s, fn) {
   const obj = { ...s };
+  if(Array.isArray(s.curse?.combatEvents))obj.curse={...s.curse,combatEvents:s.curse.combatEvents.map(fn===pack?packCombat:unpackCombat)};
   for (const k of ["units", "shots", "effects"])
     obj[k] = s[k].map((row) => fn(row, layouts[k]));
   obj.built = {};

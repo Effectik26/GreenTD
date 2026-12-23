@@ -1,3 +1,8 @@
+import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
+  drawCombatJuiceVfx,drawCombatUnitHit,drawCombatShotFX,combatShake,combatLightPulse } from "./combat-juice-vfx.mjs";
+import { renderCombatJuice,resetCombatJuice } from "./combat-juice-ui.mjs";
+import { updateCombatJuiceAudio,resetCombatJuiceAudio } from "./curse-juice-audio.mjs";
+import { juiceSettings } from "./combat-juice-settings.mjs";
 import { createCurseFxPool, beginCurseFx, endCurseFx, prewarmCurseFx, createCurseFrameBudget } from "./curse-fx-pool.mjs";
 import { drawCurseEffects, drawCurseUnit, labelCurseEffects, resetCurseEffects, curseAtmosphereVisual, curseDetail, setCurseDetail } from "./curse-effects.mjs";
 import { drawBossEffects, drawBossStatus, labelBossEffects, resetBossEffects } from "./boss-effects.mjs";
@@ -344,6 +349,7 @@ export function center(i, initial, variant) {
     document.documentElement.classList.remove("panorama");
     resetOverlays();
     resetBossEffects(); resetCurseEffects(); curseFrameBudget.reset(); curseLastFrame=0;
+    resetCombatJuiceVfx();resetCombatJuice();resetCombatJuiceAudio();
     latest = 0;
     lastRadar = 0;
     lastFootprint = "";
@@ -423,8 +429,10 @@ function debris(pos, k, type, time, y = 0.8) {
   const limit = [180, 375, 620, 950][quality];
   if (particles.length > limit) particles.splice(0, particles.length - limit);
 }
-function update(s, time) {
+function update(s, time, seat=0, detail=quality) {
   if (s === lastState) return;
+  const curseMode=s.mode==="curse",juice=curseMode?juiceSettings():null;
+  const typed=curseMode&&Array.isArray(s.curse?.combatEvents);
   if (lastState) {
     for (const [j, p] of Object.entries(s.unlocked))
       if (!lastState.unlocked[j]) {
@@ -466,24 +474,38 @@ function update(s, time) {
       hitTimes.delete(id);
       recoil.delete(id);
       bossBorn.delete(id);
-      if (!u.hidden && distance(u.pos, fields[s.map].core) > 0.85) {
+      const actualKill=typed?combatKillFor(id):null;
+      // Only a host-authored kill, or its existing k=9 death event if the
+      // compact journal was coalesced, may leave a body. A leak/disconnect is
+      // not a death. Keep the previous heuristic solely for Classic/old hosts.
+      const confirmedDeath=typed&&!actualKill&&(s.effects??[]).some(e=>e.k===9&&e.type===u.k&&e.source===u.i&&e.boss===u.boss&&distance(e.pos,u.pos)<1.2);
+      if (!u.hidden && (actualKill||confirmedDeath||!typed&&distance(u.pos, fields[s.map].core) > 0.85)) {
+        const elemental=actualKill&&juice.deaths&&(juice.allies||actualKill.owner===seat||u.k===9||u.elite);
         if (u.boss !== 6) {
           const k = kind(u, lastState.w),
             angle = yaw(u);
           const side = u.attack == null ? 0 : ((u.id % 3) - 1) * 0.356;
+          // Use the actual authoritative last-hit location, with the same
+          // lateral correction as the existing live/death animation.
+          const source=actualKill?.pos??u.pos;
           const pos = [
-            u.pos[0] + side * cos(angle),
-            u.pos[1] - side * sin(angle),
+            source[0] + side * cos(angle),
+            source[1] - side * sin(angle),
           ];
-          fallen.push({ u: { ...u, pos }, born: time, k, angle });
+          fallen.push({u:{...u,pos},born:elemental?Math.min(time,actualKill.born):time,k,angle,
+            ...(elemental?{juice:actualKill}:{})});
         }
-        debris(u.pos, 9, u.k, time);
+        // A verified elemental death already has pooled fragments; never
+        // double up the legacy earth/metal particle burst on top of it.
+        if(!elemental)debris(u.pos,9,u.k,time);
       }
     }
+  if(curseMode)fallen=pruneCombatCorpses(fallen,detail,seat);
   for (let e of s.effects)
     if (e.id > latest) {
       latest = e.id;
       if (e.k === 9 || e.k === 16) continue;
+      if(typed&&(e.k<=6||e.k===13))continue; // actual typed impact/crit events drive the bounded pool
       if (e.k === 13) {
         flashes.push({ pos: e.pos, born: time, c: 0xffbd33, k: 0, y: 1.45 });
         continue;
@@ -930,10 +952,10 @@ function motes(k, id, x, y, z, r, t, impact, ability = false) {
       ring(shine + c, x, y + 0.041 + 0.08 * q, z, d, d, d, 0, PI / 2);
   }
 }
-function combat(s, t, dt, selectedUnit) {
+function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality) {
   targets.length = 0;
-
-  update(s, t);
+  const curseMode=s.mode==="curse";
+  update(s,t,seat,qualityDetail);
   let alpha = Math.min(1, (t - stamp) / blendTime);
   for (let o of Object.values(s.built)) {
     let [x, z] = o.pos;
@@ -1200,7 +1222,8 @@ function combat(s, t, dt, selectedUnit) {
       ring(shine + detector.color, x, h, z, 0.422, 0.25, 0.25, 0, -0.8);
       gem(shine + 0xd2fcff, x, h, z, 0.122, 0.16, 0.115);
     }
-    if (hit) glow(0xffba81, x, y + 0.85 * scale, z + 0.2, hit * 1.19);
+    if(curseMode&&combatHitFor(u.id))drawCombatUnitHit(s,u,x,y,z,scale,t,seat);
+    else if(hit)glow(0xffba81,x,y+.85*scale,z+.2,hit*1.19);
     const healthY=abyssDrawn ? skin.y + (skin.height + .19)*scale : y + (k === 3 ? 1.82 : k >= 9 ? 2.78 : 2.41) * scale;
     if(u.abyss) abyssStage.unit({u,x,y,z,k,scale,yaw:angle,angle:cameraAngleForAbyss(),healthY,t,authored:abyssDrawn});
     if(s.mode==="curse")drawCurseUnit(s,u,x,y,z,healthY-y,t,quality);
@@ -1218,7 +1241,7 @@ function combat(s, t, dt, selectedUnit) {
     if (since < finalTiming.death)
       warden(actors, s, v, v.pos[0], v.pos[1], yaw(v), t, dt, 0, false, since);
   }
-  fallen = fallen.filter(({ u, born, k, angle }) => {
+  fallen = fallen.filter(({ u, born, k, angle, juice }) => {
     const skin = abyssAppearance(u);
     const mass = skin?.scale ?? size[k],
       age = t - born,
@@ -1236,6 +1259,7 @@ function combat(s, t, dt, selectedUnit) {
     const y =
       0.097 + flyHeight(k) * (1 - T.MathUtils.smoothstep(motion, 0.09, 0.67));
     const [x, z] = u.pos;
+    const tint=curseMode&&juice&&juiceSettings().deaths?deathTint(juice,f):null;
     shadow(
       x,
       0.101,
@@ -1244,16 +1268,16 @@ function combat(s, t, dt, selectedUnit) {
       1.36 * mass * opacity,
     );
     const revised = bossStage.draw(u.id, skin?.model ?? k, x, skin?.y ?? (k === 9 ? 0.097 : y), z, angle, mass,
-      { clip: "death", rate: 0, phase: motion }, opacity);
+      { clip: "death", rate: 0, phase: motion }, opacity,tint);
     if (!revised && k === 16) {
       const sink = 1 - 0.99 * (1 - opacity);
       joint(x, y, z, angle, 0, 0, mass * sink, () =>
         sphinx(t, 0, 0, 0, f, quality > 0 && zoom > 1.38),
       );
-    } else if (!revised) actor(u.id, k, x, y, z, angle, mass, "death", 0, motion, opacity);
+    } else if (!revised) actor(u.id, k, x, y, z, angle, mass, "death", 0, motion, opacity,tint);
     if (u.goldFactor && opacity > 0.5)
       attached(bossStage.matrix(u.id) ?? spineMatrix(u.id), satchel);
-    if (quality > 0 && f > 0.35) {
+    if (quality > 0 && f > 0.35 && !(curseMode&&juice&&juiceSettings().deaths)) {
       for (let j = 0; j < 3; j++) {
         const a = u.id * 0.71 + j * 2.094,
           d = (f - 0.33) * size[k];
@@ -1276,6 +1300,8 @@ function combat(s, t, dt, selectedUnit) {
       health(x, 1.62, z, 1.17, hp / 120, lanes[i]);
     }
   });
+  const shotTowers=curseMode?new Map(Object.values(s.built).map(o=>[o.uid,o])):null;
+  const lightningLinks=curseMode?(s.shots.length>70?[4,6,8,10]:[6,8,10,12])[qualityDetail]:12;
   for (let p of s.shots) {
     let c = towers[p.k][6],
       a = Math.min(1, (p.age + 0.09 * alpha) / p.duration);
@@ -1286,9 +1312,9 @@ function combat(s, t, dt, selectedUnit) {
     ];
     if (p.k === 3) {
       let prev = path(0);
-      for (let j = 1; j <= 12; j++) {
-        let next = path(j / 12);
-        if (j !== 12) {
+      for (let j=1;j<=lightningLinks;j++) {
+        let next=path(j/lightningLinks);
+        if (j!==lightningLinks) {
           next[1] += sin(j * 3 + t * 77) * 0.214;
           next[2] += 0.109 * cos(j * 17 + t * 47);
         }
@@ -1332,6 +1358,7 @@ function combat(s, t, dt, selectedUnit) {
         beam(shine + c, b, v, 0.079);
       }
     }
+    if(curseMode)drawCombatShotFX(s,p,a,path,t,seat,qualityDetail,shotTowers.get(p.tid));
   }
   particlesAt(t, dt);
 }
@@ -1673,7 +1700,7 @@ export function setup(state, select) {
   });
   let redMoon;
   let titleView, titleWarden,
-    onTitle = false;
+    onTitle = false,juiceInMatch=false;
   function frame(ms) {
     requestAnimationFrame(frame);
     const { s, id, book, selectedUnit, localPlayer, atlasOpen } = state();
@@ -1683,6 +1710,8 @@ export function setup(state, select) {
       return;
     }
     canvas.hidden = false;
+    if(s?.mode==="curse")juiceInMatch=true;
+    else if(juiceInMatch){resetCombatJuice();resetCombatJuiceVfx();resetCombatJuiceAudio();juiceInMatch=false;}
     if (!book && !s) {
       meter.hidden = true;
       labelBossEffects(null); labelCurseEffects(null);
@@ -1726,7 +1755,7 @@ export function setup(state, select) {
       ].map(clampView);
     }
     // Locate this player's entrance once. Camera controls remain available.
-    if (!atlasOpen && s?.w === 40 && s.phase === "fight" && lastBoss !== 40) {
+    if (!atlasOpen && s?.mode!=="curse" && s?.w === 40 && s.phase === "fight" && lastBoss !== 40) {
       const local = s.units.find((u) => u.i === localPlayer && u.boss === 6);
       if (local) {
         focus = [local.pos[0], local.pos[1] - 1.24];
@@ -1737,30 +1766,34 @@ export function setup(state, select) {
       document.documentElement.classList.remove("panorama");
       const f = s.finale;
       if (!cinema) cinema = { from: [...focus], angle, zoom };
-      const last = s.fallenWardens?.at(-1);
-      const slain = last?.at === s.elapsed && s.phase === "won";
-      const a = Math.min(1, f / (slain ? 0.63 : 1.75)),
-        e = a * a * (3 - 2 * a);
-      const shake =
-        s.phase === "won" ? 0 : 0.2 * Math.max(0, 1 - Math.abs(f - 2.4) * 0.85);
-      focus = (slain ? last.pos : fields[s.map].core).map(
-        (x, j) =>
-          cinema.from[j] * (1 - e) + (x - j) * e + shake * sin(f * 61 + j * 3),
-      );
-      angle = cinema.angle * (1 - e) + 0.73 * e;
-      zoom =
-        cinema.zoom * (1 - e) +
-        (slain ? 4.16 : s.phase === "won" ? 3.2 + 0.35 * f : 4.22) * e;
+      if(s.mode!=="curse"){
+        const last = s.fallenWardens?.at(-1);
+        const slain = last?.at === s.elapsed && s.phase === "won";
+        const a = Math.min(1, f / (slain ? 0.63 : 1.75)),
+          e = a * a * (3 - 2 * a);
+        const shake =
+          s.phase === "won" ? 0 : 0.2 * Math.max(0, 1 - Math.abs(f - 2.4) * 0.85);
+        focus = (slain ? last.pos : fields[s.map].core).map(
+          (x, j) =>
+            cinema.from[j] * (1 - e) + (x - j) * e + shake * sin(f * 61 + j * 3),
+        );
+        angle = cinema.angle * (1 - e) + 0.73 * e;
+        zoom =
+          cinema.zoom * (1 - e) +
+          (slain ? 4.16 : s.phase === "won" ? 3.2 + 0.35 * f : 4.22) * e;
+      }
     }
     let aspect = innerWidth / innerHeight,
       t = ms * 0.001,
       view = book
         ? "album"
         : [innerWidth, innerHeight, ...focus, zoom, angle].join();
+    const busyCurse=s?.mode==="curse"&&((s.curse?.spells?.fx??[]).some(e=>e.until>s.elapsed&&e.kind!=="draft")||
+      (s.curse?.spells?.zones??[]).some(e=>e.until>s.elapsed));
     if (
       soft &&
       view === prevView &&
-      ms - viewTime < (book ? 99 : s.phase === "fight" ? 105 :
+      ms - viewTime < (book ? 99 : s.phase === "fight" ? (busyCurse?50:105) :
         s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length ? 42 : 275) &&
       !drag
     ) {
@@ -1773,6 +1806,10 @@ export function setup(state, select) {
     if (!book && (s?.paused || s?.sync || (s?.phase === "lost" && s.finale >= 5))) dt = 0;
     if (!book) clock += dt;
     t = book ? ms * .001 : clock;
+    if(s?.mode==="curse"){
+      updateCombatJuiceVfx(s,clock,localPlayer);
+      updateCombatJuiceAudio(s,localPlayer);
+    }
     if (w !== innerWidth || h !== innerHeight) {
       w = innerWidth;
       h = innerHeight;
@@ -1818,6 +1855,10 @@ export function setup(state, select) {
       document.body.style.setProperty("--redMoon", String(redMoon / 50));
     }
     curseAtmosphereVisual(book?null:s,scene,sun,hemi,mist);
+    if(!book&&s?.mode==="curse"){
+      const pulse=combatLightPulse(s,t,localPlayer);
+      if(pulse>0){hemi.intensity*=1+pulse;back.intensity*=1+pulse;}
+    }
     scene.fog = book ? null : mist;
     base.visible = !book;
     hideWardens();
@@ -1827,15 +1868,22 @@ export function setup(state, select) {
     structures(book ? null : s);
     begin(moving);
     abyssStage.begin(book?null:s,t,quality);
-    if (book) { curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); showcase(book, t, aspect, dt); }
+    if (book) { curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); if(juiceInMatch)renderCombatJuice(s,clock,localPlayer,projectGround); showcase(book, t, aspect, dt); }
     else {
       cam.top = Math.max(19.35, 27.9 / aspect) / zoom;
       cam.bottom = -cam.top;
       cam.left = -(cam.right = cam.top * aspect);
       listenAt(focus, cam.right, cam.top / sin(angle));
       cam.updateProjectionMatrix();
-      cam.position.set(focus[0], 60 * sin(angle), focus[1] + 60 * cos(angle));
-      cam.lookAt(focus[0], 0, focus[1]);
+      if(s.mode==="curse"){
+        const [jx,jz]=combatShake(s,t,localPlayer);
+        cam.position.set(focus[0]+jx,60*sin(angle),focus[1]+jz+60*cos(angle));
+        cam.lookAt(focus[0]+jx,0,focus[1]+jz);
+        cam.updateMatrixWorld(true);
+      }else{
+        cam.position.set(focus[0], 60 * sin(angle), focus[1] + 60 * cos(angle));
+        cam.lookAt(focus[0], 0, focus[1]);
+      }
       radar(s, t);
       ambience(t, s.hp / s.maxHp, coreFeedback(s, t), s);
       abyssStage.gates(t,quality);
@@ -1881,17 +1929,19 @@ export function setup(state, select) {
       drawBossEffects(s,t,quality);
       const curseMode=s.mode==="curse";
       const spellState=s.curse?.spells;
-      const casting=curseMode&&((spellState?.fx??[]).some(e=>e.until>s.elapsed&&e.kind!=="draft"&&e.kind!=="zone")||(spellState?.zones??[]).some(e=>e.until>s.elapsed));
+      const casting=curseMode&&((spellState?.fx??[]).some(e=>e.until>s.elapsed&&e.kind!=="draft"&&e.kind!=="zone")||(spellState?.zones??[]).some(e=>e.until>s.elapsed)||s.shots.length>12||(s.curse?.combatEvents??[]).some(e=>s.elapsed-e.at<.55));
       const spellDetail=curseFrameBudget.sample(curseLastFrame?ms-curseLastFrame:16,casting,curseDetail(quality));
       curseLastFrame=ms;
       setCurseDetail(spellDetail);
       beginCurseFx(curseFxPool,curseMode,spellDetail,[focus[0]-cam.right-3,focus[0]+cam.right+3,focus[1]-cam.top/sin(angle)-4,focus[1]+cam.top/sin(angle)+4]);
-      drawCurseEffects(s,t,quality);
+      drawCurseEffects(s,t,quality,localPlayer);
+      drawCombatJuiceVfx(s,t,localPlayer,spellDetail);
       objects(s);
-      combat(s, t, dt, selectedUnit);
+      combat(s,t,dt,selectedUnit,localPlayer,spellDetail);
       endCurseFx();
       if(curseMode&&s.phase==="prep")prewarmCurseFx(curseFxPool);
       labelCurseEffects(atlasOpen?null:s,localPlayer,projectGround);
+      if(curseMode)renderCombatJuice(s,t,localPlayer,projectGround);
       if (id >= 0 || hover >= 0) {
         let j = id >= 0 ? id : hover,
           [x, z] = plots[j],

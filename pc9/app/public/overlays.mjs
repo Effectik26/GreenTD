@@ -101,7 +101,7 @@ function battleCard(kind,title,detail) {
   const content=element(el,"battle-copy");
   element(content,"battle-title","strong").textContent=title;
   element(content,"battle-detail","span").textContent=detail;
-  while(battle.children.length>3) battle.firstElementChild.remove();
+  while(battle.querySelectorAll(".battle-notice").length>3) battle.querySelector(".battle-notice")?.remove();
   setTimeout(()=>el.remove(),kind==="boss" || kind==="blood" ? 6600 : 5300);
 }
 const chat = element(document.body, "teamChat", "form");
@@ -145,7 +145,7 @@ export function feed(r, i, send) {
   push = send;
   lastStamp = performance.now();
   const s = r.s;
-  queueCritical(s);
+  if(s.mode!=="curse")queueCritical(s);
   const sky=skyCards(s,i,previousSky);
   previousSky=sky.current;
   for (const [key,kind,title,detail] of [...sky.cards,...arrivals(s)]) {

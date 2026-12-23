@@ -1,3 +1,4 @@
+import {initCombatJournal,tickCombatJournal,towerDamageType,recordCombatEvent,recordCombatHeal,recordThroneHeal,trackCombatDot,combatDotMeta} from './public/combat-events.mjs';
 import { CURSE_RULES,cursed,validMode } from "./public/curse-config.mjs";
 import { initSpells,openSpellDraft,spellCommand,tickSpells,spellOnDeath,spellDraftPending } from "./curse-spells.mjs";
 import { spellThroneProtected } from "./public/curse-spell-defs.mjs";
@@ -143,7 +144,7 @@ export function game(
   if(mode==="curse"){
     s.mode=mode;s.curse={};
     s.hp=s.maxHp=Math.max(1,Math.floor(s.hp*CURSE_RULES.throneHealth));
-    initCurseCareer(s);initSpells(s);initCurseEconomy(s);
+    initCurseCareer(s);initSpells(s);initCurseEconomy(s);initCombatJournal(s);
     openSpellDraft(s,0);prepareMutations(s,1);
   }
   refreshSky(s);
@@ -174,7 +175,9 @@ export function command(s, i, m, fromPlayer = false) {
     if(op==="build"&&hardcoreBuildBlocked(s))return false;
   }
   if(op==="merchantBuy"){
+    const hp=s.hp;
     const bought=merchantPurchase(s,i,m);
+    if(bought&&cursed(s)&&s.hp>hp)recordThroneHeal(s,i,s.hp-hp,fields[s.map].core);
     if(bought&&s.merchant.offers[m.slot].id==="reveal")refreshSight(s);
     return bought;
   }
@@ -371,7 +374,7 @@ export function tick(s, dt = 0.05) {
   if (s.phase === "lost" || s.phase === "won") {
     s.finale = Math.min(5, s.finale + dt);
     settle(s, s.elapsed + s.finale);
-    if(cursed(s)){tickSpells(s,dt);tickCurseEconomy(s,s.elapsed+s.finale);}
+    if(cursed(s)){tickSpells(s,dt);tickCurseEconomy(s,s.elapsed+s.finale);tickCombatJournal(s,s.elapsed+s.finale,true);}
     if (s.finale >= 5) s.crystals.fill(0);
     return;
   }
@@ -380,7 +383,7 @@ export function tick(s, dt = 0.05) {
   if(expireMerchantBuffs(s))refreshSight(s);
   const abyssFight = s.abyss?.status === "active";
   participation(s, dt);
-  if(cursed(s)){tickSpells(s,dt);tickCurseEconomy(s);}
+  if(cursed(s)){tickCombatJournal(s);tickSpells(s,dt);tickCurseEconomy(s);}
   refreshSky(s);
   s.effects = s.effects.filter(
     (e) => (e.age += dt) < (e.k === 13 ? 1 : e.k === 14 ? 1.2 : 0.58),
@@ -579,9 +582,12 @@ export function tick(s, dt = 0.05) {
         (p.k !== 1 && v !== u ? (p.k === 2 ? 0.74 : 0.46) : 1);
       const strike =
         (z.phys * (1 - deb.armor * (1 - z.arpen)) + z.magic * magic) * factor;
-      if (strike <= 0) continue;
+      if (strike <= 0) {
+        if(cursed(s)&&z.magic>0&&magic===0)recordCombatEvent(s,v,"immune",p.source,0,{damageType:towerDamageType(p.k,1),tower:p.tid,sourcePos:p.from});
+        continue;
+      }
       const magicShare=z.magic*magic/(z.phys*(1-deb.armor*(1-z.arpen))+z.magic*magic);
-      const actual = damage(s, v, strike, p.source, z.gold, magicShare);
+      const actual = damage(s, v, strike, p.source, z.gold, magicShare,cursed(s)?{damageType:towerDamageType(p.k,magicShare),critical,tower:p.tid,sourcePos:p.from}:null);
       if ((critical || lucky) && p.volley) p.volley.total += actual;
       if (z.chill && (p.k === 2 ? deb.res !== 1 : z.phys || deb.res !== 1)) {
         v.chill = v.slow > 0 ? Math.max(v.chill, z.chill) : z.chill;
@@ -595,6 +601,7 @@ export function tick(s, dt = 0.05) {
         v.dotOwner = p.source;
         v.dotTid = p.tid;
         v.dotGold = z.gold;
+        if(cursed(s))trackCombatDot(s,v,p);
         v.dot = 3;
         v.poison = p.power * z.poison * magic;
       }
@@ -620,6 +627,7 @@ export function tick(s, dt = 0.05) {
           u.dotOwner ?? u.i,
           u.dotGold || 0,
           1,
+          combatDotMeta(s,u),
         );
       u.dot -= dt;
     }
@@ -652,8 +660,10 @@ export function tick(s, dt = 0.05) {
 
       return false;
     }
+    const healthBeforeHeal=u.hp;
     bossHealing(s,u,dt);
     if (regen(u)) u.hp = Math.min(u.max, u.hp + dt * u.max * regen(u));
+    if(cursed(s)&&u.hp>healthBeforeHeal)recordCombatHeal(s,u,u.hp-healthBeforeHeal,u.originOwner??u.i,{aggregate:true});
     u.lock = Math.max(0, (u.lock || 0) - dt);
     u.stun = Math.max(0, (u.stun || 0) - dt);
     const stopped =

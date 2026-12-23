@@ -1,3 +1,4 @@
+import {recordCombatHeal} from './combat-events.mjs';
 // Curse of the Abyss: host-authoritative enemy variants and environmental curses.
 // Definitions are shared by simulation, HUD and Atlas; all durations are simulation seconds.
 import { distance, point, layouts } from "./data.mjs";
@@ -219,7 +220,7 @@ function weaken(s,def,targets) {
 }
 function executeMutation(s,u,id,pos) {
   const d=MUTATIONS[id],strength=blood(s)?HARDCORE_VARIANTS.bloodMutationStrength:1;
-  if(id==="vampire")u.hp=Math.min(u.max,u.hp+u.max*d.heal*strength);
+  if(id==="vampire"){const hp=u.hp;u.hp=Math.min(u.max,u.hp+u.max*d.heal*strength);recordCombatHeal(s,u,u.hp-hp,u.originOwner??u.i);}
   else if(id==="shell")u.curseArcaneUntil=s.elapsed+d.duration;
   else if(id==="barrier"){
     // One replenishing barrier per mutation, not another layer per trigger.
@@ -305,7 +306,7 @@ export function hardcoreEnemyTick(s,dt) {
         u.curseNext[id]=s.elapsed+(MUTATIONS[id]?.period??8);
       u.curseWarning={};
     }
-    if(heal)u.hp=Math.min(u.max,u.hp+u.max*heal*dt);
+    if(heal){const hp=u.hp;u.hp=Math.min(u.max,u.hp+u.max*heal*dt);recordCombatHeal(s,u,u.hp-hp,u.originOwner??u.i,{aggregate:true});}
     if(u.curseBarrierUntil<=s.elapsed)u.curseBarrier=0;
   }
 }

@@ -1,3 +1,4 @@
+import { applyDeathMaterial } from "./combat-death-tint.mjs";
 // Optional visual layer for the seven updated bosses. Veyron remains in eclipse.mjs.
 import * as T from "./three.js";
 import { GLTFLoader } from "./GLTFLoader.js";
@@ -154,8 +155,9 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     return { kind, wrapper, model, mixer, actions, back };
   }
 
-  function opacityFor(p, alpha) {
-    if (alpha < 1 && !p.fade) {
+  function opacityFor(p, alpha, deathTint=null) {
+    const independent=alpha<1||!!deathTint;
+    if (independent && !p.fade) {
       p.fade = [];
       p.model.traverse((o) => {
         if (!o.isMesh) return;
@@ -172,14 +174,18 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
       });
     }
     for (const {o, original, fading} of p.fade || []) {
-      for (let i = 0; i < fading.length; i++)
-        fading[i].opacity = alpha * (Array.isArray(original) ? original[i] : original).opacity;
-      o.material = alpha >= 1 ? original : Array.isArray(original) ? fading : fading[0];
+      for (let i = 0; i < fading.length; i++){
+        const base=Array.isArray(original)?original[i]:original;
+        fading[i].opacity = alpha*base.opacity;
+        if(deathTint||p.tintActive)applyDeathMaterial(base,fading[i],deathTint);
+      }
+      o.material = !independent ? original : Array.isArray(original) ? fading : fading[0];
       o.castShadow = alpha > 0.42;
     }
+    p.tintActive=!!deathTint;
   }
 
-  function draw(key, kind, x, y, z, yaw, scale, motion, opacity = 1) {
+  function draw(key, kind, x, y, z, yaw, scale, motion, opacity = 1, deathTint=null) {
     if (!revised.has(kind)) return false;
     const old = active.get(key);
     // An old-model body must not pop into a new model if its asset loads mid-death.
@@ -245,7 +251,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
       p.wrapper.userData.previewTime=action.time;
     }
     p.wrapper.scale.setScalar(scale);
-    opacityFor(p, clamp(opacity, 0, 1));
+    opacityFor(p, clamp(opacity, 0, 1),deathTint);
     return true;
   }
 

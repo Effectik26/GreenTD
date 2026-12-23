@@ -1,3 +1,5 @@
+import { juiceSettings, setJuiceSetting } from "./combat-juice-settings.mjs";
+import { setCombatJuiceNames } from "./combat-juice-ui.mjs";
 import { spellIllustration } from "./curse-spell-art.mjs";
 // Curse of the Abyss — client presentation only. The host owns all gameplay.
 import { layouts, towers } from "./data.mjs";
@@ -41,8 +43,18 @@ const gameModeCards=(room,i)=>{
  <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>Классический</strong><small>40 волн · обычные правила</small></button>
  <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/moonfall.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>Проклятие Бездны</strong><small>Hardcore · Roguelite · ×2 XP</small></button></div><p>${curse?"Заклинания, элита, мутации, проклятия и обязательные Врата Бездны. Трон вдвое слабее.":"Классическая оборона без изменений."}</p></section>`;
 };
-export const curseFXMode=()=>localStorage.valeCurseFX??"full";
-const optsHTML=()=>`<label class="curse-setting">Частицы Бездны<select id="curseFX"><option value="full" ${curseFXMode()==="full"?"selected":""}>Все</option><option value="reduced" ${curseFXMode()==="reduced"?"selected":""}>Уменьшить</option><option value="off" ${curseFXMode()==="off"?"selected":""}>Минимум</option></select></label>`;
+export const curseFXMode=()=>juiceSettings().quality===0?"off":juiceSettings().quality===1?"reduced":"full";
+const optionList=(options,selected)=>options.map(([value,caption])=>`<option value="${value}" ${String(selected)===String(value)?"selected":""}>${caption}</option>`).join("");
+const optsHTML=()=>{
+ const p=juiceSettings();
+ const toggle=(key,name)=>`<label>${name}<input type="checkbox" data-juice-setting="${key}" ${p[key]?"checked":""}></label>`;
+ return `<details class="curse-juice-settings"><summary>Боевые эффекты · Проклятие Бездны</summary><div class="curse-juice-settings-grid">
+ <label class="curse-juice-wide">Качество эффектов<select id="curseFX" data-juice-setting="quality">${optionList([[0,"Низкое"],[1,"Среднее"],[2,"Высокое"],[3,"Ультра"]],p.quality)}</select></label>
+ <label class="curse-juice-wide">Цифры урона<select data-juice-setting="damage">${optionList([["all","Весь урон"],["critical","Только критический"],["spells","Только заклинания"],["off","Отключено"]],p.damage)}</select></label>
+ <label class="curse-juice-wide">Интенсивность частиц<select data-juice-setting="particles">${optionList([["low","Малая"],["normal","Обычная"],["high","Высокая"]],p.particles)}</select></label>
+ ${toggle("shake","Тряска камеры")}${toggle("flash","Вспышки экрана")}${toggle("deaths","Эффекты смерти")}${toggle("allies","Эффекты союзников")}${toggle("streaks","Серии убийств")}${toggle("ready","Звуки готовности")}${toggle("music","Динамическая музыка")}
+ <label class="curse-juice-wide">Громкость уведомлений<input type="range" min="0" max="100" value="${Math.round(p.noticeVolume*100)}" data-juice-setting="noticeVolume"><output>${Math.round(p.noticeVolume*100)}%</output></label></div><p>Меняет только изображение и звук; правила матча и сервер остаются неизменными.</p></details>`;
+};
 const keyNames=()=>{try{let v=JSON.parse(localStorage.valeCurseKeys??"null");if(Array.isArray(v)&&v.length===4&&new Set(v).size===4&&v.every(k=>/^Digit[1-9]$/.test(k)))return v;}catch{}return ["Digit1","Digit2","Digit3","Digit4"];};
 function keysHTML(){const keys=keyNames();return `<details class="curse-setting"><summary>Клавиши заклинаний</summary><div class="curse-key-settings">${keys.map((k,i)=>`<label>${i===3?"Ультиматум":"Слот "+(i+1)}<select data-curse-key="${i}">${Array.from({length:9},(_,j)=>`<option value="Digit${j+1}" ${k==="Digit"+(j+1)?"selected":""}>${j+1}</option>`).join("")}</select></label>`).join("")}</div><p>Цифры 1–9, без конфликтов с клавишами строительства.</p></details>`;}
 const settingsHTML=()=>optsHTML()+keysHTML();
@@ -60,10 +72,13 @@ function descRows(def){return [label(def),desc(def)].filter(Boolean).join(" · "
 export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,closeAtlas,isAtlasOpen}) {
  const bar=mount("curse-spellbar","section"),status=mount("curse-status"),announce=mount("curse-announcement"),targetGuide=mount("curse-target","div");
  announce.setAttribute("role","status");
- targetGuide.innerHTML='<svg aria-hidden="true"><polygon></polygon></svg><div></div>';
+ targetGuide.innerHTML='<svg aria-hidden="true"><polygon class="curse-target-outer"></polygon><polygon class="curse-target-inner"></polygon>'+Array.from({length:12},()=>'<path class="curse-target-rune" hidden></path>').join("")+Array.from({length:24},()=>'<circle class="curse-target-unit" r="10" hidden></circle>').join("")+'</svg><div></div>';
+ const targetOuter=targetGuide.querySelector(".curse-target-outer"),targetInner=targetGuide.querySelector(".curse-target-inner"),targetRunes=[...targetGuide.querySelectorAll(".curse-target-rune")],targetUnits=[...targetGuide.querySelectorAll(".curse-target-unit")],targetText=targetGuide.querySelector("div");
  const draftDlg=modal("curse-draft"),economyDlg=modal("curse-economy");
  draftDlg.setAttribute("aria-label","Дар Бездны");economyDlg.setAttribute("aria-label","Сделки Бездны");
  let s,room,seat,connected=false,selected=null,selectedSlot=null,draftKey="",barKey="",statusKey="",announceKey="",dealKey="",marketKey="",mode="",targetPos=null,mouse=null,lastAlert=0,lastFx=0,lastReady=[],lastMatch="",pendingUntil=0,lastSelectedTower=null,announceTimeout;
+ let localSlots=[],snapWall=0,snapElapsed=0,raf=0,lastAimDraw=0,routeKey="",routeGeometry=null,wasConnected=false,cancelRightUntil=0;
+ const pend=new Map(),prior=new Map();
  const state=()=>s?.curse?.spells;
  const draftPending=()=>state()?.draft?.players?.some(p=>p?.chosen===null);
  const player=()=>state()?.players?.[seat];
@@ -74,49 +89,125 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
  const inOverlay=()=>document.querySelector("dialog[open]")||isAtlasOpen?.();
  const ready=(slot,ab)=>!!ab&&(slot===3?ab.charge>0:(ab.readyAt??0)<=s.elapsed+1e-6);
  const range=(slot,ab)=>Number(effective(slot,ab)?.radius)||0;
- function clearTarget(){selectedSlot=null;mouse=null;targetPos=null;targetGuide.hidden=true;bar.querySelectorAll("[data-curse-slot]").forEach(b=>b.classList.remove("aiming"));document.body.classList.remove("curse-aiming");}
+ const theme={meteor:"#ff965b",freeze:"#a9edff",overload:"#6bafff",rift:"#c4a0f5",ward:"#ffe29c",death:"#dc90ff",ash:"#ff926e",cleanse:"#c8fbff",greed:"#ffdf96",distortion:"#d6b5ff",chain:"#64baef",hole:"#c57cff"};
+ function fixedGeometry(){
+  const key=s.map+":"+(s.gates??[]).join(",");
+  if(routeKey===key&&routeGeometry)return routeGeometry;
+  routeKey=key;const f=layouts[s.map],points=[...f.paths.flat(),...f.pads.flat(),f.core];
+  routeGeometry={min:[0,1].map(i=>Math.min(...points.map(x=>x[i]))-2),max:[0,1].map(i=>Math.max(...points.map(x=>x[i]))+2),paths:(s.gates??[]).map(g=>f.paths[g]).filter(Boolean)};
+  return routeGeometry;
+ }
+ const within=(a,b,r)=>!!a&&!!b&&Math.hypot(a[0]-b[0],a[1]-b[1])<=r+1e-6;
+ function roadNear(paths,pos,r){
+  for(const path of paths)for(let j=1;j<path.length;j++){
+   const a=path[j-1],b=path[j],vx=b[0]-a[0],vz=b[1]-a[1],den=vx*vx+vz*vz,k=den?clamped(((pos[0]-a[0])*vx+(pos[1]-a[1])*vz)/den,0,1):0;
+   if(Math.hypot(pos[0]-a[0]-k*vx,pos[1]-a[1]-k*vz)<=r+1.1)return true;
+  }
+  return false;
+ }
+ function validateTarget(ab,d,pos,target){
+  if(!pos||!Array.isArray(pos)||!pos.every(Number.isFinite))return "Цель за пределами карты";
+  const g=fixedGeometry(),r=d?.radius??0;
+  if(d?.target==="enemy")return target&&s.units.some(u=>u.id===target.id&&!u.hidden&&u.hp>0)?"":"Нужно указать видимого противника";
+  if(pos.some((x,i)=>x<g.min[i]||x>g.max[i]))return "Цель за пределами поля";
+  if(["overload","cleanse"].includes(ab?.id))return d?.globalCleanse||Object.values(s.built).some(t=>within(t.pos,pos,r))?"":"В области нет башен";
+  return roadNear(g.paths,pos,r)?"":"Область должна пересекать путь врагов";
+ }
+ function directFailure(slot,ab,d){
+  if(!s)return "Матч завершён";
+  if(!connected)return "Нет связи с отрядом";
+  if(s.paused||s.sync)return "Игра на паузе или синхронизируется";
+  if(draftPending()||inOverlay())return "Сначала завершите текущий выбор";
+  if(!ab)return "Слот ещё не открыт";
+  if(pend.has(slot))return "Ожидается подтверждение заклинания";
+  if(!ready(slot,ab))return slot===3?"Ультимативная способность уже использована":"Заклинание ещё не готово";
+  if(ab.id==="ward"&&(state()?.throneLockUntil>s.elapsed||s.hp<=0))return "Последний рубеж ещё не восстановился";
+  if(slot===3){
+   const alive=s.units??[];
+   if(["armageddon","permafrost","loop","seal"].includes(ab.id)&&!alive.some(u=>u.hp>0&&(ab.id!=="loop"||u.k!==9)))return "Нет подходящих противников";
+   if(ab.id==="intervention"&&(s.hp<=0||s.hp>=s.maxHp))return "Трон не нуждается в лечении";
+   if(ab.id==="fury"&&!Object.values(s.built).some(t=>t.power))return "Нет атакующих башен";
+  }
+  if(ab.id==="distortion"){
+   const f=layouts[s.map],pos=f.views?.[s.gates[seat]]??Object.values(s.built).find(t=>t.i===seat)?.pos??f.paths[s.gates[seat]][0],nearby=Object.values(s.built).filter(t=>within(t.pos,pos,d.radius));
+   const cd=p=>p.normal.some(x=>x.id!=="distortion"&&x.readyAt>s.elapsed);
+   if(!cd(player())&&!(d.allies&&state().players.some((x,j)=>j!==seat&&cd(x)&&nearby.some(t=>t.i===j)))&&!(d.haste&&nearby.length))return "Нет перезаряжающихся способностей";
+  }
+  return "";
+ }
+ function burst(b,kind){
+  if(!b)return;
+  for(const cl of ["burst-ready","burst-cast","burst-accelerate"])b.classList.remove(cl);
+  b.dataset.burstUntil=String(performance.now()+680);
+  b.classList.add("burst-"+kind);
+ }
+ function fail(text,slot){note?.(text);if(slot!=null){const b=localSlots[slot]?.b;if(b){b.title=text;}}}
+ function requestCast(slot,data){
+  const ab=ability(slot),d=effective(slot,ab),why=directFailure(slot,ab,d);
+  if(why){fail(why,slot);return false;}
+  // The UI never spends charges or sets a cooldown. A confirmed snapshot must
+  // show readyAt/charge changing before we animate successful activation.
+  pend.set(slot,{id:ab.id,readyAt:ab.readyAt,charge:ab.charge,sent:performance.now()});
+  localSlots[slot]?.b.classList.add("pending");
+  send("curseCast",{slot,...data});return true;
+ }
+ function clearTarget(){selectedSlot=null;mouse=null;targetPos=null;targetGuide.hidden=true;targetOuter.setAttribute("points","");targetInner.setAttribute("points","");for(const m of [...targetRunes,...targetUnits])m.setAttribute("hidden","");bar.querySelectorAll("[data-curse-slot]").forEach(b=>b.classList.remove("aiming"));document.body.classList.remove("curse-aiming");}
  function tell(text){announce.textContent=text;announce.hidden=false;clearTimeout(announceTimeout);announceTimeout=setTimeout(()=>announce.hidden=true,4200);}
  function castSlot(slot){
-  if(blocked()||inOverlay())return;
-  const ab=ability(slot),d=defFor(slot,ab),eff=effective(slot,ab);
-  if(!d||!ready(slot,ab)){if(ab)note?.("Заклинание ещё не готово");return;}
+  if(!s||inOverlay())return;
+  const ab=ability(slot),d=defFor(slot,ab),eff=effective(slot,ab),why=directFailure(slot,ab,eff);
+  if(why){fail(why,slot);return;}
   if(selectedSlot===slot){clearTarget();return;}
-  if(["self","throne","global"].includes(eff.target)||slot===3){send("curseCast",{slot,pos:layouts[s.map].core});return;}
+  clearTarget();
+  if(["self","throne","global"].includes(eff.target)||slot===3){requestCast(slot,{pos:layouts[s.map].core});return;}
   selectedSlot=slot;document.body.classList.add("curse-aiming");
   bar.querySelectorAll("[data-curse-slot]").forEach(b=>b.classList.toggle("aiming",Number(b.dataset.curseSlot)===slot));
-  targetGuide.hidden=false;
-  targetGuide.querySelector("div").textContent=d.name+" · ЛКМ — применить, ПКМ / Esc — отменить";
+  targetGuide.hidden=false;targetGuide.style.setProperty("--target-color",theme[ab.id]??"#d99aff");
+  targetText.textContent=d.name+" · ЛКМ — применить, ПКМ / Esc — отменить";
+  ensureFrame();
  }
- bar.addEventListener("click",e=>{const b=e.target.closest("[data-curse-slot]");if(b&&!b.disabled)castSlot(+b.dataset.curseSlot);});
+ bar.addEventListener("click",e=>{const b=e.target.closest("[data-curse-slot]");if(b)castSlot(+b.dataset.curseSlot);});
  function canvasTarget(e){return e.target instanceof HTMLCanvasElement;}
  function drawTarget(){
-  if(selectedSlot===null||!mouse||!s){targetGuide.querySelector("polygon").setAttribute("points","");return;}
-  const pos=groundAt?.(mouse);
-  if(!pos?.every(Number.isFinite))return;
-  const ab=ability(selectedSlot),d=effective(selectedSlot,ab),r=Number(d?.radius)||.9;
-  const target=d?.target==="enemy"?enemyAt?.(mouse):null;
-  const valid=target?target.pos:pos;
-  targetPos=valid;
-  const bounds=layouts[s.map].paths.flat();
-  const xmin=Math.min(...bounds.map(x=>x[0]))-9,xmax=Math.max(...bounds.map(x=>x[0]))+9,zmin=Math.min(...bounds.map(x=>x[1]))-9,zmax=Math.max(...bounds.map(x=>x[1]))+9;
-  const ok=valid[0]>=xmin&&valid[0]<=xmax&&valid[1]>=zmin&&valid[1]<=zmax&&(d?.target!=="enemy"||!!target);
+  if(selectedSlot===null||!mouse||!s){targetOuter.setAttribute("points","");targetInner.setAttribute("points","");return;}
+  const pos=groundAt?.(mouse),ab=ability(selectedSlot),d=effective(selectedSlot,ab),r=Number(d?.radius)||.9;
+  if(!pos?.every(Number.isFinite)){targetGuide.setAttribute("data-invalid","");targetOuter.setAttribute("points","");targetInner.setAttribute("points","");for(const m of [...targetRunes,...targetUnits])m.setAttribute("hidden","");return;}
+  const target=d?.target==="enemy"?enemyAt?.(mouse):null,valid=target?.pos??pos;
+  targetPos=valid;const why=validateTarget(ab,d,valid,target),ok=!why;
   targetGuide.toggleAttribute("data-invalid",!ok);
-  const pts=Array.from({length:48},(_,i)=>{const t=i*Math.PI/24;return projectGround?.([valid[0]+Math.cos(t)*r,valid[1]+Math.sin(t)*r]);}).filter(Boolean);
-  targetGuide.querySelector("polygon").setAttribute("points",pts.map(v=>v.join(",")).join(" "));
+  const msg=why||((d?.name??"Заклинание")+" · ЛКМ — применить, ПКМ / Esc — отменить");
+  if(targetText.textContent!==msg)targetText.textContent=msg;
+  const ring=(rr,n)=>Array.from({length:n},(_,i)=>{const a=i*Math.PI*2/n;return projectGround?.([valid[0]+Math.cos(a)*rr,valid[1]+Math.sin(a)*rr]);}).filter(Boolean).map(v=>v.join(",")).join(" ");
+  targetOuter.setAttribute("points",ring(r,56));targetInner.setAttribute("points",ring(r*.85,40));
+  const spin=performance.now()/1800;
+  for(let i=0;i<targetRunes.length;i++){
+   const a=i*Math.PI*2/targetRunes.length+spin*(s.paused?0:1),q=projectGround([valid[0]+Math.cos(a)*r*.94,valid[1]+Math.sin(a)*r*.94]);const m=targetRunes[i];
+   if(!q?.every(Number.isFinite)){m.setAttribute("hidden","");continue;}
+   m.removeAttribute("hidden");m.setAttribute("d",`M${q[0]},${q[1]-3} l3,3 -3,3 -3,-3z`);
+  }
+  let hits=[];
+  if(ok){if(["overload","cleanse"].includes(ab?.id))hits=Object.values(s.built).filter(t=>within(t.pos,valid,r));
+   else if(d?.target==="enemy")hits=target?[{pos:target.pos}]:[];
+   else hits=(s.units??[]).filter(u=>!u.hidden&&u.hp>0&&within(u.pos,valid,r));}
+  for(let i=0;i<targetUnits.length;i++){const m=targetUnits[i],u=hits[i];if(!u){m.setAttribute("hidden","");continue;}
+   const p=projectGround(u.pos,1.2);if(!p?.every(Number.isFinite)){m.setAttribute("hidden","");continue;}
+   m.removeAttribute("hidden");m.setAttribute("cx",String(p[0]));m.setAttribute("cy",String(p[1]));}
  }
  document.addEventListener("pointermove",e=>{if(selectedSlot!==null&&canvasTarget(e)){mouse={clientX:e.clientX,clientY:e.clientY};drawTarget();}},true);
- document.addEventListener("pointerdown",e=>{if(selectedSlot===null||!canvasTarget(e))return;e.preventDefault();e.stopImmediatePropagation();if(e.button===2)clearTarget();},true);
+ document.addEventListener("pointerdown",e=>{if(selectedSlot===null||!canvasTarget(e))return;e.preventDefault();e.stopImmediatePropagation();if(e.button===2){cancelRightUntil=performance.now()+400;clearTarget();}},true);
  document.addEventListener("pointerup",e=>{
-  if(selectedSlot===null||!canvasTarget(e))return;
+  if(!canvasTarget(e))return;
+  if(selectedSlot===null){if(e.button===2&&performance.now()<cancelRightUntil){e.preventDefault();e.stopImmediatePropagation();}return;}
   e.preventDefault();e.stopImmediatePropagation();
   if(e.button===2){clearTarget();return;}
   if(e.button!==0||blocked()||inOverlay()){clearTarget();return;}
   const slot=selectedSlot,ab=ability(slot),d=effective(slot,ab),pos=groundAt?.(e),target=d?.target==="enemy"?enemyAt?.(e):null;
   mouse=e;drawTarget();
-  if(!pos||targetGuide.hasAttribute("data-invalid")||(d?.target==="enemy"&&!target)){note?.("Выберите допустимую цель на карте");return;}
-  if(ready(slot,ab)){send("curseCast",{slot,pos:target?.pos??pos,...(target?{target:target.id}:{})});clearTarget();}
+  const why=validateTarget(ab,d,target?.pos??pos,target);
+  if(why){fail(why,slot);return;}
+  if(requestCast(slot,{pos:target?.pos??pos,...(target?{target:target.id}:{})}))clearTarget();
  },true);
- document.addEventListener("contextmenu",e=>{if(selectedSlot!==null&&canvasTarget(e)){e.preventDefault();e.stopImmediatePropagation();clearTarget();}},true);
+ document.addEventListener("contextmenu",e=>{if(canvasTarget(e)&&(selectedSlot!==null||performance.now()<cancelRightUntil)){e.preventDefault();e.stopImmediatePropagation();clearTarget();}},true);
  function onKey(e){
   if(!isCurse(s))return false;
   if(e.key==="Escape"&&selectedSlot!==null){e.preventDefault();clearTarget();return true;}
@@ -126,20 +217,51 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
  }
  function refreshBar(){
   const list=Array.from({length:4},(_,j)=>ability(j));
-  const next=JSON.stringify(list.map(a=>[a?.id,a?.level,a?.upgrades,a?.charge]))+JSON.stringify(keyNames());
+  const specs=list.map((a,j)=>effective(j,a));
+  const next=JSON.stringify(list.map((a,j)=>[a?.id,a?.level,a?.upgrades,a?.charge,specs[j]?.cooldown,specs[j]?.radius,specs[j]?.duration]))+JSON.stringify(keyNames());
   if(next!==barKey){
    barKey=next;
    bar.innerHTML='<span class="curse-bar-title">Дары Бездны</span>'+list.map((a,j)=>{
     const d=defFor(j,a),eff=effective(j,a),rk=rankKey(j===3?"ultimate":d?.rarity);
-    return `<button data-curse-slot="${j}" class="curse-slot" style="--rank:${colors[rk]}" ${a?"":"disabled"} aria-label="${esc(d?.name??"Незаполненный слот")}"><kbd>${keyNames()[j].slice(-1)}</kbd><span class="curse-slot-art">${a?(spellIllustration(a.id)||iconSvg(a.id,d)):'◇'}</span><span class="curse-slot-cool"></span><span class="curse-slot-level">${j===3?(a?"⚡ "+(a.charge??0):"УЛЬТ"):(a?roman[a.level]??a.level:"—")}</span><span class="curse-tooltip"><strong>${esc(d?.name??(j===3?"Ультимативное заклинание":"Дар ещё не открыт"))}</strong><small>${rankNames[rk]} ${a&&j<3?" · Ур. "+(roman[a.level]??a.level):""}</small><p>${esc(desc(d)||(j===3?"Выбор после волны 30.":"Получите заклинание за зачистку волн."))}</p>${eff?.cooldown?`<p>Перезарядка ${fmt(eff.cooldown)} с · радиус ${fmt(eff.radius)}</p>`:""}${d?.boss?`<p>Боссы: ${esc(d.boss)}</p>`:""}${a?.upgrades?.length?`<p>Улучшения: ${a.upgrades.map(u=>esc((d?.upgrades??[]).find(v=>v.id===u)?.name??u)).join(" · ")}</p>`:""}</span></button>`;
+    return `<button data-curse-slot="${j}" class="curse-slot" data-slot-type="${j===3?"ultimate":"normal"}" style="--rank:${colors[rk]}" ${a?"":"disabled"} aria-label="${esc(d?.name??"Незаполненный слот")}"><kbd>${keyNames()[j].slice(-1)}</kbd><span class="curse-slot-art">${a?(spellIllustration(a.id)||iconSvg(a.id,d)):'◇'}</span><span class="curse-slot-cool"></span><span class="curse-slot-level">${j===3?(a?"⚡ "+(a.charge??0):"УЛЬТ"):(a?roman[a.level]??a.level:"—")}</span><span class="curse-tooltip"><strong>${esc(d?.name??(j===3?"Ультимативное заклинание":"Дар ещё не открыт"))}</strong><small>${rankNames[rk]} ${a&&j<3?" · Ур. "+(roman[a.level]??a.level):""}</small><p>${esc(desc(d)||(j===3?"Выбор после волны 30.":"Получите заклинание за зачистку волн."))}</p>${eff?.cooldown?`<p>Перезарядка ${fmt(eff.cooldown)} с · радиус ${fmt(eff.radius)}${eff.duration?" · действие "+fmt(eff.duration)+" с":""}</p>`:""}${d?.boss?`<p>Боссы: ${esc(d.boss)}</p>`:""}${a?.upgrades?.length?`<p>Улучшения: ${a.upgrades.map(u=>esc((d?.upgrades??[]).find(v=>v.id===u)?.name??u)).join(" · ")}</p>`:""}</span></button>`;
    }).join("");
   }
-  list.forEach((a,j)=>{const b=bar.querySelector('[data-curse-slot="'+j+'"]'),d=effective(j,a);if(!b)return;
-   const rem=j===3?0:remaining(a?.readyAt,s.elapsed),r=ready(j,a);
-   b.disabled=blocked()||!a||!r;b.classList.toggle("ready",r&&!!a);b.classList.toggle("aiming",j===selectedSlot);b.style.setProperty("--cool",j===3?(a?.charge?"0%":"100%"):clamped(100*rem/Math.max(1,d?.cooldown??1),0,100)+"%");b.querySelector(".curse-slot-cool").textContent=a?(j===3?(r?"":"Израсх."):(rem?rem+" с":"")):"";
-   lastReady[j]=r;
-  });
+  localSlots=list.map((a,j)=>{const b=bar.querySelector('[data-curse-slot="'+j+'"]');return {b,read:b?.querySelector(".curse-slot-cool"),a,d:specs[j]};});
+  for(let j=0;j<4;j++){
+   const {b,a}=localSlots[j];if(!b)continue;
+   const old=prior.get(j),r=ready(j,a),q=pend.get(j);
+   if(q&&a?.id===q.id&&(j===3?a.charge<q.charge:(a.readyAt??0)>(q.readyAt??0)+1e-6)){
+    pend.delete(j);burst(b,"cast");
+   }else if(old&&old.id===a?.id&&a&&wasConnected&&connected&&!s.sync){
+    if(!old.ready&&r)burst(b,"ready");
+    else if(j<3&&old.readyAt>(a.readyAt??0)+.15&&!r)burst(b,"accelerate");
+   }else if(j===3&&a&&r&&wasConnected&&connected&&!s.sync&&!old?.id)burst(b,"ready");
+   prior.set(j,{id:a?.id,ready:r,readyAt:a?.readyAt??0,charge:a?.charge});
+   b.disabled=!a;b.setAttribute("aria-disabled",String(blocked()||!a||!r));b.classList.toggle("ready",!!a&&r);b.classList.toggle("aiming",j===selectedSlot);b.classList.toggle("pending",pend.has(j));
+  }
+  wasConnected=connected&&!s.sync;
+  renderLocal(performance.now());
+  ensureFrame();
  }
+ function renderLocal(now){
+  if(!s||!isCurse(s)||bar.hidden)return;
+  // Interpolate only appearance. Readiness comes from the host snapshot.
+  // Freeze on pause/disconnect, and cap extrapolation across packet gaps.
+  const predicted=snapElapsed+(blocked()?0:clamped((now-snapWall)/1000,0,.55));
+  for(let j=0;j<4;j++){
+   const row=localSlots[j];if(!row?.b)continue;const {b,read,a,d}=row,r=ready(j,a);
+   const end=a?.readyAt??0,rem=j===3||r?0:Math.max(.001,end-Math.min(predicted,end));
+   const pct=j===3?(a?.charge?0:100):a?clamped(100*rem/Math.max(1,d?.cooldown??1),0,100):100;
+   const value=pct.toFixed(2)+"%";if(b.style.getPropertyValue("--cool")!==value)b.style.setProperty("--cool",value);
+   const text=a?(j===3?(r?"":"Израсх."):(r?"":Math.max(1,Math.ceil(rem-1e-6))+" с")):"";
+   if(read.textContent!==text)read.textContent=text;
+   const q=pend.get(j);
+   if(q&&now-q.sent>2200&&!blocked()){pend.delete(j);b.classList.remove("pending");fail("Заклинание не подтверждено ведущим",j);}
+   if(Number(b.dataset.burstUntil)<now){b.classList.remove("burst-ready","burst-cast","burst-accelerate");delete b.dataset.burstUntil;}
+  }
+  if(selectedSlot!==null&&mouse&&!blocked()&&now-lastAimDraw>32){lastAimDraw=now;drawTarget();}
+ }
+ function ensureFrame(){if(raf)return;raf=requestAnimationFrame(function frame(now){raf=0;if(!s||!isCurse(s)||bar.hidden)return;renderLocal(now);ensureFrame();});}
  function showDialog(d){if(d.open)return true;if(document.querySelector("#exitPanel[open],#network[open]"))return false;closeAtlas?.();for(const other of document.querySelectorAll("dialog[open]"))if(other!==d)other.close();clearTarget();d.showModal();return true;}
  const draftNames={learn:"Новое заклинание",upgrade:"Улучшение заклинания",ultimate:"Ультимативная сила",legendary:"Легендарное перерождение"};
  function refreshDraft(){
@@ -180,7 +302,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
    const dt=status.querySelector("[data-curse-open=deal]");if(dt&&dealOpen())dt.textContent="Сделка · "+remaining(dealOpen().deadline,s.elapsed)+" с";
    if(def&&announceKey!==String(c.start)+":"+c.id){announceKey=String(c.start)+":"+c.id;tell("Проклятие · "+label(def)+" — "+desc(def));}
    for(const a of s.curse?.alerts??[])if(a.id>lastAlert){lastAlert=a.id; if(a.type!=="curse"&&a.name&&a.until>s.elapsed)tell(a.name);}
-   for(const e of state()?.fx??[])if(e.id>lastFx){lastFx=e.id;if(e.until>s.elapsed&&e.kind==="synergy"&&e.owner===seat)tell("Синергия · "+(SYNERGIES[e.spell]?.name??e.name));if(e.until>s.elapsed&&e.kind==="ultimate")tell("Ультиматум · "+(ULTIMATES[e.spell]?.name??e.spell));}
+
  }
  function eco(){return s?.curseEconomy;}
  function ownerEconomy(){return eco()?.players?.[seat];}
@@ -248,8 +370,12 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   if(b.dataset.curseMode){if(seat===0&&room&&!s&&connected)send("mode",{mode:b.dataset.curseMode});return;}
   if(isCurse(s))openEconomy(b.dataset.curseOpen||"artifact");
  },true);
+ document.addEventListener("input",e=>{if(e.target.dataset.juiceSetting==="noticeVolume"){const n=Number(e.target.value);if(setJuiceSetting("noticeVolume",n/100)){const out=e.target.parentElement.querySelector("output");if(out)out.textContent=n+"%";}}});
  document.addEventListener("change",e=>{
-  if(e.target.id==="curseFX"){localStorage.valeCurseFX=e.target.value;document.body.dataset.curseFx=e.target.value;}
+  const k=e.target.dataset.juiceSetting;
+  if(k){const value=e.target.type==="checkbox"?e.target.checked:k==="noticeVolume"?Number(e.target.value)/100:k==="quality"?Number(e.target.value):e.target.value;
+   if(setJuiceSetting(k,value)){document.body.dataset.curseFx=curseFXMode();if(k==="noticeVolume"){const o=e.target.parentElement.querySelector("output");if(o)o.textContent=Math.round(value*100)+"%";}}
+  }else if(e.target.id==="curseFX"){setJuiceSetting("quality",e.target.value==="off"?0:e.target.value==="reduced"?1:2);document.body.dataset.curseFx=curseFXMode();}
   if(e.target.dataset.curseKey!=null){const keys=keyNames(),j=Number(e.target.dataset.curseKey),k=e.target.value,old=keys.indexOf(k);if(old>=0)keys[old]=keys[j];keys[j]=k;localStorage.valeCurseKeys=JSON.stringify(keys);document.querySelectorAll("[data-curse-key]").forEach(x=>x.value=keys[Number(x.dataset.curseKey)]);barKey="";}
  });
  function ensureTabs(){
@@ -257,13 +383,14 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   const m=document.querySelector("#merchant-dialog[open] footer");if(m&&!m.querySelector("[data-curse-open]"))m.insertAdjacentHTML("afterbegin",'<button type="button" data-curse-open="market">Чёрный рынок</button>');
  }
  function reset(nextMatch=""){
-  clearTarget();barKey=statusKey=draftKey=announceKey=marketKey=dealKey="";lastAlert=lastFx=0;lastReady=[];lastMatch=nextMatch;
+  clearTarget();if(raf)cancelAnimationFrame(raf);raf=0;pend.clear();prior.clear();localSlots=[];wasConnected=false;routeKey="";routeGeometry=null;barKey=statusKey=draftKey=announceKey=marketKey=dealKey="";lastAlert=lastFx=0;lastReady=[];lastMatch=nextMatch;
   for(const d of [draftDlg,economyDlg])if(d.open)d.close();
   for(const el of [bar,status,announce])el.hidden=true;
   clearTimeout(announceTimeout);
  }
  function update(next,nextRoom,i,online){
-  s=next;room=nextRoom;seat=i;connected=online;
+  s=next;room=nextRoom;seat=i;connected=online;snapWall=performance.now();snapElapsed=s?.elapsed??0;setCombatJuiceNames(nextRoom?.players);
+  if(!online||s?.sync){pend.clear();prior.clear();wasConnected=false;}
   const match=room?.matchId??"";
   if(!isCurse(s)||!["prep","fight"].includes(s?.phase)){if(lastMatch||!bar.hidden)reset();document.body.classList.remove("curse-mode");return;}
   if(match!==lastMatch)reset(match);

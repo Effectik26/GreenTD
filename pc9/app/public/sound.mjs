@@ -1,6 +1,7 @@
 // One local Vorbis bank for transients. Only the inexpensive source nodes
 // are single-use. Loops, sample buffers and the six mix buses are shared.
 import { clips } from "./audio-bank.mjs";
+import { juiceSettings } from "./combat-juice-settings.mjs";
 export const channels = {
   master: "Общая громкость",
   music: "Музыка",
@@ -29,6 +30,8 @@ let enabled = localStorage.valeSound !== "off",
   bank,
   scene = "",
   curseMusic = "",
+  curseMix = new Map(),
+  curseMusicClock = null,
   listener = [0, 0],
   width = 26,
   depth = 22;
@@ -58,7 +61,10 @@ export function toggleSound() {
   if (enabled) {
     wake();
     cue("bell");
-  } else for (const voice of voices) release(voice);
+  } else {
+    for (const voice of voices) release(voice);
+    silenceCurseSustain(); stopCurseCues();
+  }
 }
 export function listenAt(p, halfWidth, halfDepth) {
   listener = p;
@@ -135,6 +141,7 @@ for (const event of ["keydown", "pointerdown"])
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     for (const v of voices) release(v);
+    silenceCurseSustain(); stopCurseCues();
     ctx?.suspend().catch(() => {});
   } else wake();
 });
@@ -157,7 +164,7 @@ function route(buffer, channel, pan = 0) {
     gain.connect(out);
   }
   (out || gain).connect(buses[channel]);
-  const v = { src, gain, channel };
+  const v = { src, gain, channel, panNode:out };
   src.onended = () => {
     voices.delete(v);
     src.disconnect();
@@ -169,14 +176,24 @@ function route(buffer, channel, pan = 0) {
 function syncLoops() {
   if (!ctx) return;
   const wanted = scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
-  if (curseMusic && scene !== "hall") wanted.push(curseMusic);
+  if (scene !== "hall" && curseMix.size) {
+    if(curseMusicClock===null)curseMusicClock=ctx.currentTime;
+    wanted.push(...curseMix.keys());
+  }
   for (const [key, v] of loops)
     if (!wanted.includes(key)) {
       loops.delete(key);
-      if (v) release(v, key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
+      if (v && !v.finished) release(v, key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
     }
   for (const key of wanted) {
-    if (loops.has(key)) continue;
+    if (loops.has(key)) {
+      const existing=loops.get(key), target=curseMix.get(key);
+      if(existing && !existing.finished && target!==undefined && existing.target!==target){
+        existing.target=target;
+        existing.gain.gain.setTargetAtTime(target,ctx.currentTime,.66);
+      }
+      continue;
+    }
     loops.set(key, null);
     load(key).then((b) => {
       if (!loops.has(key) || loops.get(key)) return;
@@ -187,14 +204,23 @@ function syncLoops() {
       const music = key === "theme" || key.startsWith("curse-"),
         v = route(b, music ? "music" : "environment");
       loops.set(key, v);
-      v.src.loop = true;
+      v.src.loop = key !== "curse-victory";
+      const done=v.src.onended;
+      v.src.onended=()=>{v.finished=true;done?.();};
+      const target=key.startsWith("curse-") ? (curseMix.get(key)??0) : music ? .62 : .43;
+      v.target=target;
       v.gain.gain.value = 0;
       v.gain.gain.setValueAtTime(0, ctx.currentTime);
       v.gain.gain.linearRampToValueAtTime(
-        music ? (key.startsWith("curse-") ? .38 : 0.62) : 0.43,
+        target,
         ctx.currentTime + 2.45,
       );
-      v.src.start();
+      // The two original scores and their composed rhythm stems share the
+      // same phase clock, so a layer inserted mid-battle stays on the beat.
+      const synced=["curse-theme","curse-pulse","curse-finale","curse-finale-pulse"].includes(key);
+      const offset=synced && b.duration>0 ? (ctx.currentTime-(curseMusicClock??ctx.currentTime))%b.duration : 0;
+      if(synced)v.src.start(ctx.currentTime,offset);
+      else v.src.start();
     });
   }
 }
@@ -202,7 +228,8 @@ export function environment(key) {
   if (key === scene) return;
   scene = key;
   if (key === "hall") {
-    curseMusic="";
+    curseMusic="";curseMix=new Map();curseMusicClock=null;
+    silenceCurseSustain();stopCurseCues();
     pending.clear();
     for (const v of voices) release(v, 0.06);
   }
@@ -364,11 +391,29 @@ export function cueBossAbility(boss, stage) {
 
 // Curse-mode original music and brief original sound motifs. Routes through the
 // existing mixer and compressor; no classic cues or loops are replaced.
-export function setCurseMusic(mode) {
-  const key=mode==="final"?"curse-finale":mode==="battle"?"curse-theme":"";
-  if(curseMusic===key)return;
-  curseMusic=key;
-  if(key && scene!=="hall" && enabled)wake();
+// Additive music stems use the existing music bus and loop manager. The
+// controller supplies stable mood states; no host-side audio state is needed.
+const CURSE_MUSIC_MIX=Object.freeze({
+  prep:{"curse-calm":.34},
+  paused:{"curse-calm":.15},
+  battle:{"curse-theme":.38},
+  tension:{"curse-theme":.43,"curse-pulse":.33},
+  boss:{"curse-finale":.43,"curse-finale-pulse":.19},
+  final:{"curse-finale":.56,"curse-finale-pulse":.40},
+  victory:{"curse-victory":.52},
+  defeat:{"curse-calm":.17},
+});
+export function setCurseMusic(mode,{critical=false}={}) {
+  const use=juiceSettings().music, alarm=critical&&["battle","tension","boss","final"].includes(mode);
+  const signature=use ? mode+":"+Number(alarm) : "";
+  if(curseMusic===signature)return;
+  const mix=new Map(Object.entries(use ? (CURSE_MUSIC_MIX[mode]??{}) : {}));
+  if(alarm&&mix.size)mix.set("curse-alarm",.34);
+  const prior=curseMix;
+  curseMusic=signature;curseMix=mix;
+  if(!prior.size && mix.size && ctx)curseMusicClock=ctx.currentTime;
+  if(!mix.size)curseMusicClock=null;
+  if(mix.size && scene!=="hall" && enabled)wake();
   else syncLoops();
 }
 // frequency, ratio, duration, oscillator shape, chord offsets, percussion
@@ -398,9 +443,44 @@ const CURSE_MOTIFS=Object.freeze({
   synergy:[330,1.3,.37,"sine",[0,5,12],.025],
   ready:[523,1,.19,"sine",[0,7],0],
   draft:[294,1.25,.43,"sine",[0,5],.02],
-  casino:[392,.93,.54,"sine",[0,3,9],.10]
+  casino:[392,.93,.54,"sine",[0,3,9],.10],
+  "strike-physical":[172,.61,.12,"triangle",[0],.22],
+  "strike-fire":[105,.49,.26,"triangle",[0,-5],.40],
+  "strike-ice":[580,.65,.24,"sine",[0,12],.31],
+  "strike-electric":[315,1.8,.17,"triangle",[0,8],.34],
+  "strike-magic":[230,.77,.25,"sine",[0,7],.14],
+  "strike-poison":[150,.88,.24,"triangle",[0,3],.13],
+  "strike-abyss":[98,.46,.34,"sine",[0,6],.15],
+  "strike-shield":[740,.56,.17,"sine",[0,-7],.07],
+  "strike-immune":[300,.85,.11,"sine",[0],.02],
+  "strike-heal":[375,1.18,.33,"sine",[0,4,7],.01],
+  "strike-critical":[344,1.17,.34,"triangle",[0,7,12],.16],
+  "death-physical":[102,.45,.31,"triangle",[0,-7],.35],
+  "death-fire":[112,.52,.61,"triangle",[0,5],.52],
+  "death-ice":[692,.58,.53,"sine",[0,7,14],.49],
+  "death-electric":[235,1.96,.46,"triangle",[0,9],.48],
+  "death-magic":[220,.42,.55,"sine",[0,6,12],.13],
+  "death-poison":[131,.72,.45,"triangle",[0,-3],.20],
+  "death-abyss":[80,.37,.76,"sine",[0,6],.28],
+  "death-elite":[135,.52,.70,"triangle",[0,7,12],.47],
+  "boss-death0":[104,.56,.94,"triangle",[0,7,12],.40],
+  "boss-death1":[82,.40,1.18,"triangle",[0,5,12],.55],
+  "boss-death2":[196,.69,.86,"sine",[0,9,15],.42],
+  "boss-death3":[143,1.57,.95,"triangle",[0,8,12],.48],
+  "boss-death4":[98,.82,1.10,"sine",[0,7,11],.29],
+  "boss-death5":[92,.50,1.17,"sine",[0,6,13],.24],
+  "boss-death6":[73,.35,1.62,"triangle",[0,7,12,19],.56],
+  "boss-death7":[147,1.23,1.12,"sine",[0,4,7,12],.26],
+  "streak2":[294,1.12,.30,"sine",[0,7],.03],
+  "streak3":[330,1.35,.34,"sine",[0,5,12],.06],
+  "streak5":[220,1.17,.50,"triangle",[0,7,12],.17],
+  "streak10":[165,1.20,.67,"triangle",[0,7,12,19],.26],
+  "streak20":[123,1.20,.78,"triangle",[0,7,12,19],.35],
+  "streak35":[98,1.36,1.04,"triangle",[0,7,12,19],.39],
+  "streak50":[92,1.52,1.20,"triangle",[0,7,12,16,24],.45]
 });
 let lastCurseGlobal=-Infinity,curseNoise;
+const CURSE_ULTS=new Set(["armageddon","permafrost","intervention","fury","loop","seal"]);
 const curseVoices=new Set(),lastCurse=new Map();
 function noiseBuffer(){
   if(curseNoise)return curseNoise;
@@ -409,32 +489,63 @@ function noiseBuffer(){
   let n=0;for(let i=0;i<d.length;i++){n=.67*n+.33*(Math.random()*2-1);d[i]=n;}
   return curseNoise;
 }
-export function resetCurseAudio() {
-  lastCurse.clear();lastCurseGlobal=-Infinity;setCurseMusic("");
+function stopCurseCues() {
   if(ctx)for(const voice of curseVoices){
     const t=ctx.currentTime;voice.master.gain.setTargetAtTime(.0001,t,.012);
+    for(const node of voice.extra??[])node.gain.setTargetAtTime(.0001,t,.012);
     for(const node of voice.nodes)try{node.stop(t+.06);}catch{}
   }
+  curseVoices.clear();
 }
-export function cueCurse(key,{pos,ally=false,urgent=false,impact=false}={}) {
-  const motif=CURSE_MOTIFS[key];
-  if(!motif||!enabled||document.hidden||!levels.master||scene==="hall")return;
+export function resetCurseAudio() {
+  lastCurse.clear();lastCurseGlobal=-Infinity;lastStreak=-Infinity;
+  silenceCurseSustain();stopCurseCues();setCurseMusic("");
+}
+// Frequency/rhythm are created in the existing shared mixer. Every stage has
+// its own envelope; readiness carries the spell's motif, not one generic beep.
+export function cueCurse(key,{pos,ally=false,urgent=false,impact=false,phase,spell,notice=false,strength=1}={}) {
+  const opts=juiceSettings();
+  const motif=(key==="ready" && CURSE_MOTIFS[spell]) || CURSE_MOTIFS[key];
+  if(!motif||!enabled||document.hidden||!levels.master||scene==="hall")return false;
+  const isNotice=notice||key==="ready"||key.startsWith("streak")||(urgent&&CURSE_ULTS.has(key));
+  if((key==="ready"&&!opts.ready)||(isNotice&&!opts.noticeVolume))return false;
+  if(ally && !opts.allies && !urgent)return false;
   const channel=urgent?"alert":key==="draft"||key==="ready"||key==="rarity"||key==="legendary"||key==="casino"?"ui":"combat";
-  if(!levels[channel])return;
+  if(!levels[channel])return false;
   if(!ctx)wake();
-  if(!ctx||ctx.state!=="running")return;
-  const now=ctx.currentTime;
-  if(now-lastCurseGlobal<.09||now-(lastCurse.get(key)??-Infinity)<.32||curseVoices.size>=4||voices.size+curseVoices.size>=20)return;
+  if(!ctx||ctx.state!=="running")return false;
+  const now=ctx.currentTime, stage=phase??(impact?"impact":"activation"),
+    family=key==="ready" ? "ready" : key.startsWith("strike-") ? "strike" : key.startsWith("death-") ? "death" : key.startsWith("boss-death") ? "boss-death" : key.startsWith("streak") ? "streak" : key+":"+stage;
+  const gap=family==="ready"?.34:family==="strike"?.13:family==="death"?.22:family==="boss-death"?.9:family==="streak"?1:.24;
+  if(now-(lastCurse.get(family)??-Infinity)<gap || now-lastCurseGlobal<(urgent?.045:.075))return false;
+  if(curseVoices.size>=4||voices.size+curseVoices.size>=20){
+    if(!urgent)return false;
+    const victim=[...curseVoices].find(v=>!v.urgent);
+    if(!victim)return false;
+    victim.master.gain.setTargetAtTime(.0001,now,.012);
+    for(const node of victim.extra??[])node.gain.setTargetAtTime(.0001,now,.012);
+    curseVoices.delete(victim);
+    for(const node of victim.nodes)try{node.stop(now+.045);}catch{}
+  }
   const [distance,pan]=perspective(pos,ally);
-  if(distance<.05)return;
-  lastCurse.set(key,now);lastCurseGlobal=now;
-  const [root,ratio,span,type,chord,noise]=motif, duration=impact?span*.62:span,
-    start=now+.006, master=ctx.createGain(), out=pan?ctx.createStereoPanner():null;
-  const amount=(urgent?.16:.11)*distance*(impact?1.12:1);
+  if(distance<.05)return false;
+  lastCurse.set(family,now);lastCurseGlobal=now;
+  let [root,ratio,span,type,chord,noise]=motif;
+  if(key==="ready"){
+    const ultimate=CURSE_ULTS.has(spell);
+    root=Math.max(280,root*2);ratio=ultimate?1.29:1.14;span=ultimate?.47:.23;type="sine";
+    chord=ultimate?[0,7,12,16]:chord.length>2?[0,chord[1],chord[2]]:chord;noise=0;
+  }
+  else if(stage==="prepare"){root*=.74;ratio=Math.max(1.35,ratio);span*=1.13;noise*=.25;}
+  else if(stage==="impact"){root*=.88;span*=.82;noise=Math.min(.65,noise*1.35+.025);}
+  else if(stage==="sustain"){root*=1.15;span*=.55;ratio=1.06;noise*=.22;}
+  else if(stage==="finish"){root*=1.12;ratio=.52;span*=.58;noise*=.25;}
+  const duration=span, start=now+.006, master=ctx.createGain(), out=pan?ctx.createStereoPanner():null;
+  const amount=(urgent?.18:.12)*distance*(stage==="impact"?1.15:1)*Math.max(.3,Math.min(1.35,strength))*(isNotice?opts.noticeVolume:1)*(stage==="finish"?.65:1);
   master.gain.setValueAtTime(amount,start);
   if(out){out.pan.value=pan;master.connect(out);out.connect(buses[channel]);}
   else master.connect(buses[channel]);
-  const nodes=[],timer={nodes,master,out};
+  const nodes=[],timer={nodes,master,out,urgent,extra:[]};
   curseVoices.add(timer);
   let remaining=0;
   const connect=(node,amp,attack,release,st)=>{
@@ -447,18 +558,106 @@ export function cueCurse(key,{pos,ally=false,urgent=false,impact=false}={}) {
     node.start(st);node.stop(st+release+.005);
   };
   for(let i=0;i<chord.length;i++){
-    const st=start+i*.028,osc=ctx.createOscillator(),f=root*2**(chord[i]/12)*(impact?.89:1);
+    const st=start+i*.028,osc=ctx.createOscillator(),f=root*2**(chord[i]/12);
     osc.type=type;osc.frequency.setValueAtTime(f,st);
     osc.frequency.exponentialRampToValueAtTime(f*ratio,st+duration*.58);
     connect(osc,.68/Math.sqrt(chord.length),.022,duration,st);
   }
+  // A single brief harmonic accent on the Music bus. It never restarts
+  // either score and is silenced by the dynamic-music preference.
+  if(urgent&&opts.music&&(CURSE_ULTS.has(key)||key.startsWith("boss-death"))&&levels.music){
+    const osc=ctx.createOscillator(),g=ctx.createGain(),end=start+(key==="boss-death6"?1.35:.72);
+    osc.type="sine";osc.frequency.setValueAtTime(key.startsWith("boss-death")?146.83:220,start);
+    g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.055,start+.10);g.gain.exponentialRampToValueAtTime(.0001,end);
+    osc.connect(g);g.connect(buses.music);nodes.push(osc);timer.extra.push(g);remaining++;
+    osc.onended=()=>{osc.disconnect();g.disconnect();if(!--remaining){curseVoices.delete(timer);master.disconnect();out?.disconnect();}};
+    osc.start(start);osc.stop(end+.005);
+  }
   if(noise){
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
-    src.buffer=noiseBuffer();filter.type="lowpass";filter.frequency.value=key==="freeze"?2500:900;
+    src.buffer=noiseBuffer();filter.type="lowpass";filter.frequency.value=(key==="freeze"||key.includes("ice")||key.includes("electric"))?2500:key.includes("poison")?520:900;
     // Route the noise with a fast independent envelope; avoid noisy sustains.
     const g=ctx.createGain();g.gain.setValueAtTime(noise,start);g.gain.exponentialRampToValueAtTime(.0001,start+Math.min(.48,duration));
     src.connect(filter);filter.connect(g);g.connect(master);nodes.push(src);remaining++;
     src.onended=()=>{src.disconnect();filter.disconnect();g.disconnect();if(!--remaining){curseVoices.delete(timer);master.disconnect();out?.disconnect();}};
     src.start(start);src.stop(start+Math.min(.49,duration+.01));
+  }
+  return true;
+}
+let lastStreak=-Infinity;
+export function cueCombatStreak(count,ally=false) {
+  if(!juiceSettings().streaks || !Number.isFinite(count) || count<2 || (ally&&(!juiceSettings().allies||count<10)))return false;
+  if(!ctx)wake();if(!ctx || ctx.currentTime-lastStreak<1.0)return false;
+  const threshold=[50,35,20,10,5,3,2].find(k=>count>=k);
+  if(cueCurse("streak"+threshold,{urgent:true,notice:true,strength:ally?.68:1})){
+    lastStreak=ctx.currentTime;return true;
+  }
+  return false;
+}
+
+// Quiet, seamless two-second synthesized beds. Buffers are cached and a spell
+// family never starts more than one source even with four simultaneous casts.
+// The source loops follow actual host effect durations, not visual particles.
+const sustainVoices=new Map(),sustainBuffers=new Map();
+const sustainFamily=Object.freeze({
+  ash:"fire",meteor:"fire",hole:"abyss",ward:"shield",greed:"gold",
+  freeze:"ice",permafrost:"ice",overload:"electric",fury:"electric",chain:"electric",
+  death:"abyss",seal:"abyss",rift:"space",distortion:"space"
+});
+function sustainBuffer(family) {
+  if(sustainBuffers.has(family))return sustainBuffers.get(family);
+  const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),data=b.getChannelData(0);
+  let seed=1612554,smooth=0;
+  const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**31-1};
+  for(let i=0;i<len;i++){
+    const t=i/ctx.sampleRate,x=Math.PI*2*t,n=noise();
+    smooth=.982*smooth+.018*n;
+    const wave=f=>Math.sin(x*f),pulse=.55+.45*wave(1);
+    let value=0;
+    if(family==="fire")value=.23*smooth+.055*wave(45)*pulse+.014*n*(Math.max(0,wave(4))**9);
+    else if(family==="abyss")value=.075*wave(44)*pulse+.035*wave(67)+.035*wave(81);
+    else if(family==="space")value=.055*Math.sin(x*106+.7*wave(1))+.035*wave(159)*pulse;
+    else if(family==="ice")value=.026*wave(523)*pulse+.019*wave(783)+.08*smooth;
+    else if(family==="electric")value=.05*wave(109)*pulse+.021*wave(219)+.012*n*(Math.abs(wave(6))**4);
+    else if(family==="gold")value=.035*wave(392)*pulse+.025*wave(588)+.012*wave(785);
+    else value=.04*wave(146)+.035*wave(220)+.015*wave(292)*pulse;
+    // Gentle edge envelopes remove discontinuity from the noise state.
+    data[i]=value*Math.min(1,t/.07,(2-t)/.07);
+  }
+  sustainBuffers.set(family,b);return b;
+}
+function stopSustain(v) {
+  try{release(v,.20)}catch{}
+}
+function silenceCurseSustain() {
+  for(const v of sustainVoices.values())stopSustain(v);
+  sustainVoices.clear();
+}
+export function setCurseSustain(rows=[]) {
+  if(!rows.length||!enabled||document.hidden||scene==="hall"||!levels.master||!levels.combat){silenceCurseSustain();return;}
+  if(!ctx)wake();if(!ctx||ctx.state!=="running")return;
+  const candidates=new Map();
+  for(const row of rows){
+    const family=sustainFamily[row.spell];if(!family)continue;
+    const [distance,pan]=perspective(row.pos,row.ally);
+    if(row.ally&&!juiceSettings().allies || distance<.06)continue;
+    const weight=distance*(row.ally?.92:1.08);
+    if((candidates.get(family)?.weight??-1)<weight)candidates.set(family,{weight,distance,pan});
+  }
+  const wanted=new Map([...candidates].sort((a,b)=>b[1].weight-a[1].weight).slice(0,3));
+  for(const [family,v] of sustainVoices)if(!wanted.has(family)){sustainVoices.delete(family);stopSustain(v);}
+  for(const [family,row] of wanted){
+    const target=.14*row.distance;
+    const previous=sustainVoices.get(family);
+    if(previous){
+      if(Math.abs(previous.target-target)>.006){previous.target=target;previous.gain.gain.setTargetAtTime(target,ctx.currentTime,.12);}
+      previous.panNode?.pan.setTargetAtTime(row.pan,ctx.currentTime,.12);
+      continue;
+    }
+    const v=route(sustainBuffer(family),"combat",row.pan || .00001);
+    v.src.loop=true;v.target=target;
+    v.gain.gain.setValueAtTime(0,ctx.currentTime);
+    v.gain.gain.linearRampToValueAtTime(target,ctx.currentTime+.25);
+    sustainVoices.set(family,v);v.src.start();
   }
 }

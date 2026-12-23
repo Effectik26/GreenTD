@@ -18,7 +18,8 @@ export function battleAudio(before, frame, i, play, environment) {
   const a = before?.s;
   // The first snapshot on entry or reconnect establishes a baseline.
   if (!a || before.matchId !== frame.matchId || frame.seq <= before.seq) return;
-  const ended = ["won", "lost"].includes(s.phase);
+  const ended = ["won", "lost"].includes(s.phase),
+    journal=s.mode==="curse"&&Array.isArray(s.curse?.combatEvents);
   if (ended && s.phase !== a.phase) play(s.phase);
   if (!ended) {
     if (phase(a) !== sky) play(sky);
@@ -58,6 +59,9 @@ export function battleAudio(before, frame, i, play, environment) {
   }
   for (const e of s.effects) {
     if (e.id <= a.event || e.age > 0.48) continue;
+    // New Curse journal identifies the actual source and damage type.
+    // Legacy hosts without it retain these original sample cues.
+    if(journal&&(e.k===9||e.k<=6||e.k===13))continue;
     if (e.k === 9) {
       const ally = e.source != null && e.source !== i;
       if (e.type === 9)

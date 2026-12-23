@@ -41,9 +41,12 @@ export function createCurseFxPool(parent){
 export function beginCurseFx(pool,enabled,detail=2,bounds=null){
  current=pool;pool.group.visible=enabled;pool.detail=detail;pool.bounds=bounds;
  pool.used=pool.alpha=pool.alphaArea=0;
- pool.limit=detail===2?180:detail===1?88:42;
- pool.alphaLimit=detail===2?10:detail===1?4:0;
- pool.areaLimit=detail===2?54:detail===1?18:0;
+ // Four explicit client-only quality budgets. GPU allocations and shadow
+ // state never change when quality drops or combat intensity increases.
+ pool.detail=Math.max(0,Math.min(3,Math.round(detail)));
+ pool.limit=[42,100,180,240][pool.detail];
+ pool.alphaLimit=[0,4,10,12][pool.detail];
+ pool.areaLimit=[0,18,54,68][pool.detail];
  for(const p of Object.values(pool.items))p.n=0;
 }
 // Run one invisible warm-up during preparation so the first cast does not
@@ -74,6 +77,7 @@ export function visibleCurseFx(x,z,r=1){
  const b=current?.bounds;
  return !b||x+r>=b[0]&&x-r<=b[1]&&z+r>=b[2]&&z-r<=b[3];
 }
+export function remainingCurseFx(){return current?.group.visible?Math.max(0,current.limit-current.used):0;}
 function put(id,c,x,y,z,w,h,d,yaw=0,tilt=0,roll=0,quaternion=null){
  if(!current?.group.visible||!visibleCurseFx(x,z,Math.max(w,h,d)))return;
  const p=current.items[id];
@@ -103,14 +107,24 @@ export function glow(c,x,y,z,size){
 export function smoke(x,y,z,w,age,t){
  w=Math.min(2.1,w);put("smoke",0x91929a,x,y,z,w*(1-age*.76),w*(1-age*.56),1,0,-.68,t*.39+age);
 }
+// Shared purely decorative energy wave. This uses the same fixed pool and
+// no DOM/global renderer or game authority.
+export function shockWave(x,z,r,c,p,d=1){
+ const f=Math.max(0,Math.min(1,p)),a=r*(.09+.91*(1-(1-f)**3)),fade=(1-f)**.72;
+ const shade=(f)=>{const k=Math.max(0,Math.min(1,f));return Math.round(8+((c>>16&255)-8)*k)*65536+Math.round(6+((c>>8&255)-6)*k)*256+Math.round(23+((c&255)-23)*k);};
+ const circle=(r,col,y)=>{if(r>.015)contour(0x1000000+col,x,y,z,r,r,r,0,Math.PI/2);};
+ circle(a,shade(.3+.7*fade),.27+.05*f);
+ if(d>0&&fade>.08)circle(a*.88,shade(.45*fade),.32);
+ if(d>=2&&fade>.35)glow(shade(fade),x,.30,z,Math.min(3.5,a*1.45)*fade);
+}
 // Adaptive detail is based on frame intervals, not simulation ticks. Drops
 // only the optional Curse cosmetics, never resolution, towers, or gameplay.
 export function createCurseFrameBudget(){
- let level=2,bad=0,good=0;
- return {reset(){level=2;bad=good=0},sample(ms,casting,ceiling){
-  if(!casting){bad=0;if(++good>=45){level=2;good=0;}return Math.min(level,ceiling);}
+ let level=3,bad=0,good=0;
+ return {reset(){level=3;bad=good=0},sample(ms,casting,ceiling){
+  if(!casting){bad=0;if(++good>=45){level=3;good=0;}return Math.min(level,ceiling);}
   if(ms>42){good=0;if(++bad>=2){level=Math.max(0,level-1);bad=0;}}
-  else if(ms<22){bad=0;if(++good>=90){level=Math.min(2,level+1);good=0;}}
+  else if(ms<22){bad=0;if(++good>=90){level=Math.min(3,level+1);good=0;}}
   else{bad=0;good=0;}
   return Math.min(level,ceiling);
  }};

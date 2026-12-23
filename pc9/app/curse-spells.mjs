@@ -1,3 +1,4 @@
+import {recordCombatEvent,recordThroneHeal,spellDamageType} from './public/combat-events.mjs';
 import {SPELLS,ULTIMATES,SYNERGIES,SPELL_TUNING as C,spellSpec,spellIncoming} from './public/curse-spell-defs.mjs';
 import {curseSpellModifiers} from './public/curse-economy-config.mjs';
 import {recordCurse,trackCurseSpell,trackCurseSynergy} from './public/curse-career.mjs';
@@ -115,7 +116,7 @@ const slow=(s,u,value,duration)=>status(s,u,'spellSlowUntil','spellSlow',duratio
 const haste=(s,t,value,duration)=>status(s,t,'spellHasteUntil','spellHaste',duration,value);
 const power=(s,t,value,duration)=>status(s,t,'spellPowerUntil','spellPower',duration,value);
 function baseHealth(s){return profile(s,clamp(Number(s.w)||1,1,40),0).baseMax;}
-function hurt(s,i,u,ratio,{pierce=0,physical=0,ultimate=false}={}){
+function hurt(s,i,u,ratio,{pierce=0,physical=0,ultimate=false,spell=null,sourcePos,aggregate=false}={}){
  if(!live(u)||!(ratio>0)||(u.boss===6&&!u.abyss&&s.elapsed-(u.spawnAt??-99)<1.35))return 0;
  const resistance=enemyModifiers(s,u),magic=1-resistance.res*(1-clamp(pierce,0,.65));
  const arcane=magic*(1-physical),kinetic=(1-resistance.armor)*physical,combined=arcane+kinetic;
@@ -127,7 +128,9 @@ function hurt(s,i,u,ratio,{pierce=0,physical=0,ultimate=false}={}){
   strike=Math.min(strike,cap/Math.max(1,spellIncoming(s,u,1)));
   if(ultimate)strike=Math.min(strike,Math.max(0,u.hp-1)/2.8);
  }
- const prior=u.hp;damage(s,u,strike,i,0,combined>0?arcane/combined:0);const dealt=Math.max(0,prior-u.hp),p=get(s).players[i];p.damage+=dealt;recordCurse(s,i,'spellDamage',dealt);
+ const combat={damageType:spellDamageType(spell),spell,sourcePos,aggregate};
+ if(combined<=0)recordCombatEvent(s,u,'immune',i,0,combat);
+ const prior=u.hp;damage(s,u,strike,i,0,combined>0?arcane/combined:0,combat);const dealt=Math.max(0,prior-u.hp),p=get(s).players[i];p.damage+=dealt;recordCurse(s,i,'spellDamage',dealt);
  if(prior>0&&!u.hp){p.kills++;recordCurse(s,i,'spellKills');}
  return dealt;
 }
@@ -170,15 +173,15 @@ function applyMeteor(s,i,pos,d,scale){
  fx(s,'meteor',pos,d.radius,1.15,{kind:'impact',owner:i});
  for(const u of unitsAt(s,pos,d.radius)){
   let ratio=d.power*scale;if(active(s,u,'spellFrozenUntil')){ratio*=1.25;synergy(s,i,'thermal',u.pos);}
-  hurt(s,i,u,ratio,{pierce:d.pierce,physical:.2});
+  hurt(s,i,u,ratio,{pierce:d.pierce,physical:.2,spell:'meteor',sourcePos:pos});
  }
- if(d.burn)zone(s,i,'ash',pos,{...d,power:.3*scale,duration:d.burn,dpsDuration:d.burn,burst:0,slow:0});
+ if(d.burn)zone(s,i,'ash',pos,{...d,power:.3*scale,duration:d.burn,dpsDuration:d.burn,burst:0,slow:0},{sourceSpell:'meteor'});
 }
 function applyRift(s,i,pos,d){
  fx(s,'rift',pos,d.radius,1.15,{kind:'impact',owner:i});
  for(const u of unitsAt(s,pos,d.radius)){
   if(u.k===9)slow(s,u,.3,4);else {rewind(s,u,u.speed*d.rewind);u.spellRiftUntil=Math.max(u.spellRiftUntil||0,s.elapsed+10);if(d.after)slow(s,u,.35,d.after);}
-  if(d.power)hurt(s,i,u,d.power);
+  if(d.power)hurt(s,i,u,d.power,{spell:'rift',sourcePos:pos});
  }
 }
 function curseEnemy(s,i,u,d,depth=0){
@@ -204,7 +207,7 @@ function lightning(s,i,first,d){
   for(let j=0;j<n&&u;j++){
    hit.add(u.id);let strike=ratio;
    if(active(s,u,'spellHoleUntil')||get(s).zones.some(z=>z.kind==='hole'&&z.until>s.elapsed&&nearby(z.pos,z.radius,u))){strike*=1.2;synergy(s,i,'electric',u.pos);}
-   fx(s,'chain',u.pos,.4,.55,{kind:'beam',owner:i,from:[...from],to:[...u.pos]});hurt(s,i,u,strike);
+   fx(s,'chain',u.pos,.4,.55,{kind:'beam',owner:i,from:[...from],to:[...u.pos]});hurt(s,i,u,strike,{spell:'chain',sourcePos:from});
    if(d.stun&&u.k!==9){u.stun=Math.max(u.stun||0,d.stun);u.lock=Math.max(u.lock||0,d.stun+.25);}
    from=u.pos;ratio*=d.falloff;
    u=allUnits(s).filter(x=>!x.hidden&&!hit.has(x.id)&&nearby(from,d.radius,x)).sort((a,b)=>dist(a.pos,from)-dist(b.pos,from)||a.id-b.id)[0];
@@ -213,7 +216,7 @@ function lightning(s,i,first,d){
  chain(first,1,Math.min(18,d.jumps));
  if(d.extra){const next=allUnits(s).filter(x=>!x.hidden&&!hit.has(x.id)&&nearby(first.pos,d.radius,x)).sort((a,b)=>dist(a.pos,first.pos)-dist(b.pos,first.pos)||a.id-b.id)[0];from=first.pos;chain(next,.5,Math.min(8,d.jumps));}
 }
-function heal(s,f){if(s.hp>0)s.hp=Math.min(s.maxHp,s.hp+Math.round(s.maxHp*f));}
+function heal(s,f,i,spell){const hp=s.hp;if(s.hp>0)s.hp=Math.min(s.maxHp,s.hp+Math.round(s.maxHp*f));recordThroneHeal(s,i,s.hp-hp,core(s),spell);}
 function cast(s,i,m){
  const h=get(s),p=h.players[i];if(!Number.isInteger(m.slot)||m.slot<0||m.slot>3||spellDraftPending(s)||!['prep','fight'].includes(s.phase))return false;
  const ultimate=m.slot===3,q=ultimate?p.ultimate:p.normal[m.slot];if(!q|| (ultimate?q.charge!==1:q.readyAt>s.elapsed+1e-6))return false;
@@ -250,7 +253,7 @@ function cast(s,i,m){
    let bonus=d.haste;if(active(s,t,'spellCleanseUntil')){bonus+=.25;synergy(s,i,'second-wind',t.pos);}haste(s,t,bonus,d.duration);if(d.towerPower)power(s,t,d.towerPower,d.duration);
   }break;
   case 'rift':applyRift(s,i,pos,d);if(d.echo)job(s,i,'rift',pos,d,2);break;
-  case 'ward':h.throneUntil=s.elapsed+d.duration;h.throneLockUntil=h.throneUntil+C.wardLock;if(d.heal)heal(s,d.heal);if(d.power)for(const u of unitsAt(s,pos,d.radius))hurt(s,i,u,d.power);if(d.wardSlow)zone(s,i,'ward',pos,{radius:d.radius,duration:d.duration,slow:d.wardSlow});break;
+  case 'ward':h.throneUntil=s.elapsed+d.duration;h.throneLockUntil=h.throneUntil+C.wardLock;if(d.heal)heal(s,d.heal,i,'ward');if(d.power)for(const u of unitsAt(s,pos,d.radius))hurt(s,i,u,d.power,{spell:'ward',sourcePos:pos});if(d.wardSlow)zone(s,i,'ward',pos,{radius:d.radius,duration:d.duration,slow:d.wardSlow});break;
   case 'death':for(const u of unitsAt(s,pos,d.radius))curseEnemy(s,i,u,d);break;
   case 'ash':{
    zone(s,i,'ash',pos,d);if(d.spreadFire){
@@ -271,9 +274,9 @@ function cast(s,i,m){
   }
   case 'chain':lightning(s,i,target,d);break;
   case 'hole':zone(s,i,'hole',pos,d);break;
-  case 'armageddon':for(const u of alive)hurt(s,i,u,d.power,{ultimate:true,pierce:.25,physical:.3});break;
+  case 'armageddon':for(const u of alive)hurt(s,i,u,d.power,{ultimate:true,pierce:.25,physical:.3,spell:'armageddon'});break;
   case 'permafrost':for(const u of alive)freeze(s,u,d);break;
-  case 'intervention':heal(s,d.heal);break;
+  case 'intervention':heal(s,d.heal,i,'intervention');break;
   case 'fury':for(const t of Object.values(s.built))t.spellFuryUntil=Math.max(t.spellFuryUntil||0,s.elapsed+d.duration);break;
   case 'loop':for(const u of alive)if(u.k!==9)rewind(s,u,u.d);break;
   case 'seal':for(const u of alive)status(s,u,'spellSealUntil','spellSealVulnerability',d.duration,d.vulnerability);break;
@@ -296,7 +299,7 @@ export function spellOnDeath(s,u){
   for(const x of targets){curseEnemy(s,q.i,x,{duration:Math.min(5,q.duration),vulnerability:q.vulnerability,shred:q.shred,spread:q.count,spreadDepth:q.remaining},q.depth+1);fx(s,'death',x.pos,.5,.6,{kind:'spread'});}
  }
  const z=h.zones.find(z=>z.id===u.spellBurnZone&&z.burst&&z.bursts<4&&z.until+.5>=s.elapsed);
- if(z){z.bursts++;delete u.spellBurnZone;fx(s,'ash',u.pos,1.6,.7,{kind:'impact'});for(const x of unitsAt(s,u.pos,1.6))if(x!==u)hurt(s,z.owner,x,.2);}
+ if(z){z.bursts++;delete u.spellBurnZone;fx(s,'ash',u.pos,1.6,.7,{kind:'impact'});for(const x of unitsAt(s,u.pos,1.6))if(x!==u)hurt(s,z.owner,x,.2,{spell:z.sourceSpell??'ash',sourcePos:u.pos});}
 }
 function zoneTick(s,z,period){
  if(z.kind==='greed')return;
@@ -305,13 +308,13 @@ function zoneTick(s,z,period){
   if(!live(u))continue;
   if(z.kind==='ash'){
    let p=ratio;if(active(s,u,'spellDeathUntil')){p*=1.25;synergy(s,z.owner,'cursed-flame',u.pos);}
-   if(z.burst)u.spellBurnZone=z.id;if(z.slow)slow(s,u,z.slow,period+.2);hurt(s,z.owner,u,p,{pierce:z.pierce});
+   if(z.burst)u.spellBurnZone=z.id;if(z.slow)slow(s,u,z.slow,period+.2);hurt(s,z.owner,u,p,{pierce:z.pierce,spell:z.sourceSpell??'ash',sourcePos:z.pos,aggregate:true});
   }else if(z.kind==='hole'){
    u.spellHoleUntil=Math.max(u.spellHoleUntil||0,s.elapsed+period+.2);
    let v=z.slow;if(active(s,u,'spellRiftUntil')){v+=.2;synergy(s,z.owner,'space-break',u.pos);}
    slow(s,u,v,period+.2);
    if(u.k!==9){const gate=u.originGate??s.gates[u.i],target=z.routes[gate];if(Number.isFinite(target)&&target<u.d)rewind(s,u,Math.min(u.d-target,z.pull*period));}
-   hurt(s,z.owner,u,ratio,{pierce:z.pierce});
+   hurt(s,z.owner,u,ratio,{pierce:z.pierce,spell:'hole',sourcePos:z.pos,aggregate:true});
   }else if(z.kind==='ward')slow(s,u,z.slow,period+.2);
  }
 }
@@ -332,7 +335,7 @@ export function tickSpells(s,dt=.05){
   const end=Math.min(z.until,s.elapsed);let loops=0;
   while(z.next<=end+1e-6&&loops++<50){zoneTick(s,z,.5);z.done+=.5;z.next+=.5;}
   if(end>=z.until-1e-6){const left=z.until-z.at-z.done;if(left>.0001){zoneTick(s,z,left);z.done+=left;}
-   if(z.finishPower&&!z.finished){fx(s,'hole',z.pos,z.radius,1.2,{kind:'impact',owner:z.owner});for(const u of unitsAt(s,z.pos,z.radius))hurt(s,z.owner,u,z.finishPower);z.finished=true;}
+   if(z.finishPower&&!z.finished){fx(s,'hole',z.pos,z.radius,1.2,{kind:'impact',owner:z.owner});for(const u of unitsAt(s,z.pos,z.radius))hurt(s,z.owner,u,z.finishPower,{spell:'hole',sourcePos:z.pos});z.finished=true;}
   }
  }
  h.zones=h.zones.filter(z=>z.until>s.elapsed);
