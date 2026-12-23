@@ -71,8 +71,9 @@ try {
  if(curse){
    await wait(()=>js("document.querySelectorAll('[data-curse-card]').length===3 && !!document.querySelector('[data-curse-card]:not([disabled])')"),25000,"three real spell draft cards");
    await js("document.querySelector('[data-curse-card]').click()");
+   await wait(()=>js("!!document.querySelector('[data-curse-confirm]:not([disabled])')"),10000,"draft confirmation enabled");
    await js("document.querySelector('[data-curse-confirm]').click()");
-   await wait(()=>js("!document.querySelector('dialog[open] [data-curse-card]') && !!document.querySelector('[data-curse-slot=0]:not([disabled])')"),16000,"host confirmed spell and live ability slot");
+   await wait(()=>js("!document.querySelector('dialog[open] [data-curse-card]') && !!document.querySelector('[data-curse-slot=\"0\"]:not([disabled])')"),16000,"host confirmed spell and live ability slot");
  }
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
  "/lunar-knight.webp","/lunar-runes.webp","/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"
