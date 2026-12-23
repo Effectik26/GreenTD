@@ -70,10 +70,14 @@ try {
  await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===${moonfall ? 1 : 5} && !!document.querySelector('canvas')`),45000,"real routes in the active match");
  if(curse){
    await wait(()=>js("document.querySelectorAll('[data-curse-card]').length===3 && !!document.querySelector('[data-curse-card]:not([disabled])')"),25000,"three real spell draft cards");
+   await wait(()=>js("Array.from(document.querySelectorAll('[data-curse-card] img.curse-spell-illustration')).length===3 && Array.from(document.querySelectorAll('[data-curse-card] img.curse-spell-illustration')).every(im=>im.complete&&im.naturalWidth===256)"),15000,"three decoded spell portraits");
+   const iconCheck=await post("Runtime.evaluate",{expression:"import('/curse-spell-art.mjs').then(async({spellArtIds,spellPortrait})=>{if(spellArtIds.length!==18)return false;return (await Promise.all(spellArtIds.map(id=>{const im=new Image();im.src=spellPortrait(id);return im.decode().then(()=>im.naturalWidth===256&&im.naturalHeight===256)}))).every(Boolean)})",returnByValue:true,awaitPromise:true});
+   assert.equal(iconCheck.result?.value,true,"All 18 packaged spell portraits must decode");
    await js("document.querySelector('[data-curse-card]').click()");
    await wait(()=>js("!!document.querySelector('[data-curse-confirm]:not([disabled])')"),10000,"draft confirmation enabled");
    await js("document.querySelector('[data-curse-confirm]').click()");
    await wait(()=>js("!document.querySelector('dialog[open] [data-curse-card]') && !!document.querySelector('[data-curse-slot=\"0\"]:not([disabled])')"),16000,"host confirmed spell and live ability slot");
+   await wait(()=>js("!!document.querySelector('[data-curse-slot] img.curse-spell-illustration')?.naturalWidth"),10000,"live spell hotbar portrait");
  }
  const ready=await post("Runtime.evaluate",{expression:`Promise.all([
  "/lunar-knight.webp","/lunar-runes.webp","/${field}.webp","/amethyst-portrait-0-0.webp","/amethyst-portrait-7-12.webp","/amethyst-portrait-8-7.webp"

@@ -39,7 +39,7 @@ for entry in source.rglob('*'):
  dest=target/name;dest.parent.mkdir(parents=True,exist_ok=True)
  os.link(entry,dest)
 text=(base/'README.txt').read_text(encoding='utf-8-sig').replace('0.21.0','0.22.0')
-header=f'''GREENTD · ПРОКЛЯТИЕ БЕЗДНЫ · TEST 01 · {version}
+header=f'''GREENTD · ПРОКЛЯТИЕ БЕЗДНЫ · TEST 02 · {version}
 P — профиль, T — таланты, B — сумка, C — строительство. Нажмите название карты для перехода в Атлас.
 Выберите башню для сравнения, затем нажмите «Построить». Быстрая постройка — Q W E / A S D / Z X F. Пауза — Pause или шестерёнка.
 Звуки наведения и выбора регулируются в настройках звука «Интерфейс».

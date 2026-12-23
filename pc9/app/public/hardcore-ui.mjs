@@ -1,3 +1,4 @@
+import { spellIllustration } from "./curse-spell-art.mjs";
 // Curse of the Abyss — client presentation only. The host owns all gameplay.
 import { layouts, towers } from "./data.mjs";
 import { SPELLS, ULTIMATES, SYNERGIES, spellSpec, SPELL_TUNING } from "./curse-spell-defs.mjs";
@@ -47,8 +48,8 @@ function keysHTML(){const keys=keyNames();return `<details class="curse-setting"
 const settingsHTML=()=>optsHTML()+keysHTML();
 
 function cardHTML(card,k,selected) {
- const rk=rankKey(card.rarity), d=get(SPELLS,card.spell)??get(ULTIMATES,card.spell), metrics=[card.cooldown!=null?["Пауза",fmt(card.cooldown)+" с"]:null,card.radius>0?["Радиус",fmt(card.radius)]:null,card.duration>0?["Действие",fmt(card.duration)+" с"]:null,card.level?["Уровень",roman[card.level]??card.level]:null].filter(Boolean);
- return `<button type="button" class="curse-draft-card" data-curse-card="${esc(card.id)}" data-rarity="${rk}" style="--rank:${colors[rk]};--delay:${k*70}ms" aria-pressed="${card.id===selected}"><span class="curse-rarity">${rankNames[rk]}</span><span class="curse-card-emblem">${iconSvg(card.spell??card.id,d)}</span><h3>${esc(card.name)}</h3><p>${esc(card.description??desc(d))}</p>${metrics.length?`<dl>${metrics.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`:""}${card.boss?`<small>Боссы: ${esc(card.boss)}</small>`:""}</button>`;
+ const rk=rankKey(Object.hasOwn(ULTIMATES,card.spell)?"ultimate":card.rarity), d=get(SPELLS,card.spell)??get(ULTIMATES,card.spell), metrics=[card.cooldown!=null?["Пауза",fmt(card.cooldown)+" с"]:null,card.radius>0?["Радиус",fmt(card.radius)]:null,card.duration>0?["Действие",fmt(card.duration)+" с"]:null,card.level?["Уровень",roman[card.level]??card.level]:null].filter(Boolean);
+ return `<button type="button" class="curse-draft-card" data-curse-card="${esc(card.id)}" data-rarity="${rk}" style="--rank:${colors[rk]};--delay:${k*70}ms" aria-pressed="${card.id===selected}"><span class="curse-rarity">${rankNames[rk]}</span><span class="curse-card-emblem">${spellIllustration(card.spell??card.id)||iconSvg(card.spell??card.id,d)}</span><h3>${esc(card.name)}</h3><p>${esc(card.description??desc(d))}</p>${metrics.length?`<dl>${metrics.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`:""}${card.boss?`<small>Боссы: ${esc(card.boss)}</small>`:""}</button>`;
 }
 function isCurse(s){return s?.mode==="curse" && s.curse?.spells;}
 function modal(id){const d=document.createElement("dialog");d.id=id;d.className="curse-modal";document.body.append(d);return d;}
@@ -130,7 +131,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
    barKey=next;
    bar.innerHTML='<span class="curse-bar-title">Дары Бездны</span>'+list.map((a,j)=>{
     const d=defFor(j,a),eff=effective(j,a),rk=rankKey(j===3?"ultimate":d?.rarity);
-    return `<button data-curse-slot="${j}" class="curse-slot" style="--rank:${colors[rk]}" ${a?"":"disabled"} aria-label="${esc(d?.name??"Незаполненный слот")}"><kbd>${keyNames()[j].slice(-1)}</kbd><span class="curse-slot-art">${a?iconSvg(a.id,d):'◇'}</span><span class="curse-slot-cool"></span><span class="curse-slot-level">${j===3?(a?"⚡ "+(a.charge??0):"УЛЬТ"):(a?roman[a.level]??a.level:"—")}</span><span class="curse-tooltip"><strong>${esc(d?.name??(j===3?"Ультимативное заклинание":"Дар ещё не открыт"))}</strong><small>${rankNames[rk]} ${a&&j<3?" · Ур. "+(roman[a.level]??a.level):""}</small><p>${esc(desc(d)||(j===3?"Выбор после волны 30.":"Получите заклинание за зачистку волн."))}</p>${eff?.cooldown?`<p>Перезарядка ${fmt(eff.cooldown)} с · радиус ${fmt(eff.radius)}</p>`:""}${d?.boss?`<p>Боссы: ${esc(d.boss)}</p>`:""}${a?.upgrades?.length?`<p>Улучшения: ${a.upgrades.map(u=>esc((d?.upgrades??[]).find(v=>v.id===u)?.name??u)).join(" · ")}</p>`:""}</span></button>`;
+    return `<button data-curse-slot="${j}" class="curse-slot" style="--rank:${colors[rk]}" ${a?"":"disabled"} aria-label="${esc(d?.name??"Незаполненный слот")}"><kbd>${keyNames()[j].slice(-1)}</kbd><span class="curse-slot-art">${a?(spellIllustration(a.id)||iconSvg(a.id,d)):'◇'}</span><span class="curse-slot-cool"></span><span class="curse-slot-level">${j===3?(a?"⚡ "+(a.charge??0):"УЛЬТ"):(a?roman[a.level]??a.level:"—")}</span><span class="curse-tooltip"><strong>${esc(d?.name??(j===3?"Ультимативное заклинание":"Дар ещё не открыт"))}</strong><small>${rankNames[rk]} ${a&&j<3?" · Ур. "+(roman[a.level]??a.level):""}</small><p>${esc(desc(d)||(j===3?"Выбор после волны 30.":"Получите заклинание за зачистку волн."))}</p>${eff?.cooldown?`<p>Перезарядка ${fmt(eff.cooldown)} с · радиус ${fmt(eff.radius)}</p>`:""}${d?.boss?`<p>Боссы: ${esc(d.boss)}</p>`:""}${a?.upgrades?.length?`<p>Улучшения: ${a.upgrades.map(u=>esc((d?.upgrades??[]).find(v=>v.id===u)?.name??u)).join(" · ")}</p>`:""}</span></button>`;
    }).join("");
   }
   list.forEach((a,j)=>{const b=bar.querySelector('[data-curse-slot="'+j+'"]'),d=effective(j,a);if(!b)return;

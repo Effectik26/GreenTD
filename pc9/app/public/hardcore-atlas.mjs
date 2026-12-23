@@ -1,3 +1,4 @@
+import { spellPortrait } from "./curse-spell-art.mjs";
 // All encyclopedia entries project the actual shared host-side definitions.
 import { CURSE_RULES, gameModes } from "./curse-config.mjs";
 import { SPELLS, ULTIMATES, SYNERGIES, SPELL_TUNING, SPELL_RARITIES } from "./curse-spell-defs.mjs";
@@ -21,9 +22,9 @@ export function hardcoreAtlas(){
    stats:Object.entries(t.rarity).map(([k,n])=>stat(SPELL_RARITIES[k].name,n+"%")).concat([stat("Выбор",secs(t.draftSeconds)),stat("Обычных слотов",t.normalSlots),stat("Максимум уровня",t.maxLevel),stat("Первый переброс","Бесплатно"),stat("Базовый платный переброс",t.rerollBase+" зол."),stat("Наценка",pct(t.rerollGrowth-1)),stat("В окне",t.rerollsPerDraft+" переброса")]),
    sections:[section("Переброс","Не перезапускает таймер, не применяется к ультимативному и легендарному выбору.")]}),
   ...Object.values(SPELLS).map(d=>row("spell-"+d.id,d.name,"Обычное заклинание",d.description,{
-   icon:d.icon,rarity:SPELL_RARITIES[d.rarity]?.name,stats:[stat("Перезарядка",secs(d.cooldown)),stat("Радиус",d.radius),stat("Действие",secs(d.duration??0)),stat("Уровни","I–"+["","I","II","III","IV","V"][t.maxLevel])],
+   icon:d.icon,portrait:spellPortrait(d.id),rarity:SPELL_RARITIES[d.rarity]?.name,stats:[stat("Перезарядка",secs(d.cooldown)),stat("Радиус",d.radius),stat("Действие",secs(d.duration??0)),stat("Уровни","I–"+["","I","II","III","IV","V"][t.maxLevel])],
    sections:[...boss(d),...d.upgrades.map(u=>section("Улучшение · "+u.name,u.description)),section("Легендарное · "+d.legendary.name,d.legendary.description)]})),
-  ...Object.values(ULTIMATES).map(d=>row("ult-"+d.id,d.name,"Ультиматум",d.description,{icon:d.icon,rarity:"Легендарная",stats:[stat("Заряд","1 на матч"),stat("Выбор","После волны 30"),...(d.duration?[stat("Действие",secs(d.duration))]:[])],sections:boss(d)})),
+  ...Object.values(ULTIMATES).map(d=>row("ult-"+d.id,d.name,"Ультиматум",d.description,{icon:d.icon,portrait:spellPortrait(d.id),rarity:"Легендарная",stats:[stat("Заряд","1 на матч"),stat("Выбор","После волны 30"),...(d.duration?[stat("Действие",secs(d.duration))]:[])],sections:boss(d)})),
   ...Object.entries(SYNERGIES).map(([id,d])=>row("synergy-"+id,d.name,"Комбинация заклинаний",d.description)),
   row("curse-system","Случайные проклятия","Проклятия","После каждой пятой пройденной основной волны, кроме финальной. Не более одного основного проклятия одновременно.",{stats:[stat("Обычный срок",v.curseDuration+" волн")]}),
   ...Object.entries(CURSES).map(([id,d])=>row("curse-"+id,d.name,"Проклятие",d.description,{icon:d.icon,stats:[stat("Длительность",(d.duration??v.curseDuration)+" волн")]})),

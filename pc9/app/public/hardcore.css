@@ -60,3 +60,29 @@ dialog.curse-modal::backdrop{background:#03030dbd;backdrop-filter:blur(2px)}
 @keyframes curse-roll{to{transform:rotate(360deg)}}
 body[data-curse-fx=off] .curse-reel.rolling svg{animation:none}
 @media(prefers-reduced-motion:reduce){.curse-reel.rolling svg{animation:none}}
+
+/* TEST 02: full-color spell art. Only the Curse draft and its live HUD use it. */
+.curse-card-emblem:has(.curse-spell-illustration){
+ --cut:8px; width:min(100%,162px);height:auto;aspect-ratio:1;
+ flex:0 0 auto; border-radius:0;
+ padding:4px;box-sizing:border-box;
+ background:linear-gradient(135deg,#e2d4ee 0%,var(--rank) 19%,#432d59 36%,#b1a1ca 52%,#3d2454 75%,var(--rank) 100%);
+ clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+ box-shadow:0 0 12px color-mix(in srgb,var(--rank),transparent 30%);
+}
+.curse-spell-illustration{width:100%;height:100%;object-fit:cover;display:block;user-select:none;pointer-events:none}
+.curse-card-emblem .curse-spell-illustration{border:1px solid #1a1228;box-sizing:border-box;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+.curse-modal .curse-draft-card:has(.curse-spell-illustration){padding-top:10px;min-height:294px}
+.curse-slot-art:has(.curse-spell-illustration){inset:3px;border-radius:3px;overflow:hidden;border:1px solid color-mix(in srgb,var(--rank),#201024 42%)}
+.curse-slot:disabled>.curse-slot-art:has(.curse-spell-illustration){opacity:.82}
+.curse-slot:not(.ready) .curse-slot-cool{background:conic-gradient(from 0deg,#09040fc7 var(--cool,100%),transparent 0)}
+.curse-slot.ready>.curse-slot-art{filter:saturate(1.06)}
+.curse-slot:focus-visible{outline:2px solid #ffe0a4;outline-offset:2px}
+@media(max-height:720px){
+ .curse-card-emblem:has(.curse-spell-illustration){width:min(100%,106px)}
+ .curse-modal .curse-draft-card:has(.curse-spell-illustration){min-height:240px}
+}
+@media(max-width:650px){
+ .curse-card-emblem:has(.curse-spell-illustration){width:92px}
+ .curse-modal .curse-draft-card:has(.curse-spell-illustration){min-height:0}
+}
