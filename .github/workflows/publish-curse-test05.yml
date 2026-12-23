@@ -1,0 +1,77 @@
+name: Publish Curse TEST 05 prerelease
+on:
+  push:
+    branches: ['test/publish-curse-test05']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: curse-test05-publish-only
+  cancel-in-progress: false
+jobs:
+  prerelease:
+    if: github.repository == 'Effectik26/GreenTD' && github.ref == 'refs/heads/test/publish-curse-test05'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: Effectik26/GreenTD
+      SOURCE_RUN: '51389243145'
+      SOURCE_COMMIT: '33d61a7652168a08fb8ed9732a9f0c5cab9ccaba'
+      TAG: curse-test-05
+    steps:
+      - name: Wait for exact verified Windows build
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$REPO/releases/latest" --jq .tag_name)"
+          stable="$(gh api "repos/$REPO/git/ref/tags/v0.23.17" --jq .object.sha)"
+          test "$latest" = "v0.23.17"
+          test "$stable" = "052e033ec63fa8e96b5eeb790bb216a70fa719e9"
+          test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .head_sha)" = "$SOURCE_COMMIT"
+          test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .head_branch)" = "test/curse-of-the-abyss"
+          for i in $(seq 1 100); do
+            status="$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .status)"
+            if [ "$status" = completed ]; then
+              test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .conclusion)" = success
+              break
+            fi
+            sleep 10
+          done
+          test "$(gh api "repos/$REPO/actions/runs/$SOURCE_RUN" --jq .conclusion)" = success
+          mkdir -p artifact
+          gh run download "$SOURCE_RUN" --repo "$REPO" --name GreenTD-Curse-Test05-Win64 --dir artifact
+          mapfile -t files < <(find artifact -type f -name '*.zip')
+          test "${#files[@]}" = 1
+          mv "${files[0]}" GreenTD-Curse-Test05-Win64.zip
+          python - <<'PY'
+          import hashlib,zipfile
+          p='GreenTD-Curse-Test05-Win64.zip'
+          with zipfile.ZipFile(p) as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))
+              assert z.testzip() is None
+              assert 'Vale/Vale.exe' in names
+              assert 'Curse TEST 05' in z.read('Vale/resources/app/public/index.html').decode('utf-8')
+              for name in ('combat-juice-ui.mjs','combat-juice-vfx.mjs','combat-events.mjs','curse-juice-audio.mjs','curse-victory.ogg'):
+                  assert 'Vale/resources/app/public/'+name in names
+          print(hashlib.file_digest(open(p,'rb'),'sha256').hexdigest(),p)
+          PY
+          sha256sum GreenTD-Curse-Test05-Win64.zip > SHA256SUMS.txt
+          gh api "repos/$REPO/contents/docs/curse-test-05.md?ref=$SOURCE_COMMIT" --jq .content | base64 -d > notes.md
+          printf '\n\nNative Windows CI: https://github.com/Effectik26/GreenTD/actions/runs/51389243145 (success).\nСкачайте Windows ZIP, полностью распакуйте и запустите Vale/Vale.exe.\n' >> notes.md
+      - name: Publish explicitly non-Latest prerelease only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release already exists; refusing overwrite."
+            exit 1
+          fi
+          gh release create "$TAG" GreenTD-Curse-Test05-Win64.zip SHA256SUMS.txt --repo "$REPO" --target "$SOURCE_COMMIT" --prerelease --latest=false --title "GreenTD · Curse TEST 05 — Combat Feel & Spell VFX" --notes-file notes.md
+          test "$(gh api "repos/$REPO/releases/tags/$TAG" --jq .prerelease)" = true
+          test "$(gh api "repos/$REPO/releases/tags/$TAG" --jq .draft)" = false
+          test "$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$SOURCE_COMMIT"
+          test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = "v0.23.17"
+          test "$(gh api "repos/$REPO/git/ref/tags/v0.23.17" --jq .object.sha)" = "052e033ec63fa8e96b5eeb790bb216a70fa719e9"
+          gh release view "$TAG" --repo "$REPO" --json url,isPrerelease,assets,tagName
