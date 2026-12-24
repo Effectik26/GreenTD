@@ -52,13 +52,18 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 8')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 9')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
  await wait(()=>js("document.querySelector('.voidward-logo')?.naturalWidth>1500"),10000,"native new logo decoded");
  await wait(()=>js("document.querySelector('.voidward-menu-frame')?.naturalWidth>500"),10000,"native new frame decoded");
  await wait(()=>js("document.querySelector('.voidward-avatar')?.naturalWidth>=300"),10000,"native avatar decoded");
+ // Decode the exact packaged menu asset without needing a physical audio device.
+ const menuTheme=await js("fetch('/theme.ogg').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,44100).decodeAudioData(b)).then(b=>({duration:b.duration,channels:b.numberOfChannels}))");
+ assert.ok(Math.abs(menuTheme.duration-191.6865)<.1&&menuTheme.channels===2,"Packaged CC0 menu music did not decode");
+ console.log("Packaged menu theme decoded (Joth CC0)",JSON.stringify(menuTheme));
+
  // Native Chromium pointer hit-test through the actual packaged UI, not a
  // synthetic CSS class. Exactly one active rim, no idle/default glow.
  const selectedMenu=()=>js("Array.from(document.querySelectorAll('.voidward-haven nav .gateway')).filter(b=>getComputedStyle(b.querySelector('.voidward-active-rim')).stroke==='rgb(228, 180, 255)').map(b=>b.dataset.a)");
@@ -120,6 +125,15 @@ try {
  }
  await js("document.querySelector('[data-a=profile]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
+ await js("document.querySelector('[data-tree-action=presets]').click()");
+ await wait(()=>js("!!document.querySelector('.nt-popover')"),10000,"native presets");
+ await js("document.querySelector('.nt-popover [data-tree-action=presets]').click()");
+ await wait(()=>js("!document.querySelector('.nt-popover')"),10000,"native presets close");
+ await js("document.querySelector('[data-tree-action=stats]').click()");
+ await wait(()=>js("!!document.querySelector('.nt-tab-talents .nt-bonuses')"),10000,"native bonuses");
+ await js("document.querySelector('[data-tree-action=stats]').click()");
+ await wait(()=>js("!document.querySelector('.nt-tab-talents .nt-bonuses')"),10000,"native bonuses close");
+
  await wait(()=>js("Array.from(document.querySelectorAll('.nt-node img')).length===30 && Array.from(document.querySelectorAll('.nt-node img')).every(x=>x.complete&&x.naturalWidth>0)"),12000,"native talent artwork loaded");
  // Exercise every actual packaged WebP through the native vale:// renderer,
  // including CSS textures which are invisible to <img> selector smoke.

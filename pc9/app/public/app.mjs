@@ -761,7 +761,8 @@ ui.onclick = async (e) => {
   if(a==="lobbyProfile"&&!s)return menuPage("profile");
   if(a==="treeAction"&&!s)return treeAction(el);
   if(a==="return"&&page==="profile"&&!s)return menuBack();
-  if (!s) cue("choose");
+  // Profile buttons are already covered by the capture-phase panel sound handler.
+  if (!s && !el.closest(".nt-profile")) cue("choose");
   if (!room && !s) {
     if (["options", "coop", "profile", "leave"].includes(a)) {
       return menuPage(a);
