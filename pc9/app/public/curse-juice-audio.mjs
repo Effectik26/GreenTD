@@ -112,6 +112,11 @@ export function createCombatJuiceAudio(mixer=defaultMixer,clock=()=>performance.
       pending=pending.filter(row=>now-row.event.at<=(row.group==="hit"?JUICE_AUDIO_LIMITS.hitTTL:JUICE_AUDIO_LIMITS.killTTL)).sort((a,b)=>b.weight-a.weight).slice(0,JUICE_AUDIO_LIMITS.maxPending);
     }
     lastScan=now;
+    if(s.phase==="lost"){
+      pending=[];
+      if(mode!=="defeat"||firstMusic){mode="defeat";firstMusic=false;mixer.sustain([]);mixer.music("defeat");}
+      lastElapsed=now;lastWave=wave;return;
+    }
     if(s.paused||s.sync){
       pending=[];mixer.sustain([]);mixer.music("paused");firstMusic=true;
     }else{

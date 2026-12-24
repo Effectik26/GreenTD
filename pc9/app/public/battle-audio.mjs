@@ -18,6 +18,9 @@ export function battleAudio(before, frame, i, play, environment) {
   if (!s) return;
   const sky = phase(s);
   environment(sky);
+  // Terminal defeat is owned by the mixer timeline; no stale combat, breach,
+  // gold, shot or death events may overlap the collapse sequence.
+  if(s.phase==="lost")return;
   const a = before?.s;
   // The first snapshot on entry or reconnect establishes a baseline.
   if (!a || before.matchId !== frame.matchId || frame.seq <= before.seq) return;

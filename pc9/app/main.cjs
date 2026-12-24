@@ -14,7 +14,7 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "VOIDWARD TD · 0.24.0 RC 4";
+const title = "VOIDWARD TD · 0.24.0 RC 5";
 app.setName("ValeTD-CurseTest");
 app.setAppUserModelId("ValeTD.CurseTest");
 app.commandLine.appendSwitch("disable-background-networking");

@@ -1923,10 +1923,6 @@ export function setup(state, select) {
       radar(s, t);
       ambience(t, s.hp / s.maxHp, coreFeedback(s, t), presentation);
       abyssStage.gates(t,quality);
-      if (s.phase === "lost" && f >= 2.25 && !cinema.sounded) {
-        cinema.sounded = true;
-        cue("collapse");
-      }
       for (const drop of s.pickups)
         if (drop) {
           const a = s.elapsed - drop.at;

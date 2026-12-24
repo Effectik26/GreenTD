@@ -34,7 +34,8 @@ let enabled = localStorage.valeSound !== "off",
   curseMusicClock = null,
   listener = [0, 0],
   width = 26,
-  depth = 22;
+  depth = 22,
+  defeat = null;
 const buses = {},
   cache = new Map(),
   loops = new Map(),
@@ -121,14 +122,16 @@ function wake() {
       node.connect(k === "master" ? limiter : buses.master);
     }
   }
-  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  if (ctx.state === "suspended") ctx.resume().then(scheduleDefeat).catch(() => {});
   if (!loading)
     loading = load("sfx").then((b) => {
       bank = b;
       if (!b) loading = null;
+      else scheduleDefeat();
       return b;
     });
   syncLoops();
+  scheduleDefeat();
 }
 for (const event of ["keydown", "pointerdown"])
   window.addEventListener(
@@ -148,6 +151,7 @@ document.addEventListener("visibilitychange", () => {
 function release(v, duration = 0.022) {
   voices.delete(v);
   const t = ctx.currentTime;
+  if(v.start>t){v.src.stop(t);return t;}
   v.gain.gain.cancelAndHoldAtTime(t);
   v.gain.gain.linearRampToValueAtTime(0, t + duration);
   v.src.stop(t + duration);
@@ -175,15 +179,15 @@ function route(buffer, channel, pan = 0) {
 }
 function syncLoops() {
   if (!ctx) return;
-  const wanted = scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
-  if (scene !== "hall" && curseMix.size) {
+  const wanted = defeat ? [] : scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
+  if (!defeat && scene !== "hall" && curseMix.size) {
     if(curseMusicClock===null)curseMusicClock=ctx.currentTime;
     wanted.push(...curseMix.keys());
   }
   for (const [key, v] of loops)
     if (!wanted.includes(key)) {
       loops.delete(key);
-      if (v && !v.finished) release(v, key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
+      if (v && !v.finished) release(v, defeat ? .32 : key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
     }
   for (const key of wanted) {
     if (loops.has(key)) {
@@ -225,6 +229,7 @@ function syncLoops() {
   }
 }
 export function environment(key) {
+  if (key === "hall" && defeat) clearDefeat();
   if (key === scene) return;
   scene = key;
   if (key === "hall") {
@@ -281,10 +286,57 @@ function flush() {
   if (!enabled || document.hidden) return;
   for (const event of batch) startVoice(event);
 }
+// The defeat sequence uses only the shipped sound bank. Its time base is the
+// AudioContext, not the render loop or replicated snapshots. The stone fall
+// begins at the cinematic collapse, then the defeat sting plays once.
+const defeatCues=Object.freeze([{key:"collapse",at:2.25,gain:.61},{key:"lost",at:5.18,gain:.50}]);
+function scheduleDefeat(){
+ if(!defeat||defeat.scheduled||!enabled||document.hidden||!ctx||ctx.state!=="running"||!bank)return;
+ defeat.scheduled=true;
+ const age=Math.max(0,(performance.now()-defeat.start)/1000);
+ if(!levels.alert||!levels.master)return;
+ for(const event of defeatCues){
+  // Late reconnect/window restore skips sounds already begun rather than
+  // replaying snippets or spawning a stack of catch-up cues.
+  if(age>event.at+.16)continue;
+  const [offset,duration]=clips[event.key][0],when=ctx.currentTime+Math.max(0,event.at-age);
+  const v=route(bank,"alert");
+  Object.assign(v,{key:event.key,group:"defeat",weight:100,start:when,finale:true});
+  v.src.playbackRate.value=1;
+  v.gain.gain.value=0;
+  v.gain.gain.setValueAtTime(0,when);
+  v.gain.gain.linearRampToValueAtTime(event.gain,when+.015);
+  v.gain.gain.setValueAtTime(event.gain,when+duration-.055);
+  v.gain.gain.linearRampToValueAtTime(0,when+duration);
+  voices.add(v);
+  v.src.start(when,offset,duration);
+ }
+}
+function clearDefeat(){
+ if(!defeat)return;
+ defeat=null;
+ if(ctx)for(const v of [...voices])if(v.finale)release(v,.06);
+}
+export function setMatchAudioState(s,matchId){
+ if(s?.phase!=="lost"){
+  if(defeat){clearDefeat();syncLoops();}
+  return;
+ }
+ if(defeat?.id===matchId){scheduleDefeat();return;}
+ clearDefeat();
+ defeat={id:matchId,start:performance.now()-1000*Math.max(0,s.finale||0),scheduled:false};
+ pending.clear();
+ if(ctx)for(const v of [...voices])release(v,.07);
+ silenceCurseSustain();stopCurseCues();
+ syncLoops();
+ if(enabled)wake();
+ scheduleDefeat();
+}
 const menuCues = new Set(["hover", "choose", "bell", "talent"]);
 const ordinary = ["ui", 4, 0.46, 0.14, 2];
 export function cue(key, pos, ally = false) {
   if(key==="talent-destroyer"||key==="talent-time"||key==="talent-guardian")return cueCurse(key,{pos,ally,urgent:key==="talent-guardian",impact:true,notice:key==="talent-guardian"});
+  if (defeat && !menuCues.has(key)) return;
   if (scene === "hall" && !menuCues.has(key)) return;
   if (!enabled || document.hidden || !levels.master || !clips[key]) return;
   if (!ctx) wake();
@@ -510,7 +562,7 @@ export function resetCurseAudio() {
 export function cueCurse(key,{pos,ally=false,urgent=false,impact=false,phase,spell,notice=false,strength=1}={}) {
   const opts=juiceSettings();
   const motif=(key==="ready" && CURSE_MOTIFS[spell]) || CURSE_MOTIFS[key];
-  if(!motif||!enabled||document.hidden||!levels.master||scene==="hall")return false;
+  if(defeat||!motif||!enabled||document.hidden||!levels.master||scene==="hall")return false;
   const isNotice=notice||key==="ready"||key.startsWith("streak")||(urgent&&CURSE_ULTS.has(key));
   if((key==="ready"&&!opts.ready)||(isNotice&&!opts.noticeVolume))return false;
   if(ally && !opts.allies && !urgent)return false;
@@ -638,7 +690,7 @@ function silenceCurseSustain() {
   sustainVoices.clear();
 }
 export function setCurseSustain(rows=[]) {
-  if(!rows.length||!enabled||document.hidden||scene==="hall"||!levels.master||!levels.combat){silenceCurseSustain();return;}
+  if(defeat||!rows.length||!enabled||document.hidden||scene==="hall"||!levels.master||!levels.combat){silenceCurseSustain();return;}
   if(!ctx)wake();if(!ctx||ctx.state!=="running")return;
   const candidates=new Map();
   for(const row of rows){

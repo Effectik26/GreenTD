@@ -116,6 +116,7 @@ import {
   setVolume,
   menuMusic,
   environment,
+  setMatchAudioState,
 } from "./sound.mjs";
 import { battleAudio } from "./battle-audio.mjs";
 import { bosses, bossId } from "./creatures.mjs";
@@ -382,6 +383,7 @@ function connect() {
               }
             if (id >= 0 && owner(m.s, id) !== me.i && !m.s.built[id]) id = -1;
           }
+          setMatchAudioState(m.s,m.matchId);
           battleAudio(priorAudio, m, me.i, cue, environment);
           room = m;
           s = m.s;

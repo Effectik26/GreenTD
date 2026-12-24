@@ -84,5 +84,5 @@ export function front(page, nick, n, account) {
  <span class="pilot"><b dir="auto" data-no-i18n>${nick}</b><small>${t("Ур.")} ${g.level}</small><span class="xpRail"><i style="width:${g.percent}%"></i></span></span>
  <span class="jewelCount" title="${t("Кристаллы уникальности")}">${uniqueCrystal()}${Math.floor(account.gems / GEM)}</span>
  ${points ? `<em title="${t("Свободные очки талантов")}">+${points}</em>` : ""}</button>
- ${locale()}<footer class="rc-menu-footer"><span class="voidward-version"><i></i> ${t("Версия")} 0.24.0 · RC 4</span></footer></main>`;
+ ${locale()}<footer class="rc-menu-footer"><span class="voidward-version"><i></i> ${t("Версия")} 0.24.0 · RC 5</span></footer></main>`;
 }
