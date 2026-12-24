@@ -1,24 +1,26 @@
 import os, zipfile, hashlib, json, struct, shutil, re
 from pathlib import Path
+from package_policy import keep_app_file,APP_FOLDER,EXE_NAME
 ci=bool(os.getenv('GREENTD_RUNTIME'))
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 out=Path('out' if ci else '/workspace/output')
 out.mkdir(exist_ok=True)
-dest=out/f'GreenTD-{version}-Win64.zip'
+dest=out/f'VOIDWARD-TD-{version}-RC1-Win64.zip'
 assert not dest.exists()
-client=Path('release22/Vale')
+client=Path('release22')/APP_FOLDER
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
 assert not any('profile.json' in n or 'testenv' in n for n in filelist)
+# Compare every runtime file against the source; check excluded files are absent.
+prefix=f'{APP_FOLDER}/resources/app/'
+for path in Path('app').rglob('*'):
+ if path.is_file():
+  rel=path.relative_to('app')
+  assert (prefix+rel.as_posix() in filelist)==keep_app_file(rel),rel
 if ci:
- for folder,prefix in [(Path('app'),'Vale/resources/app/'),(Path(os.environ['GREENTD_RUNTIME']),'Vale/')]:
-  for path in folder.rglob('*'):
-   rel=path.relative_to(folder)
-   if path.is_file() and not (prefix=='Vale/' and rel.parts[0] in ('resources','electron.exe')):
-    assert prefix+rel.as_posix() in filelist,rel
-else:
- with zipfile.ZipFile(out/'GreenTD-21-Win64.zip') as old:
-  missing=set(x.filename for x in old.infolist() if not x.is_dir())-set(filelist)
-  assert not missing,missing
+ for path in Path(os.environ['GREENTD_RUNTIME']).rglob('*'):
+  rel=path.relative_to(os.environ['GREENTD_RUNTIME'])
+  if path.is_file() and rel.parts[0] not in ('resources','electron.exe'):
+   assert f'{APP_FOLDER}/'+rel.as_posix() in filelist,rel
 with zipfile.ZipFile(dest,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
  for name,p in sorted(filelist.items()):
   z.write(p,name,compress_type=zipfile.ZIP_STORED if p.suffix in ('.webp','.ogg','.jpg','.png','.blend','.woff2') else zipfile.ZIP_DEFLATED)
@@ -28,14 +30,14 @@ with zipfile.ZipFile(dest) as z:
   with z.open(name) as a, p.open('rb') as b:
    while chunk:=a.read(1048576):assert chunk==b.read(len(chunk))
    assert b.read()==b''
- def read(rel):return z.read('Vale/resources/app/'+rel)
+ def read(rel):return z.read(prefix+rel)
  assert json.loads(read('package.json'))['version']==version
- exe=z.read('Vale/Vale.exe')
+ exe=z.read(f'{APP_FOLDER}/{EXE_NAME}')
  pe=struct.unpack_from('<I',exe,60)[0]
  assert exe[:2]==b'MZ' and exe[pe:pe+6]==b'PE\0\0\x64\x86', 'Expected x64 PE'
  del exe
  assert read('public/map-catalog.mjs') and read('public/sfx.ogg') and read('public/valefortune.glb')
- assert read('art-source/HouseMaster.blend')
+ assert not any('/art-source/' in n or n.endswith('-test.mjs') for n in filelist)
  for rel in ('public/lunar.css','public/lunar-art.mjs','public/lunar-profile.mjs',
              'public/lunar-hud.mjs','public/lunar-shell.mjs','public/lunar-knight.webp','public/lunar-runes.webp',
              'public/audio-bank.mjs','public/sfx.ogg','public/moonfall.mjs','public/lunar-garden.mjs','public/understory.glb','public/abyss-config.mjs','public/abyss-ui.mjs','public/abyss-visuals.mjs',
@@ -52,9 +54,9 @@ with zipfile.ZipFile(dest) as z:
  for module in ('main.cjs','preload.cjs','client.mjs','transport.mjs','authority.mjs','public/protocol.mjs','game.mjs'):
   assert read(module)==(Path('app')/module).read_bytes(),module
  print('LAN host, client, protocol and transport verified')
- for name in ('solo','duo','trio','pass','demo','moonfall'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
+ for name in ('solo','duo','trio','pass','demo','south-study','moonfall'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
  for name in ('public/vale15.glb','public/pass.webp','public/data.mjs','public/demo-curves.mjs','public/gear-ui.mjs','game.mjs','treasury.mjs','authority.mjs','profile-store.mjs','public/protocol.mjs'):
-  assert read(name)==(Path('app' if ci else 'release22/pre22')/name).read_bytes()
+  assert read(name)==(Path('app')/name).read_bytes()
  for name in filelist:
   if name.endswith('.glb'):
    data=z.read(name)

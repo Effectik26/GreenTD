@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
-import { readdir } from "node:fs/promises";
+import { readdir, copyFile, unlink } from "node:fs/promises";
 
 async function wait(check, ms, label) {
   const until=Date.now()+ms;
@@ -52,14 +52,15 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('0.23.17')&&document.title.includes('Curse TEST 10')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 1')"), 'Wrong packaged window version');
+ assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  await js("document.querySelector('[data-a=profile]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
  await wait(()=>js("Array.from(document.querySelectorAll('.nt-node img')).length===30 && Array.from(document.querySelectorAll('.nt-node img')).every(x=>x.complete&&x.naturalWidth>0)"),12000,"native talent artwork loaded");
  // Exercise every actual packaged WebP through the native vale:// renderer,
  // including CSS textures which are invisible to <img> selector smoke.
  const assetFolders=["talent-icons","talent-backdrops","achievement-icons","talent-ui-art","talent-ui-clean"];
- const artwork=(await Promise.all(assetFolders.map(async dir=>(await readdir("release22/Vale/resources/app/public/"+dir)).filter(f=>f.endsWith(".webp")).map(f=>"/"+dir+"/"+f)))).flat();
+ const artwork=(await Promise.all(assetFolders.map(async dir=>(await readdir("release22/VOIDWARD-TD/resources/app/public/"+dir)).filter(f=>f.endsWith(".webp")).map(f=>"/"+dir+"/"+f)))).flat();
  assert.equal(artwork.length,79);
  const artBad=await js(`Promise.all(${JSON.stringify(artwork)}.map(src=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0?null:src);img.onerror=()=>resolve(src);img.src=src;}))).then(list=>list.filter(Boolean))`);
  assert.deepEqual(artBad,[],"Native renderer failed to load packaged WebP: "+JSON.stringify(artBad));
@@ -82,6 +83,9 @@ try {
  await js("document.querySelector('[data-atlas-action=close]').click()");
  await js("document.querySelector('[data-a=solo]').click()");
  await wait(()=>js(`!!document.querySelector('#field option[value=${field}]:not(:disabled)')`),20000,"available map");
+ const nativeMaps=await js("Object.fromEntries(Array.from(document.querySelectorAll('#field option')).map(x=>[x.value,x.textContent]))");
+ assert.deepEqual(nativeMaps,{solo:"Каменный тракт · 1 игрок",duo:"Двойная застава · 1–2 игрока",trio:"Три перевала · 1–3 игрока",pass:"Южные врата · 1–4 игрока",demo:"Сумеречная переправа · 1–4 игрока","south-study":"Аметистовый рубеж · 1–4 игрока",moonfall:"Лунный водопад · 1 игрок"});
+
  await js(`(()=>{const e=document.querySelector('#field');e.value='${field}';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
  await wait(()=>js(`!!document.querySelector('img[src=\"/${field}.webp\"]') && !document.querySelector('[data-a=start]').disabled`),25000,"Selected map lobby");
  if(curse){
@@ -101,7 +105,13 @@ try {
    await js("document.querySelector('[data-curse-confirm]').click()");
    await wait(()=>js("!document.querySelector('dialog[open] [data-curse-card]') && !!document.querySelector('[data-curse-slot=\"0\"]:not([disabled])')"),16000,"host confirmed spell and live ability slot");
    await wait(()=>js("!!document.querySelector('[data-curse-slot] img.curse-spell-illustration')?.naturalWidth"),10000,"live spell hotbar portrait");
-   const fxGpu=await post("Runtime.evaluate",{expression:"import('/curse-fx-gpu-test.mjs').then(m=>m.verifyCurseGpu())",returnByValue:true,awaitPromise:true});
+   // The player ZIP deliberately excludes test modules. Inject this diagnostic
+   // only into the already staged CI copy and remove it immediately after use.
+   const diag="release22/VOIDWARD-TD/resources/app/public/curse-fx-gpu-test.mjs";
+   await copyFile("app/public/curse-fx-gpu-test.mjs",diag);
+   let fxGpu;
+   try { fxGpu=await post("Runtime.evaluate",{expression:"import('/curse-fx-gpu-test.mjs').then(m=>m.verifyCurseGpu())",returnByValue:true,awaitPromise:true}); }
+   finally { await unlink(diag); }
    if(fxGpu.exceptionDetails)throw new Error(fxGpu.exceptionDetails.exception?.description??"Curse GPU test failed");
    const metrics=fxGpu.result?.value;
    assert(metrics?.draws>0&&metrics.draws<=10&&metrics.maxInstances<=240&&metrics.triangles<20000&&metrics.smoothFrames===6&&metrics.quality?.length===4&&metrics.quality.every((m,i)=>m.peak<=[42,100,180,240][i]),JSON.stringify(metrics));

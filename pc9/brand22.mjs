@@ -31,7 +31,7 @@ R.Resource.IconGroupEntry.replaceIconsForResource(res.entries,1,1033,icons.icons
 const vi=R.Resource.VersionInfo.fromEntries(res.entries)[0]
 vi.setFileVersion(...version,0,1033)
 vi.setProductVersion(...version,0,1033)
-vi.setStringValues({lang:1033,codepage:1200},{FileDescription:'GreenTD · Изумрудный рубеж',ProductName:'Изумрудный рубеж',OriginalFilename:'Vale.exe',InternalName:'Vale',CompanyName:'Vale TD'})
+vi.setStringValues({lang:1033,codepage:1200},{FileDescription:'VOIDWARD TD',ProductName:'VOIDWARD TD',OriginalFilename:'VOIDWARD-TD.exe',InternalName:'VOIDWARD-TD',CompanyName:'VOIDWARD TD'})
 vi.outputToResourceEntries(res.entries)
 res.outputResource(exe)
 const output=Buffer.from(exe.generate())
@@ -47,4 +47,4 @@ assert.deepEqual(sections(parsed),original)
 const entries=PE.NtExecutableResource.from(parsed).entries
 console.log(R.Resource.VersionInfo.fromEntries(entries)[0].getStringValues({lang:1033,codepage:1200}),original.map(s=>s[0]))
 console.log('PE sections verified. Icon sizes',R.Resource.IconGroupEntry.fromEntries(entries)[0].icons.map(i=>i.width||256))
-fs.writeFileSync('release22/Vale/Vale.exe',output,{mode:0o755})
+fs.writeFileSync('release22/VOIDWARD-TD/VOIDWARD-TD.exe',output,{mode:0o755})

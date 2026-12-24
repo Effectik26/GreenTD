@@ -5,7 +5,7 @@ import { names } from "./tower-names.mjs";
 import { auras } from "./auras.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { layouts,monsters,initialPlots } from "./data.mjs";
-import { catalog } from "./map-catalog.mjs";
+import { catalog, mapName, mapDescription, playerLabel } from "./map-catalog.mjs";
 import { levels,throneHP,durations,repairCost,wallDamage,breachDamage,reward } from "./economy.mjs";
 import { troops,chiefs } from "./enemies.mjs";
 import { pattern,count,kindAt,bossAt,profile,preview,regen } from "./waves.mjs";
@@ -59,7 +59,7 @@ function tower(k,special){
   return {label:(k===7?auras[aura].name+" · ":"")+"Уровень "+l+(branch?" · "+branches[branch-1]:""),preview:{tab:0,j:k,l,branch,aura},stats:towerStats(k,shape)};
  })));
  const help=k===7?"Работает на соседние цели или союзные башни; из одинаковых аур действует сильнейшая.":k===8?"Не атакует. Выбирай, если хватает обороны; «Выкуп» выгоднее при перестройке.":airTowers.includes(k)?"Достает воздушные цели. Смотри сопротивление конкретного противника.":"Не заменяет противовоздушную оборону; подбирай башню по броне и магическому сопротивлению.";
- return row("tower-"+k,names[k],towerKinds(k),towers[k][5],{tags:[towerKinds(k),...(airTowers.includes(k)?["Воздух"]:[])],stats:variants[0].stats,variants,preview:variants[0].preview,portrait:amethystTowerPortrait({k}),sections:[text("Применение",help)],badge:"Обновлено"});
+ return row("tower-"+k,names[k],towerKinds(k),towers[k][5],{tags:[towerKinds(k),...(airTowers.includes(k)?["Воздух"]:[])],stats:variants[0].stats,variants,preview:variants[0].preview,portrait:amethystTowerPortrait({k}),sections:[text("Применение",help)]});
 }
 const serviceText=x=>x.description;
 const abilityRows=(b,d)=>{
@@ -100,7 +100,7 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
    const played=seen.filter(x=>x.units.some(y=>y.b===b)).map(x=>x.w);
    const w=played[0]??1, e=profile(s,w,9,b);
    return row("boss-"+b,raw[0],b===MIDAS?"Особый босс":"Босс",b===6?"Главный босс финальной волны.":"Обладает отдельной способностью.",{
-    tags:["Босс",...(b===MIDAS?["Событие"]:[])],preview:{tab:2,j:b},badge:"Обновлено",
+    tags:["Босс",...(b===MIDAS?["Событие"]:[])],preview:{tab:2,j:b},
     stats:[...profileStats(e,w,played),stat("Трофейное золото",money(reward({k:9,boss:b}))),stat("Урон трону",breachDamage({k:9})+" HP")],
     sections:[...abilityRows(b,d),...(b===6?bossPhases.map((a,i)=>text(a.name,[p(a.threshold)+"–"+p(bossPhases[i+1]?.threshold??0)+" HP",a.description,a.value!=null?p(a.value*(bossAbilityScales[d]??1)) : null,a.slowResistance!=null?"Сопротивление замедлению: "+p(a.slowResistance*(bossAbilityScales[d]??1)):null].filter(Boolean).join(" · "))):[]),text("Как остановить",raw[6])]});
  });
@@ -114,7 +114,7 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
  ];
  const visitW=waves.filter(w=>w%merchant.visitEvery===0&&w<waves.length);
  const shop=merchant.enabled?[
-  row("shop","Таинственный торговец","Лавка","Золото списывается только за выбранный товар.",{badge:"Обновлено",stats:[stat("После волн",when(visitW)),stat("Визит",seconds(merchant.visitSeconds)),stat("Экипировка",merchant.gearCount),stat("Шанс легендарки",p(merchant.legendaryChance))],sections:[text("Смена склада","Два соседних визита не повторяют одни и те же товары. В коопе список общий, у каждого покупателя свой лимит."),text("Наценка",visitW.map(w=>w+" → +"+(merchantPricePercent(w)-100)+"%").join(" · "))]}),
+  row("shop","Таинственный торговец","Лавка","Золото списывается только за выбранный товар.",{stats:[stat("После волн",when(visitW)),stat("Визит",seconds(merchant.visitSeconds)),stat("Экипировка",merchant.gearCount),stat("Шанс легендарки",p(merchant.legendaryChance))],sections:[text("Смена склада","Два соседних визита не повторяют одни и те же товары. В коопе список общий, у каждого покупателя свой лимит."),text("Наценка",visitW.map(w=>w+" → +"+(merchantPricePercent(w)-100)+"%").join(" · "))]}),
   ...merchant.services.map(x=>row("merchant-"+x.id,x.name,"Услуга",serviceText(x),{icon:x.icon,stats:[stat("Базовая цена",money(x.price)),stat("Последний визит",money(merchantPrice(x.price,visitW.at(-1)))),stat("Действие",x.duration?seconds(x.duration):"Сразу")]})),
   ...items.filter(it=>!it.unique).map(it=>({...casinoItem(it,merchant),id:"shop-item-"+it.k,stats:[stat("Первый визит",money(merchantPrice(merchant.gearPrices[it.rank],visitW[0]))),stat("Последний визит",money(merchantPrice(merchant.gearPrices[it.rank],visitW.at(-1))))]})),
  ]:[];
@@ -155,8 +155,8 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
   ...TREE.flatMap(b=>b.talents.map(t=>row("new-talent-"+t.id,t.name,"Талант",b.name+" · ярус "+(t.tier===6?"Финальный":t.tier),{portrait:"/"+t.icon,tags:[b.name],stats:[stat("Ярус",t.tier===6?"Финальный":t.tier),stat("Вложено в нижние ярусы",t.requirement),stat("Цена ранга","1 очко"),stat("Максимум рангов",t.maxRank)],sections:[...t.values.map((v,i)=>text("Ранг "+(i+1),talentEffectText(t,i+1,"classic")+(t.modeNotes?" · Проклятие: "+talentEffectText(t,i+1,"curse"):""))),...(t.modeNotes?[text("Режимы",t.modeNotes)]:[])]}))),
   ...achievementDefinitions.map(a=>row("new-achievement-"+a.id,a.name,"Достижение",a.description,{portrait:"/achievement-icons/"+(a.icon??a.category)+".webp",tags:[achievementCategories.find(c=>c.id===a.category)?.name??a.category],stats:[stat("Цель",a.goal),stat("Ступень",a.rarity),stat("Режим",a.mode==="all"?"Все режимы":a.mode==="curse"?"Проклятие Бездны":"Классика"),stat("Опыт",a.reward.xp??0)],sections:[text("Награда",[Object.entries(a.reward.mods??{}).map(([k,v])=>namedBonus(v,k)).join(" · "),a.reward.title,a.reward.frame,a.reward.badge].filter(Boolean).join(" · ")||"Отметка профиля")]})),
  ];
- const maps=Object.entries(catalog).map(([id,m])=>row("map-"+id,m.name,"Карта",m.description,{tags:[m.paths.length===1?"Соло":"Кооп"],
-  stats:[stat("Игроков","1–"+m.paths.length),stat("Путей",m.paths.length),stat("Открыто на старте",initialPlots(id)),stat("Площадок",m.pads.map(p=>p.length).join(" / ")),stat("Баррикады",m.walls.length?"Есть":"Нет")],
+ const maps=Object.entries(catalog).map(([id,m])=>row("map-"+id,mapName(id),"Карта",mapDescription(id),{tags:[playerLabel(id)],
+  stats:[stat("Игроков",playerLabel(id)),stat("Путей",m.paths.length),stat("Открыто на старте",initialPlots(id)),stat("Площадок",m.pads.map(p=>p.length).join(" / ")),stat("Баррикады",m.walls.length?"Есть":"Нет")],
   mapPreview:{paths:m.paths,pads:m.pads,positions:m.paths.map(v=>v[0]),core:m.core},sections:[text("Режим","Выбери свободную позицию до старта. Врата меняют только ворота активных линий.")]}));
  const calendar=seen.map(({w,units})=>{
    const data=preview(s,w);

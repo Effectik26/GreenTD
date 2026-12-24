@@ -146,7 +146,7 @@ export function renderTreeProfile(p,view=createTreeView(),opts={}){
  const claimFlash=pendingClaims.filter(id=>p.achievements?.claimed?.includes(id)).slice(0,4);
  view.purchase=null;view.pendingClaims=null;
  view={...view,selected,claimFlash};
- return `<main class="nt-profile nt-v9 ${ro?"read-only":""} nt-tab-${tab}"><div class="nt-plinth"><span class="nt-crystal"></span><b>GreenTD</b><small>Уровень ${g.level} · ${fmt(Math.floor(p.gems/GEM))} кр. уник.</small></div>
+ return `<main class="nt-profile nt-v9 ${ro?"read-only":""} nt-tab-${tab}"><div class="nt-plinth"><span class="nt-crystal"></span><b>VOIDWARD TD</b><small>Уровень ${g.level} · ${fmt(Math.floor(p.gems/GEM))} кр. уник.</small></div>
  <header class="nt-head"><div><h1>${tab==="achievements"?"Достижения":tab==="overview"?"Профиль":"Таланты"}</h1></div><nav>${[["overview","Профиль"],["talents","Таланты"],["achievements","Достижения"]].map(([id,label])=>btn("tab",label,`data-value="${id}" aria-pressed="${tab===id}"`,tab===id?"selected":"")).join("")}</nav>
  <div class="nt-head-actions">${ro?'<b>'+esc(p.name)+'</b><button class="nt-button" data-a="profileMatchClose">В матч · Esc</button>':`<label><input id="heroName" aria-label="Имя игрока" maxlength="16" value="${esc(p.name)}"></label><button class="nt-button" data-a="saveName">Сохранить имя</button><button class="nt-button" data-a="book">Атлас</button><button class="nt-button" data-a="return">Назад · Esc</button>`}</div></header>
  ${tab==="talents"?treeContent(p,view,ro):tab==="achievements"?achievementContent(p,view,ro):overviewContent(p,view,opts.totals)}

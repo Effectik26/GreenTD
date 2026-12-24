@@ -1,3 +1,4 @@
+import { mapName } from "./map-catalog.mjs";
 import { lunarIcon as icon, title } from "./lunar-art.mjs";
 import { gauge } from "./progression.mjs";
 import { displayThroneHp } from "./talent-resilience.mjs";
@@ -30,7 +31,7 @@ export function shell(s,i,w,lan){
  </header>
  <button class="mini" data-a="matchProfile" aria-label="Открыть профиль"><i></i><span><strong></strong><small></small><em></em></span></button>
  <nav class="dock" aria-label="Командная панель">${commands.map(([k,ic,label,key])=>`<button data-a="${k}" class="${k==='matchProfile'?'profileLive':''}" title="${label} · ${key}">${icon(ic)}${label}<kbd>${key}</kbd></button>`).join(sep)}</nav>
- <button class="mapname atlas-match-trigger" data-a="book" title="Открыть Атлас мира">${layouts[s.map].name.split(" —")[0]}<span>${lan?"Кооператив":"Одиночная игра"}</span></button>
+ <button class="mapname atlas-match-trigger" data-a="book" title="Открыть Атлас мира">${mapName(s.map)}<span>${lan?`Кооператив · ${s.n} ${s.n===1?"игрок":"игрока"}`:"Одиночная игра"}</span></button>
  </div>`;
 }
 export function updateCompact(ui,account){

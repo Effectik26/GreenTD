@@ -1,4 +1,4 @@
-name: GreenTD Curse Test Windows x64
+name: VOIDWARD TD RC Windows x64
 
 on:
   workflow_dispatch:
@@ -60,7 +60,7 @@ jobs:
         run: |
           npm --prefix app test
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          $client = Start-Process -PassThru -FilePath "release22/VOIDWARD-TD/VOIDWARD-TD.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
           try {
             for ($s=0; $s -lt 75; $s++) {
               Start-Sleep -Seconds 1
@@ -81,7 +81,7 @@ jobs:
       - name: Launch Windows client and select Curse mode
         working-directory: pc9
         run: |
-          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          $client = Start-Process -PassThru -FilePath "release22/VOIDWARD-TD/VOIDWARD-TD.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
           try {
             node release22/smoke-south-study.mjs --moonfall --curse
             if ($LASTEXITCODE) { throw "Native Curse match smoke failed" }
@@ -94,7 +94,7 @@ jobs:
       - name: Upload test artifact (no release)
         uses: actions/upload-artifact@v4
         with:
-          name: GreenTD-Curse-Test10-Hotfix2-Win64
+          name: VOIDWARD-TD-0.24.0-RC1-Win64
           path: pc9/out/*.zip
           retention-days: 14
           compression-level: 0

@@ -6,7 +6,7 @@ import { bossAbilities, bossPhases, bossAbilityScales } from "./boss-abilities.m
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { abyssLevel } from "./abyss-config.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
-import { catalog, available, layoutOf } from "./map-catalog.mjs";
+import { catalog, available, mapLabel, playerLabel, mapDescription } from "./map-catalog.mjs";
 import { combatStats, enemyModifiers } from "./modifiers.mjs";
 import { auras } from "./auras.mjs";
 import { pockets } from "./gear-ui.mjs";
@@ -43,15 +43,12 @@ export function settings(room, i) {
     )
       .map(
         ([k, v]) =>
-          `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${v.name}</option>`,
+          `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : v.name}</option>`,
       )
       .join("")}</select></label>`;
   const d = levels[difficulty], hc=room.mode==="curse";
-  const desc =
-    layoutOf(map) === "pass"
-      ? "Башни атакуют врагов с любой линии в пределах дальности. Золото и кристаллы фарта идут владельцу линии."
-      : fields[map].description;
-  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length})*(hc?CURSE_RULES.enemyHealth:1))}　Скорость ×${num(d.speed*(hc?CURSE_RULES.enemySpeed:1))}　Золото ${d.gold}　Трон ${Math.max(1,Math.floor(throneHP(n)*(hc?CURSE_RULES.throneHealth:1)))} HP<br>Опыт ×${num(difficultyRate[difficulty]*(hc?CURSE_RULES.profileXp:1))} · Кристаллы уникальности ×${num(difficultyRate[difficulty])}${hc?" · Кристаллы фарта ×"+CURSE_RULES.luckCrystals:""}</div></div>`;
+  const desc = mapDescription(map);
+  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><p class="map-capacity-note">${playerLabel(map)} · ${catalog[map].paths.length} ${catalog[map].paths.length === 1 ? "маршрут" : "маршрута"} · свободные линии не активируются</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length})*(hc?CURSE_RULES.enemyHealth:1))}　Скорость ×${num(d.speed*(hc?CURSE_RULES.enemySpeed:1))}　Золото ${d.gold}　Трон ${Math.max(1,Math.floor(throneHP(n)*(hc?CURSE_RULES.throneHealth:1)))} HP<br>Опыт ×${num(difficultyRate[difficulty]*(hc?CURSE_RULES.profileXp:1))} · Кристаллы уникальности ×${num(difficultyRate[difficulty])}${hc?" · Кристаллы фарта ×"+CURSE_RULES.luckCrystals:""}</div></div>`;
 }
 export function towerCard(s, t, i) {
   const z = t.power && combatStats(s, t),

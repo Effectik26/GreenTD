@@ -42,7 +42,7 @@ const gameModeCards=(room,i)=>{
  const curse=room?.mode==="curse";
  return `<section class="curse-mode-pick" aria-label="Игровой режим"><header>Режим обороны ${i ? '<small>Выбирает ведущий</small>':""}</header><div class="curse-mode-grid">
  <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>Классический</strong><small>40 волн · обычные правила</small></button>
- <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/moonfall.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>Проклятие Бездны</strong><small>Hardcore · Roguelite · ×2 XP</small></button></div><p>${curse?"Заклинания, элита, мутации, проклятия и обязательные Врата Бездны. Трон вдвое слабее.":"Классическая оборона без изменений."}</p></section>`;
+ <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/moonfall.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>Проклятие Бездны</strong><small>Хардкор · заклинания · ×2 XP</small></button></div><p>${curse?"Заклинания, элита, мутации, проклятия и обязательные Врата Бездны. Трон вдвое слабее.":"Стандартная оборона трона: 40 волн, башни и события."}</p></section>`;
 };
 export const curseFXMode=()=>juiceSettings().quality===0?"off":juiceSettings().quality===1?"reduced":"full";
 const optionList=(options,selected)=>options.map(([value,caption])=>`<option value="${value}" ${String(selected)===String(value)?"selected":""}>${caption}</option>`).join("");

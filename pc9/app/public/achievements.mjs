@@ -61,7 +61,7 @@ const chains=[
  ...defineChain("architect","Архитектор","built","construction",[100,500,1500,5000,10000],"Башни, простоявшие не менее 3 секунд в бою",{bonuses:linear("build",[.2,.4,.6,.8,1]),badge:true}),
  ...defineChain("archmage","Архимаг","spellCasts","spell",[100,500,1500,5000,10000],"Успешно примените заклинания",{mode:"curse",bonuses:linear("spellDamage",[.4,.8,1.2,1.6,2]),titles:["","","Маг","","Архимаг"],badge:true}),
  ...defineChain("abyss-conqueror","Покоритель Бездны","abyssClears","abyss",[5,15,30,75,150],"Успешно пройдите испытания Врат Бездны",{bonuses:linear("drop",[1,2,3,4,5]),titles:["","","Проводник Бездны","","Покоритель Врат"],badge:true}),
- ...defineChain("veteran","Ветеран GreenTD","wins","progress",[5,15,30,75,150],"Победите в матчах",{titles:["Ветеран","","Защитник долины","","Герой GreenTD"],frames:["","bronze","","sapphire","gold"],badge:true}),
+ ...defineChain("veteran","Ветеран осады","wins","progress",[5,15,30,75,150],"Победите в матчах",{titles:["Ветеран","","Защитник долины","","Герой осады"],frames:["","bronze","","sapphire","gold"],badge:true}),
  ...defineChain("chaos","Повелитель хаоса","curseWins","curse",[1,5,15,30,50],"Победы в режиме «Проклятие Бездны»",{mode:"curse",bonuses:linear("spellDamage",[.2,.4,.6,.8,1]),titles:["Погружённый","","Владыка хаоса","","Повелитель хаоса"],frames:["","amethyst","","ruby","gold"],badge:true}),
  ...defineChain("elite","Гроза элиты","eliteKills","combat",[10,50,250,1000,5000],"Уничтожьте элитных NPC",{badge:true}),
  ...defineChain("impact","Сокрушительная мощь","damageDealt","combat",[10000,100000,1000000,10000000,100000000],"Нанесите противникам фактический урон",{badge:true}),

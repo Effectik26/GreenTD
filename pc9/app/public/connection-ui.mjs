@@ -64,6 +64,6 @@ export function invitation(code) {
   };
   const protocol = document.createElement("small");
   protocol.textContent = "TCP · протокол " + wireVersion;
-  protocol.title = "Для подключения нужен тот же клиент GreenTD";
+  protocol.title = "Для подключения нужна та же версия VOIDWARD TD";
   box.append(picker, copy, protocol);
 }

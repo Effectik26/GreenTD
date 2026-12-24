@@ -56,7 +56,7 @@ function paintPreview(entry, variant) {
 export function createAtlasUI() {
  const root=document.createElement("section");
  root.id="worldAtlas";root.hidden=true;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-labelledby", "atlas-title");
- root.innerHTML=`<header class="atlas-header"><i>${bookIcon}</i><div><small>Справочник цитадели</small><h1 id="atlas-title">Атлас мира GreenTD</h1></div><button type="button" class="atlas-close" data-atlas-action="close" aria-label="Закрыть атлас">×</button></header><div class="atlas-layout">
+ root.innerHTML=`<header class="atlas-header"><i>${bookIcon}</i><div><small>Справочник цитадели</small><h1 id="atlas-title">Атлас мира</h1></div><button type="button" class="atlas-close" data-atlas-action="close" aria-label="Закрыть атлас">×</button></header><div class="atlas-layout">
   <nav class="atlas-nav" aria-label="Разделы атласа"></nav>
   <section class="atlas-list" aria-label="Каталог"><div class="atlas-search"><label>Общий поиск<input type="search" maxlength="80" placeholder="Например: молния, волна 20, золото" autocomplete="off"></label><div class="atlas-filters"><label>Фильтр<select data-atlas-filter></select></label><label>Сортировка<select data-atlas-sort><option value="default">По порядку</option><option value="az">По названию</option><option value="version">Сначала изменения</option></select></label></div><label>Сложность<select data-atlas-difficulty>${Object.entries(levels).map(([id,l])=>`<option value="${id}">${esc(l.name)}</option>`).join("")}</select></label></div><div class="atlas-results" role="status"></div><div class="atlas-rows"></div></section>
   <article class="atlas-detail" aria-label="Подробности" tabindex="-1"></article>

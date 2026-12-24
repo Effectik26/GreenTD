@@ -14,7 +14,7 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "GreenTD · Проклятие Бездны (TEST)";
+const title = "VOIDWARD TD · 0.24.0 RC 1";
 app.setName("ValeTD-CurseTest");
 app.setAppUserModelId("ValeTD.CurseTest");
 app.commandLine.appendSwitch("disable-background-networking");

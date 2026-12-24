@@ -197,16 +197,16 @@ class Stream extends EventEmitter {
 }
 export function connectionError(ws, {ip,port}, opened) {
   const endpoint = ip + ":" + port;
-  if (ws.remoteVersion) return "Разные версии GreenTD. Протокол хоста " + ws.remoteVersion +
+  if (ws.remoteVersion) return "Разные версии VOIDWARD TD. Протокол хоста " + ws.remoteVersion +
     ", ваш " + wireVersion + ". Установите один и тот же клиент.";
   if (ws.failure === "ECONNREFUSED")
     return endpoint + " отклонил подключение. Проверьте, что комната открыта и порт совпадает с приглашением.";
   if (["ENETUNREACH","EHOSTUNREACH","EADDRNOTAVAIL"].includes(ws.failure))
     return "Нет маршрута до " + endpoint + ". Проверьте подключение к общей сети и адрес VPN.";
   if (["EACCES","EPERM"].includes(ws.failure))
-    return "Система запретила соединение с " + endpoint + ". Проверьте разрешение для Vale.exe в вашей сети.";
+    return "Система запретила соединение с " + endpoint + ". Проверьте разрешение для VOIDWARD-TD.exe в вашей сети.";
   if (!ws.connected) return "TCP-соединение с " + endpoint + " не установлено. Проверьте IP VPN, порт из лобби и правила входящих подключений хоста.";
-  if (!opened) return "TCP " + endpoint + " доступен, но GreenTD не подтвердил протокол " + wireVersion + ". Сверьте версии игры и порт.";
+  if (!opened) return "TCP " + endpoint + " доступен, но VOIDWARD TD не подтвердил протокол " + wireVersion + ". Сверьте версии игры и порт.";
   return "Связь с " + endpoint + " прервалась при входе. Проверьте, что комната ещё открыта.";
 }
 export function dial(ip, port) {
