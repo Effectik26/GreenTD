@@ -52,7 +52,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 6')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 7')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -176,6 +176,8 @@ try {
  assert.equal(assets.result?.value,true,"Packaged Abyss GLBs or clips missing");
  assert.equal(await js("document.querySelectorAll('.moonHUD .dock button').length"),4);
  assert.ok(await js("!!document.querySelector('.moonHUD .mini strong')?.textContent"));
+ assert.ok(await js("getComputedStyle(document.querySelector('.moonHUD .mini i')).backgroundImage.includes('voidward-avatar.webp')"),"HUD uses shared Voidwarden avatar");
+ assert.ok(await js("getComputedStyle(document.querySelector('.moonHUD .mini em'),'::before').backgroundImage.includes('189, 116, 241')"),"HUD XP uses shared amethyst palette");
  // Check both announcement lanes against the actual scaled HUD without advancing the match.
  const clearances = await js(`(() => {
    const rail=document.querySelector(".siegeLayer .battle-notices");
@@ -199,6 +201,8 @@ try {
  await wait(()=>js("!!document.querySelector('#matchProfile[open]')"),10000,"profile available in match");
  assert.equal(await js("document.querySelectorAll('#matchProfile [data-tree-action=tab]').length"),3);
  assert.ok(await js("!!document.querySelector('#matchProfile .nt-plinth small')?.textContent"));
+ assert.ok(await js("getComputedStyle(document.querySelector('#matchProfile .nt-plinth>b')).backgroundImage.includes('voidward-logo.webp')"),"Live profile uses same logo");
+ assert.ok(await js("getComputedStyle(document.querySelector('#matchProfile .nt-overview .nt-meter i')).backgroundImage.includes('164, 95, 230')"),"Live XP bar uses same amethyst palette");
  await js("document.querySelector('#matchProfile [data-tree-action=tab][data-value=talents]').click()");
  await wait(()=>js("document.querySelectorAll('#matchProfile .nt-node').length===30 && document.querySelectorAll('#matchProfile .nt-branch').length===3"),10000,"in-match talent tree");
  assert.equal(await js("document.querySelectorAll('#matchProfile .nt-node[aria-disabled=true]').length"),30);

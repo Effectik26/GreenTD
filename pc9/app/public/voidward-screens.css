@@ -1,7 +1,6 @@
-/* VOIDWARD TD / RC3. Shared menu-only obsidian, forged silver and amethyst
- * surfaces. Every selector is title-scoped: combat HUD and match dialogs keep
- * their established graphics, colors, dimensions and interaction. */
-body.title {
+/* VOIDWARD TD: shared obsidian, forged silver and amethyst interface.
+ * Screen geometry, game rendering, simulation and semantic battle colors are unchanged. */
+:root {
   --vw-ink:#ede7f3;
   --vw-muted:#bdb2ca;
   --vw-highlight:#e6d2ff;
@@ -88,124 +87,126 @@ body.title .slate .returnBtn{white-space:normal;min-width:0;max-width:100%;}
  body.title .haven .slate:has(.mixer){padding-block:16px;}
  body.title .slate .config{gap:6px;}
 }
-body.title .nt-v9 {
+body:is(.title,.game,.collection) .nt-v9 {
   --nt-text:var(--vw-ink);--nt-gold:#dbc8eb;
   color:var(--vw-ink);background:linear-gradient(180deg,#100a1ce8,#0d0b15f5 46%,#181023ea),url('/voidward-menu.webp') center/cover;
   box-shadow:inset 0 0 84px #07050ed9;
 }
-body.title .nt-v9 .nt-plinth>b {color:#eee0f9;text-shadow:0 2px #07040f;}
-body.title .nt-v9 .nt-plinth small,body.title .nt-v9 .nt-info {color:var(--vw-muted);}
-body.title .nt-v9 .nt-crystal {filter:hue-rotate(160deg) saturate(1.25) drop-shadow(0 0 5px #b87cffaa);}
-body.title .nt-v9 .nt-head h1 {color:#f0e5f9;text-shadow:0 2px #080510,0 0 14px #8e46c653;}
-body.title .nt-v9 .nt-button {
+body:is(.title,.game,.collection) .nt-v9 .nt-plinth>b {color:#eee0f9;text-shadow:0 2px #07040f;}
+body:is(.title,.game,.collection) .nt-v9 .nt-plinth small,body:is(.title,.game,.collection) .nt-v9 .nt-info {color:var(--vw-muted);}
+body:is(.title,.game,.collection) .nt-v9 .nt-crystal {filter:hue-rotate(160deg) saturate(1.25) drop-shadow(0 0 5px #b87cffaa);}
+body:is(.title,.game,.collection) .nt-v9 .nt-head h1 {color:#f0e5f9;text-shadow:0 2px #080510,0 0 14px #8e46c653;}
+body:is(.title,.game,.collection) .nt-v9 .nt-button {
   color:var(--vw-ink);background:var(--vw-metal),url('/talent-ui-clean/texture.webp') center/cover;
   border:1px solid #8e8098;border-top-color:#c6b9cd;box-shadow:var(--vw-button-shadow);border-radius:3px;
 }
-body.title .nt-v9 .nt-head nav .nt-button {
+body:is(.title,.game,.collection) .nt-v9 .nt-head nav .nt-button {
   color:#ded4e6;background:var(--vw-metal),url('/talent-ui-clean/texture.webp') center/cover;
   border:1px solid #8e8098;border-top-color:#c6b9cd;box-shadow:var(--vw-button-shadow);border-radius:3px;
 }
-body.title .nt-v9 .nt-button.selected,body.title .nt-v9 .nt-head nav .nt-button.selected {
+body:is(.title,.game,.collection) .nt-v9 .nt-button.selected,body:is(.title,.game,.collection) .nt-v9 .nt-head nav .nt-button.selected {
   color:#f9e8ff;background:var(--vw-selected);border:1px solid #c492e9;border-top-color:#e6c3ff;
   box-shadow:var(--vw-button-shadow),0 0 8px #a95de450,inset 0 -2px #a45de7;
 }
-body.title .nt-v9 .nt-head-actions input{background:#130e1d;color:var(--vw-ink);border-color:#776780;}
-body.title .nt-v9 :is(.nt-tree,.nt-footer,.nt-bonuses,.nt-popover,.ac-layout,.ac-footer) {
+body:is(.title,.game,.collection) .nt-v9 .nt-head-actions input{background:#130e1d;color:var(--vw-ink);border-color:#776780;}
+body:is(.title,.game,.collection) .nt-v9 :is(.nt-tree,.nt-footer,.nt-bonuses,.nt-popover,.ac-layout,.ac-footer) {
   background:var(--vw-panel);border:1px solid #75677f;border-top-color:#b19fbe;box-shadow:var(--vw-frame);border-radius:5px;
 }
-body.title .nt-v9 .nt-branch + .nt-branch{border-color:#a695b745;}
-body.title .nt-v9 .nt-branch-head {
+body:is(.title,.game,.collection) .nt-v9 .nt-branch + .nt-branch{border-color:#a695b745;}
+body:is(.title,.game,.collection) .nt-v9 .nt-branch-head {
   background:linear-gradient(180deg,color-mix(in srgb,var(--dim),#242030 68%),#181320d8);
   border-bottom-color:#91819d6b;box-shadow:inset 0 1px #c9b6df22,0 2px 4px #0008;
 }
-body.title .nt-v9 .nt-branch::before{
+body:is(.title,.game,.collection) .nt-v9 .nt-branch::before{
   background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--dim),transparent 42%),transparent 74%),radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--dim),transparent 69%),transparent 69%);
 }
-body.title .nt-v9 .nt-node-wrap.locked .nt-node-name{color:#b3a7bd;}
-body.title .nt-v9 .nt-tip{background:var(--vw-panel);border-color:#b798cd;box-shadow:var(--vw-frame);}
-body.title .nt-v9 .nt-tip header b{color:var(--vw-highlight);}
-body.title .nt-v9 .nt-points strong{color:#e1b5ff;text-shadow:0 0 7px #af6aee99;}
-body.title .nt-v9 .nt-points small{color:var(--vw-muted);}
-body.title .nt-v9 .nt-overview h2, body.title .nt-v9 .nt-bonuses h3{color:var(--vw-highlight);}
-body.title .nt-v9 .nt-stat-table div {background:#130f1e;border-color:var(--vw-seam);color:var(--vw-ink);}
-body.title .nt-v9 .nt-stat-table b {color:#e2c1ff;}
-body.title .nt-v9 .ac-layout {--ac-seam:#8c79a04a;}
-body.title .nt-v9 :is(.ac-side,.ac-sidebar) {
+body:is(.title,.game,.collection) .nt-v9 .nt-node-wrap.locked .nt-node-name{color:#b3a7bd;}
+body:is(.title,.game,.collection) .nt-v9 .nt-tip{background:var(--vw-panel);border-color:#b798cd;box-shadow:var(--vw-frame);}
+body:is(.title,.game,.collection) .nt-v9 .nt-tip header b{color:var(--vw-highlight);}
+body:is(.title,.game,.collection) .nt-v9 .nt-points strong{color:#e1b5ff;text-shadow:0 0 7px #af6aee99;}
+body:is(.title,.game,.collection) .nt-v9 .nt-points small{color:var(--vw-muted);}
+body:is(.title,.game,.collection) .nt-v9 .nt-overview h2, body:is(.title,.game,.collection) .nt-v9 .nt-bonuses h3{color:var(--vw-highlight);}
+body:is(.title,.game,.collection) .nt-v9 .nt-stat-table div {background:#130f1e;border-color:var(--vw-seam);color:var(--vw-ink);}
+body:is(.title,.game,.collection) .nt-v9 .nt-stat-table b {color:#e2c1ff;}
+body:is(.title,.game,.collection) .nt-v9 .ac-layout {--ac-seam:#8c79a04a;}
+body:is(.title,.game,.collection) .nt-v9 :is(.ac-side,.ac-sidebar) {
   background:linear-gradient(150deg,#2b1d3d8a,#140f20e6);border-color:var(--vw-seam);
 }
-body.title .nt-v9 :is(.ac-section-title,.ac-detail h2,.ac-profile-card h2,.ac-footer strong,.ac-heading h2,.ac-sidebar h2){color:var(--vw-highlight);}
-body.title .nt-v9 :is(.ac-cat,.ac-detail>p,.ac-note,.ac-empty,.ac-footer-note){color:var(--vw-muted);}
-body.title .nt-v9 .ac-cat[aria-pressed=true],
-body.title .nt-v9 .ac-cat.selected {border-color:#a987cc;background:var(--vw-selected);color:#f6e6ff;}
-body.title .nt-v9 .ac-list .nt-ach-row.ac-entry {
+body:is(.title,.game,.collection) .nt-v9 :is(.ac-section-title,.ac-detail h2,.ac-profile-card h2,.ac-footer strong,.ac-heading h2,.ac-sidebar h2){color:var(--vw-highlight);}
+body:is(.title,.game,.collection) .nt-v9 :is(.ac-cat,.ac-detail>p,.ac-note,.ac-empty,.ac-footer-note){color:var(--vw-muted);}
+body:is(.title,.game,.collection) .nt-v9 .ac-cat[aria-pressed=true],
+body:is(.title,.game,.collection) .nt-v9 .ac-cat.selected {border-color:#a987cc;background:var(--vw-selected);color:#f6e6ff;}
+body:is(.title,.game,.collection) .nt-v9 .ac-list .nt-ach-row.ac-entry {
   --ac-card:#21192c;
   background:linear-gradient(115deg,var(--grade-wash),var(--ac-card) 50%,#191421);
   border-color:#80718d55;
 }
-body.title .nt-v9 .ac-list .nt-ach-row.ac-entry.chosen {border-color:#cfa0f2;box-shadow:inset 3px 0 #cc94fa,0 1px 5px #0007;}
-body.title .nt-v9 .ac-list .nt-ach-row.ac-entry.earned,
-body.title .nt-v9 .ac-list .nt-ach-row.ac-entry.claimed {border-color:#78ad9180;}
-body.title .nt-v9 .ac-filters .nt-button {background:transparent;box-shadow:none;border-color:transparent;color:var(--vw-muted);}
-body.title .nt-v9 .ac-filters .nt-button.selected {background:#493060b8;border-color:#aa88c599;color:#f0dfff;}
-body.title .nt-v9 .ac-entry-hit{background:transparent;border:0;box-shadow:none;}
-body.title .nt-v9 :is(.ac-list,.ac-side-scroll,.ac-categories,.nt-overview){scrollbar-color:#80679c #181121;}
+body:is(.title,.game,.collection) .nt-v9 .ac-list .nt-ach-row.ac-entry.chosen {border-color:#cfa0f2;box-shadow:inset 3px 0 #cc94fa,0 1px 5px #0007;}
+body:is(.title,.game,.collection) .nt-v9 .ac-list .nt-ach-row.ac-entry.earned,
+body:is(.title,.game,.collection) .nt-v9 .ac-list .nt-ach-row.ac-entry.claimed {border-color:#78ad9180;}
+body:is(.title,.game,.collection) .nt-v9 .ac-filters .nt-button {background:transparent;box-shadow:none;border-color:transparent;color:var(--vw-muted);}
+body:is(.title,.game,.collection) .nt-v9 .ac-filters .nt-button.selected {background:#493060b8;border-color:#aa88c599;color:#f0dfff;}
+body:is(.title,.game,.collection) .nt-v9 .ac-entry-hit{background:transparent;border:0;box-shadow:none;}
+body:is(.title,.game,.collection) .nt-v9 :is(.ac-list,.ac-side-scroll,.ac-categories,.nt-overview){scrollbar-color:#80679c #181121;}
 /* Atlas: keep the 3D model window transparent when selected. */
-body.title #worldAtlas{
+body:is(.title,.game,.collection) #worldAtlas{
   --atlas-gold:#d8c5ef;--atlas-gold-2:#a98ec8;--atlas-teal:#c9a2f5;--atlas-ink:#eee5f7;--atlas-dim:#bfb5cd;
   border-color:#a48eb7;background:var(--vw-panel);box-shadow:var(--vw-frame);
 }
-body.title #worldAtlas[data-model]{background:transparent;}
-body.title #worldAtlas :is(.atlas-header,.atlas-footer,.atlas-nav,.atlas-list,.atlas-detail-head,.atlas-reading,.atlas-model-controls){
+body:is(.title,.game,.collection) #worldAtlas[data-model]{background:transparent;}
+body:is(.title,.game,.collection) #worldAtlas :is(.atlas-header,.atlas-footer,.atlas-nav,.atlas-list,.atlas-detail-head,.atlas-reading,.atlas-model-controls){
  background:var(--vw-panel);border-color:var(--vw-seam);
 }
-body.title #worldAtlas .atlas-detail{background:radial-gradient(ellipse at top,#3b254b,#181222 74%);}
-body.title #worldAtlas[data-model] .atlas-detail{background:transparent;}
-body.title #worldAtlas :is(h1,h2,h3){color:var(--vw-highlight);}
-body.title #worldAtlas :is(.atlas-header>i,.atlas-detail-head>i,.atlas-empty-state>i,.atlas-rows button>i,.atlas-stats>div,.atlas-map) {background:#22172e;border-color:#8b77a0;}
-body.title #worldAtlas :is(select,input){color:var(--vw-ink);background:#120e1b;border-color:#887298;}
-body.title #worldAtlas :is(button):focus-visible {outline-color:#deb4ff;}
-body.title #worldAtlas .atlas-nav button svg {color:#c9b6e4;}
-body.title #worldAtlas :is(.atlas-nav button[aria-current=page],.atlas-rows button[aria-pressed=true]){background:var(--vw-selected);border-color:#c192e6;color:#f4e5ff;}
-body.title #worldAtlas .atlas-rows button {border-color:#75648288;}
-body.title #worldAtlas .atlas-stats dd{color:var(--vw-ink);}
-body.title #worldAtlas .atlas-footer {color:var(--vw-muted);}
+body:is(.title,.game,.collection) #worldAtlas .atlas-detail{background:radial-gradient(ellipse at top,#3b254b,#181222 74%);}
+body:is(.title,.game,.collection) #worldAtlas[data-model] .atlas-detail{background:transparent;}
+body:is(.title,.game,.collection) #worldAtlas :is(h1,h2,h3){color:var(--vw-highlight);}
+body:is(.title,.game,.collection) #worldAtlas :is(.atlas-header>i,.atlas-detail-head>i,.atlas-empty-state>i,.atlas-rows button>i,.atlas-stats>div,.atlas-map) {background:#22172e;border-color:#8b77a0;}
+body:is(.title,.game,.collection) #worldAtlas :is(select,input){color:var(--vw-ink);background:#120e1b;border-color:#887298;}
+body:is(.title,.game,.collection) #worldAtlas :is(button):focus-visible {outline-color:#deb4ff;}
+body:is(.title,.game,.collection) #worldAtlas .atlas-nav button svg {color:#c9b6e4;}
+body:is(.title,.game,.collection) #worldAtlas :is(.atlas-nav button[aria-current=page],.atlas-rows button[aria-pressed=true]){background:var(--vw-selected);border-color:#c192e6;color:#f4e5ff;}
+body:is(.title,.game,.collection) #worldAtlas .atlas-rows button {border-color:#75648288;}
+body:is(.title,.game,.collection) #worldAtlas .atlas-stats dd{color:var(--vw-ink);}
+body:is(.title,.game,.collection) #worldAtlas .atlas-footer {color:var(--vw-muted);}
 body.title .slate .config .curse-juice-settings-grid label:has(output){
  grid-template-columns:minmax(0,1fr) minmax(0,38%) 4.2ch;gap:8px;
 }
 body.title .slate .config .curse-juice-settings-grid output{width:auto;color:#e0bcff;text-align:end;}
-body.title .nt-v9 .ac-layout{--ac-gold:#e6d2ff;--ac-text:#ede7f3;--ac-muted:#bdb2ca;}
-body.title .nt-v9 .ac-nav{background:linear-gradient(145deg,#261c38a8,#16101ee6);}
-body.title .nt-v9 .ac-nav .ac-cat.active{box-shadow:inset 3px 0 #c49af9;}
-body.title .nt-v9 .ac-nav .ac-cat.active small{color:#e5caff;}
-body.title .nt-v9 .ac-footer{color:#d8c9e5;}
+body:is(.title,.game,.collection) .nt-v9 .ac-layout{--ac-gold:#e6d2ff;--ac-text:#ede7f3;--ac-muted:#bdb2ca;}
+body:is(.title,.game,.collection) .nt-v9 .ac-nav{background:linear-gradient(145deg,#261c38a8,#16101ee6);}
+body:is(.title,.game,.collection) .nt-v9 .ac-nav .ac-cat.active{box-shadow:inset 3px 0 #c49af9;}
+body:is(.title,.game,.collection) .nt-v9 .ac-nav .ac-cat.active small{color:#e5caff;}
+body:is(.title,.game,.collection) .nt-v9 .ac-footer{color:#d8c9e5;}
 /* Actual forged-metal frame artwork, with translucent amethyst rolled into the
  * interior instead of replacing its beveled corners with flat web controls. */
-body.title :is(.haven .slate button:not(.gateway),.menu .lobby button:not(.station,.mark),dialog button:not(.close),.nt-v9 .nt-button,.nt-v9 .nt-head nav .nt-button){
+body.title :is(.haven .slate button:not(.gateway),.menu .lobby button:not(.station,.mark),dialog button:not(.close)),
+body:is(.title,.game,.collection) :is(.nt-v9 .nt-button,.nt-v9 .nt-head nav .nt-button){
   background:linear-gradient(#71449d16,#31164d28),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
   border:0;border-radius:0;box-shadow:0 2px 4px #0008;text-shadow:0 1px 2px #06040b;
 }
-body.title :is(.haven .slate button:hover:not(:disabled),.haven .slate button[aria-pressed=true],.haven .slate .main:not(:disabled),.menu .lobby button:not(.station,.mark):hover:not(:disabled),.menu .lobby .main:not(:disabled),dialog .main:not(:disabled),dialog button:not(.close):hover:not(:disabled),.nt-v9 .nt-button.selected,.nt-v9 .nt-head nav .nt-button.selected){
+body.title :is(.haven .slate button:hover:not(:disabled),.haven .slate button[aria-pressed=true],.haven .slate .main:not(:disabled),.menu .lobby button:not(.station,.mark):hover:not(:disabled),.menu .lobby .main:not(:disabled),dialog .main:not(:disabled),dialog button:not(.close):hover:not(:disabled)),
+body:is(.title,.game,.collection) :is(.nt-v9 .nt-button.selected,.nt-v9 .nt-head nav .nt-button.selected){
   background:linear-gradient(180deg,#b26aff35,#7139b957 50%,#b262ff58),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
   color:#fff0ff;border:0;border-radius:0;box-shadow:0 0 8px #ba70ff66;
 }
-body.title .nt-v9 .ac-filters .nt-button{background:transparent;border:1px solid transparent;border-radius:3px;box-shadow:none;}
-body.title .nt-v9 .ac-filters .nt-button.selected{background:#493060b8;border-color:#aa88c599;color:#f0dfff;box-shadow:none;}
-body.title .nt-v9 .nt-node:hover:not(:disabled) {background:#8051a61d;border-color:#a276bb60;}
+body:is(.title,.game,.collection) .nt-v9 .ac-filters .nt-button{background:transparent;border:1px solid transparent;border-radius:3px;box-shadow:none;}
+body:is(.title,.game,.collection) .nt-v9 .ac-filters .nt-button.selected{background:#493060b8;border-color:#aa88c599;color:#f0dfff;box-shadow:none;}
+body:is(.title,.game,.collection) .nt-v9 .nt-node:hover:not(:disabled) {background:#8051a61d;border-color:#a276bb60;}
 body.title .slate .config #graphics{background:#15101f;color:var(--vw-ink);border:1px solid #796983;padding:.65em;}
 body.title .slate .config .graphics{margin:0;}
-body.title .nt-v9 :is(.nt-tree,.nt-footer,.nt-bonuses,.nt-popover,.ac-layout,.ac-footer){
+body:is(.title,.game,.collection) .nt-v9 :is(.nt-tree,.nt-footer,.nt-bonuses,.nt-popover,.ac-layout,.ac-footer){
   background:linear-gradient(155deg,#21182be0,#100d18e8 48%,#21152be0),url('/talent-ui-clean/texture.webp') center/cover;
 }
-body.title .nt-tab-overview .nt-overview>section:first-child h2{
+body:is(.title,.game,.collection) .nt-tab-overview .nt-overview>section:first-child h2{
   display:flex;align-items:center;gap:14px;font-weight:700;
 }
-body.title .nt-tab-overview .nt-overview>section:first-child h2::before{
+body:is(.title,.game,.collection) .nt-tab-overview .nt-overview>section:first-child h2::before{
   content:"";display:block;width:clamp(45px,6.2vh,76px);aspect-ratio:1;
   background:url('/voidward-avatar.webp') center/contain no-repeat;filter:drop-shadow(0 2px 4px #0008);
 }
-body.title .nt-tab-overview .nt-meter{background:#130e1c;border-color:#9e7bbb;}
-body.title .nt-tab-overview .nt-meter i{background:linear-gradient(#e7c6ff,#a45fe6 60%,#6139a2);border-color:#eccdff;box-shadow:0 0 6px #b875f7;}
-body.title .nt-tab-overview .nt-overview>section:last-child{
+body:is(.title,.game,.collection) .nt-tab-overview .nt-meter{background:#130e1c;border-color:#9e7bbb;}
+body:is(.title,.game,.collection) .nt-tab-overview .nt-meter i{background:linear-gradient(#e7c6ff,#a45fe6 60%,#6139a2);border-color:#eccdff;box-shadow:0 0 6px #b875f7;}
+body:is(.title,.game,.collection) .nt-tab-overview .nt-overview>section:last-child{
   background:url('/voidward-logo.webp') center 70%/min(50%,420px) auto no-repeat,linear-gradient(155deg,#21182be0,#100d18e8 48%,#21152be0),url('/talent-ui-clean/texture.webp') center/cover;
   background-blend-mode:soft-light,normal,normal;
 }
@@ -225,13 +226,168 @@ body.title .slate .config .curse-juice-settings summary,
 body.title .slate .config .curse-setting summary{font-size:.96em;}
 body.title .slate .config :is(.curse-setting,.curse-juice-settings){font-size:inherit;}
 body.title .slate .config .curse-key-settings label select{font-size:inherit;}
-body.title #worldAtlas :is(.atlas-close,.atlas-model-actions button){
+body:is(.title,.game,.collection) #worldAtlas :is(.atlas-close,.atlas-model-actions button){
  background:var(--vw-metal);border:1px solid #a898b4;color:#eee2ff;
  box-shadow:var(--vw-button-shadow);
 }
-body.title #worldAtlas :is(.atlas-close,.atlas-model-actions button):hover:not(:disabled){
+body:is(.title,.game,.collection) #worldAtlas :is(.atlas-close,.atlas-model-actions button):hover:not(:disabled){
  background:var(--vw-selected);border-color:#d3a4ff;color:#fff;
 }
-body.title #worldAtlas :is(input,select,.atlas-help):focus-visible{outline:2px solid #d8aeff;outline-offset:2px;}
-body.title #worldAtlas .atlas-nav button:hover:not(:disabled),body.title #worldAtlas .atlas-rows button:hover:not(:disabled){background:#3d2b53;border-color:#987ab5;color:#f6e9ff;}
-body.title #worldAtlas .atlas-search label{color:#c8b6dc;}
+body:is(.title,.game,.collection) #worldAtlas :is(input,select,.atlas-help):focus-visible{outline:2px solid #d8aeff;outline-offset:2px;}
+body:is(.title,.game,.collection) #worldAtlas .atlas-nav button:hover:not(:disabled),body:is(.title,.game,.collection) #worldAtlas .atlas-rows button:hover:not(:disabled){background:#3d2b53;border-color:#987ab5;color:#f6e9ff;}
+body:is(.title,.game,.collection) #worldAtlas .atlas-search label{color:#c8b6dc;}
+
+/* Internal identity, shared by the home and the live profile. The same approved
+ * wordmark and framed Voidwarden avatar appear in all three locations. */
+body:is(.title,.game,.collection) .nt-v9 .nt-plinth {
+  gap:clamp(5px,.65vw,12px);
+}
+body:is(.title,.game,.collection) .nt-v9 .nt-plinth>b {
+  display:block;flex:none;width:clamp(126px,13vw,250px);height:clamp(36px,5.4vh,64px);
+  font-size:0;line-height:0;background:url('/voidward-logo.webp') center/contain no-repeat;
+  filter:drop-shadow(0 2px 3px #0009);
+}
+body:is(.title,.game,.collection) .nt-v9 .nt-plinth .nt-crystal {
+  width:clamp(32px,4.9vh,58px);height:clamp(32px,4.9vh,58px);flex:none;
+  background:url('/voidward-avatar.webp') center/contain no-repeat;
+  filter:drop-shadow(0 0 5px #a56bdf75);
+}
+body:is(.title,.game,.collection) .nt-tab-overview .nt-overview>section:first-child h2::before{flex:none;}
+body:is(.title,.game,.collection) .nt-tab-overview .nt-overview>section:last-child{
+  background:url('/voidward-logo.webp') center 70%/min(55%,450px) auto no-repeat,var(--vw-panel);
+  background-blend-mode:soft-light,normal,normal;
+}
+body.game #matchProfile.nt-dialog[open]{background:#110c1b;}
+body.game #matchProfile .nt-v9 .nt-button:not(.ac-entry-hit){
+  color:var(--vw-ink);border:0;border-radius:0;box-shadow:0 2px 4px #0008;
+  background:linear-gradient(#71449d16,#31164d28),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
+}
+body.game #matchProfile .nt-v9 .nt-button.selected{
+  color:#f8eaff;background:linear-gradient(#b26aff35,#7139b957 50%,#b262ff58),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
+  box-shadow:0 0 8px #b777fa55;
+}
+body.game #matchProfile .nt-v9 .ac-filters .nt-button{background:transparent;border:1px solid transparent;border-radius:3px;box-shadow:none;color:var(--vw-muted);}
+body.game #matchProfile .nt-v9 .ac-filters .nt-button.selected{background:#493060b8;border-color:#aa88c599;color:#f0dfff;}
+body:is(.title,.game,.collection) .nt-v9 :is(button,input):focus-visible{outline-color:#d5b2fe;}
+
+/* Match HUD: same material and trim as the main menu, no change to anchors,
+ * hitboxes, dimensions, information density, or the world/canvas. */
+.game .moonHUD {
+  --bone:#f1e9f8;
+  --vw-hud-surface:linear-gradient(160deg,#302638f7,#16111ffc 50%,#211829fa),url('/talent-ui-clean/texture.webp') center/cover;
+  color:var(--vw-ink);
+}
+.game .moonHUD :is(.ribbon,.dock,.mini){
+  background:var(--vw-hud-surface);
+  border-color:#a089b5;
+  box-shadow:inset 0 1px #cdb7e15c,inset 0 -3px 3px #090611ad,0 3px 14px #000b,0 0 0 2px #120c1c,0 0 0 3px #635071;
+}
+.game .moonHUD .mini{border-radius:5px;}
+.game .moonHUD .mini i{
+  border:0;border-radius:0;background:url('/voidward-avatar.webp') center/contain no-repeat;
+  filter:drop-shadow(0 1px 3px #0009);
+}
+.game .moonHUD .mini strong{color:#f5e9ff;}
+.game .moonHUD .mini small{color:#d7b9f7;}
+.game .moonHUD .mini em{
+  background:#0b0710;border:1px solid #79638d;border-radius:3px;height:6px;
+}
+.game .moonHUD .mini em::before{
+  background:linear-gradient(90deg,#7440bd,#bd74f1 62%,#eccaff);box-shadow:0 0 5px #ae64ec91;
+}
+.game .moonHUD .dock::before{background:linear-gradient(90deg,transparent,#c89af7,transparent);}
+.game .moonHUD .dock button{color:#e7d9f3;}
+.game .moonHUD .dock button:is(.on,:hover,:focus-visible),
+.game:has(#matchProfile[open]:not([data-tab="1"])) .dock [data-a="matchProfile"],
+.game:has(#matchProfile[open][data-tab="1"]) .dock [data-a="matchTalents"],
+.game:has(#vault[open]) .dock [data-a="bag"],
+.game:has(.forgeWindow) .dock [data-a="construct"]{
+  background:linear-gradient(#76509a60,#382150);
+  box-shadow:inset 0 -2px #bd84f4,inset 0 0 0 1px #b184d861;color:#f7e5ff;
+}
+.game .moonHUD .dock kbd{color:#ddcaee;border-color:#8c76a4;background:#160f21;}
+.game .moonHUD :is(.mini,.dock button,.ribbon button):focus-visible{outline:2px solid #dbb4ff;outline-offset:1px;}
+.game .moonHUD .sep{background:linear-gradient(transparent,#9983b3,transparent);}
+.game .moonHUD .mapname{color:#ead7fa;}
+.game .moonHUD .mapname span{color:#cbb9da;}
+.game .moonHUD :is(.waveTag .forecast,.mid>small){
+  border-color:#9d82bd;background:var(--vw-panel);color:var(--vw-ink);box-shadow:var(--vw-frame);
+}
+
+/* HUD subpanels and match modals. Keep semantic rarity, coin, health, warning,
+ * status and branch accent colors; only neutral surfaces/control chrome change. */
+.game #ui :is(.commands,.radar,.orders,.landStats),
+.game :is(#vault,#fieldSettings,#bank,#network,#exitPanel,#choose,#scout,.summary.panel){
+  color:var(--vw-ink);background:var(--vw-panel);
+  border-color:var(--vw-edge);box-shadow:var(--vw-frame);
+}
+.game #ui .forgeWindow,.game #vault,.game #fieldSettings{
+  background:var(--vw-panel);border-color:#a498b2;
+  box-shadow:inset 0 0 0 3px #110b1d,inset 0 0 0 4px #8e759e,inset 0 0 0 6px #1b1026,0 18px 41px #000c;
+}
+.game :is(.forgeWindow,#fieldSettings,#vault) :is(.diadem,.gilt){
+  filter:hue-rotate(218deg) saturate(.65) drop-shadow(0 3px 1px #000);
+}
+.game :is(.forgeWindow,#fieldSettings,#vault) .title h2,
+.game #ui :is(.commands,.forgeWindow) h3,
+.game :is(#vault,#fieldSettings,#bank,#network,#exitPanel,#choose,#scout,.summary.panel) h2{
+  color:var(--vw-highlight);text-shadow:0 2px #080510;
+}
+.game #ui :is(.orders,.radar,.commands) button:not(.close,.build,.slot,.lunarClose),
+.game :is(#fieldSettings,#bank,#network,#exitPanel,#choose,#scout,.summary.panel) button:not(.close,.lunarClose,.slot),
+.game #vault .tabs button{
+  background:var(--vw-metal);border-color:#8a789d;color:var(--vw-ink);box-shadow:var(--vw-button-shadow);
+}
+.game #ui :is(.orders,.radar,.commands) button:hover:not(:disabled,.close,.lunarClose,.build,.slot),
+.game :is(#fieldSettings,#bank,#network,#exitPanel,#choose,#scout,.summary.panel) button:hover:not(:disabled,.close,.lunarClose,.slot),
+.game #vault .tabs button:is(:hover,.on,[aria-pressed=true]){
+  background:var(--vw-selected);border-color:#c29be7;color:#f8ebff;
+}
+.game #ui .forgeWindow .build{
+  background:radial-gradient(ellipse at 55% 30%,#49365e,#16101f);border-color:#857294;
+}
+.game #ui .forgeWindow .build:is(:hover,[aria-pressed=true]){
+  background:radial-gradient(#7043a0,#251637);border-color:#d3a8f9;box-shadow:0 0 10px #a969e756;
+}
+.game #ui .forgeWindow .forgeBuy:not(:disabled){background:var(--vw-selected);border-color:#c8a4e4;color:#f6e9ff;}
+.game #ui :is(.forgeWindow,.commands) :is(select,input),
+.game :is(#fieldSettings,#vault,#bank,#network,#choose,#scout) :is(select,input:not([type=range],[type=checkbox])){
+  color:var(--vw-ink);background:#181021;border-color:#89749f;
+}
+.game #fieldSettings :is(input[type=range],input[type=checkbox]){accent-color:#c08bf3;}
+.game #fieldSettings .switches label{border-color:var(--vw-seam);color:var(--vw-ink);}
+.game #fieldSettings .switches output{color:#e2c6fb;}
+.game #fieldSettings .fieldSettingsBody{scrollbar-color:#9f81bb #1a1325;}
+.game #fieldSettings .fieldButtons button{
+  background:linear-gradient(#71449d16,#31164d28),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
+  border:0;border-radius:0;color:var(--vw-ink);box-shadow:0 2px 4px #0008;
+}
+.game #fieldSettings .fieldButtons button:hover:not(:disabled){
+  background:linear-gradient(#b26aff35,#7139b957 50%,#b262ff58),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
+}
+.game :is(#fieldSettings,#vault,.forgeWindow) button.lunarClose svg{
+  filter:hue-rotate(218deg) saturate(.65);
+}
+.game :is(.commands,.radar,.orders,#fieldSettings,#vault,#choose,#scout) :is(button,input,select):focus-visible{
+  outline:2px solid #d6afff;outline-offset:2px;
+}
+.game .operations :is(button,strong){background:var(--vw-metal);border-color:#857197;color:var(--vw-ink);}
+.game #ui :is(.radar,.commands):not(.forgeWindow)::before{
+  background:linear-gradient(135deg,#f0c4ff,#914cd5 55%,#34204f);
+  box-shadow:0 0 0 2px #9280a5,0 0 0 4px #201528;
+}
+.game .radar #map{border-color:#79648d;}
+.game :is(#merchant-dialog,#abyss-dialog,#merchant-arrival,.achievement-corner-notice){
+  background:var(--vw-panel);border-color:#a58cbc;box-shadow:var(--vw-frame);
+}
+.game :is(#merchant-dialog,#abyss-dialog) h2{color:var(--vw-highlight);}
+.game #merchant-dialog .merchant-card{background:linear-gradient(125deg,color-mix(in srgb,var(--offer-color) 10%,#30243e),#181120);}
+.game :is(#merchant-dialog,#abyss-dialog) button:not(.abyss-tier){
+  background:var(--vw-metal);border-color:#8a769c;color:var(--vw-ink);
+}
+.game :is(#merchant-dialog,#abyss-dialog) button:not(.abyss-tier):hover:not(:disabled){background:var(--vw-selected);border-color:#bd92e4;}
+.game :is(#merchant-dialog,#abyss-dialog,#merchant-arrival) button:focus-visible{outline-color:#deb4ff;}
+.game #curse-spellbar{background:var(--vw-panel);border-color:#ab8ac9;}
+.game .summary.panel:has(.report19){background:var(--vw-panel);border-color:var(--vw-edge);}
+.game .summary .payout19{border-color:var(--vw-seam);}
+.game .summary details{color:var(--vw-highlight);}

@@ -4,14 +4,25 @@ import {createTreeView,renderTreeProfile,handleTreeAction} from "./talent-tree-u
 export function attachProfile(dialog,state){
  const view=createTreeView("overview");let revision=null,previousTab="overview",lastPaint=0,treeSignature="";
  dialog.classList.add("nt-dialog");
- const paint=()=>{
+ const paint=(background=false)=>{
   const {p,totals}=state();
   const oldList=dialog.querySelector(".ac-list"), scroll=oldList?.scrollTop??0, sideScroll=dialog.querySelector(".ac-side-scroll")?.scrollTop??0;
   const signature=()=>["category","filter","achLayout"].map(a=>dialog.querySelector('[data-tree-action="'+a+'"][aria-pressed="true"]')?.dataset.value).join("|");
   const oldSig=oldList?signature():null;
   const panelScroll=dialog.querySelector(".nt-profile")?.scrollTop??0;
   dialog.dataset.tab=view.tab==="talents"?"1":view.tab==="achievements"?"2":"0";
-  dialog.innerHTML=renderTreeProfile(p,view,{readOnly:true,totals});
+  const markup=renderTreeProfile(p,view,{readOnly:true,totals});
+  const main=dialog.querySelector(".nt-profile");
+  // Keep the live title, tabs and return button mounted during receipt-driven
+  // refreshes. A match can issue receipts while the player is clicking a tab.
+  if(background&&previousTab===view.tab&&main){
+    const tpl=document.createElement("template");tpl.innerHTML=markup;
+    const fresh=tpl.content.querySelector(".nt-profile");
+    const level=main.querySelector(".nt-plinth small");
+    if(level)level.textContent=fresh.querySelector(".nt-plinth small")?.textContent??"";
+    [...main.children].slice(2).forEach(e=>e.remove());
+    main.append(...[...fresh.children].slice(2));
+  }else dialog.innerHTML=markup;
   if(getLanguage()!=="ru")localizeStatic(dialog.querySelector(".nt-profile"));
   const list=dialog.querySelector(".ac-list"),side=dialog.querySelector(".ac-side-scroll");
   if(list&&oldList&&signature()===oldSig){list.scrollTop=scroll;if(side)side.scrollTop=sideScroll;}
@@ -39,10 +50,12 @@ export function attachProfile(dialog,state){
      return;
    }
    if(performance.now()-lastPaint<400)return;
-   if(revision!==p){paint();return;}
+   // Avoid replacing an inspected row or action underneath the pointer.
+   if(dialog.querySelector(".nt-overview button:hover,.ac-layout button:hover,.ac-footer button:hover,.nt-tip:hover"))return;
+   if(revision!==p){paint(true);return;}
    if(view.tab==="overview"){
      const key=[totals?.kills,totals?.deployed,totals?.earned].join("/");
-     if(dialog.dataset.matchTotals!==key){dialog.dataset.matchTotals=key;paint();}
+     if(dialog.dataset.matchTotals!==key){dialog.dataset.matchTotals=key;paint(true);}
    }
  }};
 }
