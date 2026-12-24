@@ -1,3 +1,4 @@
+import { t as tr, formatNumber } from "./i18n.mjs";
 import { juiceSettings, setJuiceSetting } from "./combat-juice-settings.mjs";
 import { setCombatJuiceNames } from "./combat-juice-ui.mjs";
 import { spellIllustration } from "./curse-spell-art.mjs";
@@ -10,7 +11,7 @@ import { cue } from "./sound.mjs";
 import { merchantTalentPrice } from "./talent-resilience.mjs";
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = v => Number.isFinite(Number(v)) ? new Intl.NumberFormat("ru",{maximumFractionDigits:1}).format(v) : "—";
+const fmt = v => Number.isFinite(Number(v)) ? formatNumber(v,{maximumFractionDigits:1}) : "—";
 const rankNames = {common:"Обычная",rare:"Редкая",epic:"Эпическая",legendary:"Легендарная",ultimate:"Ультимативная"};
 const colors={common:"#c0cbd1",rare:"#6dc9ff",epic:"#d088ff",legendary:"#ffce70",ultimate:"#ffae73"};
 const rankKey = v => ({0:"common",1:"rare",2:"epic",3:"legendary",4:"ultimate","Обычная":"common","Редкая":"rare","Эпическая":"epic","Легендарная":"legendary","Ультимативная":"ultimate"}[v] ?? (Object.hasOwn(colors,v)?v:"common"));
@@ -18,8 +19,8 @@ const roman=["—","I","II","III","IV","V"];
 const clamped=(n,min,max)=>Math.max(min,Math.min(max,n));
 const get=(all,id)=>Array.isArray(all)?all.find(v=>v.id===id):all?.[id];
 const all=defs=>Array.isArray(defs)?defs:Object.entries(defs??{}).map(([id,d])=>({id,...d}));
-const desc=d=>d?.description??d?.desc??d?.text??d?.effect??"";
-const label=d=>d?.name??d?.title??d?.label??"";
+const desc=d=>tr(d?.description??d?.desc??d?.text??d?.effect??"");
+const label=d=>tr(d?.name??d?.title??d?.label??"");
 const glyphs=[
  "M7 26 24 9l6-4-2 7-17 17m2-13 9 9M5 24l5 5M18 5l3 4M31 17l4 3",
  "M20 5v30M7 12l26 16M7 28 33 12M20 9l-5 4m5-4 5 4M20 31l-5-4m5 4 5-4M10 14v6m20 6v-6",
@@ -40,29 +41,29 @@ const ultGlyphs={armageddon:"M5 6l5 7m8-9 2 8m15-4-5 6M20 16l3 5 8 5-8 3-3 7-3-7
 const iconSvg=(id,def)=>{let n=symbolKeys.findIndex(k=>String(id).toLowerCase().includes(k));if(n<0)n=[...String(id)].reduce((s,x)=>s+x.charCodeAt(0),0)%glyphs.length;const path=ultGlyphs[id]??glyphs[n]??glyphs.at(-1);return `<svg viewBox="0 0 40 40" aria-hidden="true"><path class="sigil" d="M20 1 39 20 20 39 1 20Z"/><circle cx="20" cy="20" r="15"/><path d="${path}"/></svg>`;};
 const gameModeCards=(room,i)=>{
  const curse=room?.mode==="curse";
- return `<section class="curse-mode-pick" aria-label="Игровой режим"><header>Режим обороны ${i ? '<small>Выбирает ведущий</small>':""}</header><div class="curse-mode-grid">
- <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>Классический</strong><small>40 волн · обычные правила</small></button>
- <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/moonfall.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>Проклятие Бездны</strong><small>Хардкор · заклинания · ×2 XP</small></button></div><p>${curse?"Заклинания, элита, мутации, проклятия и обязательные Врата Бездны. Трон вдвое слабее.":"Стандартная оборона трона: 40 волн, башни и события."}</p></section>`;
+ return `<section class="curse-mode-pick" aria-label="${tr("Игровой режим")}"><header>${tr("Режим обороны")} ${i ? `<small>${tr("Выбирает ведущий")}</small>`:""}</header><div class="curse-mode-grid">
+ <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>${tr("Классический")}</strong><small>${tr("40 волн · обычные правила")}</small></button>
+ <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/moonfall.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>${tr("Проклятие Бездны")}</strong><small>${tr("Хардкор · заклинания · ×2 XP")}</small></button></div><p>${tr(curse?"Заклинания, элита, мутации, проклятия и обязательные Врата Бездны. Трон вдвое слабее.":"Стандартная оборона трона: 40 волн, башни и события.")}</p></section>`;
 };
 export const curseFXMode=()=>juiceSettings().quality===0?"off":juiceSettings().quality===1?"reduced":"full";
-const optionList=(options,selected)=>options.map(([value,caption])=>`<option value="${value}" ${String(selected)===String(value)?"selected":""}>${caption}</option>`).join("");
+const optionList=(options,selected)=>options.map(([value,caption])=>`<option value="${value}" ${String(selected)===String(value)?"selected":""}>${tr(caption)}</option>`).join("");
 const optsHTML=()=>{
  const p=juiceSettings();
- const toggle=(key,name)=>`<label>${name}<input type="checkbox" data-juice-setting="${key}" ${p[key]?"checked":""}></label>`;
- return `<details class="curse-juice-settings"><summary>Боевые эффекты · Проклятие Бездны</summary><div class="curse-juice-settings-grid">
- <label class="curse-juice-wide">Качество эффектов<select id="curseFX" data-juice-setting="quality">${optionList([[0,"Низкое"],[1,"Среднее"],[2,"Высокое"],[3,"Ультра"]],p.quality)}</select></label>
- <label class="curse-juice-wide">Цифры урона<select data-juice-setting="damage">${optionList([["all","Весь урон"],["critical","Только критический"],["spells","Только заклинания"],["off","Отключено"]],p.damage)}</select></label>
- <label class="curse-juice-wide">Интенсивность частиц<select data-juice-setting="particles">${optionList([["low","Малая"],["normal","Обычная"],["high","Высокая"]],p.particles)}</select></label>
+ const toggle=(key,name)=>`<label>${tr(name)}<input type="checkbox" data-juice-setting="${key}" ${p[key]?"checked":""}></label>`;
+ return `<details class="curse-juice-settings"><summary>${tr("Боевые эффекты · Проклятие Бездны")}</summary><div class="curse-juice-settings-grid">
+ <label class="curse-juice-wide">${tr("Качество эффектов")}<select id="curseFX" data-juice-setting="quality">${optionList([[0,"Низкое"],[1,"Среднее"],[2,"Высокое"],[3,"Ультра"]],p.quality)}</select></label>
+ <label class="curse-juice-wide">${tr("Цифры урона")}<select data-juice-setting="damage">${optionList([["all","Весь урон"],["critical","Только критический"],["spells","Только заклинания"],["off","Отключено"]],p.damage)}</select></label>
+ <label class="curse-juice-wide">${tr("Интенсивность частиц")}<select data-juice-setting="particles">${optionList([["low","Малая"],["normal","Обычная"],["high","Высокая"]],p.particles)}</select></label>
  ${toggle("shake","Тряска камеры")}${toggle("flash","Вспышки экрана")}${toggle("deaths","Эффекты смерти")}${toggle("allies","Эффекты союзников")}${toggle("streaks","Серии убийств")}${toggle("ready","Звуки готовности")}${toggle("music","Динамическая музыка")}
- <label class="curse-juice-wide">Громкость уведомлений<input type="range" min="0" max="100" value="${Math.round(p.noticeVolume*100)}" data-juice-setting="noticeVolume"><output>${Math.round(p.noticeVolume*100)}%</output></label></div><p>Меняет только изображение и звук; правила матча и сервер остаются неизменными.</p></details>`;
+ <label class="curse-juice-wide">${tr("Громкость уведомлений")}<input type="range" min="0" max="100" value="${Math.round(p.noticeVolume*100)}" data-juice-setting="noticeVolume"><output>${Math.round(p.noticeVolume*100)}%</output></label></div><p>${tr("Меняет только изображение и звук; правила матча и сервер остаются неизменными.")}</p></details>`;
 };
 const keyNames=()=>{try{let v=JSON.parse(localStorage.valeCurseKeys??"null");if(Array.isArray(v)&&v.length===4&&new Set(v).size===4&&v.every(k=>/^Digit[1-9]$/.test(k)))return v;}catch{}return ["Digit1","Digit2","Digit3","Digit4"];};
-function keysHTML(){const keys=keyNames();return `<details class="curse-setting"><summary>Клавиши заклинаний</summary><div class="curse-key-settings">${keys.map((k,i)=>`<label>${i===3?"Ультиматум":"Слот "+(i+1)}<select data-curse-key="${i}">${Array.from({length:9},(_,j)=>`<option value="Digit${j+1}" ${k==="Digit"+(j+1)?"selected":""}>${j+1}</option>`).join("")}</select></label>`).join("")}</div><p>Цифры 1–9, без конфликтов с клавишами строительства.</p></details>`;}
+function keysHTML(){const keys=keyNames();return `<details class="curse-setting"><summary>${tr("Клавиши заклинаний")}</summary><div class="curse-key-settings">${keys.map((k,i)=>`<label>${i===3?tr("Ультиматум"):tr("Слот")+" "+(i+1)}<select data-curse-key="${i}">${Array.from({length:9},(_,j)=>`<option value="Digit${j+1}" ${k==="Digit"+(j+1)?"selected":""}>${j+1}</option>`).join("")}</select></label>`).join("")}</div><p>${tr("Цифры 1–9, без конфликтов с клавишами строительства.")}</p></details>`;}
 const settingsHTML=()=>optsHTML()+keysHTML();
 
 function cardHTML(card,k,selected) {
  const rk=rankKey(Object.hasOwn(ULTIMATES,card.spell)?"ultimate":card.rarity), d=get(SPELLS,card.spell)??get(ULTIMATES,card.spell), metrics=[card.cooldown!=null?["Пауза",fmt(card.cooldown)+" с"]:null,card.radius>0?["Радиус",fmt(card.radius)]:null,card.duration>0?["Действие",fmt(card.duration)+" с"]:null,card.level?["Уровень",roman[card.level]??card.level]:null].filter(Boolean);
- return `<button type="button" class="curse-draft-card" data-curse-card="${esc(card.id)}" data-rarity="${rk}" style="--rank:${colors[rk]};--delay:${k*70}ms" aria-pressed="${card.id===selected}"><span class="curse-rarity">${rankNames[rk]}</span><span class="curse-card-emblem">${spellIllustration(card.spell??card.id)||iconSvg(card.spell??card.id,d)}</span><h3>${esc(card.name)}</h3><p>${esc(card.description??desc(d))}</p>${metrics.length?`<dl>${metrics.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`:""}${card.boss?`<small>Боссы: ${esc(card.boss)}</small>`:""}</button>`;
+ return `<button type="button" class="curse-draft-card" data-curse-card="${esc(card.id)}" data-rarity="${rk}" style="--rank:${colors[rk]};--delay:${k*70}ms" aria-pressed="${card.id===selected}"><span class="curse-rarity">${tr(rankNames[rk])}</span><span class="curse-card-emblem">${spellIllustration(card.spell??card.id)||iconSvg(card.spell??card.id,d)}</span><h3>${esc(tr(card.name))}</h3><p>${esc(tr(card.description??desc(d)))}</p>${metrics.length?`<dl>${metrics.map(([a,b])=>`<div><dt>${tr(a)}</dt><dd>${b}</dd></div>`).join("")}</dl>`:""}${card.boss?`<small>Боссы: ${esc(tr(card.boss))}</small>`:""}</button>`;
 }
 function isCurse(s){return s?.mode==="curse" && s.curse?.spells;}
 function modal(id){const d=document.createElement("dialog");d.id=id;d.className="curse-modal";document.body.append(d);return d;}
@@ -224,7 +225,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
    barKey=next;
    bar.innerHTML='<span class="curse-bar-title">Дары Бездны</span>'+list.map((a,j)=>{
     const d=defFor(j,a),eff=effective(j,a),rk=rankKey(j===3?"ultimate":d?.rarity);
-    return `<button data-curse-slot="${j}" class="curse-slot" data-slot-type="${j===3?"ultimate":"normal"}" style="--rank:${colors[rk]}" ${a?"":"disabled"} aria-label="${esc(d?.name??"Незаполненный слот")}"><kbd>${keyNames()[j].slice(-1)}</kbd><span class="curse-slot-art">${a?(spellIllustration(a.id)||iconSvg(a.id,d)):'◇'}</span><span class="curse-slot-cool"></span><span class="curse-slot-level">${j===3?(a?"⚡ "+(a.charge??0):"УЛЬТ"):(a?roman[a.level]??a.level:"—")}</span><span class="curse-tooltip"><strong>${esc(d?.name??(j===3?"Ультимативное заклинание":"Дар ещё не открыт"))}</strong><small>${rankNames[rk]} ${a&&j<3?" · Ур. "+(roman[a.level]??a.level):""}</small><p>${esc(desc(d)||(j===3?"Выбор после волны 30.":"Получите заклинание за зачистку волн."))}</p>${eff?.cooldown?`<p>Перезарядка ${fmt(eff.cooldown)} с · радиус ${fmt(eff.radius)}${eff.duration?" · действие "+fmt(eff.duration)+" с":""}</p>`:""}${d?.boss?`<p>Боссы: ${esc(d.boss)}</p>`:""}${a?.upgrades?.length?`<p>Улучшения: ${a.upgrades.map(u=>esc((d?.upgrades??[]).find(v=>v.id===u)?.name??u)).join(" · ")}</p>`:""}</span></button>`;
+    return `<button data-curse-slot="${j}" class="curse-slot" data-slot-type="${j===3?"ultimate":"normal"}" style="--rank:${colors[rk]}" ${a?"":"disabled"} aria-label="${esc(tr(d?.name??"Незаполненный слот"))}"><kbd>${keyNames()[j].slice(-1)}</kbd><span class="curse-slot-art">${a?(spellIllustration(a.id)||iconSvg(a.id,d)):'◇'}</span><span class="curse-slot-cool"></span><span class="curse-slot-level">${j===3?(a?"⚡ "+(a.charge??0):"УЛЬТ"):(a?roman[a.level]??a.level:"—")}</span><span class="curse-tooltip"><strong>${esc(tr(d?.name??(j===3?"Ультимативное заклинание":"Дар ещё не открыт")))}</strong><small>${tr(rankNames[rk])} ${a&&j<3?" · Ур. "+(roman[a.level]??a.level):""}</small><p>${esc(desc(d)||(j===3?"Выбор после волны 30.":"Получите заклинание за зачистку волн."))}</p>${eff?.cooldown?`<p>Перезарядка ${fmt(eff.cooldown)} с · радиус ${fmt(eff.radius)}${eff.duration?" · действие "+fmt(eff.duration)+" с":""}</p>`:""}${d?.boss?`<p>Боссы: ${esc(tr(d.boss))}</p>`:""}${a?.upgrades?.length?`<p>Улучшения: ${a.upgrades.map(u=>esc(tr((d?.upgrades??[]).find(v=>v.id===u)?.name??u))).join(" · ")}</p>`:""}</span></button>`;
    }).join("");
   }
   localSlots=list.map((a,j)=>{const b=bar.querySelector('[data-curse-slot="'+j+'"]');return {b,read:b?.querySelector(".curse-slot-cool"),a,d:specs[j]};});
@@ -318,7 +319,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   return `<p>До закрытия: <span data-curse-market-time>${remaining(m.until,s.elapsed)}</span> с · Ваше золото: ${fmt(s.gold[seat])}</p><div class="curse-shop-grid">${m.offers.map(raw=>{
    const o={...raw,price:merchantTalentPrice(s,seat,raw)};
    const tower=o.type==="tower",eligibleTowers=free.filter(([,t])=>o.id!=="magic"||[2,3,4].includes(t.k)),d=tower?get(CURSED_TOWER_BOOSTS,o.id):get(ABYSS_ARTIFACTS,o.id),done=bought.has(o.id);
-   return `<article><i>${iconSvg(o.id)}</i><b>${esc(label(d)||o.id)}</b><p>${esc(desc(d))}</p>${tower?`<label>Выберите башню<select data-curse-tower-for="${esc(o.id)}">${eligibleTowers.map(([id,t])=>`<option value="${id}" ${String(id)===String(lastSelectedTower)?"selected":""}>№${Number(id)+1} · ${esc(towers[t.k]?.[0])} · ур.${t.l}</option>`).join("")}</select></label>` :o.id==="book"?`<label>Заклинание<select data-curse-book-spell>${(player()?.normal??[]).map(a=>`<option value="${esc(a.id)}">${esc(label(get(SPELLS,a.id)))}</option>`).join("")}</select></label><label>Параметр<select data-curse-book-param>${ABYSS_KNOWLEDGE.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("")}</select></label>`:""}${cta(done?"✓ Куплено":"Купить · "+fmt(o.price)+" зол.",`data-curse-purchase="${esc(o.id)}" data-curse-type="${esc(o.type)}" ${blocked()||done||s.gold[seat]<o.price||(tower&&!eligibleTowers.length)||(o.id==="book"&&!player()?.normal?.length)||(!tower&&(ownerEconomy()?.artifacts?.length??0)>=CURSE_ECONOMY.artifactLimit)?"disabled":""}`)}</article>`;
+   return `<article><i>${iconSvg(o.id)}</i><b>${esc(label(d)||o.id)}</b><p>${esc(desc(d))}</p>${tower?`<label>Выберите башню<select data-curse-tower-for="${esc(o.id)}">${eligibleTowers.map(([id,t])=>`<option value="${id}" ${String(id)===String(lastSelectedTower)?"selected":""}>№${Number(id)+1} · ${esc(tr(towers[t.k]?.[0]))} · ур.${t.l}</option>`).join("")}</select></label>` :o.id==="book"?`<label>Заклинание<select data-curse-book-spell>${(player()?.normal??[]).map(a=>`<option value="${esc(a.id)}">${esc(label(get(SPELLS,a.id)))}</option>`).join("")}</select></label><label>Параметр<select data-curse-book-param>${ABYSS_KNOWLEDGE.map(k=>`<option value="${esc(k.id)}">${esc(tr(k.name))}</option>`).join("")}</select></label>`:""}${cta(done?"✓ Куплено":"Купить · "+fmt(o.price)+" зол.",`data-curse-purchase="${esc(o.id)}" data-curse-type="${esc(o.type)}" ${blocked()||done||s.gold[seat]<o.price||(tower&&!eligibleTowers.length)||(o.id==="book"&&!player()?.normal?.length)||(!tower&&(ownerEconomy()?.artifacts?.length??0)>=CURSE_ECONOMY.artifactLimit)?"disabled":""}`)}</article>`;
   }).join("")}</div>`;
  };
  function casinoRows(){

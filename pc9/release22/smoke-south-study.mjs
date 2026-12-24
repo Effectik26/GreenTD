@@ -52,8 +52,20 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 1')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 2')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
+ assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
+ assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
+ await wait(()=>js("document.querySelector('.voidward-logo')?.naturalWidth>1500"),10000,"native new logo decoded");
+ await wait(()=>js("document.querySelector('.voidward-menu-frame')?.naturalWidth>500"),10000,"native new frame decoded");
+ await wait(()=>js("document.querySelector('.voidward-avatar')?.naturalWidth>=300"),10000,"native avatar decoded");
+ for(const [lang,button,script,sample] of [["en","Play solo",null,null],["zh-CN","单人游戏","Void zh","单人游戏"],["ar","لعب فردي","Void arabic","العربية"],["hi","एकल खेल","Void hindi","हिन्दी"],["ru","Одиночная игра",null,null]]){
+   await js(`(()=>{const e=document.querySelector('#voidwardLanguage');e.value=${JSON.stringify(lang)};e.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+   await wait(()=>js(`document.documentElement.lang===${JSON.stringify(lang)} && document.querySelector('.gateway.solo span').textContent===${JSON.stringify(button)}`),10000,"native locale "+lang);
+   if(script)assert.ok(await js(`document.fonts.load('16px "${script}"',${JSON.stringify(sample)}).then(f=>f.length>0&&f.every(x=>x.status==='loaded'))`),"Missing shipped script font "+script);
+ }
+
+
  await js("document.querySelector('[data-a=profile]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
  await wait(()=>js("Array.from(document.querySelectorAll('.nt-node img')).length===30 && Array.from(document.querySelectorAll('.nt-node img')).every(x=>x.complete&&x.naturalWidth>0)"),12000,"native talent artwork loaded");

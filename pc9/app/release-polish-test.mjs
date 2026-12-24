@@ -22,5 +22,5 @@ for(const [id,name] of Object.entries(names)){
 }
 const pkg=JSON.parse(readFileSync(new URL("./package.json",import.meta.url)));
 assert.equal(pkg.productName,"VOIDWARD TD");assert.equal(pkg.version,"0.24.0");
-assert.match(readFileSync(new URL("./public/index.html",import.meta.url),"utf8"),/<title>VOIDWARD TD · 0\.24\.0 RC 1<\/title>/);
+assert.match(readFileSync(new URL("./public/index.html",import.meta.url),"utf8"),/<title>VOIDWARD TD · 0\.24\.0 RC 2<\/title>/);
 console.log("Seven distinct player-facing map names, actual capacity, exact unchanged map IDs, Atlas and lobby labels, candidate branding verified");

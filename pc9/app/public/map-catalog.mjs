@@ -1,3 +1,4 @@
+import { t } from "./i18n.mjs";
 import { layouts } from "./data.mjs";
 export const catalog = layouts,
   demo = layouts.demo;
@@ -16,10 +17,10 @@ const descriptions = Object.freeze({
   pass:"Четыре бастиона защищают общий мост к трону. На маршрутах стоят баррикады.",
   demo:"Четыре извилистые дороги сходятся у единственного моста. Без баррикад."
 });
-export const mapName = id => names[id];
-export const mapDescription = id => descriptions[id] ?? catalog[id].description;
+export const mapName = id => t(names[id]);
+export const mapDescription = id => t(descriptions[id] ?? catalog[id].description);
 export const playerLabel = (id) => {
   const max = catalog[id].paths.length;
-  return max === 1 ? "1 игрок" : "1–" + max + " игрока";
+  return max === 1 ? t("1 игрок") : t("1–{n} игрока",{n:max});
 };
 export const mapLabel = (id) => mapName(id) + " · " + playerLabel(id);

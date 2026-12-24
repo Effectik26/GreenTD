@@ -1,3 +1,4 @@
+import {t as tr} from "./i18n.mjs";
 import { count } from "./waves.mjs";
 import { skyTime, preparingBoss, modifierText } from "./sky.mjs";
 const title = { day: "День", night: "Ночь", blood: "Багровая ночь" };
@@ -29,7 +30,7 @@ function clock(n) {
 export function dial(s,i) {
   const { name, number, c } = skyTime(s),
     blood = name === "blood";
-  return `<div class="solar ${name}" tabindex="0" aria-label="${title[name]}"><svg viewBox="0 0 40 40">${disc[name]}</svg><b>${title[name]}</b><time></time><span><strong class="${name === "day" ? "boon" : "curse"}">${modifierText(s.weather,s.talents?.[i])}</strong></span><i></i><small>День · ${c.day} с　 Ночь · ${c.night} с<br>${blood ? "Один штраф 10–20% до зачистки.<br>Полоса показывает прогресс волны.<br><output></output>" : "На каждую фазу один эффект 2–7%.<br>Днём он помогает, ночью мешает."}</small></div>`;
+  return `<div class="solar ${name}" tabindex="0" aria-label="${tr(title[name])}"><svg viewBox="0 0 40 40">${disc[name]}</svg><b>${tr(title[name])}</b><time></time><span><strong class="${name === "day" ? "boon" : "curse"}">${tr(modifierText(s.weather,s.talents?.[i]))}</strong></span><i></i><small>${tr("День")} · ${c.day} с　 ${tr("Ночь")} · ${c.night} с<br>${blood ? "Один штраф 10–20% до зачистки.<br>Полоса показывает прогресс волны.<br><output></output>" : "На каждую фазу один эффект 2–7%.<br>Днём он помогает, ночью мешает."}</small></div>`;
 }
 export function updateDial(ui, s) {
   const el = ui.querySelector(".solar");
@@ -38,19 +39,19 @@ export function updateDial(ui, s) {
   let seconds = Math.ceil(left - 1e-6);
   const blood = name === "blood";
   const value =
-    blood ? "До зачистки" : s.mode==="curse"&&s.weather?.forcedNight?"До конца проклятия":clock(seconds);
+    blood ? tr("До зачистки") : s.mode==="curse"&&s.weather?.forcedNight?tr("До конца проклятия"):clock(seconds);
   const time = el.querySelector("time");
   if (time.textContent !== value) time.textContent = value;
-  const hint = "Цикл "+skyTime(s).number+" · Матч "+clock(Math.floor(s.elapsed));
+  const hint = tr("Цикл")+" "+skyTime(s).number+" · "+tr("Матч")+" "+clock(Math.floor(s.elapsed));
   if(time.title!==hint)time.title=hint;
   if (blood) {
     const state = skyTime(s),
       out = el.querySelector("output"),
       msg =
-        (state.day ? "День" : "Ночь") +
+        tr(state.day ? "День" : "Ночь") +
         " №" +
         state.number +
-        " · смена через " +
+        " · "+tr("смена через")+" " +
         clock(seconds);
     if (out.textContent !== msg) out.textContent = msg;
   }

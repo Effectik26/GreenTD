@@ -1,3 +1,4 @@
+import { t as tr, getLanguage, setLanguage, localizeStatic } from "./i18n.mjs";
 import { createHardcoreUI } from "./hardcore-ui.mjs";
 import { hardcoreBuildFactor, hardcoreBuildBlocked, CURSES } from "./hardcore-enemies.mjs";
 import { curseConstructionFactor } from "./curse-economy-config.mjs";
@@ -39,7 +40,7 @@ let account = initial.profile,
   flash = -1;
 const matchProfile = document.createElement("dialog");
 matchProfile.id = "matchProfile";
-matchProfile.setAttribute("aria-label", "Мой профиль");
+matchProfile.setAttribute("aria-label",tr("Профиль"));
 document.body.append(matchProfile);
 const liveProfile=attachProfile(matchProfile,()=>({
  p:account,totals:s.totals[me.i],count:s.talents[me.i]
@@ -54,7 +55,7 @@ fieldSettings.oninput=e=>ui.oninput(e);
 fieldSettings.onclick=e=>{
   const b=e.target.closest("button"),a=b?.dataset.action;
   if(!a)return;
-  if(a==="sound"){toggleSound();b.textContent=soundOn()?"Звук · вкл":"Звук · выкл";return}
+  if(a==="sound"){toggleSound();b.textContent=tr("Звук")+" · "+tr(soundOn()?"вкл":"выкл");return}
   fieldSettings.close();
   if(a!=="dismiss")ui.querySelector('[data-a="'+a+'"]')?.click();
 };
@@ -87,7 +88,7 @@ let nick = account.name,
   partySize = 3;
 const talentPoints=xp=>gauge(xp).points;
 const specializationIcon=type=>({power:"might",control:"long-reach",resilience:"defender"}[type]);
-const specializationName=type=>({power:"Сила",control:"Контроль",resilience:"Устойчивость"}[type]??"Гибрид");
+const specializationName=type=>tr(({power:"Сила",control:"Контроль",resilience:"Устойчивость"}[type]??"Гибрид"));
 function menuPage(next, focus) {
   resetting = false;
   page = next;
@@ -423,20 +424,22 @@ function draw() {
       }
       flash = -1;
       if(page==="options")ui.querySelector(".config")?.insertAdjacentHTML("beforeend",hardcoreUI.settingsHTML());
+      if(page!=="profile")localizeStatic(ui.querySelector(".haven.sub"));
+      else if(getLanguage()!=="ru")localizeStatic(ui.querySelector(".nt-profile"));
       return;
     }
     if (room.map === "demo") prepareDemo();
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<small class="rc-lobby-kicker">VOIDWARD TD · ПОДГОТОВКА</small><h1>Совет героев</h1><p>${i ? "Проверьте условия и подтвердите готовность." : room.lan && room.n > 1 ? "Выберите сеть и скопируйте приглашение для друзей." : "Выберите карту и сложность."}</p>${!room.lan ? `<small>Одиночная игра · без сети</small>${room.mode==="curse"?'<p class="abyss-solo-note">Испытания Врат обязательны после 10/20/30-й волн.</p>':abyssConfig.enabled ? '<p class="abyss-solo-note">Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.</p>' : ''}` : `<div class="lobby-net"><small>Код комнаты</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · ПОДГОТОВКА")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="curse"?`<p class="abyss-solo-note">${tr("Испытания Врат обязательны после 10/20/30-й волн.")}</p>`:abyssConfig.enabled ? `<p class="abyss-solo-note">${tr("Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.")}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
           (l, j) =>
-            `<div class="slot" style="color:${colors[j]}">P${j + 1} · ${l ? (specializationIcon(l.specialization)?`<img class="lobby-specialization" src="/talent-icons/${specializationIcon(l.specialization)}.webp" title="${specializationName(l.specialization)}" alt="${specializationName(l.specialization)}"> `:"")+clean(l.name) + " · Ур. " + l.level : "Свободно"} ${i == j ? "(вы)" : ""}<span>${!room.players[j]?.online ? "Ожидание" : room.players[j].ready ? "✓ Готов" : "В лобби"}</span></div>`,
+            `<div class="slot" style="color:${colors[j]}">P${j + 1} · ${l ? (specializationIcon(l.specialization)?`<img class="lobby-specialization" src="/talent-icons/${specializationIcon(l.specialization)}.webp" title="${specializationName(l.specialization)}" alt="${specializationName(l.specialization)}"> `:"")+clean(l.name) + " · "+tr("Ур.")+" " + l.level : tr("Свободно")} ${i == j ? tr("(вы)") : ""}<span>${!room.players[j]?.online ? tr("Ожидание") : room.players[j].ready ? tr("✓ Готов") : tr("В лобби")}</span></div>`,
         )
         .join("") +
-      `<br><button class="wide" data-a="lobbyProfile">Таланты и достижения · ${Math.max(0, (account.xp!=null?talentPoints(account.xp):0)-treeSpent(account.talentTree?.ranks??{}))} свободн.</button><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.some((p) => p.online && (!p.ready || p.gate < 0)) ? "disabled" : ""}>${i ? "Готов к бою" : "Начать матч"} · ${room.players.filter((p) => p.ready && p.online).length}/${room.players.filter((p) => p.online).length}</button><button class="wide" data-a="exit">В главное меню</button>` +
+      `<br><button class="wide" data-a="lobbyProfile">${tr("Таланты и достижения")} · ${Math.max(0, (account.xp!=null?talentPoints(account.xp):0)-treeSpent(account.talentTree?.ranks??{}))} ${tr("свободн.")}</button><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.some((p) => p.online && (!p.ready || p.gate < 0)) ? "disabled" : ""}>${i ? tr("Готов к бою") : tr("Начать матч")} · ${room.players.filter((p) => p.ready && p.online).length}/${room.players.filter((p) => p.online).length}</button><button class="wide" data-a="exit">${tr("В главное меню")}</button>` +
       "</div>" +
       gatesCard(room, i) +
       "</div>";
@@ -524,19 +527,19 @@ function draw() {
     ui.innerHTML =
       `${["lost","won"].includes(s.phase)?"":shell(s,i,wave,room.lan)}
    <aside class="operations">
-    ${s.walls.length?`<strong title="Прочность баррикады">${icon("wall")} ${s.walls[i]}</strong>`:""}
+    ${s.walls.length?`<strong title="${tr("Прочность баррикады")}">${icon("wall")} ${s.walls[i]}</strong>`:""}
     ${merchantButton(s)}
-    ${room.n===1?"":meter()+`<button class="team" data-a="team" title="Отряд">${room.players.map((p,j)=>`<span style="color:${colors[j]}">P${j+1} ${p.online?"●":"×"}</span>`).join(" ")}</button>`}
-    ${s.sync?"":`<button data-a="pause" title="Пауза · Pause">${s.paused?"▶":"Ⅱ"}</button>`}
-    ${speaker()}<button data-a="exit" title="Выйти" aria-label="Выйти">${icon("exit")}</button>
+    ${room.n===1?"":meter()+`<button class="team" data-a="team" title="${tr("Отряд")}">${room.players.map((p,j)=>`<span style="color:${colors[j]}">P${j+1} ${p.online?"●":"×"}</span>`).join(" ")}</button>`}
+    ${s.sync?"":`<button data-a="pause" title="${tr("Пауза · Pause")}">${s.paused?"▶":"Ⅱ"}</button>`}
+    ${speaker()}<button data-a="exit" title="${tr("Выйти")}" aria-label="${tr("Выйти")}">${icon("exit")}</button>
    </aside>
    <div class="moonShade" data-dismiss></div>
-   ${s.sync || s.paused ? `<div class="stopped">${s.sync ? "Синхронизация · " + room.players.filter((p) => p.ack).length + " / " + room.n : "Пауза · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? '<button data-a="lobby">В лобби</button>' : ""}</div>` : ""}
+   ${s.sync || s.paused ? `<div class="stopped">${s.sync ? tr("Синхронизация")+" · " + room.players.filter((p) => p.ack).length + " / " + room.n : tr("Пауза")+" · " + clean(room.players[s.pausedBy].name)}${s.sync && !i ? `<button data-a="lobby">${tr("В лобби")}</button>` : ""}</div>` : ""}
    ${boss ? `<div class="boss">${target}<div></div></div>` : ""}
 
-   <section class="radar"><div class="matchRank" role="button" tabindex="0" aria-label="Открыть профиль"></div><div id="map" title="Переместить камеру"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · Мой сектор</button><button data-a="all">Обзор</button></div></section>
-   <aside class="landStats" title="Открытые и закрытые площадки · Токены строительства">Участки　${initialPlots(s.map) + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · закрыто ${gameLayouts[s.map].pads[s.gates[i]].length - initialPlots(s.map) - s.expanded[i]}　|　Токены ${s.permits[i]}${s.n > 1 ? "　·　Чат ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? '<button data-a="repair">Починить заслон · 25</button>' : ""}
-   ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " Начать сейчас</button>") : '<span id="leftCount">Идёт бой</span>'}</aside>` +
+   <section class="radar"><div class="matchRank" role="button" tabindex="0" aria-label="${tr("Открыть профиль")}"></div><div id="map" title="${tr("Переместить камеру")}"></div><div class="row"><button data-a="home" style="color:${colors[i]}">P${i + 1} · ${tr("Мой сектор")}</button><button data-a="all">${tr("Обзор")}</button></div></section>
+   <aside class="landStats" title="${tr("Открытые и закрытые площадки · Токены строительства")}">${tr("Участки")}　${initialPlots(s.map) + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · ${tr("закрыто")} ${gameLayouts[s.map].pads[s.gates[i]].length - initialPlots(s.map) - s.expanded[i]}　|　${tr("Токены")} ${s.permits[i]}${s.n > 1 ? "　·　"+tr("Чат")+" ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? `<button data-a="repair">${tr("Починить заслон · 25")}</button>` : ""}
+   ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " "+tr("Начать сейчас")+"</button>") : `<span id="leftCount">${tr("Идёт бой")}</span>`}</aside>` +
       (["lost", "won"].includes(s.phase)
         ? results(room, i, account)
         : unit
@@ -554,6 +557,7 @@ function draw() {
     const picker=ui.querySelector("#forgePlot");
     if(picker)picker.onchange=()=>{id=+picker.value;draw()};
     const panel=ui.querySelector(".commands");
+    if(panel&&getLanguage()!=="ru")localizeStatic(panel);
     if(panel && !previousPanel && !matchMedia("(prefers-reduced-motion:reduce)").matches)
       panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"});
     if (rank) ui.querySelector(".matchRank").replaceWith(rank);
@@ -598,28 +602,28 @@ function draw() {
   if(s.mode==="curse"){const b=ui.querySelector("[data-a=wave]");if(b){const pending=s.curse?.spells?.draft?.players?.some(p=>p.chosen===null)||s.curse?.checkpoint||s.curseEconomy?.deal?.status==="pending";b.disabled=!!pending||b.dataset.rush==="1"&&s.countdown<=s.sky?.warning;}}
   if (clock)
     clock.textContent = ["offer", "vote"].includes(s.abyss?.status)
-      ? "Врата бездны · выбор отряда"
-      : s.mode==="curse"&&s.curse?.spells?.draft?.players?.some(p=>p.chosen===null) ? "Дар Бездны · выбор отряда" : "Волна через " + Math.ceil(s.countdown - 1e-6) + " с";
+      ? tr("Врата бездны · выбор отряда")
+      : s.mode==="curse"&&s.curse?.spells?.draft?.players?.some(p=>p.chosen===null) ? tr("Дар Бездны · выбор отряда") : tr("Волна через")+" " + Math.ceil(s.countdown - 1e-6) + " с";
   if (boss)
     ui.querySelector(".boss div").style.width =
       (100 * boss.hp) / boss.max + "%";
   let count = ui.querySelector("#leftCount");
   if (count && s.abyss?.status === "active")
-    count.textContent = "Врата бездны · вне основной волны";
+    count.textContent = tr("Врата бездны · вне основной волны");
   else if (count && s.w === 40 && s.phase === "fight")
     count.textContent =
-      "На линии · " +
+      ""+tr("На линии")+" · " +
       (s.left + s.units.filter((u) => u.i === i).length) +
-      "　Всего · " +
+      "　"+tr("Всего")+" · " +
       (s.left * s.n + s.units.length);
   else if (count)
     count.textContent =
       isSquad(s.map)
-        ? "Ваш путь · " +
+        ? ""+tr("Ваш путь")+" · " +
           (s.left + s.units.filter((u) => u.i === i).length) +
-          "　У ворот · " +
+          "　"+tr("У ворот")+" · " +
           s.units.filter((u) => onCauseway(s, u)).length
-        : "На подходе · " + (s.left + s.units.filter((u) => u.i === i).length);
+        : ""+tr("На подходе")+" · " + (s.left + s.units.filter((u) => u.i === i).length);
 }
 import { changeQuality } from "./scene.mjs";
 ui.oninput = (e) => {
@@ -652,7 +656,22 @@ async function treeAction(el){
  }
  draw();
 }
+function refreshDialogLocale(){
+ for(const id of ["joinPanel","exitPanel","bank","network","core"])
+  localizeStatic(document.getElementById(id));
+ matchProfile.setAttribute("aria-label",tr("Профиль"));
+}
+refreshDialogLocale();
 ui.addEventListener("change",e=>{
+ if(e.target.id==="voidwardLanguage"){
+   if(!s && !room && setLanguage(e.target.value)){
+     last="";
+     refreshDialogLocale();
+     draw();
+     ui.querySelector("#voidwardLanguage")?.focus({preventScroll:true});
+   }
+   return;
+ }
  if(e.target.matches("[data-tree-action]")&&page==="profile"&&!s)void treeAction(e.target);
 });
 ui.onclick = async (e) => {
@@ -669,6 +688,7 @@ ui.onclick = async (e) => {
     if(same)return;
     if(a==="fieldSettings"){
       fieldSettings.innerHTML=controls(s,s.mode==="curse"?hardcoreUI.settingsHTML():"");
+      localizeStatic(fieldSettings);
       return fieldSettings.showModal();
     }
     if(a==="construct"){

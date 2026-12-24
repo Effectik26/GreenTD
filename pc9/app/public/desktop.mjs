@@ -1,3 +1,4 @@
+import {t} from "./i18n.mjs";
 const formBox = document.getElementById("joinPanel");
 const form = formBox.querySelector("form");
 const host = form.querySelector("#address"),
@@ -10,7 +11,7 @@ let cancel,
 function lock(value) {
   waiting = value;
   host.readOnly = key.readOnly = button.disabled = value;
-  button.textContent = value ? "Подключаемся…" : "Подключиться";
+  button.textContent = value ? t("Подключаемся…") : t("Подключиться");
 }
 export function joining(op) {
   if (op === "create") {
@@ -18,7 +19,7 @@ export function joining(op) {
     if (btn) btn.disabled = true;
   } else {
     lock(true);
-    hint.textContent = "Ожидаем ответ ведущего…";
+    hint.textContent = t("Ожидаем ответ ведущего…");
   }
 }
 export function joinResult(ok, message) {
@@ -62,12 +63,12 @@ export function enterRoom(start, abort) {
       .trim()
       .match(/^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{1,5}))?$/);
     if (!parts || parts[1].split(".").some((t) => Number(t) > 255)) {
-      hint.textContent = "Проверьте IPv4 и порт. Пример — 26.12.34.56:3070";
+      hint.textContent = t("Проверьте IPv4 и порт. Пример — 26.12.34.56:3070");
       return;
     }
     const code = key.value.trim().toUpperCase();
     if (!/^[A-F0-9]{5}$/.test(code)) {
-      hint.textContent = "Введите 5 знаков кода из лобби.";
+      hint.textContent = t("Введите 5 знаков кода из лобби.");
       return;
     }
     start(parts[1], Number(parts[2] || 3070), code);
@@ -78,8 +79,8 @@ export function enterRoom(start, abort) {
 }
 export function confirmExit(isHost, done) {
   end.querySelector("p").textContent = isHost
-    ? "Вы ведущий. Комната закроется у всех игроков."
-    : "Текущее место и прогресс матча будут потеряны.";
+    ? t("Вы ведущий. Комната закроется у всех игроков.")
+    : t("Текущее место и прогресс матча будут потеряны.");
   end.querySelector(".stay").onclick = () => end.close();
   end.querySelector(".end").onclick = () => {
     end.close();

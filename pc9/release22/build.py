@@ -5,7 +5,7 @@ ci=bool(os.getenv('GREENTD_RUNTIME'))
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 out=Path('out' if ci else '/workspace/output')
 out.mkdir(exist_ok=True)
-dest=out/f'VOIDWARD-TD-{version}-RC1-Win64.zip'
+dest=out/f'VOIDWARD-TD-{version}-RC2-Win64.zip'
 assert not dest.exists()
 client=Path('release22')/APP_FOLDER
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
@@ -37,6 +37,9 @@ with zipfile.ZipFile(dest) as z:
  assert exe[:2]==b'MZ' and exe[pe:pe+6]==b'PE\0\0\x64\x86', 'Expected x64 PE'
  del exe
  assert read('public/map-catalog.mjs') and read('public/sfx.ogg') and read('public/valefortune.glb')
+ for name in ('voidward-menu','voidward-logo','voidward-frame','voidward-avatar'):assert read('public/'+name+'.webp')[8:12]==b'WEBP'
+ for slug in ('latin-ext','arabic','hindi','thai','ja','ko','zh'):assert read('public/locale-'+slug+'.woff2')[:4]==b'wOF2'
+ assert read('NOTO-FONT-LICENSES.txt')
  assert not any('/art-source/' in n or n.endswith('-test.mjs') for n in filelist)
  for rel in ('public/lunar.css','public/lunar-art.mjs','public/lunar-profile.mjs',
              'public/lunar-hud.mjs','public/lunar-shell.mjs','public/lunar-knight.webp','public/lunar-runes.webp',

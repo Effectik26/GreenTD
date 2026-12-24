@@ -1,3 +1,4 @@
+import { t as tr, getLanguage, formatNumber, localizeStatic } from "./i18n.mjs";
 import {gauge,GEM} from "./progression.mjs";
 import {createTreeView,renderTreeProfile,handleTreeAction} from "./talent-tree-ui.mjs";
 export function attachProfile(dialog,state){
@@ -11,6 +12,7 @@ export function attachProfile(dialog,state){
   const panelScroll=dialog.querySelector(".nt-profile")?.scrollTop??0;
   dialog.dataset.tab=view.tab==="talents"?"1":view.tab==="achievements"?"2":"0";
   dialog.innerHTML=renderTreeProfile(p,view,{readOnly:true,totals});
+  if(getLanguage()!=="ru")localizeStatic(dialog.querySelector(".nt-profile"));
   const list=dialog.querySelector(".ac-list"),side=dialog.querySelector(".ac-side-scroll");
   if(list&&oldList&&signature()===oldSig){list.scrollTop=scroll;if(side)side.scrollTop=sideScroll;}
   if(previousTab===view.tab)dialog.querySelector(".nt-profile").scrollTop=panelScroll;
@@ -33,7 +35,7 @@ export function attachProfile(dialog,state){
    if(view.tab==="talents"){
      const sig=JSON.stringify([gauge(p.xp).points,p.talentTree?.ranks,p.achievements?.claimed]);
      if(treeSignature!==sig){paint();return;}
-     const info=dialog.querySelector(".nt-plinth small");if(info)info.textContent="Уровень "+gauge(p.xp).level+" · "+Math.floor(p.gems/GEM).toLocaleString("ru-RU")+" кр. уник.";
+     const info=dialog.querySelector(".nt-plinth small");if(info)info.textContent=tr("Уровень")+" "+gauge(p.xp).level+" · "+formatNumber(Math.floor(p.gems/GEM))+" "+tr("кр. уник.");
      return;
    }
    if(performance.now()-lastPaint<400)return;

@@ -1,0 +1,31 @@
+@font-face{font-family:"Void latin-ext";src:url("/locale-latin-ext.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0100-024F,U+0300-036F,U+1E00-1EFF}
+@font-face{font-family:legend;src:url("/locale-latin-ext.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-024F,U+0300-036F,U+1E00-1EFF}
+@font-face{font-family:man;src:url("/locale-latin-ext.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-024F,U+0300-036F,U+1E00-1EFF}
+@font-face{font-family:"Void arabic";src:url("/locale-arabic.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF}
+@font-face{font-family:legend;src:url("/locale-arabic.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF}
+@font-face{font-family:man;src:url("/locale-arabic.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF}
+@font-face{font-family:"Void hindi";src:url("/locale-hindi.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0900-097F}
+@font-face{font-family:legend;src:url("/locale-hindi.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0900-097F}
+@font-face{font-family:man;src:url("/locale-hindi.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0900-097F}
+@font-face{font-family:"Void thai";src:url("/locale-thai.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:legend;src:url("/locale-thai.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:man;src:url("/locale-thai.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:"Void ja";src:url("/locale-ja.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+AC00-D7AF,U+FF00-FFEF}
+@font-face{font-family:"Void ko";src:url("/locale-ko.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+AC00-D7AF,U+FF00-FFEF}
+@font-face{font-family:"Void zh";src:url("/locale-zh.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+AC00-D7AF,U+FF00-FFEF}
+@font-face{font-family:legend;src:url("/locale-zh.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+AC00-D7AF,U+FF00-FFEF}
+@font-face{font-family:man;src:url("/locale-zh.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+AC00-D7AF,U+FF00-FFEF}
+/* Only the selected non-Latin script overrides text typography; numbers,
+   layout, icon SVGs, and game coordinates are unaffected. */
+html:lang(ja){--vw-language-font:"Void ja"} html:lang(ko){--vw-language-font:"Void ko"}
+html:lang(zh-CN){--vw-language-font:"Void zh"} html:lang(ar){--vw-language-font:"Void arabic"}
+html:lang(hi){--vw-language-font:"Void hindi"} html:lang(th){--vw-language-font:"Void thai"}
+html:is(:lang(ja),:lang(ko),:lang(zh-CN),:lang(ar),:lang(hi),:lang(th)) :is(button,label,select,input,summary,h1,h2,h3,p,strong,b,small,span,output,dt,dd){font-family:var(--vw-language-font),legend,man,system-ui,sans-serif}
+html:lang(ar) .voidward-haven .gateway span {text-align:right;direction:rtl}
+.voidward-locale select{font-family:man,"Void ja","Void ko","Void zh","Void arabic","Void hindi","Void thai",system-ui,sans-serif}
+/* Preserve the established Latin/Cyrillic display typefaces at their shipped
+   weight. Script fallbacks must not force Georgia/System UI for bold Russian. */
+@font-face{font-family:legend;src:url("/cormorant-garamond-latin-700-normal.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2100-214F}
+@font-face{font-family:legend;src:url("/cormorant-garamond-cyrillic-700-normal.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:man;src:url("/manrope-latin-700-normal.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2100-214F}
+@font-face{font-family:man;src:url("/manrope-cyrillic-700-normal.woff2") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+2116}

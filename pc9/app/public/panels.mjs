@@ -1,3 +1,4 @@
+import { t as tr, formatNumber } from "./i18n.mjs";
 import { CURSE_RULES } from "./curse-config.mjs";
 import { saleTalentPrice } from "./talent-resilience.mjs";
 import { CURSED_TOWER_BOOSTS } from "./curse-economy-config.mjs";
@@ -29,8 +30,8 @@ import { finalTiming } from "./waves.mjs";
 import { bosses, bossId } from "./creatures.mjs";
 import { names } from "./towers.mjs";
 
-const num = (x) => Number(x.toFixed(2)).toLocaleString("ru");
-const row = (a, b) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`;
+const num = (x) => formatNumber(Number(x.toFixed(2)));
+const row = (a, b) => `<div class="stat"><span>${tr(a)}</span><b>${b}</b></div>`;
 const close =
   '<button class="close" aria-label="Закрыть" data-a="close">×</button>';
 import { difficultyRate, elite, towerPrice } from "./progression.mjs";
@@ -38,17 +39,17 @@ export function settings(room, i) {
   const { map, difficulty } = room;
   const n = room.players?.filter(p => p.online !== false).length || 1;
   const choice = (id, label, items, current) =>
-    `<label>${label}<select id="${id}" ${i ? "disabled" : ""}>${Object.entries(
+    `<label>${tr(label)}<select id="${id}" ${i ? "disabled" : ""}>${Object.entries(
       items,
     )
       .map(
         ([k, v]) =>
-          `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : v.name}</option>`,
+          `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,
       )
       .join("")}</select></label>`;
   const d = levels[difficulty], hc=room.mode==="curse";
   const desc = mapDescription(map);
-  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><p class="map-capacity-note">${playerLabel(map)} · ${catalog[map].paths.length} ${catalog[map].paths.length === 1 ? "маршрут" : "маршрута"} · свободные линии не активируются</p><div class="balance">Здоровье ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length})*(hc?CURSE_RULES.enemyHealth:1))}　Скорость ×${num(d.speed*(hc?CURSE_RULES.enemySpeed:1))}　Золото ${d.gold}　Трон ${Math.max(1,Math.floor(throneHP(n)*(hc?CURSE_RULES.throneHealth:1)))} HP<br>Опыт ×${num(difficultyRate[difficulty]*(hc?CURSE_RULES.profileXp:1))} · Кристаллы уникальности ×${num(difficultyRate[difficulty])}${hc?" · Кристаллы фарта ×"+CURSE_RULES.luckCrystals:""}</div></div>`;
+  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><p class="map-capacity-note">${playerLabel(map)} · ${catalog[map].paths.length} ${catalog[map].paths.length === 1 ? tr("маршрут") : tr("маршрута")} · ${tr("свободные линии не активируются")}</p><div class="balance">${tr("Здоровье")} ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length})*(hc?CURSE_RULES.enemyHealth:1))}　${tr("Скорость")} ×${num(d.speed*(hc?CURSE_RULES.enemySpeed:1))}　${tr("Золото")} ${d.gold}　${tr("Трон")} ${Math.max(1,Math.floor(throneHP(n)*(hc?CURSE_RULES.throneHealth:1)))} HP<br>${tr("Опыт")} ×${num(difficultyRate[difficulty]*(hc?CURSE_RULES.profileXp:1))} · ${tr("Кристаллы уникальности")} ×${num(difficultyRate[difficulty])}${hc?" · "+tr("Кристаллы фарта")+" ×"+CURSE_RULES.luckCrystals:""}</div></div>`;
 }
 export function towerCard(s, t, i) {
   const z = t.power && combatStats(s, t),
@@ -87,13 +88,13 @@ export function towerCard(s, t, i) {
      .filter((a) => z.aura[a.key])
      .map(
        (a) =>
-         `<span style="color:#${a.color.toString(16)}">${a.icon} ${a.name} +${pct(z.aura[a.key])}</span>`,
+         `<span style="color:#${a.color.toString(16)}">${a.icon} ${tr(a.name)} +${pct(z.aura[a.key])}</span>`,
      )
      .join(" · ") || "Нет активных аур"
  } <span class="boosts" data-i="${t.i}"></span></div>
  ${pockets(s, t, t.i === i)}
  ${t.i === i ? '<button data-a="bag" class="wide">Снаряжение · I</button>' : ""}
- ${t.slots.some(Boolean) ? "<details><summary>Эффекты снаряжения</summary>" + [...new Set(t.slots.filter(Boolean).map((x) => s.items[x].k))].map((k) => "<p>" + items[k].name + " · " + items[k].desc + "</p>").join("") + "</details>" : ""}`;
+ ${t.slots.some(Boolean) ? "<details><summary>Эффекты снаряжения</summary>" + [...new Set(t.slots.filter(Boolean).map((x) => s.items[x].k))].map((k) => "<p>" + tr(items[k].name) + " · " + tr(items[k].desc) + "</p>").join("") + "</details>" : ""}`;
   let upgrades =
     t.l === 5
       ? ""
@@ -115,14 +116,14 @@ export function towerCard(s, t, i) {
   const owner = t.i === i;
   const curseBoost=s.mode==="curse"?CURSED_TOWER_BOOSTS.find(b=>b.id===t.curseBoost):null;
   return `<section class="commands details" id="towerCard">${close}<small>${owner ? "Ваша башня" : "Союзник"} · P${t.i + 1}</small>
- <img src="${amethystTowerPortrait(t)}" width="57" height="57" alt="" class="tPortrait"><h3>${t.k === 7 ? a.icon + " " + a.name : names[t.k]}</h3><small>${towers[t.k][0]} · уровень ${t.l} / 5</small>
- <p>${t.k === 7 ? (a.key === "detect" ? "Раскрывает невидимых врагов для всего отряда" : a.enemy ? "Ослабляет врагов" : "Усиливает союзников") : towers[t.k][5]}</p>${curseBoost?`<div class="curse-tower-note"><strong>${curseBoost.name}</strong><br>${curseBoost.description}</div>`:""}${category}
+ <img src="${amethystTowerPortrait(t)}" width="57" height="57" alt="" class="tPortrait"><h3>${t.k === 7 ? a.icon + " " + tr(a.name) : tr(names[t.k])}</h3><small>${tr(towers[t.k][0])} · уровень ${t.l} / 5</small>
+ <p>${t.k === 7 ? (a.key === "detect" ? "Раскрывает невидимых врагов для всего отряда" : a.enemy ? "Ослабляет врагов" : "Усиливает союзников") : tr(towers[t.k][5])}</p>${curseBoost?`<div class="curse-tower-note"><strong>${tr(curseBoost.name)}</strong><br>${tr(curseBoost.description)}</div>`:""}${category}
  ${owner ? upgrades + `<button class="wide" data-a="sell">Продать · ${saleTalentPrice(s,t)}</button>` : "<p>Управляет игрок P" + (t.i + 1) + "</p>"}</section>`;
 }
 export function unitCard(s, u) {
   const skin = abyssAppearance(u), tier = skin && abyssLevel(u.abyss);
   const name = skin?.name ?? (u.goldFactor ? "Золотой гоблин" : u.k === 9 ? bosses[u.boss ?? bossId(s.w)] : monsters[u.k]);
-  return `<section class="commands details" id="unitCard">${close}<small>${skin?.type ?? (u.k === 9 ? "Босс" : elite(u) ? "Элита" : "Противник")} · P${u.i + 1} · ${fields[s.map].sectors[s.gates[u.i]]}</small><h3>${name}</h3><div class="unit-hp"><i></i><strong></strong></div>
+  return `<section class="commands details" id="unitCard">${close}<small>${skin?.type ?? (u.k === 9 ? "Босс" : elite(u) ? "Элита" : "Противник")} · P${u.i + 1} · ${tr(fields[s.map].sectors[s.gates[u.i]])}</small><h3>${tr(name)}</h3><div class="unit-hp"><i></i><strong></strong></div>
  ${row("Броня", '<span id="armor"></span>')}${row("Сопротивление магии", '<span id="res"></span>')}
  ${row("Скорость", '<span id="pace"></span>')}${row("Урон ядру", breachDamage(u) + " HP")}
  ${s.walls.length ? row("Урон заслону", wallDamage(u, s.w) || "Обходит") : ""}

@@ -20,7 +20,6 @@ import { preparingBoss } from "./sky.mjs";
 import { visual } from "./tuning.mjs";
 import { loadWarden, warden, hideWardens, resetWardens, previewWarden } from "./eclipse.mjs";
 import { finalTiming } from "./waves.mjs";
-import { titleStage } from "./haven.mjs";
 import { daylight, lightState, wind } from "./dusk.mjs";
 import { composition } from "./lighting.mjs";
 import { terrainCache } from "./biome.mjs";
@@ -1580,7 +1579,6 @@ export function setup(state, select) {
   canvas.addEventListener("webglcontextrestored", () => {
     // Rebuild the static depth/colour pass before drawing any actor.
     prevView = "";
-    titleView?.reset();
     curseFxPool.warmed=false;
     r.shadowMap.needsUpdate = true;
   });
@@ -1744,8 +1742,7 @@ export function setup(state, select) {
       document.documentElement.classList.toggle("panorama");
   });
   let redMoon;
-  let titleView, titleWarden,
-    onTitle = false,juiceInMatch=false;
+  let onTitle = false,juiceInMatch=false;
   function frame(ms) {
     requestAnimationFrame(frame);
     const { s, id, book, selectedUnit, localPlayer, atlasOpen } = state();
@@ -1755,8 +1752,7 @@ export function setup(state, select) {
     const presentation = finalePresentation(s,f);
     if(!book?.atlas){atlasWheel=1;atlasMotionKey="";}
     if (document.hidden) {
-      titleView?.reset();
-      return;
+        return;
     }
     canvas.hidden = false;
     if(s?.mode==="curse")juiceInMatch=true;
@@ -1766,27 +1762,13 @@ export function setup(state, select) {
       labelBossEffects(null); labelCurseEffects(null);
       canvas.title = "";
       core.hidden = true;
-      const still=(localStorage.valeBackdrop ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "on")) === "still";
-      if (still && !titleWarden) {
-        // The normal static backdrop has no dependency on the 3D sentinel.
-        // In particular, opening a fresh Atlas card need not fetch Veyron.
-        canvas.hidden=true;
-        return;
-      }
-      titleWarden ??= loadWarden().then(()=>{
-        // Rebuild optional title sculpture now that borrowable GLB is ready.
-        titleView?.dispose();titleView=undefined;
-      }).catch(error=>console.warn("GreenTD title sentinel",error));
-      titleView ??= titleStage(r, soft);
-      onTitle = true;
-      titleView.draw(ms, quality);
+      const motion=localStorage.valeBackdrop ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "on");
+      if(document.body.dataset.menuMotion!==motion)document.body.dataset.menuMotion=motion;
+      canvas.hidden=true;
+      onTitle=true;
       return;
     }
     if (onTitle) {
-      if (s) {
-        titleView?.dispose();
-        titleView = null;
-      } else titleView?.reset();
       onTitle = false;
       w = 0;
       prevView = "";

@@ -1,17 +1,28 @@
-// Original VOIDWARD TD crest: a faceted amethyst within a forged shield.
+// The original VOIDWARD title and the forged interactive menu share this
+// silver/obsidian/amethyst palette. The letters and controls are actual UI,
+// not pixels baked into the background.
 export const brand = `<div class="valeMark" role="img" aria-label="VOIDWARD TD">
-<svg class="rc-emblem" viewBox="0 0 132 112" aria-hidden="true"><defs>
-<linearGradient id="edge" x2=".4" y2="1"><stop stop-color="#f4e4c2"/><stop offset=".42" stop-color="#7d694f"/><stop offset=".65" stop-color="#d7b98a"/><stop offset="1" stop-color="#524a45"/></linearGradient>
-<linearGradient id="glint" x2=".6" y2="1"><stop stop-color="#f8e7bc"/><stop offset=".5" stop-color="#c4a77b"/><stop offset="1" stop-color="#94765c"/></linearGradient>
-<linearGradient id="amethyst" x2=".72" y2="1"><stop stop-color="#ead8ff"/><stop offset=".32" stop-color="#bc88f6"/><stop offset=".68" stop-color="#7044b7"/><stop offset="1" stop-color="#392357"/></linearGradient>
-</defs><g stroke-linejoin="round"><path d="M66 3 103 22 116 57 102 87 66 109 30 87 16 57 29 22Z" fill="#14151d" stroke="url(#edge)" stroke-width="3"/><path d="M66 13 95 28 106 57 94 80 66 99 38 80 26 57 37 28Z" fill="#272135" stroke="#635368" stroke-width="1.3"/><path d="M66 22 91 56 66 90 41 56Z" fill="url(#amethyst)" stroke="#d6b3f9" stroke-width="1.4"/><path d="M66 22 66 56 41 56ZM66 56 91 56 66 90Z" fill="#a56ae8"/><path d="M66 22 91 56 66 56Z" fill="#edcbff" opacity=".78"/><path d="M66 56 41 56 66 90Z" fill="#49316e"/><path d="M66 48 73 56 66 64 59 56Z" fill="#f5e6ff"/><path d="M16 57 2 48 8 69 30 87M116 57 130 48 124 69 102 87" fill="#22232a" stroke="url(#edge)" stroke-width="2"/></g></svg>
-<div class="rc-wordmark"><span>VOIDWARD</span><strong>TD</strong></div></div>`;
+<svg class="voidward-logo-defs" width="0" height="0" aria-hidden="true">
+<defs>
+ <linearGradient id="edge" x1="0" y1="0" x2=".72" y2="1"><stop stop-color="#f3eefc"/><stop offset=".18" stop-color="#a5a0b6"/><stop offset=".38" stop-color="#4a465e"/><stop offset=".55" stop-color="#d1cadd"/><stop offset=".8" stop-color="#65586f"/><stop offset="1" stop-color="#262139"/></linearGradient>
+ <linearGradient id="glint" x1="0" x2=".65" y2="1"><stop stop-color="#f9f7ff"/><stop offset=".52" stop-color="#bfb8c9"/><stop offset="1" stop-color="#6c607e"/></linearGradient>
+ <linearGradient id="voidward-face" x1=".08" y1="0" x2=".38" y2="1"><stop stop-color="#fff9ff"/><stop offset=".18" stop-color="#c1bacd"/><stop offset=".35" stop-color="#7b738e"/><stop offset=".49" stop-color="#efe8f7"/><stop offset=".61" stop-color="#a5a0b6"/><stop offset=".77" stop-color="#a266e0"/><stop offset=".92" stop-color="#59278e"/><stop offset="1" stop-color="#392257"/></linearGradient>
+ <linearGradient id="amethyst" x2=".68" y2="1"><stop stop-color="#f6eaff"/><stop offset=".28" stop-color="#d896ff"/><stop offset=".62" stop-color="#a44cff"/><stop offset="1" stop-color="#4a126e"/></linearGradient>
+ <radialGradient id="voidward-halo"><stop stop-color="#aa51fc" stop-opacity=".65"/><stop offset="1" stop-color="#a345ff" stop-opacity="0"/></radialGradient>
+ <pattern id="voidward-etch" width="29" height="33" patternUnits="userSpaceOnUse"><path d="M2 0 15 8 7 14 23 20 18 33M26 3 16 5 23 9" stroke="#eee5ff" stroke-width=".7" opacity=".32" fill="none"/><path d="M3 16 12 18 9 28 20 31" stroke="#1c192c" stroke-width="1" opacity=".32" fill="none"/></pattern>
+ <g id="void-gem"><path d="M0-43 22 0 0 43-22 0Z" fill="#271933" stroke="#dad1e8" stroke-width="2.3"/><path d="M0-37 17 0 0 37-17 0Z" fill="url(#amethyst)" stroke="#e8baff" stroke-width="1.4"/><path d="M0-37 0 0-17 0Z" fill="#f2ccff" opacity=".82"/><path d="M0-37 17 0 0 0Z" fill="#ba55fc"/><path d="M0 0 17 0 0 37Z" fill="#7223b1"/><path d="M0 0-17 0 0 37Z" fill="#9b41e1"/><path d="M0-8 5 0 0 9-5 0Z" fill="#fff4ff"/><path d="M0-34V34" fill="none" stroke="#f4caff" stroke-width="1.1"/></g>
+ <filter id="voidward-shadow" x="-25%" width="150%" y="-30%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#06030c" flood-opacity=".95"/></filter>
+ </defs></svg>
+<img class="voidward-logo" src="/voidward-logo.webp" alt="" draggable="false"/></div>`;
+
+// Silver forged frame and purple cloth standards around the functional nav.
+export const menuFrame = `<img class="voidward-menu-frame" src="/voidward-frame.webp" alt="" draggable="false" aria-hidden="true"/>`;
 const helm = `<path d="M8 22Q7 8 24 6Q41 8 40 22L28 19L24 32L20 19ZM9 24L19 27L21 42L11 36ZM39 24L29 27L27 42L37 36ZM20 6L24 1L28 6L24 18Z"/>`;
 const emblems = {
-  solo: helm,
+  solo: `<path d="M12 5 39 24 12 43Z" stroke="#62566c" stroke-width="2"/>`,
   coop: `<g transform="translate(0 3) scale(.72)">${helm}</g><g transform="translate(15 12) scale(.72)" stroke="#27190e" stroke-width="3" paint-order="stroke">${helm}</g>`,
   profile:
-    '<path d="M24 1L43 9L39 30L24 46L9 30L5 9ZM24 6L10 12L13 28L24 40L35 28L38 12Z" fill-rule="evenodd"/><path d="M24 10L27 19L35 21L27 24L24 35L21 24L13 21L21 19Z"/>',
+    '<path d="M24 9V23L9 37M24 23 39 37" fill="none" stroke="url(#glint)" stroke-width="5"/><circle cx="24" cy="9" r="6"/><circle cx="9" cy="38" r="6"/><circle cx="39" cy="38" r="6"/>',
   book:
     '<path fill-rule="evenodd" d="M3 9Q13 4 23 11Q33 4 45 9V39Q34 35 24 43Q15 35 3 39ZM7 12V34Q14 33 22 37V14Q16 10 7 12ZM26 14V37Q34 33 41 34V12Q32 10 26 14ZM11 17Q15 17 19 19V21Q16 19 11 19ZM11 23Q15 23 19 25V27Q16 25 11 25ZM29 19Q34 16 37 17V19Q34 19 29 21ZM29 25Q34 22 37 23V25Q34 25 29 27Z"/>',
   options:
@@ -19,10 +30,12 @@ const emblems = {
   leave:
     '<path d="M7 43V16Q9 6 23 2Q37 6 39 16H35Q34 10 23 7Q12 10 12 16V40H17V15L30 10V18H26V34H30V38L17 45ZM27 27V23H38L34 17L46 25L34 33L38 27Z"/>',
 };
-const ornament =
-  '<path d="M4 40L16 25L24 10H45L60 4H90L76 9H35L24 17ZM4 40L16 55L24 70H45L60 76H90L76 71H35L24 63Z"/><path d="M10 40L16 33L22 40L16 47Z"/>';
-export function choice([action, label]) {
-  return `<button class="gateway ${action}" data-a="${action}"><i></i>
- <svg class="rim" viewBox="0 0 480 80" preserveAspectRatio="none" aria-hidden="true"><path d="M5 40L26 7H454L475 40L454 73H26Z" stroke="url(#edge)" fill="none" stroke-width="1.3"/><path d="M11 40L28 11H452L469 40L452 69H28Z" fill="none" stroke="#c49c60" stroke-opacity=".38"/><g fill="url(#edge)" stroke="none">${ornament}<g transform="translate(480 0) scale(-1 1)">${ornament}</g></g></svg>
- <svg class="sign" viewBox="0 0 48 48" aria-hidden="true" stroke="none" fill="url(#glint)">${emblems[action]}</svg><span>${label}</span></button>`;
+export function choice([action,label]) {
+ const path="M7 22 22 6H458L473 22V58L458 74H22L7 58Z";
+ return `<button class="gateway ${action}" data-a="${action}"><i></i>
+ <svg class="rim" viewBox="0 0 480 80" preserveAspectRatio="none" aria-hidden="true">
+ <path d="${path}" stroke="#07050e" fill="none" stroke-width="7"/><path d="${path}" stroke="url(#edge)" fill="none" stroke-width="4"/>
+ <path class="voidward-active-rim" d="M13 25 25 12H455L467 25V55L455 68H25L13 55Z" fill="none" stroke="#81738d" stroke-width="1.8"/>
+ <path d="M19 6 30 13 16 26 7 22ZM461 6 450 13 464 26 473 22ZM19 74 30 67 16 54 7 58ZM461 74 450 67 464 54 473 58Z" fill="url(#edge)" stroke="#26202f" stroke-width="1"/>
+ </svg><svg class="sign" viewBox="0 0 48 48" aria-hidden="true" fill="url(#glint)">${emblems[action]}</svg><span dir="auto">${label}</span></button>`;
 }

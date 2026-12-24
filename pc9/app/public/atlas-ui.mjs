@@ -1,8 +1,9 @@
+import { t as tr, getLanguage, localizeStatic } from "./i18n.mjs";
 import { buildAtlas } from "./atlas-registry.mjs";
 import { levels } from "./economy.mjs";
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const language = value => String(value ?? "").toLocaleLowerCase("ru").replaceAll("ё","е").normalize("NFKC").trim();
+const language = value => String(value ?? "").toLocaleLowerCase(getLanguage()).replaceAll("ё","е").normalize("NFKC").trim();
 const featured = e => e.badge === "Новое" || e.badge === "Обновлено";
 function icon(d) {return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;}
 const motifs = [
@@ -74,15 +75,16 @@ export function createAtlasUI() {
    filter.value = chosen && Array.from(filter.options).some(o=>o.value===chosen) ? chosen : "";
    let seen=source.filter(({e,s}) => {
     if (filter.value === ":new" ? !featured(e) : filter.value && ![e.rarity,...(e.tags??[])].includes(filter.value)) return false;
-    const haystack=language([s.title,e.name,e.summary,e.rarity,e.kind,(e.tags??[]).join(" "),(e.stats??[]).map(q=>q.label+" "+q.value).join(" "),(e.sections??[]).map(q=>q.title+" "+q.text).join(" ")].join(" "));
+    const termsForEntry=[s.title,e.name,e.summary,e.rarity,e.kind,...(e.tags??[]),...(e.stats??[]).flatMap(q=>[q.label,q.value]),...(e.sections??[]).flatMap(q=>[q.title,q.text])];const haystack=language([...termsForEntry,...termsForEntry.map(v=>tr(v))].join(" "));
     return terms.every(word=>haystack.includes(word));
    });
-   if (sort.value==="az") seen.sort((a,b)=>a.e.name.localeCompare(b.e.name,"ru",{numeric:true}));
+   if (sort.value==="az") seen.sort((a,b)=>tr(a.e.name).localeCompare(tr(b.e.name),getLanguage(),{numeric:true}));
    if (sort.value==="version") seen.sort((a,b)=>Number(featured(b.e))-Number(featured(a.e)));
-   $(".atlas-results").textContent=(global?"Поиск во всём атласе":"В разделе")+" · "+seen.length;
+   $(".atlas-results").textContent=tr(global?"Поиск во всём атласе":"В разделе")+" · "+seen.length;
    if (!seen.some(x=>x.key===selected) && selected) { selected="";variant=0;paintDetail(); }
    rows.innerHTML = seen.length ? seen.map(({e,s,k,key})=>`<button type="button" data-atlas-entry="${esc(key)}" aria-pressed="${key===selected}"><i>${art(e,k)}</i><span><small>${esc(global?s.title:e.kind??e.rarity??"")}</small><strong>${esc(e.name)}</strong></span>${badge(e)}</button>`).join("") : '<p class="atlas-empty">Ничего не найдено. Попробуйте изменить запрос или сбросить фильтр.</p>';
    nav.innerHTML=contents.map((s,k)=>`<button type="button" data-atlas-section="${esc(s.id)}" aria-current="${!global&&s.id===section?"page":"false"}">${icon(motifs[k] || motifs[11])}<span>${esc(s.title)}</span></button>`).join("");
+   localizeStatic(nav);localizeStatic(rows);localizeStatic(filter);
  }
  function hardRefresh(){
   contents=buildAtlas(difficulty.value || "normal",players,live ?? undefined);
@@ -103,8 +105,8 @@ export function createAtlasUI() {
     const value=flat.find(row=>row.key===selected);
     if (!value) {
       preview=null; root.removeAttribute("data-model");
-      detail.innerHTML=`<div class="atlas-empty-state"><i>${bookIcon}</i><h2>Летопись Изумрудного рубежа</h2><p>Выберите запись слева. Здесь можно рассмотреть башню или врага, изучить карту и проверить, что ждёт на следующей волне.</p></div>`;
-      return;
+      detail.innerHTML=`<div class="atlas-empty-state"><i>${bookIcon}</i><h2>Летопись VOIDWARD TD</h2><p>Выберите запись слева. Здесь можно рассмотреть башню или врага, изучить карту и проверить, что ждёт на следующей волне.</p></div>`;
+      localizeStatic(detail);return;
     }
     const {e,s,k}=value, vv=e.variants?.[variant], render=vv?.preview ?? e.preview;
     preview=render ? {...render,atlas:true,k:render.j,tab:render.abyss ? 1 : render.tab,abyss:abyssName(render.abyss),zoom:1,previewClip:"idle",previewSeq:++seq} : null;
@@ -114,13 +116,14 @@ export function createAtlasUI() {
     detail.innerHTML=`<div class="atlas-detail-head"><i>${art(e,k)}</i><div><small>${esc(entryType)} ${badge(e)}</small><h2>${esc(e.name)}</h2></div></div>
       ${paintPreview(e,variant)}
       <div class="atlas-reading"><div class="atlas-details-body">${e.summary?`<p class="atlas-summary">${esc(e.summary)}</p>`:""}${textStats(vv?.stats ?? e.stats)}${description}</div></div>`;
-    detail.scrollTop=0;
+    localizeStatic(detail);detail.scrollTop=0;
  }
  const open = ({difficulty:requested="normal",players:count=1,inMatch:running=false,state=null,trigger=null}={}) => {
    if (!root.hidden || document.querySelector("dialog[open]")) return false;
+   localizeStatic(root.querySelector(".atlas-header"));localizeStatic(root.querySelector(".atlas-search"));localizeStatic(root.querySelector(".atlas-footer"));
    players=Number(count)||1;inMatch=running;live=state;prevTrigger=trigger;
    root.hidden=false;document.documentElement.classList.add("atlas-active");document.querySelector("#ui")?.setAttribute("inert","");
-   $(".atlas-footer").textContent=inMatch ? "Бой продолжается. Esc — вернуться к матчу." : "Esc — закрыть атлас.";
+   $(".atlas-footer").textContent=tr(inMatch ? "Бой продолжается. Esc — вернуться к матчу." : "Esc — закрыть атлас.");
    input.value=""; filter.value=""; sort.value="default"; selected=""; variant=0;
    difficulty.value=Object.hasOwn(levels,requested)?requested:"normal";
    hardRefresh(); paintDetail();input.focus({preventScroll:true});return true;
