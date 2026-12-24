@@ -1,0 +1,237 @@
+/* VOIDWARD TD / RC3. Shared menu-only obsidian, forged silver and amethyst
+ * surfaces. Every selector is title-scoped: combat HUD and match dialogs keep
+ * their established graphics, colors, dimensions and interaction. */
+body.title {
+  --vw-ink:#ede7f3;
+  --vw-muted:#bdb2ca;
+  --vw-highlight:#e6d2ff;
+  --vw-purple:#b875f7;
+  --vw-edge:#72677f;
+  --vw-seam:#88789855;
+  --vw-metal:linear-gradient(180deg,#51495c,#28242f 45%,#211a2c 51%,#32283e);
+  --vw-panel:linear-gradient(155deg,#241d30f4,#12111cf7 48%,#1b1428f7),url('/talent-ui-clean/texture.webp') center/cover;
+  --vw-selected:linear-gradient(175deg,#65417c,#311e49 48%,#422351 100%);
+  --vw-frame:inset 0 0 0 2px #0b0911,inset 0 0 0 3px #8c789a45,0 7px 21px #0009;
+  --vw-button-shadow:inset 0 1px #d1bec866,inset 0 -1px #0b0711,0 2px 5px #0008;
+}
+body.title .haven.sub,
+body.title .menu {
+  background:radial-gradient(ellipse at 76% 32%,#41245b30,transparent 60%),linear-gradient(110deg,#090711c4,#09071280 65%,#09071170);
+}
+body.title :is(.haven .slate,.menu .left.lobby,.gate-card,dialog) {
+  border:1px solid var(--vw-edge);border-top-color:#cabed1;border-radius:5px;
+  color:var(--vw-ink);background:var(--vw-panel);box-shadow:var(--vw-frame);
+  scrollbar-width:thin;scrollbar-color:#85709c #1a1424;
+}
+body.title :is(.slate h2,.rc-map-heading h2,dialog h2,.menu .lobby h2) {
+  color:var(--vw-highlight);text-shadow:0 2px 2px #06040d,0 0 16px #a662dd35;
+}
+body.title .slate h2::after {
+  background:linear-gradient(90deg,transparent,#6f558d,#e3b8ff,#6f558d,transparent);height:2px;
+}
+body.title :is(.haven .slate button:not(.gateway),.menu .lobby button:not(.main,.station,.mark),dialog button:not(.main,.close)) {
+  background:var(--vw-metal),url('/talent-ui-clean/texture.webp') center/cover;
+  border:1px solid #85798c;border-top-color:#c4b5cd;color:var(--vw-ink);
+  box-shadow:var(--vw-button-shadow);border-radius:4px;
+}
+body.title :is(.haven .slate button:hover:not(:disabled),.menu .lobby button:not(.station,.mark):hover:not(:disabled),dialog button:hover:not(:disabled),.haven .slate button[aria-pressed=true]) {
+  background:var(--vw-selected);color:#fff0ff;border-color:#d0a1ff;
+  box-shadow:var(--vw-button-shadow),0 0 9px #a34af650;
+}
+body.title :is(.main:not(:disabled),.haven .slate .main:not(:disabled)) {
+  color:#fff1ff;border-color:#d2a2ff;background:var(--vw-selected);box-shadow:var(--vw-button-shadow),0 0 10px #ac66ff42;
+}
+body.title :is(.haven .slate select,.menu .lobby select,dialog select,dialog input,.menu .lobby input) {
+  border:1px solid #796983;background:#15101f;color:var(--vw-ink);border-radius:3px;
+}
+body.title :is(.haven .slate,.menu .lobby,dialog) :is(button, input, select, summary):focus-visible {
+  outline:2px solid #d6afff;outline-offset:2px;
+}
+/* Settings: fixed grid columns replace inherited broad flex rule; every grid
+ * child has a zero min-width, and the frame itself scrolls vertically. */
+body.title .haven .slate:has(.mixer) {
+  box-sizing:border-box;width:min(760px,calc(100vw - 38px));max-width:none;
+  max-height:calc(100vh - 64px);padding:clamp(18px,3vh,34px) clamp(18px,3.5vw,48px);
+  overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;
+}
+body.title .slate .config {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;max-width:100%;
+}
+body.title .slate .config > :is(label,div),
+body.title .slate .config details label {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);column-gap:10px;align-items:center;
+  min-width:0;text-align:start;color:var(--vw-ink);overflow-wrap:anywhere;
+}
+body.title .slate .config > :is(label,div) > :is(select,button),
+body.title .slate .config details label select {
+  width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+}
+body.title .slate .config > button {width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:.6em .7em;white-space:normal;}
+body.title .slate .mixer {display:grid;gap:7px;width:100%;min-width:0;box-sizing:border-box;border-color:var(--vw-seam);padding:12px 0;}
+body.title .slate .mixer label {
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 4.2ch;gap:10px;min-width:0;
+  align-items:center;color:var(--vw-ink);text-align:start;
+}
+body.title .slate .mixer span {width:auto;min-width:0;overflow-wrap:anywhere;}
+body.title .slate .mixer input[type=range] {width:100%;max-width:100%;min-width:0;box-sizing:border-box;accent-color:#c08bf3;margin:0;}
+body.title .slate .mixer output {width:auto;min-width:0;color:#dec0ff;text-align:end;}
+body.title .slate .config details {width:100%;min-width:0;box-sizing:border-box;margin:0;padding:10px;border:1px solid #806a9555;background:#25193378;border-radius:4px;text-align:start;}
+body.title .slate .config details summary {color:var(--vw-highlight);font-weight:700;overflow-wrap:anywhere;}
+body.title .slate .config details p {font:inherit;font-size:.89em;line-height:1.5;color:var(--vw-muted);overflow-wrap:anywhere;}
+body.title .slate .config .curse-juice-settings-grid,
+body.title .slate .config .curse-key-settings {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;min-width:0;}
+body.title .slate .config :is(.curse-juice-settings-grid,.curse-key-settings) label {font:inherit;font-size:.91em;line-height:1.3;}
+body.title .slate .config .curse-juice-settings-grid input[type=checkbox] {justify-self:end;width:17px;height:17px;accent-color:var(--vw-purple);}
+body.title .slate .config .curse-juice-settings-grid input[type=range] {min-width:0;width:100%;max-width:100%;accent-color:var(--vw-purple);}
+body.title .slate .returnBtn{white-space:normal;min-width:0;max-width:100%;}
+@media(max-height:780px) {
+ body.title .haven .slate:has(.mixer){padding-block:16px;}
+ body.title .slate .config{gap:6px;}
+}
+body.title .nt-v9 {
+  --nt-text:var(--vw-ink);--nt-gold:#dbc8eb;
+  color:var(--vw-ink);background:linear-gradient(180deg,#100a1ce8,#0d0b15f5 46%,#181023ea),url('/voidward-menu.webp') center/cover;
+  box-shadow:inset 0 0 84px #07050ed9;
+}
+body.title .nt-v9 .nt-plinth>b {color:#eee0f9;text-shadow:0 2px #07040f;}
+body.title .nt-v9 .nt-plinth small,body.title .nt-v9 .nt-info {color:var(--vw-muted);}
+body.title .nt-v9 .nt-crystal {filter:hue-rotate(160deg) saturate(1.25) drop-shadow(0 0 5px #b87cffaa);}
+body.title .nt-v9 .nt-head h1 {color:#f0e5f9;text-shadow:0 2px #080510,0 0 14px #8e46c653;}
+body.title .nt-v9 .nt-button {
+  color:var(--vw-ink);background:var(--vw-metal),url('/talent-ui-clean/texture.webp') center/cover;
+  border:1px solid #8e8098;border-top-color:#c6b9cd;box-shadow:var(--vw-button-shadow);border-radius:3px;
+}
+body.title .nt-v9 .nt-head nav .nt-button {
+  color:#ded4e6;background:var(--vw-metal),url('/talent-ui-clean/texture.webp') center/cover;
+  border:1px solid #8e8098;border-top-color:#c6b9cd;box-shadow:var(--vw-button-shadow);border-radius:3px;
+}
+body.title .nt-v9 .nt-button.selected,body.title .nt-v9 .nt-head nav .nt-button.selected {
+  color:#f9e8ff;background:var(--vw-selected);border:1px solid #c492e9;border-top-color:#e6c3ff;
+  box-shadow:var(--vw-button-shadow),0 0 8px #a95de450,inset 0 -2px #a45de7;
+}
+body.title .nt-v9 .nt-head-actions input{background:#130e1d;color:var(--vw-ink);border-color:#776780;}
+body.title .nt-v9 :is(.nt-tree,.nt-footer,.nt-bonuses,.nt-popover,.ac-layout,.ac-footer) {
+  background:var(--vw-panel);border:1px solid #75677f;border-top-color:#b19fbe;box-shadow:var(--vw-frame);border-radius:5px;
+}
+body.title .nt-v9 .nt-branch + .nt-branch{border-color:#a695b745;}
+body.title .nt-v9 .nt-branch-head {
+  background:linear-gradient(180deg,color-mix(in srgb,var(--dim),#242030 68%),#181320d8);
+  border-bottom-color:#91819d6b;box-shadow:inset 0 1px #c9b6df22,0 2px 4px #0008;
+}
+body.title .nt-v9 .nt-branch::before{
+  background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--dim),transparent 42%),transparent 74%),radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--dim),transparent 69%),transparent 69%);
+}
+body.title .nt-v9 .nt-node-wrap.locked .nt-node-name{color:#b3a7bd;}
+body.title .nt-v9 .nt-tip{background:var(--vw-panel);border-color:#b798cd;box-shadow:var(--vw-frame);}
+body.title .nt-v9 .nt-tip header b{color:var(--vw-highlight);}
+body.title .nt-v9 .nt-points strong{color:#e1b5ff;text-shadow:0 0 7px #af6aee99;}
+body.title .nt-v9 .nt-points small{color:var(--vw-muted);}
+body.title .nt-v9 .nt-overview h2, body.title .nt-v9 .nt-bonuses h3{color:var(--vw-highlight);}
+body.title .nt-v9 .nt-stat-table div {background:#130f1e;border-color:var(--vw-seam);color:var(--vw-ink);}
+body.title .nt-v9 .nt-stat-table b {color:#e2c1ff;}
+body.title .nt-v9 .ac-layout {--ac-seam:#8c79a04a;}
+body.title .nt-v9 :is(.ac-side,.ac-sidebar) {
+  background:linear-gradient(150deg,#2b1d3d8a,#140f20e6);border-color:var(--vw-seam);
+}
+body.title .nt-v9 :is(.ac-section-title,.ac-detail h2,.ac-profile-card h2,.ac-footer strong,.ac-heading h2,.ac-sidebar h2){color:var(--vw-highlight);}
+body.title .nt-v9 :is(.ac-cat,.ac-detail>p,.ac-note,.ac-empty,.ac-footer-note){color:var(--vw-muted);}
+body.title .nt-v9 .ac-cat[aria-pressed=true],
+body.title .nt-v9 .ac-cat.selected {border-color:#a987cc;background:var(--vw-selected);color:#f6e6ff;}
+body.title .nt-v9 .ac-list .nt-ach-row.ac-entry {
+  --ac-card:#21192c;
+  background:linear-gradient(115deg,var(--grade-wash),var(--ac-card) 50%,#191421);
+  border-color:#80718d55;
+}
+body.title .nt-v9 .ac-list .nt-ach-row.ac-entry.chosen {border-color:#cfa0f2;box-shadow:inset 3px 0 #cc94fa,0 1px 5px #0007;}
+body.title .nt-v9 .ac-list .nt-ach-row.ac-entry.earned,
+body.title .nt-v9 .ac-list .nt-ach-row.ac-entry.claimed {border-color:#78ad9180;}
+body.title .nt-v9 .ac-filters .nt-button {background:transparent;box-shadow:none;border-color:transparent;color:var(--vw-muted);}
+body.title .nt-v9 .ac-filters .nt-button.selected {background:#493060b8;border-color:#aa88c599;color:#f0dfff;}
+body.title .nt-v9 .ac-entry-hit{background:transparent;border:0;box-shadow:none;}
+body.title .nt-v9 :is(.ac-list,.ac-side-scroll,.ac-categories,.nt-overview){scrollbar-color:#80679c #181121;}
+/* Atlas: keep the 3D model window transparent when selected. */
+body.title #worldAtlas{
+  --atlas-gold:#d8c5ef;--atlas-gold-2:#a98ec8;--atlas-teal:#c9a2f5;--atlas-ink:#eee5f7;--atlas-dim:#bfb5cd;
+  border-color:#a48eb7;background:var(--vw-panel);box-shadow:var(--vw-frame);
+}
+body.title #worldAtlas[data-model]{background:transparent;}
+body.title #worldAtlas :is(.atlas-header,.atlas-footer,.atlas-nav,.atlas-list,.atlas-detail-head,.atlas-reading,.atlas-model-controls){
+ background:var(--vw-panel);border-color:var(--vw-seam);
+}
+body.title #worldAtlas .atlas-detail{background:radial-gradient(ellipse at top,#3b254b,#181222 74%);}
+body.title #worldAtlas[data-model] .atlas-detail{background:transparent;}
+body.title #worldAtlas :is(h1,h2,h3){color:var(--vw-highlight);}
+body.title #worldAtlas :is(.atlas-header>i,.atlas-detail-head>i,.atlas-empty-state>i,.atlas-rows button>i,.atlas-stats>div,.atlas-map) {background:#22172e;border-color:#8b77a0;}
+body.title #worldAtlas :is(select,input){color:var(--vw-ink);background:#120e1b;border-color:#887298;}
+body.title #worldAtlas :is(button):focus-visible {outline-color:#deb4ff;}
+body.title #worldAtlas .atlas-nav button svg {color:#c9b6e4;}
+body.title #worldAtlas :is(.atlas-nav button[aria-current=page],.atlas-rows button[aria-pressed=true]){background:var(--vw-selected);border-color:#c192e6;color:#f4e5ff;}
+body.title #worldAtlas .atlas-rows button {border-color:#75648288;}
+body.title #worldAtlas .atlas-stats dd{color:var(--vw-ink);}
+body.title #worldAtlas .atlas-footer {color:var(--vw-muted);}
+body.title .slate .config .curse-juice-settings-grid label:has(output){
+ grid-template-columns:minmax(0,1fr) minmax(0,38%) 4.2ch;gap:8px;
+}
+body.title .slate .config .curse-juice-settings-grid output{width:auto;color:#e0bcff;text-align:end;}
+body.title .nt-v9 .ac-layout{--ac-gold:#e6d2ff;--ac-text:#ede7f3;--ac-muted:#bdb2ca;}
+body.title .nt-v9 .ac-nav{background:linear-gradient(145deg,#261c38a8,#16101ee6);}
+body.title .nt-v9 .ac-nav .ac-cat.active{box-shadow:inset 3px 0 #c49af9;}
+body.title .nt-v9 .ac-nav .ac-cat.active small{color:#e5caff;}
+body.title .nt-v9 .ac-footer{color:#d8c9e5;}
+/* Actual forged-metal frame artwork, with translucent amethyst rolled into the
+ * interior instead of replacing its beveled corners with flat web controls. */
+body.title :is(.haven .slate button:not(.gateway),.menu .lobby button:not(.station,.mark),dialog button:not(.close),.nt-v9 .nt-button,.nt-v9 .nt-head nav .nt-button){
+  background:linear-gradient(#71449d16,#31164d28),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
+  border:0;border-radius:0;box-shadow:0 2px 4px #0008;text-shadow:0 1px 2px #06040b;
+}
+body.title :is(.haven .slate button:hover:not(:disabled),.haven .slate button[aria-pressed=true],.haven .slate .main:not(:disabled),.menu .lobby button:not(.station,.mark):hover:not(:disabled),.menu .lobby .main:not(:disabled),dialog .main:not(:disabled),dialog button:not(.close):hover:not(:disabled),.nt-v9 .nt-button.selected,.nt-v9 .nt-head nav .nt-button.selected){
+  background:linear-gradient(180deg,#b26aff35,#7139b957 50%,#b262ff58),url('/talent-ui-clean/button.webp') center/100% 100% no-repeat;
+  color:#fff0ff;border:0;border-radius:0;box-shadow:0 0 8px #ba70ff66;
+}
+body.title .nt-v9 .ac-filters .nt-button{background:transparent;border:1px solid transparent;border-radius:3px;box-shadow:none;}
+body.title .nt-v9 .ac-filters .nt-button.selected{background:#493060b8;border-color:#aa88c599;color:#f0dfff;box-shadow:none;}
+body.title .nt-v9 .nt-node:hover:not(:disabled) {background:#8051a61d;border-color:#a276bb60;}
+body.title .slate .config #graphics{background:#15101f;color:var(--vw-ink);border:1px solid #796983;padding:.65em;}
+body.title .slate .config .graphics{margin:0;}
+body.title .nt-v9 :is(.nt-tree,.nt-footer,.nt-bonuses,.nt-popover,.ac-layout,.ac-footer){
+  background:linear-gradient(155deg,#21182be0,#100d18e8 48%,#21152be0),url('/talent-ui-clean/texture.webp') center/cover;
+}
+body.title .nt-tab-overview .nt-overview>section:first-child h2{
+  display:flex;align-items:center;gap:14px;font-weight:700;
+}
+body.title .nt-tab-overview .nt-overview>section:first-child h2::before{
+  content:"";display:block;width:clamp(45px,6.2vh,76px);aspect-ratio:1;
+  background:url('/voidward-avatar.webp') center/contain no-repeat;filter:drop-shadow(0 2px 4px #0008);
+}
+body.title .nt-tab-overview .nt-meter{background:#130e1c;border-color:#9e7bbb;}
+body.title .nt-tab-overview .nt-meter i{background:linear-gradient(#e7c6ff,#a45fe6 60%,#6139a2);border-color:#eccdff;box-shadow:0 0 6px #b875f7;}
+body.title .nt-tab-overview .nt-overview>section:last-child{
+  background:url('/voidward-logo.webp') center 70%/min(50%,420px) auto no-repeat,linear-gradient(155deg,#21182be0,#100d18e8 48%,#21152be0),url('/talent-ui-clean/texture.webp') center/cover;
+  background-blend-mode:soft-light,normal,normal;
+}
+/* Keep the settings title and Return action fixed inside the frame even when
+ * the long advanced sections need scrolling. Scroll content, never the frame. */
+body.title .haven .slate:has(.mixer){
+ display:flex;flex-direction:column;overflow:hidden;scrollbar-gutter:auto;
+}
+body.title .haven .slate:has(.mixer) h2,
+body.title .haven .slate:has(.mixer) .returnBtn{flex:none;}
+body.title .haven .slate:has(.mixer) .config{
+ overflow:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#a281c7 #21152e;
+ scrollbar-gutter:stable;padding:0 8px 5px 0;box-sizing:border-box;flex:1 1 auto;min-height:0;
+}
+body.title .haven .slate:has(.mixer) .returnBtn{margin:.6em 0 0;}
+body.title .slate .config .curse-juice-settings summary,
+body.title .slate .config .curse-setting summary{font-size:.96em;}
+body.title .slate .config :is(.curse-setting,.curse-juice-settings){font-size:inherit;}
+body.title .slate .config .curse-key-settings label select{font-size:inherit;}
+body.title #worldAtlas :is(.atlas-close,.atlas-model-actions button){
+ background:var(--vw-metal);border:1px solid #a898b4;color:#eee2ff;
+ box-shadow:var(--vw-button-shadow);
+}
+body.title #worldAtlas :is(.atlas-close,.atlas-model-actions button):hover:not(:disabled){
+ background:var(--vw-selected);border-color:#d3a4ff;color:#fff;
+}
+body.title #worldAtlas :is(input,select,.atlas-help):focus-visible{outline:2px solid #d8aeff;outline-offset:2px;}
+body.title #worldAtlas .atlas-nav button:hover:not(:disabled),body.title #worldAtlas .atlas-rows button:hover:not(:disabled){background:#3d2b53;border-color:#987ab5;color:#f6e9ff;}
+body.title #worldAtlas .atlas-search label{color:#c8b6dc;}

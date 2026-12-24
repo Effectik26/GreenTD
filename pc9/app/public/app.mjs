@@ -30,7 +30,7 @@ import { front, soundLabel } from "./front.mjs";
 import { luckCrystal } from "./talent-art.mjs";
 import { auras } from "./auras.mjs";
 import { talents, towerPrice, gauge } from "./progression.mjs";
-import { profileScreen, profileAction, ascend, matchRank } from "./profile-ui.mjs";
+import { profileScreen, profileAction, profileSelection, ascend, matchRank } from "./profile-ui.mjs";
 import { treeSpent } from "./talent-tree.mjs";
 import { achievementRows } from "./achievements.mjs";
 const initial = await window.vale.profile("init", clean(localStorage.valeName));
@@ -654,6 +654,9 @@ async function treeAction(el){
   const before=treeSpent(account.talentTree?.ranks??{});account=await window.vale.profile(result.op,result.arg);
   if(treeSpent(account.talentTree?.ranks??{})>before)cue("talent");
  }
+ // Pure selection keeps the list, its scroll position and focus intact;
+ // authoritative profile changes still take the full render path.
+ if(!result.op&&el.dataset.treeAction==="achSelect"&&profileSelection(ui,account))return;
  draw();
 }
 function refreshDialogLocale(){

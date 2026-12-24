@@ -1,7 +1,7 @@
 import { t as tr } from "./i18n.mjs";
 import { mapName } from "./map-catalog.mjs";
 import {achievementRows} from "./achievements.mjs";
-import {renderTreeProfile,createTreeView,handleTreeAction} from "./talent-tree-ui.mjs";
+import {renderTreeProfile,createTreeView,handleTreeAction,refreshAchievementSelection} from "./talent-tree-ui.mjs";
 import {
   XP,
   GEM,
@@ -91,6 +91,7 @@ export function profileScreen(p,index,confirm,flash,readOnly=false) {
 export function profileAction(target,p){
  return handleTreeAction(target,p,newProfileView,false);
 }
+export function profileSelection(root,p){return refreshAchievementSelection(root,p,newProfileView);}
 export function profileTab(tab="talents"){newProfileView.tab=tab;}
 export function summaryBlock(room, p, i) {
   const s = room.s,

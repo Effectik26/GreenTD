@@ -52,7 +52,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 2')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 3')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -66,6 +66,16 @@ try {
  }
 
 
+ await js("document.querySelector('.gateway.options').click()");
+ await wait(()=>js("!!document.querySelector('#menuFX')"),10000,"native settings");
+ assert.ok(await js("(()=>{document.querySelectorAll('.slate .config details').forEach(x=>x.open=true);const s=document.querySelector('.slate'),c=s.querySelector('.config'),b=s.querySelector('.returnBtn');const r=s.getBoundingClientRect(),br=b.getBoundingClientRect();return c.scrollWidth<=c.clientWidth+2&&s.scrollWidth<=s.clientWidth+2&&br.bottom<=r.bottom+2&&br.top>=r.top})()"),"Native settings overflow or hidden Back");
+ await js("(()=>{const e=document.querySelector('#menuFX');e.value='still';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.returnBtn').click()})()");
+ await wait(()=>js("document.querySelector('.voidward-haven')?.dataset.motion==='still'"),10000,"static menu setting");
+ assert.equal(await js("getComputedStyle(document.querySelector('.voidward-atmosphere')).display"),"none");
+ await js("document.querySelector('.gateway.options').click()");
+ await wait(()=>js("!!document.querySelector('#menuFX')"),10000,"native menu settings again");
+ await js("(()=>{const e=document.querySelector('#menuFX');e.value='on';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.returnBtn').click()})()");
+ await wait(()=>js("document.querySelector('.voidward-haven')?.dataset.motion==='on'&&document.getAnimations().filter(a=>a.effect?.target?.closest?.('.voidward-atmosphere')).length>=32"),10000,"native menu atmosphere animations");
  await js("document.querySelector('[data-a=profile]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
  await wait(()=>js("Array.from(document.querySelectorAll('.nt-node img')).length===30 && Array.from(document.querySelectorAll('.nt-node img')).every(x=>x.complete&&x.naturalWidth>0)"),12000,"native talent artwork loaded");
@@ -96,6 +106,7 @@ try {
  await js("document.querySelector('[data-a=solo]').click()");
  await wait(()=>js(`!!document.querySelector('#field option[value=${field}]:not(:disabled)')`),20000,"available map");
  const nativeMaps=await js("Object.fromEntries(Array.from(document.querySelectorAll('#field option')).map(x=>[x.value,x.textContent]))");
+ assert.deepEqual(Object.keys(nativeMaps),["solo","moonfall","duo","trio","pass","demo","south-study"]);
  assert.deepEqual(nativeMaps,{solo:"Каменный тракт · 1 игрок",duo:"Двойная застава · 1–2 игрока",trio:"Три перевала · 1–3 игрока",pass:"Южные врата · 1–4 игрока",demo:"Сумеречная переправа · 1–4 игрока","south-study":"Аметистовый рубеж · 1–4 игрока",moonfall:"Лунный водопад · 1 игрок"});
 
  await js(`(()=>{const e=document.querySelector('#field');e.value='${field}';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);

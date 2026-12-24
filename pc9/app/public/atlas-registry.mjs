@@ -5,7 +5,7 @@ import { names } from "./tower-names.mjs";
 import { auras } from "./auras.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
 import { layouts,monsters,initialPlots } from "./data.mjs";
-import { catalog, mapName, mapDescription, playerLabel } from "./map-catalog.mjs";
+import { catalog, mapName, mapDescription, playerLabel, orderedMapEntries } from "./map-catalog.mjs";
 import { levels,throneHP,durations,repairCost,wallDamage,breachDamage,reward } from "./economy.mjs";
 import { troops,chiefs } from "./enemies.mjs";
 import { pattern,count,kindAt,bossAt,profile,preview,regen } from "./waves.mjs";
@@ -155,7 +155,7 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
   ...TREE.flatMap(b=>b.talents.map(t=>row("new-talent-"+t.id,t.name,"Талант",b.name+" · ярус "+(t.tier===6?"Финальный":t.tier),{portrait:"/"+t.icon,tags:[b.name],stats:[stat("Ярус",t.tier===6?"Финальный":t.tier),stat("Вложено в нижние ярусы",t.requirement),stat("Цена ранга","1 очко"),stat("Максимум рангов",t.maxRank)],sections:[...t.values.map((v,i)=>text("Ранг "+(i+1),talentEffectText(t,i+1,"classic")+(t.modeNotes?" · Проклятие: "+talentEffectText(t,i+1,"curse"):""))),...(t.modeNotes?[text("Режимы",t.modeNotes)]:[])]}))),
   ...achievementDefinitions.map(a=>row("new-achievement-"+a.id,a.name,"Достижение",a.description,{portrait:"/achievement-icons/"+(a.icon??a.category)+".webp",tags:[achievementCategories.find(c=>c.id===a.category)?.name??a.category],stats:[stat("Цель",a.goal),stat("Ступень",a.rarity),stat("Режим",a.mode==="all"?"Все режимы":a.mode==="curse"?"Проклятие Бездны":"Классика"),stat("Опыт",a.reward.xp??0)],sections:[text("Награда",[Object.entries(a.reward.mods??{}).map(([k,v])=>namedBonus(v,k)).join(" · "),a.reward.title,a.reward.frame,a.reward.badge].filter(Boolean).join(" · ")||"Отметка профиля")]})),
  ];
- const maps=Object.entries(catalog).map(([id,m])=>row("map-"+id,mapName(id),"Карта",mapDescription(id),{tags:[playerLabel(id)],
+ const maps=orderedMapEntries().map(([id,m])=>row("map-"+id,mapName(id),"Карта",mapDescription(id),{tags:[playerLabel(id)],
   stats:[stat("Игроков",playerLabel(id)),stat("Путей",m.paths.length),stat("Открыто на старте",initialPlots(id)),stat("Площадок",m.pads.map(p=>p.length).join(" / ")),stat("Баррикады",m.walls.length?"Есть":"Нет")],
   mapPreview:{paths:m.paths,pads:m.pads,positions:m.paths.map(v=>v[0]),core:m.core},sections:[text("Режим","Выбери свободную позицию до старта. Врата меняют только ворота активных линий.")]}));
  const calendar=seen.map(({w,units})=>{

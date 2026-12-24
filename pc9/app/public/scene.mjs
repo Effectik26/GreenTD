@@ -1754,20 +1754,26 @@ export function setup(state, select) {
     if (document.hidden) {
         return;
     }
-    canvas.hidden = false;
     if(s?.mode==="curse")juiceInMatch=true;
     else if(juiceInMatch){resetCombatJuice();resetCombatJuiceVfx();resetCombatJuiceAudio();juiceInMatch=false;}
     if (!book && !s) {
-      meter.hidden = true;
-      labelBossEffects(null); labelCurseEffects(null);
-      canvas.title = "";
-      core.hidden = true;
+      // The title is CSS-only. Never toggle the WebGL canvas twice each
+      // animation frame: doing so dirties the style tree and compositor even
+      // when the visible UI has not changed. Clear battle layers only once
+      // when moving into a title screen (including after Atlas inspection).
+      if (!onTitle) {
+        meter.hidden = true;
+        labelBossEffects(null); labelCurseEffects(null);
+        canvas.title = "";
+        core.hidden = true;
+      }
       const motion=localStorage.valeBackdrop ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "on");
       if(document.body.dataset.menuMotion!==motion)document.body.dataset.menuMotion=motion;
-      canvas.hidden=true;
+      if (!canvas.hidden) canvas.hidden=true;
       onTitle=true;
       return;
     }
+    if (canvas.hidden) canvas.hidden=false;
     if (onTitle) {
       onTitle = false;
       w = 0;

@@ -43,7 +43,7 @@ try{
  await page.locator("#voidwardLanguage").waitFor();
  assert(await page.locator("#voidwardLanguage option").count()>=12);
  assert.equal(await menus.count(),6);
- assert.equal(await page.title(),"VOIDWARD TD · 0.24.0 RC 2");
+ assert.equal(await page.title(),"VOIDWARD TD · 0.24.0 RC 3");
  const sizes=[[1920,1080],[2560,1440],[1366,768],[1280,720],[1024,768]];
  const check=async (loc,w,h)=>{const boxes=await loc.evaluateAll(els=>els.map(e=>e.getBoundingClientRect().toJSON()));assert(boxes.every(b=>b.x>=0&&b.y>=0&&b.right<=w+1&&b.bottom<=h+1),JSON.stringify({w,h,boxes}));};
  for(const [w,h] of sizes){
@@ -55,7 +55,7 @@ try{
      return {brandVsMenu:intersect(a,b),brandVsProfile:intersect(b,c),brandVsLocale:intersect(b,d),buttons:[...document.querySelectorAll(".gateway span")].map(x=>({text:x.textContent,client:[x.clientWidth,x.clientHeight],scroll:[x.scrollWidth,x.scrollHeight],fits:x.scrollWidth<=x.clientWidth+3&&x.scrollHeight<=x.clientHeight+5}))};
    });if(process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+"/voidward-home-"+w+".png"});
    assert(!layout.brandVsMenu&&!layout.brandVsProfile&&!layout.brandVsLocale&&layout.buttons.every(x=>x.fits),JSON.stringify({w,h,layout}));
-   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC2-menu.png"});
+   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC3-menu.png"});
  }
  await page.setViewportSize({width:1920,height:1080});await page.locator(".gateway.options").click();
  await page.locator(".slate .config").waitFor();await page.locator(".slate .returnBtn").click();
@@ -64,6 +64,7 @@ try{
  await page.locator(".gateway.solo").click();await page.locator("#field").waitFor();
  const expected={solo:"Каменный тракт · 1 игрок",duo:"Двойная застава · 1–2 игрока",trio:"Три перевала · 1–3 игрока",pass:"Южные врата · 1–4 игрока",demo:"Сумеречная переправа · 1–4 игрока","south-study":"Аметистовый рубеж · 1–4 игрока",moonfall:"Лунный водопад · 1 игрок"};
  const actual=await page.locator("#field option").evaluateAll(xs=>Object.fromEntries(xs.map(x=>[x.value,x.textContent])));
+ assert.deepEqual(Object.keys(actual),["solo","moonfall","duo","trio","pass","demo","south-study"]);
  assert.deepEqual(actual,expected);
  for(const id of Object.keys(expected)){
    await page.locator("#field").selectOption(id);
@@ -78,7 +79,7 @@ try{
    await check(page.locator(".lobby,.gate-card"),w,h);
    await page.locator("[data-a=start]").scrollIntoViewIfNeeded();
    await check(page.locator("[data-a=start]"),w,h);
-   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC2-lobby.png"});
+   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC3-lobby.png"});
  }
  await page.locator("[data-a=exit]").click();await home.waitFor();
  assert.deepEqual(errors,[]);

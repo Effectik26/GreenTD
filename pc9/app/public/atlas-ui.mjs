@@ -75,6 +75,9 @@ export function createAtlasUI() {
    filter.value = chosen && Array.from(filter.options).some(o=>o.value===chosen) ? chosen : "";
    let seen=source.filter(({e,s}) => {
     if (filter.value === ":new" ? !featured(e) : filter.value && ![e.rarity,...(e.tags??[])].includes(filter.value)) return false;
+    // Browsing a section without a query never needs to construct the
+    // translated full-text search document for every record.
+    if(!terms.length)return true;
     const termsForEntry=[s.title,e.name,e.summary,e.rarity,e.kind,...(e.tags??[]),...(e.stats??[]).flatMap(q=>[q.label,q.value]),...(e.sections??[]).flatMap(q=>[q.title,q.text])];const haystack=language([...termsForEntry,...termsForEntry.map(v=>tr(v))].join(" "));
     return terms.every(word=>haystack.includes(word));
    });

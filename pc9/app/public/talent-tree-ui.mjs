@@ -1,4 +1,4 @@
-import { t as tr, formatNumber } from "./i18n.mjs";
+import { t as tr, formatNumber, localizeStatic } from "./i18n.mjs";
 import {TREE,treeTalents,treeSpent,rankLock,treeBonuses,readTree,specialization,talentEffectText} from "./talent-tree.mjs";
 import {gauge,GEM,XP,MAX,profileStats,loadout,perks} from "./progression.mjs";
 import {mapName} from "./map-catalog.mjs";
@@ -118,6 +118,36 @@ function achCosmetics(sum){
  const groups=[["Титулы",sum.titles,"medal-legendary"],["Рамки портрета",sum.frames,"medal-gold"],["Знаки",sum.badges,"medal-epic"]];
  return `<div class="ac-section-title">Коллекция героя</div>${groups.map(([title,items,medal])=>`<div class="ac-cosmetic"><img alt="" src="${artPath(medal)}"><div><b>${title} · ${items?.length??0}</b><p>${esc(items?.join(" · ")||"Пока не открыты")}</p></div></div>`).join("")}<div class="ac-section-title">Недавние награды</div><p class="ac-note">${esc((sum.recent??[]).slice(0,3).map(x=>typeof x==="string"?x:x.name??x.id??"").join(" · ")||"Пока нет")}</p>`;
 }
+function achDetail(sel,sum,ro){
+ return sel?`<section class="ac-detail">${achMedal(sel)}<small class="ac-detail-rarity">${esc(sel.rarity)} · ${esc(categoryLabel(sel.category))}</small><h2>${esc(tr(sel.name))}</h2><p>${esc(tr(sel.description))}</p>${achMeter(sel)}<div class="ac-section-title">${tr("Награда")}</div><div class="ac-detail-rewards">${achReward(sel.reward)}</div><p class="ac-status">${esc(achStatus(sel))}</p>${sel.earned&&!sel.claimed?btn("claim","Забрать награду",`data-tree-id="${esc(sel.id)}" ${ro?"disabled":""}`,"purple"):""}<div class="ac-section-title">Постоянные бонусы</div>${Object.entries(sum.mods??{}).filter(([,v])=>v).map(([k,v])=>`<div class="ac-earned-mod"><img alt="" src="${iconPath(achModIcon(k))}"><b>${esc(modifierName(k))}</b><strong>${esc(modifierValue(k,v))}</strong></div>`).join("")||'<p class="ac-note">Боевые бонусы открываются получением наград.</p>'}</section>`:'<p class="ac-empty">Выберите достижение</p>';
+}
+// Inspecting a record does not alter the collection or its sort/filter,
+// progress, rewards or layout. Keep its existing DOM (and keyboard focus).
+// Only the selection and side card need changing.
+export function refreshAchievementSelection(root,p,view,readOnly=false){
+ if(view.tab!=="achievements")return false;
+ const list=root.querySelector(".ac-list"),side=root.querySelector(".ac-side-scroll");
+ if(!list||!side)return false;
+ const prior=list.querySelector('.ac-entry-hit[aria-pressed="true"]');
+ const next=[...list.querySelectorAll(".ac-entry-hit")].find(el=>el.dataset.treeId===view.achSelected);
+ if(!next)return false;
+ if(next===prior)return true;
+ const sel=achievementRows(p).find(row=>row.id===view.achSelected);
+ if(!sel)return false;
+ prior?.setAttribute("aria-pressed","false");
+ prior?.closest(".ac-entry")?.classList.remove("chosen");
+ next.setAttribute("aria-pressed","true");
+ next.closest(".ac-entry")?.classList.add("chosen");
+ if(view.achPanel!=="bonuses"){
+  const detail=side.querySelector(".ac-detail");
+  if(!detail)return false;
+  const scroll=side.scrollTop;
+  detail.outerHTML=achDetail(sel,achievementSummary(p),readOnly);
+  localizeStatic(side.querySelector(".ac-detail"));
+  side.scrollTop=scroll;
+ }
+ return true;
+}
 function achievementContent(p,view,ro){
  const all=achievementRows(p),sum=achievementSummary(p),cats=achievementCategories.map(x=>x.id);
  let rows=all.filter(r=>(view.category==="all"||r.category===view.category)&&({all:true,claimed:r.claimed,earned:r.earned&&!r.claimed,progress:r.current>0&&!r.earned,none:!r.current&&!r.earned,near:achRatio(r)>=.8&&!r.earned,classic:r.mode==="classic",curse:r.mode==="curse"})[view.filter]);
@@ -131,7 +161,7 @@ function achievementContent(p,view,ro){
  <div class="ac-list ${cards?"is-cards":"is-list"}">${rows.map(r=>`<article class="nt-ach-row ac-entry ac-entry-${medalName[r.rarity]??"bronze"} ${r.claimed?"claimed":r.earned?"earned":""} ${sel?.id===r.id?"chosen":""} ${view.claimFlash?.includes(r.id)?"ac-claim-flash":""}"><button type="button" class="ac-entry-hit" data-a="treeAction" data-tree-action="achSelect" data-tree-id="${esc(r.id)}" aria-label="${esc(tr(r.name))}, ${esc(achStatus(r))}" aria-pressed="${sel?.id===r.id}">${achMedal(r)}<div class="ac-entry-text"><small>${esc(r.rarity)} · ${esc(achMode(r))}</small><h3>${esc(tr(r.name))}</h3><p>${esc(tr(r.description))}</p></div><div class="ac-entry-progress">${achMeter(r)}</div><div class="ac-entry-reward">${achReward(r.reward)}<small class="ac-status">${esc(achStatus(r))}</small></div></button>${r.earned&&!r.claimed?btn("claim","Получить",`data-tree-id="${esc(r.id)}" ${ro?"disabled":""}`,"ac-collect"):""}</article>`).join("")||'<p class="ac-empty">Нет достижений с выбранными параметрами.</p>'}</div></section>
  <aside class="ac-side"><header class="ac-profile-card"><img alt="" src="${artPath("medal-legendary")}"><div><small>Слава защитника</small><h2>${fmt(sum.earned)} <i>/ ${fmt(sum.total)}</i></h2><p>${fmt(sum.claimed)} наград получено</p></div></header><div class="ac-overall">${achMeter({current:sum.earned,goal:sum.total,earned:sum.earned>=sum.total})}</div>
  <div class="ac-panel-tabs">${btn("achPanel","Подвиг",'data-value="detail"',!bonuses?"selected":"")}${btn("achPanel","Бонусы",'data-value="bonuses"',bonuses?"selected":"")}</div><div class="ac-side-scroll">
- ${bonuses?achBonuses(p,view):sel?`<section class="ac-detail">${achMedal(sel)}<small class="ac-detail-rarity">${esc(sel.rarity)} · ${esc(categoryLabel(sel.category))}</small><h2>${esc(tr(sel.name))}</h2><p>${esc(tr(sel.description))}</p>${achMeter(sel)}<div class="ac-section-title">${tr("Награда")}</div><div class="ac-detail-rewards">${achReward(sel.reward)}</div><p class="ac-status">${esc(achStatus(sel))}</p>${sel.earned&&!sel.claimed?btn("claim","Забрать награду",`data-tree-id="${esc(sel.id)}" ${ro?"disabled":""}`,"purple"):""}<div class="ac-section-title">Постоянные бонусы</div>${Object.entries(sum.mods??{}).filter(([,v])=>v).map(([k,v])=>`<div class="ac-earned-mod"><img alt="" src="${iconPath(achModIcon(k))}"><b>${esc(modifierName(k))}</b><strong>${esc(modifierValue(k,v))}</strong></div>`).join("")||'<p class="ac-note">Боевые бонусы открываются получением наград.</p>'}</section>`:'<p class="ac-empty">Выберите достижение</p>'}
+ ${bonuses?achBonuses(p,view):achDetail(sel,sum,ro)}
  ${achCosmetics(sum)}</div></aside></div>
  <footer class="ac-footer"><img alt="" src="${artPath("crystal")}"><div><small>Прогресс летописи</small><strong>${fmt(sum.earned)} / ${fmt(sum.total)}</strong></div><span class="ac-footer-note">Боевые бонусы вступают в силу со следующего матча.</span>${btn("claimAll","Забрать награды ("+claimIds.length+")",ro||!claimIds.length?"disabled":"","purple")}</footer>`;
 }

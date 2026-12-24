@@ -7,7 +7,7 @@ import { bossAbilities, bossPhases, bossAbilityScales } from "./boss-abilities.m
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { abyssLevel } from "./abyss-config.mjs";
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
-import { catalog, available, mapLabel, playerLabel, mapDescription } from "./map-catalog.mjs";
+import { catalog, available, mapLabel, playerLabel, mapDescription, orderedMapEntries } from "./map-catalog.mjs";
 import { combatStats, enemyModifiers } from "./modifiers.mjs";
 import { auras } from "./auras.mjs";
 import { pockets } from "./gear-ui.mjs";
@@ -39,9 +39,7 @@ export function settings(room, i) {
   const { map, difficulty } = room;
   const n = room.players?.filter(p => p.online !== false).length || 1;
   const choice = (id, label, items, current) =>
-    `<label>${tr(label)}<select id="${id}" ${i ? "disabled" : ""}>${Object.entries(
-      items,
-    )
+    `<label>${tr(label)}<select id="${id}" ${i ? "disabled" : ""}>${(id === "field" ? orderedMapEntries() : Object.entries(items))
       .map(
         ([k, v]) =>
           `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,

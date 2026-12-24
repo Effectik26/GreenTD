@@ -24,3 +24,6 @@ export const playerLabel = (id) => {
   return max === 1 ? t("1 игрок") : t("1–{n} игрока",{n:max});
 };
 export const mapLabel = (id) => mapName(id) + " · " + playerLabel(id);
+
+// Sort only the displayed catalog. Preserve authoritative map IDs and ordering.
+export const orderedMapEntries = () => Object.entries(catalog).sort((a,b) => a[1].paths.length-b[1].paths.length);
