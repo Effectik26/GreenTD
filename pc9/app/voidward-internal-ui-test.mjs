@@ -51,7 +51,7 @@ try{
  await page.locator("[data-tree-action=tab][data-value=achievements]").click();assert.equal(await page.locator(".nt-ach-row").count(),121);
  await shot("menu-achievements");
  await page.keyboard.press("Escape");await home.waitFor();
- for(const mode of ["classic","curse"]){
+ for(const mode of (process.env.UI_MODE?[process.env.UI_MODE]:["classic","curse"])){
    await home.click();await page.locator("#field").selectOption("moonfall");
    if(mode==="curse"){await page.locator("[data-curse-mode=curse]").click();await page.waitForFunction(()=>document.querySelector("[data-curse-mode=curse]")?.getAttribute("aria-pressed")==="true");}
    await page.locator("[data-a=start]").click();await page.locator(".moonHUD .mini").waitFor({timeout:90000});await page.waitForFunction(()=>!!document.querySelector("#map svg polyline"));
@@ -84,7 +84,7 @@ try{
    await page.setViewportSize({width:1920,height:1080});
    await page.locator(".moonHUD [data-a=construct]").click();await page.locator(".forgeWindow").waitFor();await shot(mode+"-forge");await bounds(".forgeWindow");
    await page.locator(".forgeWindow .lunarClose").click();
-   await page.locator(".moonHUD [data-a=bag]").click();await page.locator("#vault[open]").waitFor();await shot(mode+"-bag");await bounds("#vault");await page.locator("#vault .lunarClose").click();
+   await page.locator(".moonHUD .dock [data-a=bag]").click();await page.locator("#vault[open]").waitFor();await shot(mode+"-bag");await bounds("#vault");await page.locator("#vault .lunarClose").click();
    await page.locator(".moonHUD [data-a=fieldSettings]").click();await page.locator("#fieldSettings [data-action=exit]").click();
    await page.locator("#exitPanel[open]").waitFor();await page.locator("#exitPanel .end").click();await home.waitFor({timeout:20000});
  }
