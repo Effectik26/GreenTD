@@ -36,7 +36,7 @@ function render(panel,state){
  panel.querySelectorAll("[data-steam]:not([data-steam=dismiss])").forEach(b=>b.disabled=!connected||busy);
  panel.closest(".slate")?.querySelectorAll("[data-a=create],[data-a=join]").forEach(b=>b.disabled=busy);
  if(connected&&!wasReady)panel.querySelector("[data-steam-message]").textContent=tr("Выберите условия и создайте комнату или найдите игроков.","Choose your settings and create a room or find players.");
- if(!connected)panel.querySelector("[data-steam-message]").textContent=state?.reason??tr("Для Steam нужен AppID и Steamworks. Игра по IP доступна ниже.","Steam AppID and Steamworks are required. IP play remains below.");
+ if(!connected)panel.querySelector("[data-steam-message]").textContent=(state?.reason?t(state.reason):null)??tr("Для Steam нужен AppID и Steamworks. Игра по IP доступна ниже.","Steam AppID and Steamworks are required. IP play remains below.");
  if(state?.invite)invite=state.invite;
  panel.querySelector("[data-steam-invite]").hidden=!invite;
  const list=panel.querySelector("[data-steam-results]");
@@ -64,7 +64,7 @@ export function mountSteamMenu(root,n,nick){
     rows=Array.isArray(result.lobbies)?result.lobbies.filter(r=>r&&/^[1-9]\d{15,19}$/.test(r.id)&&levels[r.difficulty]):[];
     message.textContent=rows.length?tr("Найдено лобби: ","Lobbies found: ")+rows.length:tr("Публичных комнат нет. Создайте свою или нажмите «Быстрая игра».","No public rooms. Create one or use Quick play.");
    }else{invite=null;rows=[];if(cached)cached.invite=null;message.textContent=tr("Соединяемся с лобби…","Joining lobby…");}
-  }catch(err){message.textContent=String(err.message??err);}
+  }catch(err){message.textContent=t(String(err.message??err));}
   finally{busy=false;render(panel,cached);}
  });
 }

@@ -31,7 +31,7 @@ export function joinResult(ok, message) {
       localStorage.valeServer = host.value;
       formBox.close();
     }
-  } else if (formBox.open) hint.textContent = message;
+  } else if (formBox.open) hint.textContent = t(message);
 }
 host.oninput = () => {
   const invitation = host.value

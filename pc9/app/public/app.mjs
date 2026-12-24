@@ -163,21 +163,21 @@ function enqueueAchievements(rows){
   achievementShowing=true;
   const card=document.createElement("aside");card.className="achievement-corner-notice";card.setAttribute("role","status");
   const icon=document.createElement("img");icon.alt="";icon.src="/achievement-icons/"+(row.icon??"challenges")+".webp";icon.onerror=()=>{icon.onerror=null;icon.src="/talent-icons/guardian.webp";};
-  const title=document.createElement("strong");title.textContent=row.name;
-  const label=document.createElement("small");label.textContent="Достижение открыто"+(row.rarity?" · "+row.rarity:"");
+  const title=document.createElement("strong");title.textContent=tr(row.name);
+  const label=document.createElement("small");label.textContent=tr("Достижение открыто")+(row.rarity?" · "+tr(row.rarity):"");
   const text=document.createElement("div");text.append(label,title);
   const reward=document.createElement("small"),parts=[];
   if(row.reward?.xp)parts.push("+"+row.reward.xp+" XP");
-  if(row.reward?.gems)parts.push("+"+row.reward.gems+" крист.");
-  if(row.reward?.mods&&Object.keys(row.reward.mods).length)parts.push("постоянный бонус");
-  if(row.reward?.title)parts.push(row.reward.title);
-  if(parts.length){reward.textContent="Награда: "+parts.join(" · ");text.append(reward);}
+  if(row.reward?.gems)parts.push("+"+row.reward.gems+" "+tr("крист."));
+  if(row.reward?.mods&&Object.keys(row.reward.mods).length)parts.push(tr("постоянный бонус"));
+  if(row.reward?.title)parts.push(tr(row.reward.title));
+  if(parts.length){reward.textContent=tr("Награда:")+" "+parts.join(" · ");text.append(reward);}
   card.append(icon,text);document.body.append(card);
   cue("talent");setTimeout(()=>{card.remove();next();},3700);
  };next();
 }
 function note(t) {
-  toast.textContent = t;
+  toast.textContent = tr(t);
   clearTimeout(timeout);
   timeout = setTimeout(() => (toast.textContent = ""), 3500);
 }
@@ -327,15 +327,15 @@ function connect() {
         toast.dataset.network = "yes";
         toast.textContent =
           e.type === "offline"
-            ? "Связь потеряна · переподключение…"
+            ? tr("Связь потеряна · переподключение…")
             : e.type === "recovering"
-              ? "Обновляем состояние матча…"
-              : "Ждём данные от хоста…";
+              ? tr("Обновляем состояние матча…")
+              : tr("Ждём данные от хоста…");
         break;
       case "open":
         connected = !e.restoring;
         signal(e);
-        if (e.restoring) toast.textContent = "Восстановление состояния…";
+        if (e.restoring) toast.textContent = tr("Восстановление состояния…");
         break;
       case "welcome":
         me = e.session;
@@ -627,7 +627,7 @@ function draw() {
   if (clock&&!s.training)
     clock.textContent = ["offer", "vote"].includes(s.abyss?.status)
       ? tr("Врата бездны · выбор отряда")
-      : s.mode==="curse"&&s.curse?.spells?.draft?.players?.some(p=>p.chosen===null) ? tr("Дар Бездны · выбор отряда") : tr("Волна через")+" " + Math.ceil(s.countdown - 1e-6) + " с";
+      : s.mode==="curse"&&s.curse?.spells?.draft?.players?.some(p=>p.chosen===null) ? tr("Дар Бездны · выбор отряда") : tr("Волна через")+" " + Math.ceil(s.countdown - 1e-6) + " "+tr("с");
   if (boss)
     ui.querySelector(".boss div").style.width =
       (100 * boss.hp) / boss.max + "%";

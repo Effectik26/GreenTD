@@ -14,17 +14,18 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "VOIDWARD TD · 0.24.0 RC 9";
+const title = "VOIDWARD TD · 0.24.0 RC 10";
 // Steam partner builds contain the explicitly reviewed, pinned native addon
 // in this fixed directory. A standalone LAN build never loads an addon or
 // silently uses Spacewar 480. No API keys or login credentials are needed.
 let steamModule=null,steam=null,steamStarting=false,connectionOpening=false,steamReason="Steam AppID не настроен.",launchInvite=null;
-let steamAppId=null;
+let steamAppId=null,steamAchievementsEnabled=false,steamProgress=null,steamProgressTimer=null;
 try{
  const config=JSON.parse(require("node:fs").readFileSync(path.join(__dirname,"steam-app.json"),"utf8"));
  const id=Number(config.appId),env=process.env.SteamAppId?Number(process.env.SteamAppId):id;
  if(Number.isSafeInteger(id)&&id>0&&id<=0xffffffff&&env===id&&(id!==480||config.developmentAppId480===true)){
    steamAppId=id;
+   steamAchievementsEnabled=config.achievementsEnabled===true && id!==480;
    try{steamModule=require(path.join(__dirname,"steam-native"));steamModule.electronEnableSteamOverlay?.(true);}
    catch(e){steamReason="Steamworks-компонент не установлен в этой сборке.";steamModule=null;}
  }else if(config.appId)steamReason="AppID Steam не совпадает с конфигурацией игры.";
@@ -86,12 +87,14 @@ ipcMain.handle("game:profile", (event, op, arg) => {
   if (!trusted(event)) return;
   if (op === "init") {
     const profile = profiles.init(arg);
+    steamProgress?.observe(profile);
     const message = [...warnings].join(" ");
     warnings.clear();
     return { profile, message };
   }
   if (inMatch) return profiles.view();
   const profile=profiles.change(op,arg);
+  steamProgress?.observe(profile);
   // Lobby changes are server-validated and revoke guest ready status.
   if(active&&op!=="name")worker?.postMessage({type:"profileLoadout",profile:require("./public/progression.mjs").loadout(profile)});
   return profile;
@@ -106,6 +109,7 @@ function boot() {
       const fresh = profiles.credit(m.receipt);
       if (fresh) {
         const profile = profiles.view();
+        steamProgress?.observe(profile);
         // Talent progress can change without granting XP (builds, spins, buffs).
         emit({ type: "profile", profile, fresh });
       }
@@ -163,6 +167,7 @@ ipcMain.on("game:send", (event, m) => {
     // Only game:steam may author a Steam route. Never trust renderer flags.
     delete m.action.steam;
     const profile=profiles.init(m.action.name);
+    steamProgress?.observe(profile);
     m.action.profile=require("./public/progression.mjs").loadout(profile);
   }
   worker?.postMessage(m);
@@ -186,6 +191,7 @@ ipcMain.handle("game:steam",async(event,op,arg={})=>{
    if(steamAppId===480&&route.role==="host"&&arg.visibility!=="private"){steam.leave();throw Error("Тестовый AppID: только приватные приглашения.");}
    if(!worker)boot();
    const profile=profiles.init(arg.nick);
+    steamProgress?.observe(profile);
    const action=route.role==="host"?{op:"create",n:route.n,name:profile.name,profile:require("./public/progression.mjs").loadout(profile),steam:route}:{op:"join",code:route.code,name:profile.name,profile:require("./public/progression.mjs").loadout(profile),steam:route};
    launchInvite=null;connectionOpening=true;worker.postMessage({type:"action",action});return{ok:true,connecting:true};
   }finally{steamStarting=false;}
@@ -209,6 +215,7 @@ ipcMain.on("game:window", (event, action) => {
 app
   .whenReady()
   .then(() => {
+    let profileDirectory=app.getPath("userData");
     if(steamModule&&steamAppId){
       try{
        const api=steamModule.init(steamAppId);
@@ -220,11 +227,21 @@ app
          onInvite:id=>emit({type:"steamInvite",id}),
          onClosed:message=>worker?.postMessage({type:"steamClosed",message})
        });
-       app.on("before-quit",()=>steam?.close());
+       const {steamAccountDirectory,createSteamAchievementSync}=require("./steam-progress.mjs");
+        const scoped=steamAccountDirectory(profileDirectory,steamAppId,steam.self);
+        if(scoped){
+          profileDirectory=scoped;
+          steamProgress=createSteamAchievementSync({api,appId:steamAppId,authenticatedId:steam.self,enabled:steamAchievementsEnabled});
+          if(steamProgress){steamProgressTimer=setInterval(()=>steamProgress.tick(),10000);steamProgressTimer.unref?.();}
+        }
+        app.on("before-quit",()=>{if(steamProgressTimer)clearInterval(steamProgressTimer);steam?.close();});
       }catch(e){steamReason="Steamworks не подключён: "+String(e.message??e).slice(0,160);try{steamModule.shutdown?.();}catch{}steam=null;}
     }
     const { openStore } = require("./profile-store.mjs");
-    profiles = openStore(app.getPath("userData"), warn);
+    profiles = openStore(profileDirectory, warn);
+    if(steamAppId && steamAppId!==480 && !steam)
+      warn("Steam не подключён: используется отдельный локальный профиль. Для профиля Steam перезапустите игру через Steam.");
+
     app.on("before-quit", () => profiles.flush());
     Menu.setApplicationMenu(null);
     session.defaultSession.setPermissionRequestHandler(

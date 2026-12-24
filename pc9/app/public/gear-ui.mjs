@@ -303,19 +303,20 @@ export function changes(a, b, i, note) {
       note("P" + (r.from + 1) + " передал вам «" + items[r.k].name + "»");
 }
 import { summaryBlock } from "./profile-ui.mjs";
+import {t as releaseTr,formatNumber as releaseNumber} from "./i18n.mjs";
 export function results(room, i, account) {
   const s = room.s;
   if (s.finale < 5) return "";
-  return `<section class="panel center summary">${summaryBlock(room, account, i)}<details><summary>Статистика отряда</summary>${s.totals
+  return `<section class="panel center summary">${summaryBlock(room, account, i)}<details><summary>${releaseTr("Статистика отряда")}</summary>${s.totals
     .map((t, j) => {
       const h = s.history[j],
         best = h
           .map((r) => items[r.k])
           .filter(Boolean)
           .sort((a, b) => b.rank - a.rank)[0];
-      return `<article><b>P${j + 1} · ${clean(room.players[j].name)} · Ур. ${room.players[j].level}</b>　Урон ${Math.floor(t.damage).toLocaleString("ru")} · Убито ${t.kills} · Боссов ${t.bosses}<br>Башни ${t.built} · Улучшения ${t.up} · Заработано ${t.earned} · Потрачено ${t.spent}<br>Кристаллы фарта ${t.crystals} · Розыгрыши ${h.length} · Площадок открыто ${s.expanded[j]} · Предметы ${t.items} · Лучший ${best ? best.name + " (" + rarities[best.rank] + ")" : "—"}<br>Награды · ${h.map(reward).join(", ") || "—"}</article>`;
+      return `<article><b>P${j + 1} · ${clean(room.players[j].name)} · ${releaseTr("Ур.")} ${room.players[j].level}</b>　${releaseTr("Урон")} ${releaseNumber(Math.floor(t.damage))} · ${releaseTr("Убито")} ${t.kills} · ${releaseTr("Боссов")} ${t.bosses}<br>${releaseTr("Башни")} ${t.built} · ${releaseTr("Улучшения")} ${t.up} · ${releaseTr("Заработано")} ${t.earned} · ${releaseTr("Потрачено")} ${t.spent}<br>${releaseTr("Кристаллы фарта")} ${t.crystals} · ${releaseTr("Розыгрыши")} ${h.length} · ${releaseTr("Площадок открыто")} ${s.expanded[j]} · ${releaseTr("Предметы")} ${t.items} · ${releaseTr("Лучший")} ${best ? releaseTr(best.name) + " (" + releaseTr(rarities[best.rank]) + ")" : "—"}<br>${releaseTr("Награды")} · ${h.map(reward).join(", ") || "—"}</article>`;
     })
     .join(
       "",
-    )}</details><div class="flex">${i ? "" : `<button class="main" data-a="again" ${room.players.every((p) => p.online) ? "" : "disabled"}>Ещё матч</button><button data-a="lobby">В лобби</button>`}<button data-a="toProfile">Профиль</button><button data-a="toMenu">В меню</button></div></section>`;
+    )}</details><div class="flex">${i ? "" : `<button class="main" data-a="again" ${room.players.every((p) => p.online) ? "" : "disabled"}>${releaseTr("Ещё матч")}</button><button data-a="lobby">${releaseTr("В лобби")}</button>`}<button data-a="toProfile">${releaseTr("Профиль")}</button><button data-a="toMenu">${releaseTr("В меню")}</button></div></section>`;
 }

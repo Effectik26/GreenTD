@@ -713,4 +713,181 @@ export const CONTENT_EN=Object.freeze(Object.fromEntries(String.raw`
 +1.85 радиус взрыва · +36% силы удара огнём/с на 3 с|+1.85 blast radius · +36% fire damage per second for 3 s
 +6.5% шанса тройного удара|+6.5% triple-hit chance
 +50% золота за убийство · -14% урона|+50% kill gold · -14% damage
+Достижение открыто|Achievement unlocked
+крист.|crystals
+постоянный бонус|Permanent bonus
+Награда:|Reward:
+Матч на паузе|Match paused
+Соединяемся с ведущим…|Connecting to the host…
+Испытание|Challenge
+Приглашение Steam ожидает выхода из матча.|The Steam invitation is waiting until you leave the match.
+Связь потеряна · переподключение…|Connection lost · reconnecting…
+Обновляем состояние матча…|Updating match state…
+Ждём данные от хоста…|Waiting for the host…
+Восстановление состояния…|Restoring match state…
+Строительство доступно после возобновления боя|Building is available after resuming the match
+Проклятие: строительство запрещено на этой волне.|Curse: building is disabled for this wave.
+Все участки заняты|All plots are occupied
+Steam недоступен.|Steam is unavailable.
+Введите имя из букв, цифр, пробелов, дефисов или подчёркиваний.|Use letters, numbers, spaces, dashes or underscores for your name.
+Имя сохранено|Name saved
+Это территория другого сектора|This plot belongs to another sector
+Доход золота|Gold income
+Шанс кристаллов фарта|Luck crystal drop chance
+Опыт профиля|Profile XP
+Шанс предмета у огра|Ogre item chance
+Цена прокрутки|Spin cost
+Длительность усилений|Boost duration
+Улучшения башен|Tower upgrades
+Шанс критического удара|Critical hit chance
+Стартовое золото|Starting gold
+Урон при HP цели ниже 20%|Damage against targets below 20% HP
+Бесплатный розыгрыш|Free spin
+Защита трона|Throne protection
+Личные штрафы ночи|Personal night penalties
+Опыт и кристаллы уникальности|XP and unique crystals
+вместо|instead of
+1 HP за матч|1 HP per match
+Относительно базового шанса выпадения за врагов и боссов.|Relative to the base enemy and boss drop chance.
+Относительно базового шанса предмета в казино.|Relative to the base casino item chance.
+Только после оплаченной прокрутки. Бесплатные розыгрыши не образуют цепочку.|Only after a paid spin. Free spins do not chain.
+Первый обычный враг с вашего маршрута не нанесёт урона трону. Боссы не учитываются.|The first normal enemy leaking from your lane deals no throne damage. Bosses are excluded.
+Снижает личные штрафы урона, темпа атаки и дохода обеих ночей. Здоровье врагов не меняется.|Reduces your damage, attack speed and income penalties during both nights. Enemy health is unchanged.
+Легендарная эмблема, бонус к опыту и кристаллам уникальности.|Legendary emblem and bonus XP and unique crystals.
+Базовый опыт|Base XP
+Заработано опыта|XP earned
+Очки талантов|Talent points
+Получены достижения|Achievements earned
+Достижения Бездны|Abyss achievements
+МАКС.|MAX
+Новый уровень|New level
+Шанс крит. попадания|Critical hit chance
+Крит. урон|Critical damage
+Пробитие сопротивления|Resistance penetration
+Урон обычных заклинаний|Normal spell damage
+Урон цели ниже 20% HP|Damage vs. targets below 20% HP
+Эффективность замедления|Slow effectiveness
+Длительность ослаблений|Debuff duration
+Ослабление сопротивления|Resistance reduction
+Длительность оглушения|Stun duration
+Перезарядка заклинаний|Spell cooldown
+Радиус заклинаний|Spell radius
+Стоимость строительства|Construction cost
+Возврат при продаже|Sell refund
+Длительность отключения|Disable duration
+Урон по трону|Throne damage taken
+Цены торговца|Merchant prices
+Лечение трона|Throne healing
+Стоимость улучшения|Upgrade cost
+Шанс предмета казино|Casino item chance
+Длительность усиления|Boost duration
+Шанс бесплатной прокрутки|Free spin chance
+Сопротивление штрафам|Penalty resistance
+HP / матч|HP / match
+Пусто|Empty
+· активен|· active
+Прогресс|Progress
+Категория|Category
+Редкость|Rarity
+кр. уникальности|unique crystals
+Титул:|Title:
+Рамка:|Frame:
+Знак:|Badge:
+Отметка профиля|Profile mark
+Только постоянные характеристики; временные эффекты применяются хостом во время матча.|Permanent stats only; the host applies temporary effects during the match.
+Боевые бонусы открываются получением наград.|Combat bonuses unlock when you claim rewards.
+· Только просмотр в матче|· Read-only during a match
+Сортировка: {value}|Sort: {value}
+Забрать награды ({n})|Claim rewards ({n})
+Билд|Build
+Боевые|Combat
+Экономика|Economy
+Классический режим|Classic mode
+Особые испытания|Special challenges
+◆ Проклятие Бездны — отдельная летопись|◆ Curse of the Abyss — separate chronicle
+Статистика режима|Mode statistics
+Матчей|Matches
+Победы / поражения|Wins / losses
+Лучшая достигнутая волна|Best wave reached
+Убийств заклинаниями|Spell kills
+Урон заклинаниями|Spell damage
+Элитные враги / боссы|Elites / bosses
+Лучшее время победы|Fastest victory
+Любимые заклинания|Favorite spells
+Ещё не изучены|Not learned yet
+Рекорды отрядов|Party records
+Соло|Solo
+игрока|players
+Матчей · побед|Matches · wins
+Максимум волны|Best wave
+Лучшее время|Best time
+Достижения и знаки отличия|Achievements and badges
+Steam AppID не настроен.|Steam AppID is not configured.
+Steamworks-компонент не установлен в этой сборке.|This build does not include the Steamworks component.
+AppID Steam не совпадает с конфигурацией игры.|The Steam AppID does not match the game configuration.
+Расчёт игры остановлен. Перезапустите матч.|Game simulation stopped. Restart the match.
+Сначала выйдите из комнаты.|Leave the current lobby first.
+Приглашения доступны до начала матча.|Invitations are available before the match starts.
+Быстрая игра доступна только со своим AppID.|Quick play requires the game's own AppID.
+Тестовый AppID: только приватные приглашения.|Test AppID: private invitations only.
+Не удалось подключиться к Steam.|Could not connect to Steam.
+Текущий аккаунт Steam не имеет доступа к приложению.|This Steam account does not have access to the application.
+Steamworks не подключён:|Steamworks is not connected:
+Выйти из игры?|Exit game?
+Если вы ведущий, текущий матч завершится для всего отряда.|If you are hosting, the current match will end for the whole party.
+Сначала завершите текущую комнату.|Leave the current lobby first.
+Steam не сохранил данные лобби|Steam could not save lobby data
+Steam не изменил доступность лобби|Steam could not change lobby availability
+Steam не назначил владельца комнаты|Steam did not assign a lobby owner
+Некорректный ID Steam-лобби|Invalid Steam lobby ID
+Комната закрыта, заполнена или другой версии.|Lobby is closed, full, or on a different version.
+Создайте или войдите в Steam-лобби.|Create or join a Steam lobby first.
+Ведущий покинул Steam-лобби. Создайте новую комнату.|The host left the Steam lobby. Create a new lobby.
+Связь со Steam прервана. Создайте комнату заново.|Steam connection lost. Create a new lobby.
+Не удалось обновить Steam-лобби.|Could not update the Steam lobby.
+{n} очков в ветке · 1 свободное очко|{n} points in branch · 1 available point
+Вложите {n} очков в нижние ярусы ветки|Spend {n} points in lower tiers of this branch
+{name}, ранг {current} из {max}|{name}, rank {current} of {max}
+{n} оч.|{n} pts
+{mode}, следующий ранг|{mode}, next rank
+Вложено {spent} / {points} · максимум 30|Spent {spent} / {points} · maximum 30
+Слот {n}|Slot {n}
+Название пресета {n}|Preset name {n}
+{name} · {n}|{name} · {n}
+Таланты {tree} · Награды {rewards}|Talents {tree} · Rewards {rewards}
+{current} из {total}|{current} of {total}
+{n} наград получено|{n} rewards claimed
+Уровень {level} / {max}|Level {level} / {max}
+Убийств {kills} · Башен {towers} · Золото {gold}|Kills {kills} · Towers {towers} · Gold {gold}
+{matches} матчей · {earned} / {total} достижений|{matches} matches · {earned} / {total} achievements
+{name} · {rarity}|{name} · {rarity}
+Пройдено волн|Waves cleared
+Боссов|Bosses
+Убито|Kills
+Заработано|Earned
+Потрачено|Spent
+Розыгрыши|Spins
+Площадок открыто|Plots unlocked
+Лучший|Best
+Награды|Rewards
+п. п.|pp
+с|s
+Нет подтверждённого участия в матче.|No confirmed participation in this match.
++5% магического урона башен|+5% magic tower damage
++5% продолжительности отрицательных эффектов|+5% debuff duration
++5% радиуса аур|+5% aura radius
+Активно|Active
+Нет|None
+Вкладывайте очки в любую специализацию. Новый ярус открывается по мере развития ветки.|Spend points in any specialization. New tiers unlock as you progress through a branch.
+Не изучен|Not learned
+Нет свободных очков|No points available
+Таланты меняются до начала матча|Talents are changed before the match begins
+Полностью изучен|Fully learned
+Нажмите, чтобы изучить следующий ранг|Click to learn the next rank
+Неизвестный талант|Unknown talent
+Недопустимое распределение|Invalid allocation
+Ещё матч|Play again
+Статистика отряда|Party statistics
+В меню|Main menu
+В матче только просмотр.|Read-only during a match.
 `.trim().split("\n").map(line=>line.split("|"))));
