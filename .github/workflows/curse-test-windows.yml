@@ -91,10 +91,23 @@ jobs:
               if (!$client.WaitForExit(6000)) { $client.Kill($true) }
             }
           }
+      - name: Launch Windows client and verify South Study map
+        working-directory: pc9
+        run: |
+          $client = Start-Process -PassThru -FilePath "release22/VOIDWARD-TD/VOIDWARD-TD.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          try {
+            node release22/smoke-south-study.mjs
+            if ($LASTEXITCODE) { throw "Native South Study 3D map regression failed" }
+          } finally {
+            if (!$client.HasExited) {
+              $null = $client.CloseMainWindow()
+              if (!$client.WaitForExit(6000)) { $client.Kill($true) }
+            }
+          }
       - name: Upload test artifact (no release)
         uses: actions/upload-artifact@v4
         with:
-          name: VOIDWARD-TD-0.24.0-RC10-Win64
+          name: VOIDWARD-TD-0.24.0-RC11-Win64
           path: pc9/out/*.zip
           retention-days: 14
           compression-level: 0

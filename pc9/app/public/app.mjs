@@ -4,7 +4,7 @@ import { t as tr, getLanguage, setLanguage, localizeStatic } from "./i18n.mjs";
 import { createHardcoreUI } from "./hardcore-ui.mjs";
 import { hardcoreBuildFactor, hardcoreBuildBlocked, CURSES } from "./hardcore-enemies.mjs";
 import { curseConstructionFactor } from "./curse-economy-config.mjs";
-import { groundAt, projectGround, enemyAt } from "./scene.mjs";
+import { groundAt, projectGround, enemyAt, prepareWardenArt } from "./scene.mjs";
 import { shell,updateCompact,fit,forge,inspect,sites,controls } from "./lunar-shell.mjs";
 import { attachProfile } from "./lunar-profile.mjs";
 import { panelSounds } from "./lunar-hud.mjs";
@@ -450,6 +450,7 @@ function draw() {
       if(page==="coop")mountSteamMenu(ui,partySize,nick);
       return;
     }
+    prepareWardenArt();
     if (room.map === "demo") prepareDemo();
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
@@ -546,6 +547,8 @@ function draw() {
           : "");
     const previousPanel=ui.querySelector(".commands");
     const rank = ui.querySelector(".matchRank");
+    const previousSolar = ui.querySelector(".solar");
+    const solarFocused = previousSolar && document.activeElement === previousSolar;
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
     ui.innerHTML =
       `${["lost","won"].includes(s.phase)?"":shell(s,i,wave,room.lan)}
@@ -574,6 +577,13 @@ function draw() {
               : !isOpen(s, id)
                 ? lockedCard(s, i, id)
                 : forge(s,i,id,keys,priceOf,selection));
+    // Gold/kill updates recreate other HUD cards. Keep the same day/night dial
+    // (and its in-flight progress transition) until phase/effect/locale changes.
+    const currentSolar = ui.querySelector(".solar");
+    if(previousSolar && currentSolar && previousSolar.dataset.solarKey===currentSolar.dataset.solarKey){
+      currentSolar.replaceWith(previousSolar);
+      if(solarFocused)previousSolar.focus({preventScroll:true});
+    }
     // Updating gold and wave data recreates the HUD. Keep the backdrop steady.
     if(previousPanel?.classList.contains("forgeWindow")||matchProfile.open||vault.open)
       ui.querySelector(".moonShade").style.animation="none";

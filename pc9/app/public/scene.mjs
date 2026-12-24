@@ -32,6 +32,7 @@ import {
   preload,
 } from "./cast.mjs";
 import { dim } from "./forge.mjs";
+import { getLanguage } from "./i18n.mjs";
 import { isOpen, landPrice } from "./data.mjs";
 import { renderOverlays, resetOverlays } from "./overlays.mjs";
 import { detects, detector, auras } from "./auras.mjs";
@@ -112,9 +113,8 @@ r.toneMapping = T.ACESFilmicToneMapping;
 r.toneMappingExposure = visual.exposure;
 const gl = r.getContext(),
   debug = gl.getExtension("WEBGL_debug_renderer_info");
-const soft =
-  debug &&
-  /swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+const gpuName = debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : "WebGL";
+const soft = /swiftshader|llvmpipe|software rasterizer|basic render driver|\bwarp\b/i.test(gpuName);
 r.shadowMap.enabled = true;
 r.shadowMap.type = T.PCFSoftShadowMap;
 
@@ -286,7 +286,37 @@ terrainCache(() => {
 loadSky(scene, () => {
   prevView = "";
 });
-let matchPreload;
+// The high-quality guardian casting is built from Veyron's loaded mesh.
+// Never enter landscape() while that source is still pending: the previous
+// failed bake left terrain, forest and props attached, then rebuilt them
+// every frame until the mesh arrived. This could leave a blank scene and
+// dozens of duplicate draw calls for the rest of the match.
+let matchPreload, wardenWarm, wardenState="pending", bakeFailed=false, mapBakeCount=0, firstMapPaint=false;
+export function prepareWardenArt() {
+  if (!wardenWarm) {
+    let timeout;
+    wardenWarm=Promise.race([
+      loadWarden(),
+      new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("Warden art load timed out")),8000);})
+    ]).then(()=>{wardenState="ready";},error=>{
+      wardenState="failed";console.warn("VOIDWARD guardian art unavailable; using existing sentinel fallback",error);
+    }).finally(()=>clearTimeout(timeout));
+  }
+  return wardenWarm;
+}
+function prepareActorsAfterMap(){
+  if(!matchPreload)matchPreload=new Promise(resolve=>setTimeout(resolve,500))
+    .then(()=>preload(Array.from({length:16},(_,k)=>k)))
+    .catch(error=>console.warn("VOIDWARD match model prewarm",error));
+}
+const mapStatus=document.createElement("output");
+mapStatus.id="map-render-status";mapStatus.hidden=true;mapStatus.setAttribute("role","status");
+Object.assign(mapStatus.style,{position:"fixed",left:"50%",top:"46%",transform:"translate(-50%,-50%)",padding:"14px 26px",background:"#151326ef",border:"1px solid #9b77c3",color:"#eadcff",font:"600 18px system-ui",zIndex:"87",pointerEvents:"none",borderRadius:"6px",boxShadow:"0 5px 24px #0009"});
+document.body.append(mapStatus);
+function showMapStatus(failed=false){
+  mapStatus.textContent=getLanguage()==="ru"?(failed?"Не удалось загрузить карту. Выйдите и начните новый матч.":"Загрузка карты…"):(failed?"Could not load the map. Exit and start a new match.":"Loading map…");
+  mapStatus.hidden=false;
+}
 let angle = 0.927295218,
   zoom = 1,
   focus = [0, 0],
@@ -330,8 +360,10 @@ export function center(i, initial, variant) {
   if (initial) {
     // A fresh Atlas session fetches only its selected art. Match prep can
     // still prewarm old models in the background before they enter a lane.
-    matchPreload ??= Promise.all([loadWarden(),preload(Array.from({length:16},(_,k)=>k))])
-      .catch(error=>console.warn("GreenTD match model prewarm",error));
+    prepareWardenArt();
+    bakeFailed=false;mapBakeCount=0;firstMapPaint=false;
+    r.domElement.dataset.mapBakes="0";
+    r.domElement.dataset.mapReady="false";
     mapName = initial.map;
     chosen = initial.gates;
     if (baked) {
@@ -1724,7 +1756,8 @@ export function setup(state, select) {
       " мс  ·  " +
       r.domElement.width +
       "×" +
-      r.domElement.height;
+      r.domElement.height + (soft ? " · SW" : " · GPU");
+    meter.title=gpuName + (soft ? " · Software renderer" : " · Hardware renderer");
     samples = [];
     frames = 0;
     windowStart = ms;
@@ -1766,6 +1799,7 @@ export function setup(state, select) {
         labelBossEffects(null); labelCurseEffects(null);
         canvas.title = "";
         core.hidden = true;
+        mapStatus.hidden=true;
       }
       const motion=localStorage.valeBackdrop ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "still" : "on");
       if(document.body.dataset.menuMotion!==motion)document.body.dataset.menuMotion=motion;
@@ -1824,13 +1858,11 @@ export function setup(state, select) {
       view = book
         ? "album"
         : [innerWidth, innerHeight, ...focus, zoom, angle].join();
-    const busyCurse=s?.mode==="curse"&&((s.curse?.spells?.fx??[]).some(e=>e.until>s.elapsed&&e.kind!=="draft")||
-      (s.curse?.spells?.zones??[]).some(e=>e.until>s.elapsed));
     if (
       soft &&
       view === prevView &&
-      ms - viewTime < (book ? 99 : activeFinale ? 16 : s.phase === "fight" ? (busyCurse?50:105) :
-        s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length ? 42 : 275) &&
+      ms - viewTime < (book ? 99 : activeFinale || s.phase === "fight" ||
+        (s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length) ? 16 : 100) &&
       !drag
     ) {
       if (s) radar(s, t);
@@ -1868,13 +1900,29 @@ export function setup(state, select) {
       prevBook = !!book;
     }
     if (s && !baked) {
-      begin(atlas);
-      landscape(base, quality, () => {
-        prevView = "";
-      });
-      end();
-      baked = true;
+      // Pass-family maps need Veyron's casting. A failed load is safe: the
+      // ward uses the existing low-detail sentinel instead of a null mesh.
+      if (bakeFailed) { showMapStatus(true); return; }
+      if (quality>0 && ["pass","demo","south-study"].includes(s.map) && wardenState==="pending") {
+        showMapStatus();return;
+      }
+      showMapStatus();
+      try {
+        begin(atlas);
+        landscape(base, quality, () => { prevView = ""; });
+        end();
+        baked = true;
+        mapBakeCount++;
+        r.domElement.dataset.mapBakes=String(mapBakeCount);
+        r.domElement.dataset.staticChildren=String(base.children.length);
+      }catch(error){
+        // Do not retry a partial build every animation frame. The user can
+        // still exit from the HUD; the next match performs a clean rebuild.
+        baked=true;bakeFailed=true;console.error("VOIDWARD map bake failed",error);
+        showMapStatus(true);return;
+      }
     }
+    if(s && bakeFailed){showMapStatus(true);return;}
     if (syncSouthThrone(base, s)) prevView = "";
     if (s && !book && plotArt.update(s, plots)) prevStatic = undefined;
     merchantStage.update(book ? null : s);
@@ -2002,6 +2050,11 @@ export function setup(state, select) {
     closeTowerStage();
     bossStage.end();
     paint(view + (soft && !book ? skyKey : ""), book);
+    if(s&&!book&&!firstMapPaint){
+      firstMapPaint=true;mapStatus.hidden=true;
+      r.domElement.dataset.mapReady="true";
+      prepareActorsAfterMap();
+    }
     stats(ms);
     prevView = view;
   }

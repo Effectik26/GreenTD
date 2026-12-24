@@ -23,6 +23,7 @@ import {
   glow,
   smoke,
   rock,
+  casting,
 } from "./forge.mjs";
 import { lamps } from "./dusk.mjs";
 import { fields, layouts } from "./data.mjs";
@@ -123,7 +124,7 @@ export function ward(site, homes, edge, river, fine, crag = rock) {
   }
   if (pass) {
     for (const d of [-1, 1]) {
-      if (fine) guardian(d * 2.86, 4.6, d);
+      if (fine && casting.source) guardian(d * 2.86, 4.6, d);
       else sentinel(d * 2.86, 4.6, d);
       for (const [x, z] of braziers) warm(d * x, z, 2.79);
       for (const z of [5.57, 7.92]) warm(d * 1.78, z, 2);
