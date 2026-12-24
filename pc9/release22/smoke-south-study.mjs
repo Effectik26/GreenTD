@@ -52,13 +52,31 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 7')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 8')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
  await wait(()=>js("document.querySelector('.voidward-logo')?.naturalWidth>1500"),10000,"native new logo decoded");
  await wait(()=>js("document.querySelector('.voidward-menu-frame')?.naturalWidth>500"),10000,"native new frame decoded");
  await wait(()=>js("document.querySelector('.voidward-avatar')?.naturalWidth>=300"),10000,"native avatar decoded");
+ // Native Chromium pointer hit-test through the actual packaged UI, not a
+ // synthetic CSS class. Exactly one active rim, no idle/default glow.
+ const selectedMenu=()=>js("Array.from(document.querySelectorAll('.voidward-haven nav .gateway')).filter(b=>getComputedStyle(b.querySelector('.voidward-active-rim')).stroke==='rgb(228, 180, 255)').map(b=>b.dataset.a)");
+ const moveMenu=async key=>{
+   const pt=await js(key
+     ? `(()=>{const r=document.querySelector('.gateway.${key}').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`
+     : "({x:innerWidth*.87,y:innerHeight*.78})");
+   await post("Input.dispatchMouseEvent",{type:"mouseMoved",...pt});
+   await wait(async()=>JSON.stringify(await selectedMenu())===JSON.stringify(key?[key]:[]),6000,"native pointer "+(key??"outside"));
+ };
+ const menuRects=()=>js("Array.from(document.querySelectorAll('.gateway')).map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})");
+ await moveMenu(null);const stableMenu=await menuRects();
+ for(const key of ["training","solo","coop","profile","book","options","leave","solo"]){
+   await moveMenu(key);assert.deepEqual(await menuRects(),stableMenu,"native menu moved on hover");
+ }
+ await moveMenu(null);
+ console.log("Packaged main menu: exact hit target, seven buttons, no idle glow or geometry drift");
+
  for(const [lang,button,script,sample] of [["en","Play solo",null,null],["zh-CN","单人游戏","Void zh","单人游戏"],["ar","لعب فردي","Void arabic","العربية"],["hi","एकल खेल","Void hindi","हिन्दी"],["ru","Одиночная игра",null,null]]){
    await js(`(()=>{const e=document.querySelector('#voidwardLanguage');e.value=${JSON.stringify(lang)};e.dispatchEvent(new Event('change',{bubbles:true}))})()`);
    await wait(()=>js(`document.documentElement.lang===${JSON.stringify(lang)} && document.querySelector('.gateway.solo span').textContent===${JSON.stringify(button)}`),10000,"native locale "+lang);

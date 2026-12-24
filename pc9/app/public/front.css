@@ -118,23 +118,20 @@ body.title #ui {
   width: 1px;
   background: linear-gradient(transparent, #a0804e, transparent);
 }
-.haven nav:not(:has(:hover, :focus-visible)) .solo,
-.haven .gateway:is(:focus-visible, :hover):not(:disabled) {
+.haven:not(.voidward-haven) .gateway:is(:focus-visible, :hover):not(:disabled) {
   color: #ffe6ad;
   filter: drop-shadow(0 0 0.52em #eca34f50);
 }
-.haven nav:not(:has(:hover, :focus-visible)) .solo i:after,
-.gateway:is(:focus-visible, :hover) i:after {
+.haven:not(.voidward-haven) .gateway:is(:focus-visible, :hover) i:after {
   opacity: 1;
 }
-.haven nav:not(:has(:hover, :focus-visible)) .solo .rim,
-.gateway:is(:focus-visible, :hover) .rim {
+.haven:not(.voidward-haven) .gateway:is(:focus-visible, :hover) .rim {
   filter: brightness(1.55) drop-shadow(0 0 3px #efb05688);
 }
-.haven .gateway:is(:focus-visible, :hover):not(:disabled) {
+.haven:not(.voidward-haven) .gateway:is(:focus-visible, :hover):not(:disabled) {
   transform: translateX(0.32em);
 }
-.haven .gateway:active:not(:disabled) {
+.haven:not(.voidward-haven) .gateway:active:not(:disabled) {
   transform: scale(0.974);
   transition-duration: 0.07s;
 }

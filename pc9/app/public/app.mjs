@@ -662,9 +662,26 @@ ui.oninput = (e) => {
     if (readout) readout.textContent = volume(channel) + "%";
   }
 };
+// One source of visual menu selection: pointer or keyboard. Do not write
+// the attribute on every motion frame, and never move/scale a hitbox.
+const menuInput = mode => {
+  if(document.documentElement.dataset.menuInput!==mode)
+    document.documentElement.dataset.menuInput=mode;
+};
+menuInput("pointer");
+document.addEventListener("pointermove",()=>menuInput("pointer"),{capture:true,passive:true});
+document.addEventListener("pointerdown",()=>menuInput("pointer"),{capture:true,passive:true});
+document.addEventListener("pointerout",e=>{
+  if(!e.relatedTarget&&document.documentElement.dataset.menuInput==="pointer")menuInput("inactive");
+},{capture:true,passive:true});
+document.addEventListener("keydown",e=>{
+  if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&["Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Enter"," ","Escape","Home","End"].includes(e.key))
+    menuInput("keyboard");
+},{capture:true});
+window.addEventListener("blur",()=>menuInput("inactive"));
 function menuHover(e) {
   const b = e.target.closest(".haven button,.title .lobby button");
-  if (e.type === "focusin" && !b?.matches(":focus-visible")) return;
+  if (e.type === "focusin" && (document.documentElement.dataset.menuInput!=="keyboard" || !b?.matches(":focus"))) return;
   if (b && !b.disabled && !b.contains(e.relatedTarget)) cue("hover");
 }
 ui.addEventListener("pointerover", menuHover);

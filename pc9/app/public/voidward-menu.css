@@ -9,8 +9,8 @@ body.title{background:#12101e url('/voidward-menu.webp') center/cover no-repeat 
 .voidward-haven[data-motion="still"] .voidward-atmosphere{display:none}
 .void-portal{position:absolute;left:86.1%;top:29.3%;width:23.6%;height:42.0%;transform:translate(-50%,-50%);pointer-events:none}
 .void-portal-glow,.void-portal-arcs,.void-portal-inner{position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%}
-.void-portal-glow{background:radial-gradient(ellipse,transparent 36%,#a94aff08 45%,#ac4aff46 56%,#f1b9ff2e 64%,#8e31f01b 71%,transparent 82%);animation:void-rift-breathe 5.6s ease-in-out infinite alternate;opacity:.65}
-.void-portal-arcs{inset:7%;background:conic-gradient(from 16deg,transparent 0deg,#d8a2ff00 17deg,#e8c5ffb3 29deg,#af63ff00 49deg,transparent 89deg,#aa4fff72 106deg,#edcaffbc 115deg,transparent 139deg,transparent 183deg,#e2a6ff98 196deg,#a23cfa00 217deg,transparent 267deg,#c179ffc2 278deg,transparent 300deg);mask-image:radial-gradient(ellipse,transparent 55%,#000 56%,#000 60%,transparent 63%);animation:void-rift-orbit 9.5s linear infinite;opacity:.57}
+.void-portal-glow{background:radial-gradient(ellipse,transparent 36%,#a94aff08 45%,#ac4aff46 56%,#f1b9ff2e 64%,#8e31f01b 71%,transparent 82%);animation:void-rift-breathe 8s ease-in-out infinite alternate;opacity:.42}
+.void-portal-arcs{inset:7%;background:conic-gradient(from 16deg,transparent 0deg,#d8a2ff00 17deg,#e8c5ffb3 29deg,#af63ff00 49deg,transparent 89deg,#aa4fff72 106deg,#edcaffbc 115deg,transparent 139deg,transparent 183deg,#e2a6ff98 196deg,#a23cfa00 217deg,transparent 267deg,#c179ffc2 278deg,transparent 300deg);mask-image:radial-gradient(ellipse,transparent 55%,#000 56%,#000 60%,transparent 63%);animation:void-rift-orbit 22s linear infinite;opacity:.31}
 .void-portal-inner{inset:12%;background:radial-gradient(ellipse,#44105600 25%,#7e29d328 56%,#c776ff0e 66%,transparent 77%);animation:void-inner-turn 10s ease-in-out infinite alternate}
 .void-lightning{position:absolute;left:74.76%;top:14.88%;width:23.92%;height:31.88%;stroke:#edd2ff;fill:none;stroke-width:2.5;opacity:0;filter:drop-shadow(0 0 3px #ae4bff);animation:void-storm 8.7s linear infinite}
 .void-lightning-b{stroke:#cc8bff;animation-delay:-4.2s;stroke-width:2.1}
@@ -23,9 +23,9 @@ body.title{background:#12101e url('/voidward-menu.webp') center/cover no-repeat 
 .void-fog-two{bottom:19%;left:-4%;height:34%;width:106%;animation-direction:alternate-reverse;animation-delay:-7s;opacity:.34}
 .void-shard{position:absolute;left:var(--x);top:var(--y);width:calc(var(--size) * 1.10);height:calc(var(--size) * 1.62);clip-path:polygon(42% 0%,94% 27%,77% 79%,29% 100%,0 43%);background:linear-gradient(139deg,#f6d9ff 0%,#ae80dd 8%,#594266 22%,#2b2137 33%,#140e20 53%,#492e66 69%,#c56bfb 96%,#170d2c 100%);opacity:.84;animation:void-shard-hover var(--duration) ease-in-out var(--delay) infinite alternate}
 .void-shard::after{content:"";position:absolute;inset:1px;clip-path:polygon(42% 0,70% 35%,29% 100%,2% 43%);background:linear-gradient(125deg,#b88af5a0,#221a2d 70%)}
-@keyframes void-shard-hover{0%{transform:translate(-30%,-40%) rotate(var(--angle));opacity:.60}100%{transform:translate(40%,-105%) rotate(calc(var(--angle) + 13deg));opacity:.98}}
+@keyframes void-shard-hover{0%{transform:translate(-15%,-25%) rotate(var(--angle));opacity:.50}100%{transform:translate(20%,-60%) rotate(calc(var(--angle) + 6deg));opacity:.82}}
 .void-ember{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#ebc1ff;box-shadow:0 0 5px 1px #b65aff80;opacity:0;animation:void-ember-up var(--duration) linear var(--delay) infinite}
-@keyframes void-rift-breathe{0%{opacity:.30;transform:scale(.96)}100%{opacity:.93;transform:scale(1.05)}}
+@keyframes void-rift-breathe{0%{opacity:.25;transform:scale(.985)}100%{opacity:.63;transform:scale(1.025)}}
 @keyframes void-rift-orbit{to{transform:rotate(360deg)}}
 @keyframes void-inner-turn{0%{opacity:.18;transform:scale(.92)}100%{opacity:.70;transform:scale(1.1)}}
 @keyframes void-storm{0%,9%,12%,82%,84%,100%{opacity:0}10%{opacity:.72}11%{opacity:.26}11.5%{opacity:.86}83%{opacity:.40}}
@@ -46,11 +46,11 @@ body.title{background:#12101e url('/voidward-menu.webp') center/cover no-repeat 
 .voidward-haven .gateway .rim{display:block;position:absolute;inset:0;width:100%;height:100%;filter:brightness(.84) drop-shadow(0 3px 4px #000);pointer-events:none;z-index:1}
 .voidward-haven .gateway .sign{display:block;width:100%;height:auto;max-height:48px;stroke:none;fill:url(#glint);filter:drop-shadow(0 2px 2px #000);z-index:2}
 .voidward-haven .gateway span{display:block;white-space:normal;overflow-wrap:normal;min-width:0;font:700 clamp(18px,2.65vh,34px)/1.15 legend,Georgia,'Microsoft YaHei','Yu Gothic','Segoe UI',serif;letter-spacing:.002em;color:inherit;text-shadow:0 2px 3px #000;margin:0;padding:0;z-index:2}
-.voidward-haven .gateway:is(:focus-visible,:hover):not(:disabled),.voidward-haven nav:not(:has(:hover,:focus-visible)) .solo{color:#f8e9ff;background:none;box-shadow:none;filter:drop-shadow(0 0 6px #a14dfc95)}
-.voidward-haven .gateway:is(:focus-visible,:hover):not(:disabled)>i,.voidward-haven nav:not(:has(:hover,:focus-visible)) .solo>i{background:radial-gradient(ellipse at 50% 0,#b05fff37,transparent 80%),linear-gradient(#52306e,#27163f 53%,#5e287d)}
-.voidward-haven .gateway:is(:focus-visible,:hover):not(:disabled) .voidward-active-rim,.voidward-haven nav:not(:has(:hover,:focus-visible)) .solo .voidward-active-rim{stroke:#e4b4ff;stroke-width:3px;filter:drop-shadow(0 0 4px #c15bff)}
-.voidward-haven .gateway:is(:focus-visible,:hover):not(:disabled) .sign,.voidward-haven nav:not(:has(:hover,:focus-visible)) .solo .sign{filter:drop-shadow(0 0 4px #cb7bff)}
-.voidward-haven .gateway:focus-visible{outline:2px solid #e4abff;outline-offset:2px}
+html:is(:not([data-menu-input]),[data-menu-input="pointer"]) .voidward-haven .gateway:hover:not(:disabled),html[data-menu-input="keyboard"] .voidward-haven .gateway:focus:not(:disabled){color:#f8e9ff;background:none;box-shadow:none;filter:none}
+html:is(:not([data-menu-input]),[data-menu-input="pointer"]) .voidward-haven .gateway:hover:not(:disabled)>i,html[data-menu-input="keyboard"] .voidward-haven .gateway:focus:not(:disabled)>i{background:radial-gradient(ellipse at 50% 0,#b05fff37,transparent 80%),linear-gradient(#52306e,#27163f 53%,#5e287d)}
+html:is(:not([data-menu-input]),[data-menu-input="pointer"]) .voidward-haven .gateway:hover:not(:disabled) .voidward-active-rim,html[data-menu-input="keyboard"] .voidward-haven .gateway:focus:not(:disabled) .voidward-active-rim{stroke:#e4b4ff;stroke-width:3px;filter:drop-shadow(0 0 4px #c15bff)}
+html:is(:not([data-menu-input]),[data-menu-input="pointer"]) .voidward-haven .gateway:hover:not(:disabled) .sign,html[data-menu-input="keyboard"] .voidward-haven .gateway:focus:not(:disabled) .sign{filter:drop-shadow(0 0 4px #cb7bff)}
+html[data-menu-input="keyboard"] .voidward-haven .gateway:focus{outline:2px solid #e4abff;outline-offset:2px}
 .voidward-haven .gateway.leave{color:#e3dce9}.voidward-haven .gateway.leave .sign{opacity:.92}
 .voidward-haven button.captain,.voidward-haven button.captain:hover:not(:disabled){top:2.3vh;left:clamp(13px,1.4vw,32px);right:auto;width:clamp(245px,21vw,405px);height:clamp(60px,9vh,108px);padding:8px 12px 8px clamp(62px,5.9vw,120px);border:2px solid #786e84;border-top-color:#bfb3c6;border-radius:3px;background:linear-gradient(95deg,#1a1427f5,#16141eeb 75%,#101017de);box-shadow:inset 0 0 0 2px #0d0914,0 7px 18px #000b;gap:6px;z-index:5}
 .voidward-haven .captain .insignia{left:-3%;height:118%;width:clamp(75px,9vw,137px);filter:drop-shadow(0 0 5px #8c4dcb)}
@@ -82,3 +82,12 @@ body.title{background:#12101e url('/voidward-menu.webp') center/cover no-repeat 
 /* Long translated compounds must wrap on the smallest supported window. */
 .voidward-haven .gateway span{overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:1100px){.voidward-haven .gateway span{font-size:clamp(15px,2.35vh,20px)}}
+
+/* Pointer hitboxes are the stationary real button rectangles. The decorative
+ * SVG and icon never take pointer focus or animate a separate hitbox. */
+.voidward-haven .gateway,.voidward-haven .gateway:is(:hover,:focus,:active):not(:disabled){
+  transform:none;transition:none;outline-offset:2px;cursor:pointer;
+}
+.voidward-haven .gateway :is(.rim,.sign),.voidward-haven .gateway>span,.voidward-haven .gateway>i{pointer-events:none;transition:none;}
+.voidward-haven .gateway .rim *{transition:none;pointer-events:none;}
+html:not([data-menu-input="keyboard"]) .voidward-haven .gateway:focus{outline:none;}
