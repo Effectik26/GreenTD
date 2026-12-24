@@ -69,13 +69,18 @@ try {
  await js("document.querySelector('.gateway.options').click()");
  await wait(()=>js("!!document.querySelector('#menuFX')"),10000,"native settings");
  assert.ok(await js("(()=>{document.querySelectorAll('.slate .config details').forEach(x=>x.open=true);const s=document.querySelector('.slate'),c=s.querySelector('.config'),b=s.querySelector('.returnBtn');const r=s.getBoundingClientRect(),br=b.getBoundingClientRect();return c.scrollWidth<=c.clientWidth+2&&s.scrollWidth<=s.clientWidth+2&&br.bottom<=r.bottom+2&&br.top>=r.top})()"),"Native settings overflow or hidden Back");
- await js("(()=>{const e=document.querySelector('#menuFX');e.value='still';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.returnBtn').click()})()");
+ await js("(()=>{const e=document.querySelector('#menuFX');e.value='still';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.returnBtn').click()})()");
  await wait(()=>js("document.querySelector('.voidward-haven')?.dataset.motion==='still'"),10000,"static menu setting");
  assert.equal(await js("getComputedStyle(document.querySelector('.voidward-atmosphere')).display"),"none");
  await js("document.querySelector('.gateway.options').click()");
  await wait(()=>js("!!document.querySelector('#menuFX')"),10000,"native menu settings again");
- await js("(()=>{const e=document.querySelector('#menuFX');e.value='on';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.returnBtn').click()})()");
- await wait(()=>js("document.querySelector('.voidward-haven')?.dataset.motion==='on'&&document.getAnimations().filter(a=>a.effect?.target?.closest?.('.voidward-atmosphere')).length>=32"),10000,"native menu atmosphere animations");
+ await js("(()=>{const e=document.querySelector('#menuFX');e.value='on';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.returnBtn').click()})()");
+ await post("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+ await wait(()=>js("localStorage.valeBackdrop==='on'&&document.querySelector('.voidward-haven')?.dataset.motion==='on'&&document.getAnimations().filter(a=>a.effect?.target?.closest?.('.voidward-atmosphere')).length>=32"),20000,"native menu atmosphere animations");
+ await post("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+ assert.equal(await js("getComputedStyle(document.querySelector('.voidward-atmosphere')).display"),"none","Native reduced motion respected");
+ await post("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+
  if(!curse){
    await js("document.querySelector('.gateway.training').click()");
    await wait(()=>js("document.querySelector('#trainingGuide:not([hidden]) h2')?.textContent.includes('Добро пожаловать') && !document.querySelector('#trainingGuide button').disabled"),75000,"native offline tutorial");
