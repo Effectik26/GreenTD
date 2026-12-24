@@ -1,0 +1,33 @@
+/* Outside matches only. Extend the existing voidward menu without changing combat. */
+body.title .steam-panel{border:1px solid #796391;border-radius:4px;background:linear-gradient(135deg,#242033e5,#15131ce8);padding:13px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+body.title .steam-head{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:#e7d2fa}
+body.title .steam-head strong{font:700 21px legend,Georgia,serif}
+body.title [data-steam-status]{font:600 13px man,system-ui;color:#c8b8d0}
+body.title [data-steam-status][data-ready=true]{color:#91e0b0}
+body.title .steam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+body.title .steam-grid label{display:flex;flex-direction:column;gap:4px;min-width:0;color:#dbd0e2;font:13px man,system-ui}
+body.title .steam-grid select{min-width:0;max-width:100%;width:100%;margin:0;padding:6px 8px}
+body.title .steam-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.title .steam-actions button,body.title .steam-lobbies button,body.title .steam-invite button{min-width:0;max-width:100%;white-space:normal;padding:8px 5px;font:600 13px man,system-ui;margin:0}
+body.title .steam-actions button:disabled{opacity:.47}
+body.title .steam-hint{font:13px/1.45 man,system-ui;color:#d1c2d9;margin:0;overflow-wrap:anywhere}
+body.title .steam-lobbies{max-height:170px;overflow-y:auto;display:grid;gap:5px}
+body.title .steam-lobbies article{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#17141f;border:1px solid #51445f}
+body.title .steam-lobbies article>div{min-width:0;display:grid;gap:3px;text-align:left}
+body.title .steam-lobbies small{font-size:11px;color:#c5b9d3}
+body.title .steam-invite{display:flex;align-items:center;gap:6px;padding:7px;background:#442e58;color:#f6e6ff}
+body.title .steam-invite span{flex:1;font-size:13px}
+body.title .steam-panel [hidden]{display:none!important}
+body.title .steam-coop-content{display:flex;flex-direction:column;gap:9px;width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:3px}
+body.title .steam-lan-title{font:600 13px man,system-ui;color:#c3abc9;text-align:center;letter-spacing:.08em;text-transform:uppercase}
+body.title .steam-coop-content .wide{margin:0;min-height:38px}
+body.title .slate:has(.steam-coop-content){max-height:min(90dvh,820px);width:min(690px,calc(100vw - 32px));display:flex;flex-direction:column;overflow:hidden}
+body.title .slate:has(.steam-coop-content)>h2,body.title .slate:has(.steam-coop-content)>.returnBtn{flex:none}
+body.title .slate:has(.steam-coop-content)>.returnBtn{margin-top:10px}
+@media(max-height:770px){body.title .steam-panel{padding:8px 10px;gap:7px}body.title .steam-coop-content{gap:7px}body.title .steam-head strong{font-size:18px}}
+
+body.title .steam-lan-controls{flex:none;display:grid;gap:5px;margin-top:8px}
+body.title .steam-lan-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.title .steam-lan-buttons .wide{padding:6px 10px;margin:0;width:100%;min-height:38px;white-space:normal;font-size:clamp(13px,1.55vh,17px)}
+body.title .slate:has(.steam-coop-content)>h2{margin-bottom:12px}
+body.title .steam-coop-content .seats{margin:0 0 7px}

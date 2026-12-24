@@ -42,7 +42,7 @@ export function settings(room, i) {
     `<label>${tr(label)}<select id="${id}" ${i ? "disabled" : ""}>${(id === "field" ? orderedMapEntries() : Object.entries(items))
       .map(
         ([k, v]) =>
-          `<option value="${k}" ${id === "field" && !available(k, n) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,
+          `<option value="${k}" ${id === "field" && (!available(k,n)||(room.steam&&!available(k,2))) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,
       )
       .join("")}</select></label>`;
   const d = levels[difficulty], hc=room.mode==="curse";

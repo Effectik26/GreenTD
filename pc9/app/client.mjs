@@ -1,6 +1,8 @@
+import {makeSteamTransport} from "./steam-transport.mjs";
 import { parentPort } from "node:worker_threads";
 import { authority } from "./authority.mjs";
 import { dial, connectionError } from "./transport.mjs";
+let steamRoute=null,steamTransport=null;
 let server,
   opening,
   target,
@@ -142,7 +144,7 @@ function incoming(data) {
     latestWelcome = {
       session,
       addresses: server ? m.addresses : [],
-      host: server
+      host: steamRoute ? (steamRoute.role==="host"?"Вы ведущий · Steam":"Steam · соединение с ведущим") : server
         ? server.port
           ? "Вы ведущий · TCP " + server.port
           : "Одиночный матч · без сети"
@@ -219,6 +221,7 @@ function fail(message) {
   socket = null;
   old?.close();
   server?.stop();
+  steamTransport?.stop();steamTransport=null;steamRoute=null;
   server = null;
   opening = false;
   initial = null;
@@ -256,7 +259,7 @@ function connect() {
   watchAt = connectingAt = performance.now();
   let ws;
   try {
-    ws = socket = server ? server.local() : dial(target.ip, target.port);
+    ws = socket = server ? server.local() : steamTransport ? steamTransport.dial() : dial(target.ip, target.port);
   } catch (error) {
     return fail(error.message);
   }
@@ -286,7 +289,7 @@ function connect() {
       return;
     }
     if (!session)
-      return fail(connectionError(ws, target, openAt));
+      return fail(steamRoute?"Не удалось подключиться к Steam-лобби. Проверьте, что ведущий ещё в комнате.":connectionError(ws, target, openAt));
     disconnect();
   });
 }
@@ -296,18 +299,21 @@ async function begin(a) {
   const id = ++attempt;
   const name = typeof a.name === "string" ? a.name.slice(0, 16) : "";
   try {
+    if(a.steam){
+      steamRoute=a.steam;steamTransport=makeSteamTransport((peer,bytes)=>emit("steamSend",{peer,bytes}),{role:steamRoute.role,owner:steamRoute.owner,lobby:steamRoute.lobby,maxPeers:Math.max(1,(steamRoute.n??2)-1)});
+    }
     if (a.op === "create") {
-      const next = await authority(a.n);
+      const next = await authority(a.n,steamTransport?{steamTransport}:{});
       if (id !== attempt || leaving) {
         next.stop();
         return;
       }
       server = next;
-      initial = { op: "create", n: a.n, name, profile: a.profile, ...(a.mode?{mode:a.mode}:{}), ...(a.training===true?{training:true}:{}) };
+      initial = { op: "create", n: a.n, name, profile: a.profile, ...(a.mode?{mode:a.mode}:{}), ...(a.training===true?{training:true}:{}),...(steamRoute?{map:steamRoute.map,difficulty:steamRoute.difficulty,mode:steamRoute.mode}:{} ) };
     } else {
       if (!/^[A-F0-9]{5}$/.test(a.code))
         throw Error("Нужен пятизначный код комнаты.");
-      target = { ip: a.ip, port: a.port };
+      target = steamRoute?{ip:"Steam",port:0}:{ ip: a.ip, port: a.port };
       initial = { op: "join", code: a.code, name, profile: a.profile };
     }
     connect();
@@ -316,6 +322,9 @@ async function begin(a) {
   }
 }
 parentPort.on("message", (m) => {
+  if(m.type==="steamPacket"){steamTransport?.receive(m.peer,m.bytes);return;}
+  if(m.type==="steamLost"){steamTransport?.lost(m.peer,m.code);return;}
+  if(m.type==="steamClosed"){leaving=true;socket?.close(4003);server?.stop();steamTransport?.stop();emit("expired",{message:m.message||"Steam-лобби закрыто."});return;}
   if (m.type === "init") {
     if (session && latestWelcome) {
       emit("welcome", latestWelcome);
@@ -342,7 +351,7 @@ parentPort.on("message", (m) => {
     clearTimeout(timer);
     send({ op: "leave" });
     socket?.close(4002);
-    server?.stop();
+    server?.stop();steamTransport?.stop();
     emit("left");
   } else if(m.type==="profileLoadout"){
     if(session && socket?.readyState===1 && (!latestFrame?.s||(["lost","won"].includes(latestFrame.s.phase)&&latestFrame.s.finale>=5)))
@@ -376,7 +385,7 @@ setInterval(() => {
   if (!socket || leaving) return;
   const now = performance.now();
   if (!session && now - connectingAt > 8000)
-    return fail(server ? "Не удалось запустить локальную комнату." : connectionError(socket, target, openAt));
+    return fail(steamRoute?"Не удалось подключиться через Steam.":server ? "Не удалось запустить локальную комнату." : connectionError(socket, target, openAt));
   if (!openAt) {
     if (now - connectingAt > 8000) disconnect();
     return;

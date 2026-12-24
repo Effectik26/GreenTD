@@ -1,3 +1,4 @@
+import {mountSteamMenu,steamInviteReceived} from "./steam-ui.mjs";
 import {createTrainingGuide} from "./training-ui.mjs";
 import { t as tr, getLanguage, setLanguage, localizeStatic } from "./i18n.mjs";
 import { createHardcoreUI } from "./hardcore-ui.mjs";
@@ -283,6 +284,9 @@ function connect() {
         }
         break;
       }
+      case "steamInvite":
+        steamInviteReceived(e.id);if(!room&&!s)menuPage("coop");else note(getLanguage()==="ru"?"Приглашение Steam ожидает выхода из матча.":"Steam invitation waiting until you leave the match.");
+        break;
       case "idle":
         connected = true;
         break;
@@ -443,12 +447,13 @@ function draw() {
       if(page==="options")ui.querySelector(".config")?.insertAdjacentHTML("beforeend",hardcoreUI.settingsHTML());
       if(page!=="profile")localizeStatic(ui.querySelector(".haven.sub"));
       else if(getLanguage()!=="ru")localizeStatic(ui.querySelector(".nt-profile"));
+      if(page==="coop")mountSteamMenu(ui,partySize,nick);
       return;
     }
     if (room.map === "demo") prepareDemo();
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · ПОДГОТОВКА")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="curse"?`<p class="abyss-solo-note">${tr("Испытания Врат обязательны после 10/20/30-й волн.")}</p>`:abyssConfig.enabled ? `<p class="abyss-solo-note">${tr("Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.")}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${!i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · ПОДГОТОВКА")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="curse"?`<p class="abyss-solo-note">${tr("Испытания Врат обязательны после 10/20/30-й волн.")}</p>`:abyssConfig.enabled ? `<p class="abyss-solo-note">${tr("Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.")}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
@@ -461,7 +466,7 @@ function draw() {
       gatesCard(room, i) +
       "</div>";
     if (room) {
-      invitation(room.code);
+      if(!room.steam)invitation(room.code);
       const map = ui.querySelector("#field"),
         level = ui.querySelector("#difficulty");
       if (!i)
@@ -735,6 +740,7 @@ ui.onclick = async (e) => {
   }
   if (a === "matchProfile" || a === "matchTalents") return showMatchProfile(a==="matchTalents"?1:0);
   if (a === "merchant") return merchantUI.open(el);
+  if(a==="steamInvite"&&!s){const r=await window.vale.steam?.("invite",{});if(!r?.ok)note(r?.message??"Steam недоступен.");return;}
   if(a==="lobbyProfile"&&!s)return menuPage("profile");
   if(a==="treeAction"&&!s)return treeAction(el);
   if(a==="return"&&page==="profile"&&!s)return menuBack();

@@ -42,6 +42,7 @@ for entry in source.rglob('*'):
 # A player-facing quick start replaces obsolete changelog fragments from 0.21.
 text=(Path('release22')/'PLAYER-README.txt').read_text(encoding='utf-8').replace('{version}',version)
 (target/'README.txt').write_text(text,encoding='utf-8-sig',newline='\r\n')
+shutil.copy2(Path('release22')/'SETUP-STEAM-DEV.ps1',target/'SETUP-STEAM-DEV.ps1')
 dest=target/'resources/app'
 def ignore(folder,names):
  root=Path('app').resolve()

@@ -30,7 +30,7 @@ function bank(r) {
   });
 }
 
-export async function authority(n) {
+export async function authority(n,{steamTransport=null}={}) {
   if (![1, 2, 3, 4].includes(n)) throw Error("Некорректный размер отряда");
   const rooms = new Map(),
     clients = new Set();
@@ -138,6 +138,7 @@ export async function authority(n) {
       code: r.code,
       n: r.s?.n ?? r.n,
       lan: n > 1,
+      ...(steamTransport?{steam:true}:{}),
       map: r.map,
       difficulty: r.difficulty,
       mode:r.mode,
@@ -245,7 +246,7 @@ export async function authority(n) {
             difficulty,
             mode,
             ...(training?{training:true}:{}),
-            n: n === 1 ? 1 : fields[map].paths.length,
+            n: n === 1 ? 1 : steamTransport?Math.min(n,fields[map].paths.length):fields[map].paths.length,
             players: [],
             seq: 0,
             step: 0,
@@ -255,10 +256,13 @@ export async function authority(n) {
         if (!r) return error("Комната не найдена");
         i = r.players.findIndex((q) => q.token === m.token);
         if (i === 0 && !ws.local) return error("Это место ведущего");
+        if(steamTransport&&!ws.local&&i>=0&&r.players[i].steamPeer!==ws.peer)return error("Место принадлежит другому игроку Steam");
         if (i < 0) {
           if (m.token) return error("Место больше недоступно. Войдите заново");
           if (r.s) return error("Матч уже начался");
-          i = r.players.findIndex(
+          const prior=steamTransport&&!ws.local?r.players.findIndex(q=>q.steamPeer===ws.peer):-1;
+          if(prior>=0&&(r.players[prior].ws||Date.now()<r.players[prior].reservedUntil))return error("Место Steam уже зарезервировано. Переподключитесь.");
+          i = prior>=0?prior:r.players.findIndex(
             (q, j) => j && !q.ws && Date.now() >= q.reservedUntil,
           );
           if (i < 0) i = r.players.length;
@@ -280,6 +284,7 @@ export async function authority(n) {
             gate,
             name: name || "Игрок " + (i + 1),
             token: crypto.randomUUID(),
+            ...(steamTransport&&!ws.local?{steamPeer:ws.peer}:{}),
             ready: i === 0,
             ack: false,
           };
@@ -346,12 +351,12 @@ export async function authority(n) {
       if (m.op === "settings") {
         if (i !== 0 || r.s || r.training)
           return error("Сменить настройки может хост в лобби");
-        if (!validSettings(m.map, m.difficulty, r.players.filter(q => q.ws).length))
+        if ((steamTransport&&fields[m.map]?.paths.length<2)||!validSettings(m.map, m.difficulty, r.players.filter(q => q.ws).length))
           return error("Выберите карту для всего отряда и доступную сложность");
         if (r.map !== m.map || r.difficulty !== m.difficulty) {
           compact(r);
           r.map = m.map;
-          r.n = n === 1 ? 1 : fields[r.map].paths.length;
+          r.n = n === 1 ? 1 : steamTransport?Math.min(n,fields[r.map].paths.length):fields[r.map].paths.length;
           const indices = [...fields[r.map].paths.keys()];
           for (const q of r.players)
             if (q.gate >= indices.length)
@@ -532,7 +537,7 @@ export async function authority(n) {
   }, 4000);
   if (n > 1) {
     try {
-      const result = await listen(accept);
+      const result = await (steamTransport?steamTransport.listen(accept):listen(accept));
       listener = result.server;
       port = result.port;
     } catch (error) {

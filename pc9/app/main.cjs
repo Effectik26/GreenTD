@@ -14,7 +14,24 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "VOIDWARD TD · 0.24.0 RC 5";
+const title = "VOIDWARD TD · 0.24.0 RC 6";
+// Steam partner builds contain the explicitly reviewed, pinned native addon
+// in this fixed directory. A standalone LAN build never loads an addon or
+// silently uses Spacewar 480. No API keys or login credentials are needed.
+let steamModule=null,steam=null,steamStarting=false,connectionOpening=false,steamReason="Steam AppID не настроен.",launchInvite=null;
+let steamAppId=null;
+try{
+ const config=JSON.parse(require("node:fs").readFileSync(path.join(__dirname,"steam-app.json"),"utf8"));
+ const id=Number(config.appId),env=process.env.SteamAppId?Number(process.env.SteamAppId):id;
+ if(Number.isSafeInteger(id)&&id>0&&id<=0xffffffff&&env===id&&(id!==480||config.developmentAppId480===true)){
+   steamAppId=id;
+   try{steamModule=require(path.join(__dirname,"steam-native"));steamModule.electronEnableSteamOverlay?.(true);}
+   catch(e){steamReason="Steamworks-компонент не установлен в этой сборке.";steamModule=null;}
+ }else if(config.appId)steamReason="AppID Steam не совпадает с конфигурацией игры.";
+}catch{}
+const arg=process.argv.findIndex(x=>x==="+connect_lobby");
+if(arg>=0&&/^[1-9]\d{15,19}$/.test(process.argv[arg+1]??""))launchInvite=process.argv[arg+1];
+
 app.setName("ValeTD-CurseTest");
 app.setAppUserModelId("ValeTD.CurseTest");
 app.commandLine.appendSwitch("disable-background-networking");
@@ -83,6 +100,8 @@ function boot() {
   const current = (worker = new Worker(path.join(__dirname, "client.mjs")));
   current.on("message", (m) => {
     if (current !== worker) return;
+    if(m.type==="steamSend"){steam?.send(m.peer,m.bytes);return;}
+    if(m.type==="failed"&&steam?.route)steam.leave();
     if (m.type === "progress") {
       const fresh = profiles.credit(m.receipt);
       if (fresh) {
@@ -94,6 +113,7 @@ function boot() {
     }
     if(m.type==="matchStart")inMatch=true;
     if(m.type==="frame"){
+      steam?.syncFrame(m.frame);
       inMatch=!!m.frame.s;
       if(m.frame.s?.finale>=5){
         m.profile=profiles.view();
@@ -103,11 +123,13 @@ function boot() {
         }
       }
     }
-    if (m.type === "welcome") active = true;
+    if (m.type === "welcome"){active=true;connectionOpening=false;}
+    if(m.type==="failed")connectionOpening=false;
     if (["expired", "left"].includes(m.type)) {
+      steam?.leave();
       profiles.flush();
       worker = null;
-      active = false;inMatch=false;finalProfileSent=null;
+      active = false;inMatch=false;connectionOpening=false;finalProfileSent=null;
       setTimeout(() => current.terminate(), 350);
     }
     emit(m);
@@ -115,8 +137,9 @@ function boot() {
   current.on("error", (e) => {
     if (current !== worker) return;
     console.error(e.message);
+    steam?.leave();
     worker = null;
-    active = false;inMatch=false;finalProfileSent=null;
+    active = false;inMatch=false;connectionOpening=false;finalProfileSent=null;
     emit({
       type: "expired",
       message: "Расчёт игры остановлен. Перезапустите матч.",
@@ -133,11 +156,40 @@ ipcMain.on("game:send", (event, m) => {
   if (m.type === "action" && (!m.action || typeof m.action.op !== "string" || m.action.op==="profileLoadout"))
     return;
   if (m.type === "init" && !worker) boot();
+  if(m.type==="init"&&steam&&launchInvite&&!active)emit({type:"steamInvite",id:launchInvite});
   if (m.type === "action" && ["create", "join"].includes(m.action.op)) {
+    if(connectionOpening||steamStarting||steam?.route)return;
+    connectionOpening=true;
+    // Only game:steam may author a Steam route. Never trust renderer flags.
+    delete m.action.steam;
     const profile=profiles.init(m.action.name);
     m.action.profile=require("./public/progression.mjs").loadout(profile);
   }
   worker?.postMessage(m);
+});
+// Operations are allowlisted; renderer cannot pass raw packets or SDK methods.
+ipcMain.handle("game:steam",async(event,op,arg={})=>{
+ if(!trusted(event)||!["status","search","create","join","quick","invite","dismissInvite"].includes(op))return {ok:false,message:"Steam недоступен."};
+ if(op==="status")return steam?{ok:true,...steam.status(),invite:steam.pendingInvite??launchInvite}:{ok:true,available:false,reason:steamReason};
+ if(!steam)return {ok:false,message:steamReason};
+ if(op==="dismissInvite"){steam.pendingInvite=null;launchInvite=null;return{ok:true};}
+ try{
+  if(op==="search"){if(steamStarting||active)return {ok:false,message:"Сначала выйдите из комнаты."};return {ok:true,lobbies:await steam.search(arg)};}
+  if(op==="invite"){if(inMatch)return{ok:false,message:"Приглашения доступны до начала матча."};steam.invite();return{ok:true};}
+  if(active||inMatch||connectionOpening||steamStarting||steam.route)return {ok:false,message:"Сначала выйдите из комнаты."};
+  steamStarting=true;
+  try{
+   // AppID 480 is a shared developer sandbox, never public matchmaking.
+   if(steamAppId===480&&op!=="join")arg={...arg,visibility:"private"};
+   if(steamAppId===480&&op==="quick")return{ok:false,message:"Быстрая игра доступна только со своим AppID."};
+   const route=op==="create"?await steam.create(arg):op==="quick"?await steam.quick(arg):await steam.join(arg.id);
+   if(steamAppId===480&&route.role==="host"&&arg.visibility!=="private"){steam.leave();throw Error("Тестовый AppID: только приватные приглашения.");}
+   if(!worker)boot();
+   const profile=profiles.init(arg.nick);
+   const action=route.role==="host"?{op:"create",n:route.n,name:profile.name,profile:require("./public/progression.mjs").loadout(profile),steam:route}:{op:"join",code:route.code,name:profile.name,profile:require("./public/progression.mjs").loadout(profile),steam:route};
+   launchInvite=null;connectionOpening=true;worker.postMessage({type:"action",action});return{ok:true,connecting:true};
+  }finally{steamStarting=false;}
+ }catch(e){if(["create","join","quick"].includes(op)){steam?.leave();connectionOpening=false;}return{ok:false,message:String(e.message??"Не удалось подключиться к Steam.")};}
 });
 ipcMain.handle("game:copy", (event, text) => {
   if (
@@ -157,6 +209,20 @@ ipcMain.on("game:window", (event, action) => {
 app
   .whenReady()
   .then(() => {
+    if(steamModule&&steamAppId){
+      try{
+       const api=steamModule.init(steamAppId);
+       if(!api.apps?.isSubscribedApp?.(steamAppId)&&steamAppId!==480)throw Error("Текущий аккаунт Steam не имеет доступа к приложению.");
+       const {SteamService}=require("./steam-service.mjs");
+       steam=new SteamService({api,SteamCallback:steamModule.SteamCallback,shutdown:steamModule.shutdown},{
+         onPacket:(peer,bytes)=>worker?.postMessage({type:"steamPacket",peer,bytes}),
+         onLost:(peer,code)=>worker?.postMessage({type:"steamLost",peer,code}),
+         onInvite:id=>emit({type:"steamInvite",id}),
+         onClosed:message=>worker?.postMessage({type:"steamClosed",message})
+       });
+       app.on("before-quit",()=>steam?.close());
+      }catch(e){steamReason="Steamworks не подключён: "+String(e.message??e).slice(0,160);try{steamModule.shutdown?.();}catch{}steam=null;}
+    }
     const { openStore } = require("./profile-store.mjs");
     profiles = openStore(app.getPath("userData"), warn);
     app.on("before-quit", () => profiles.flush());
@@ -262,7 +328,7 @@ app
       }
     });
     win.on("closed", () => {
-      worker?.terminate();
+      worker?.terminate();steam?.close();steam=null;
       app.quit();
     });
     win.once("ready-to-show", () => win.show());

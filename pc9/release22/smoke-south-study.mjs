@@ -52,7 +52,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 5')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 6')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -81,6 +81,11 @@ try {
  assert.equal(await js("getComputedStyle(document.querySelector('.voidward-atmosphere')).display"),"none","Native reduced motion respected");
  await post("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
 
+ await js("document.querySelector('.gateway.coop').click()");
+ await wait(()=>js("document.querySelector('[data-steam-status]')?.textContent==='Не подключён'&&document.querySelector('[data-steam-message]')?.textContent.includes('AppID')"),15000,"packaged offline Steam fallback");
+ assert.ok(await js("document.querySelector('[data-steam=quick]').disabled&&!document.querySelector('[data-a=create]').disabled&&!document.querySelector('[data-a=join]').disabled"),"Steam disabled, LAN still usable");
+ await js("document.querySelector('.returnBtn').click()");
+ await wait(()=>js("!!document.querySelector('.gateway.solo')"),10000,"return from Steam menu");
  if(!curse){
    await js("document.querySelector('.gateway.training').click()");
    await wait(()=>js("document.querySelector('#trainingGuide:not([hidden]) h2')?.textContent.includes('Добро пожаловать') && !document.querySelector('#trainingGuide button').disabled"),75000,"native offline tutorial");

@@ -1,3 +1,4 @@
+import {steamMenuHTML} from "./steam-ui.mjs";
 import { brand, menuFrame, choice } from "./heraldry.mjs";
 import { t, languagePicker } from "./i18n.mjs";
 import { volume, soundOn, channels } from "./sound.mjs";
@@ -52,8 +53,8 @@ const menuAtmosphere = `<div class="voidward-atmosphere" aria-hidden="true" iner
 function content(page, n) {
   switch (page) {
     case "coop":
-      return `<div class="seats">${["До 2 игроков", "До 3 игроков", "До 4 игроков"].map((v, i) => `<button data-a="size" data-j="${i + 2}" aria-pressed="${n === i + 2}">${t(v)}</button>`).join("")}</div>
- <button class="wide main" data-a="create">${t("Создать комнату")}</button><button class="wide" data-a="join">${t("Подключиться по IP")}</button>`;
+      return `<div class="steam-coop-content"><div class="seats">${["До 2 игроков", "До 3 игроков", "До 4 игроков"].map((v, i) => `<button data-a="size" data-j="${i + 2}" aria-pressed="${n === i + 2}">${t(v)}</button>`).join("")}</div>
+ ${steamMenuHTML(n)}</div><section class="steam-lan-controls"><div class="steam-lan-title">LAN / VPN</div><div class="steam-lan-buttons"><button class="wide main" data-a="create">${t("Создать комнату")}</button><button class="wide" data-a="join">${t("Подключиться по IP")}</button></div></section>`;
     case "options":
       return `<div class="config">${qualityPicker()}
  ${switches("menuFX", "Фон меню", { on: "Живой", still: "Статичный" }, motionMode())}
@@ -84,5 +85,5 @@ export function front(page, nick, n, account) {
  <span class="pilot"><b dir="auto" data-no-i18n>${nick}</b><small>${t("Ур.")} ${g.level}</small><span class="xpRail"><i style="width:${g.percent}%"></i></span></span>
  <span class="jewelCount" title="${t("Кристаллы уникальности")}">${uniqueCrystal()}${Math.floor(account.gems / GEM)}</span>
  ${points ? `<em title="${t("Свободные очки талантов")}">+${points}</em>` : ""}</button>
- ${locale()}<footer class="rc-menu-footer"><span class="voidward-version"><i></i> ${t("Версия")} 0.24.0 · RC 5</span></footer></main>`;
+ ${locale()}<footer class="rc-menu-footer"><span class="voidward-version"><i></i> ${t("Версия")} 0.24.0 · RC 6</span></footer></main>`;
 }
