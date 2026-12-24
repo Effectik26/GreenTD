@@ -52,7 +52,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 11')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 12')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -185,6 +185,8 @@ try {
    await wait(()=>js("!!document.querySelector('[data-curse-confirm]:not([disabled])')"),10000,"draft confirmation enabled");
    await js("document.querySelector('[data-curse-confirm]').click()");
    await wait(()=>js("!document.querySelector('dialog[open] [data-curse-card]') && !!document.querySelector('[data-curse-slot=\"0\"]:not([disabled])')"),16000,"host confirmed spell and live ability slot");
+   assert.ok(await js("(()=>{const a=document.querySelector('.landStats'),b=document.querySelector('.effectBar'),c=document.querySelector('#curse-status');if(!a||!b||!c||a.parentElement!==c.parentElement)return false;const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),z=c.getBoundingClientRect();return z.height>0&&z.top>=x.bottom+3&&(!y.height||z.top>=y.bottom+3&&y.top>=x.bottom+3)})()"),"Curse HUD overlap");
+   console.log("Native Curse HUD plot / boost / curse notices are stacked");
    await wait(()=>js("!!document.querySelector('[data-curse-slot] img.curse-spell-illustration')?.naturalWidth"),10000,"live spell hotbar portrait");
    // The player ZIP deliberately excludes test modules. Inject this diagnostic
    // only into the already staged CI copy and remove it immediately after use.

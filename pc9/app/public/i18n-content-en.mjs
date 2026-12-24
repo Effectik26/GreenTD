@@ -314,6 +314,10 @@ export const CONTENT_EN=Object.freeze(Object.fromEntries(String.raw`
 Восстановление здоровья противников: 0,5% в секунду|Enemy health regeneration: 0.5% per second
 Запрет строительства|Construction Ban
 Нельзя строить новые башни во время следующей активной волны|Cannot build new towers during the next active wave
+До конца волны {wave}|Through the end of wave {wave}
+Отрицательный эффект|Negative effect
+Приостановлено во Вратах Бездны|Suspended during Abyss Gates
+Проклятые усиления и артефакты|Cursed boosts and artifacts
 Ржавчина|Rust
 Физический урон башен −25%|Tower physical damage −25%
 Истощение|Exhaustion

@@ -145,3 +145,38 @@ body[data-curse-fx="off"] .curse-juice-rays{display:none}
 .panorama :is(.curse-juice-damage,.curse-juice-card),.atlas-active :is(.curse-juice-damage,.curse-juice-card){display:none!important}
 
 #curse-target [hidden]{display:none!important}
+
+/* RC12: stack all left-side match notices in normal flow instead of
+   allowing fixed-position Curse and temporary buffs to overlap. */
+.game #ui .curse-info-stack {
+ position:absolute;top:calc(var(--fit,1)*73px);left:24px;
+ display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+ max-width:min(425px,44vw);z-index:41;pointer-events:none;
+}
+.game #ui .curse-info-stack :is(.landStats,.effectBar,#curse-status) {
+ position:static;top:auto;left:auto;max-width:100%;box-sizing:border-box;
+ white-space:normal;overflow-wrap:anywhere;
+}
+.game #ui .curse-info-stack #curse-status {pointer-events:auto}
+.game #ui .curse-info-stack .effectBar:empty {display:none}
+.game:has(#matchProfile[open],#vault[open],.forgeWindow) #ui .curse-info-stack,
+.panorama .curse-info-stack,.atlas-active .curse-info-stack {display:none!important}
+@media(max-width:650px) {
+ .game #ui .curse-info-stack{left:12px;max-width:46vw;gap:5px}
+}
+
+/* Always expose the actual modifier and its inclusive expiry on the HUD.
+   The negative-effect card remains distinguishable from green casino boosts. */
+#curse-status .curse-mode-tag{text-transform:uppercase}
+#curse-status .curse-effect {
+ order:20;flex:0 1 100%;min-width:0;display:flex;flex-direction:column;gap:3px;
+ border-top:1px solid #aa7a6a70;padding-top:5px;color:#ffc8b9;
+ font:600 12px/1.35 man,system-ui;
+}
+.curse-effect-title {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.curse-effect-title b{color:#ffcea0;font-size:13px}
+.curse-effect-title small{color:#eac6b9;font-size:10px}
+.curse-effect-desc {color:#ffbca6;overflow-wrap:anywhere}
+.curse-effect-kind {color:#ec9e9d;font-size:10px}
+.curse-effect[data-suspended=true] .curse-effect-desc{color:#c6b8ce}
+.curse-effect[data-suspended=true] .curse-effect-kind{color:#d5c7eb}

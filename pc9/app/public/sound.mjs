@@ -22,8 +22,9 @@ const storageKey = (k) => (k === "master" ? "valeLevel" : "valeMix_" + k);
 const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
 const levels = { ...defaults };
 for (const k in levels) {
-  const v = Number(localStorage[storageKey(k)]);
-  if (Number.isFinite(v)) levels[k] = clamp(v);
+  const stored = localStorage[storageKey(k)];
+  const v = Number(stored);
+  if (stored != null && String(stored).trim() !== "" && Number.isFinite(v)) levels[k] = clamp(v);
 }
 let enabled = localStorage.valeSound !== "off",
   ctx,
@@ -65,6 +66,7 @@ export function toggleSound() {
   } else {
     for (const voice of voices) release(voice);
     silenceCurseSustain(); stopCurseCues();
+    cancelMenuRetry();
   }
 }
 export function listenAt(p, halfWidth, halfDepth) {
@@ -99,15 +101,41 @@ function load(name) {
   }
   return cache.get(name);
 }
-let loading;
+let loading, menuRetry = null, menuFailures = 0;
+function cancelMenuRetry() {
+  if (menuRetry !== null) clearTimeout(menuRetry);
+  menuRetry = null;
+  menuFailures = 0;
+}
+// The bundled menu track and room loop may fail temporarily during startup.
+// Retry locally with backoff, without restarting successful loops, or playing
+// anything while the game is hidden, muted or in a match.
+function retryMenuLoops() {
+  if (menuRetry !== null || scene !== "hall" || !enabled || document.hidden) return;
+  const delay = Math.min(15000, 1000 * 2 ** Math.min(menuFailures++, 4));
+  menuRetry = setTimeout(() => {
+    menuRetry = null;
+    if (scene === "hall" && enabled && !document.hidden) wake();
+  }, delay);
+}
+function ensureMenuLoops() {
+  if (scene === "hall" && loops.get("theme") && loops.get("hall")) cancelMenuRetry();
+}
 function wake() {
   if (!enabled || !window.AudioContext || document.hidden) return;
   if (!ctx) {
     try {
       ctx = new AudioContext({ latencyHint: "interactive", sampleRate: 32000 });
     } catch (error) {
-      console.warn("GreenTD audio", error);
-      return;
+      // Some Windows audio devices do not accept a requested context rate.
+      // Let Chromium choose the native device rate in that case.
+      try {
+        ctx = new AudioContext({ latencyHint: "interactive" });
+      } catch (fallback) {
+        console.warn("GreenTD audio", error, fallback);
+        retryMenuLoops();
+        return;
+      }
     }
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -12;
@@ -122,7 +150,11 @@ function wake() {
       node.connect(k === "master" ? limiter : buses.master);
     }
   }
-  if (ctx.state === "suspended") ctx.resume().then(scheduleDefeat).catch(() => {});
+  if (ctx.state !== "running" && ctx.state !== "closed") {
+    ctx.resume().then(() => {
+      if (ctx.state === "running") { syncLoops(); scheduleDefeat(); }
+    }).catch(() => retryMenuLoops());
+  }
   if (!loading)
     loading = load("sfx").then((b) => {
       bank = b;
@@ -137,12 +169,15 @@ for (const event of ["keydown", "pointerdown"])
   window.addEventListener(
     event,
     () => {
-      if (!ctx || ctx.state !== "running" || !loading) wake();
+      if (!ctx || ctx.state !== "running" || !loading ||
+          (scene === "hall" && menuRetry === null && (!loops.has("theme") || !loops.has("hall"))))
+        wake();
     },
     { capture: true },
   );
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    cancelMenuRetry();
     for (const v of voices) release(v);
     silenceCurseSustain(); stopCurseCues();
     ctx?.suspend().catch(() => {});
@@ -203,6 +238,7 @@ function syncLoops() {
       if (!loops.has(key) || loops.get(key)) return;
       if (!b) {
         loops.delete(key);
+        if (key === "theme" || key === "hall") retryMenuLoops();
         return;
       }
       const music = key === "theme" || key.startsWith("curse-"),
@@ -211,13 +247,13 @@ function syncLoops() {
       v.src.loop = key !== "curse-victory";
       const done=v.src.onended;
       v.src.onended=()=>{v.finished=true;done?.();};
-      const target=key.startsWith("curse-") ? (curseMix.get(key)??0) : music ? .62 : .43;
+      const target=key.startsWith("curse-") ? (curseMix.get(key)??0) : key === "theme" ? .82 : music ? .62 : .43;
       v.target=target;
       v.gain.gain.value = 0;
       v.gain.gain.setValueAtTime(0, ctx.currentTime);
       v.gain.gain.linearRampToValueAtTime(
         target,
-        ctx.currentTime + 2.45,
+        ctx.currentTime + (key === "theme" ? 1.2 : 2.45),
       );
       // The two original scores and their composed rhythm stems share the
       // same phase clock, so a layer inserted mid-battle stays on the beat.
@@ -225,12 +261,17 @@ function syncLoops() {
       const offset=synced && b.duration>0 ? (ctx.currentTime-(curseMusicClock??ctx.currentTime))%b.duration : 0;
       if(synced)v.src.start(ctx.currentTime,offset);
       else v.src.start();
+      if (key === "theme" || key === "hall") ensureMenuLoops();
     });
   }
 }
 export function environment(key) {
   if (key === "hall" && defeat) clearDefeat();
-  if (key === scene) return;
+  if (key === scene) {
+    if (key === "hall" && enabled && menuRetry === null) wake();
+    return;
+  }
+  if (key !== "hall") cancelMenuRetry();
   scene = key;
   if (key === "hall") {
     curseMusic="";curseMix=new Map();curseMusicClock=null;

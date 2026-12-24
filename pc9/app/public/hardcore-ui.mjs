@@ -1,11 +1,11 @@
-import { t as tr, formatNumber } from "./i18n.mjs";
+import { t as tr, formatNumber, getLanguage } from "./i18n.mjs";
 import { juiceSettings, setJuiceSetting } from "./combat-juice-settings.mjs";
 import { setCombatJuiceNames } from "./combat-juice-ui.mjs";
 import { spellIllustration } from "./curse-spell-art.mjs";
 // Curse of the Abyss — client presentation only. The host owns all gameplay.
 import { layouts, towers } from "./data.mjs";
 import { SPELLS, ULTIMATES, SYNERGIES, spellSpec, SPELL_TUNING } from "./curse-spell-defs.mjs";
-import { CURSES, ELITES, MUTATIONS, hardcoreCooldownFactor } from "./hardcore-enemies.mjs";
+import { CURSES, ELITES, MUTATIONS, hardcoreCooldownFactor, activeCurse } from "./hardcore-enemies.mjs";
 import { CURSE_CASINO, ABYSS_ARTIFACTS, ABYSS_DEALS, CURSED_TOWER_BOOSTS, ABYSS_KNOWLEDGE, CURSE_ECONOMY, curseSpellModifiers } from "./curse-economy-config.mjs";
 import { cue } from "./sound.mjs";
 import { merchantTalentPrice } from "./talent-resilience.mjs";
@@ -295,11 +295,12 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   if(b.hasAttribute("data-curse-reroll")){pendingUntil=performance.now()+1200;send("curseReroll",{wave:d.wave});refreshDraft();}
  });
  function refreshStatus(){
-   const c=s.curse?.curse,m=s.curse?.mutations,w=s.w+(s.phase==="prep"?1:0),def=c&&w<=c.end?get(CURSES,c?.id):null;
+   const c=s.curse?.curse,m=s.curse?.mutations,w=s.w+(s.phase==="prep"?1:0),def=c&&w>=c.start&&w<=c.end?get(CURSES,c?.id):null;
+   const suspended=!!def&&!activeCurse(s,w);
    const mut=Object.values(m?.wave===w?m.byBoss??{}:{}).flat().map(id=>label(get(MUTATIONS,id))).filter(Boolean);
-   const next=JSON.stringify([c,mut,w,marketOpen()?.wave,s.curseEconomy?.deal?.event,s.curseEconomy?.deal?.status]);
+   const next=JSON.stringify([c,mut,w,suspended,getLanguage(),marketOpen()?.wave,s.curseEconomy?.deal?.event,s.curseEconomy?.deal?.status]);
    if(next!==statusKey){
-    statusKey=next;status.innerHTML=`<span class="curse-mode-tag">✦ ПРОКЛЯТИЕ БЕЗДНЫ</span>${def?`<span class="curse-active" title="${esc(desc(def))}">${esc(label(def))} · до ${c.end} волны</span>`:""}${mut.length?`<span class="curse-mutation" title="${esc(mut.join(", "))}">Мутации босса: ${esc(mut.join(" · "))}</span>`:""}<button type="button" data-curse-menu title="Проклятые усиления и артефакты">Артефакты</button>${dealOpen()?`<button type="button" data-curse-open="deal">Сделка · ${remaining(dealOpen().deadline,s.elapsed)} с</button>`:""}${marketOpen()?`<button type="button" data-curse-open="market">Чёрный рынок</button>`:""}`;
+    statusKey=next;status.innerHTML=`<span class="curse-mode-tag">✦ ${esc(tr("Проклятие Бездны"))}</span>${def?`<div class="curse-effect" ${suspended?'data-suspended="true"':""}><span class="curse-effect-title"><b>${esc(label(def))}</b><small>${esc(tr("До конца волны {wave}",{wave:c.end}))}</small></span><span class="curse-effect-desc">${esc(desc(def))}</span><small class="curse-effect-kind">${esc(tr(suspended?"Приостановлено во Вратах Бездны":"Отрицательный эффект"))}</small></div>`:""}${mut.length?`<span class="curse-mutation" title="${esc(mut.join(", "))}">Мутации босса: ${esc(mut.join(" · "))}</span>`:""}<button type="button" data-curse-menu title="${esc(tr("Проклятые усиления и артефакты"))}">${esc(tr("Артефакты"))}</button>${dealOpen()?`<button type="button" data-curse-open="deal">Сделка · ${remaining(dealOpen().deadline,s.elapsed)} с</button>`:""}${marketOpen()?`<button type="button" data-curse-open="market">Чёрный рынок</button>`:""}`;
    }
    const dt=status.querySelector("[data-curse-open=deal]");if(dt&&dealOpen())dt.textContent="Сделка · "+remaining(dealOpen().deadline,s.elapsed)+" с";
    if(def&&announceKey!==String(c.start)+":"+c.id){announceKey=String(c.start)+":"+c.id;tell("Проклятие · "+label(def)+" — "+desc(def));}
@@ -391,6 +392,19 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   for(const el of [bar,status,announce])el.hidden=true;
   clearTimeout(announceTimeout);
  }
+ // Curse, plot counters, and active boosts share a real vertical layout.
+ // The match HUD is rebuilt on state changes, so reattach the persistent
+ // status node to the new stack without rebuilding its buttons or timers.
+ function placeStatus(){
+  const land=document.querySelector("#ui .landStats"), boosts=document.querySelector("#ui .effectBar");
+  if(!land||!boosts)return;
+  let stack=land.parentElement;
+  if(!stack.classList.contains("curse-info-stack")){
+   stack=document.createElement("div");stack.className="curse-info-stack";
+   land.before(stack);stack.append(land,boosts);
+  }
+  if(status.parentElement!==stack)stack.append(status);
+ }
  function update(next,nextRoom,i,online){
   s=next;room=nextRoom;seat=i;connected=online;snapWall=performance.now();snapElapsed=s?.elapsed??0;setCombatJuiceNames(nextRoom?.players);
   if(!online||s?.sync){pend.clear();prior.clear();wasConnected=false;}
@@ -399,7 +413,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   if(match!==lastMatch)reset(match);
   document.body.classList.add("curse-mode");document.body.dataset.curseFx=curseFXMode();
   bar.hidden=status.hidden=false;
-  refreshBar();refreshStatus();
+  placeStatus();refreshBar();refreshStatus();
   if(blocked()||inOverlay())clearTarget();
   const drafting=refreshDraft();
   if(!drafting)refreshEconomy();

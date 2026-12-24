@@ -12,7 +12,7 @@ if ($DevPrivate480 -and $EnableAchievements) { throw 'Achievements require your 
 if ($AppId -eq 0 -or ($AppId -eq 480 -and !$DevPrivate480)) { throw 'Provide your own Steamworks AppID. Spacewar 480 requires -DevPrivate480 (invite-only development).' }
 $root=(Resolve-Path -LiteralPath $GameFolder).Path
 $app=Join-Path $root 'resources\app'
-if (!(Test-Path (Join-Path $root 'VOIDWARD-TD.exe')) -or !(Test-Path (Join-Path $app 'steam-app.json'))) { throw 'Select the extracted VOIDWARD-TD RC11 folder.' }
+if (!(Test-Path (Join-Path $root 'VOIDWARD-TD.exe')) -or !(Test-Path (Join-Path $app 'steam-app.json'))) { throw 'Select the extracted VOIDWARD-TD RC12 folder.' }
 $native=Join-Path $app 'steam-native'
 if (Test-Path -LiteralPath $native) { throw 'steam-native already exists; preserve its contents and remove it manually if you intend to reinstall.' }
 $tarball='https://registry.npmjs.org/@hagicode/steamworks.js/-/steamworks.js-0.4.0.tgz'
