@@ -4,8 +4,8 @@ import crypto from "node:crypto";
 import { layouts,capacity } from "./public/data.mjs";
 import { amethystTowerVariant } from "./public/amethyst-variants.mjs";
 const immutable = {
-  "authority.mjs": "ad21282db3f8715620b67c32862b139cf36d5159c20b0df72c768bfd452f3dbe",
-  "client.mjs": "9731a00c479c21b4f779b90e4f73fb95046d5a1ccf30b3f646f66f4a9517c961",
+  "authority.mjs": "28369680ad64511454a1b5228e7c1a184a5b648106d51c5c1e72ef69b33a4c0a",
+  "client.mjs": "cd04d7a040277ab698cfe048cc21bd1a55b4a0a8bcc631362c91227c9c97454e",
   "balance.mjs": "9f5f302e64f39e791cbbc32f5afc3058226414f6ef28e96742a8ef497a483972",
   "special.json": "ba1696568faeb7fa115220020db4e898bcd2fd5aa8d9626df45fdc07cd8fa3d1",
   "public/biome.mjs": "dc96676d9dca1bb4c533684f9b1fa06e560b3502f4b016c06c6a3a21fd16cd1a",
@@ -16,8 +16,8 @@ const immutable = {
   "public/ogre.mjs": "badf5e0732985dc41c98d418ae31d93d369232296498445c322c7b19624eda68",
   "public/dealer-motion.mjs": "aede9927f33fbba1f631c7164dd3ce141dc02eae3eb520ed91d0d88fefb32b53",
   "public/gear-ui.mjs": "b01da9d986a4dcea260d926d8820ec78614e5f6bc426916cd4877c88a0fe4898",
-  "public/front.mjs": "677717197d17642fee2a48f541b33103fdfde00eee18596c03914f7fc855d04e",
-  "public/index.html": "b210d50c2f9b40b0d159690ca8adc744b11c0a1aa8a32e18df53fc2290436513",
+  "public/front.mjs": "8977254de68176a85d903e8eadeeb589fe5ebfddd90dacb389319cb4b20e932b",
+  "public/index.html": "84a1e6213108924a5db2fbc1bfdaf26cf5d94a24c2e3b35aa6a361a1421c3c27",
   "public/pass.webp": "f7325880d57e1dc68bef30f84b70c0fcb2fc840f315f45b8734b522ee3a89db2",
   "public/demo.webp": "281a628ebf2476c121270524872d88fa7aecb83145c88bb58330c341792e8196",
   "public/valefortune.glb": "13a522b8374b23c3f921c9390d4ef11a85361292bc06f6a857a5bb36fa69ebac",

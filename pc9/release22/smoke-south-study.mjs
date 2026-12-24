@@ -52,7 +52,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 3')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 4')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -76,6 +76,20 @@ try {
  await wait(()=>js("!!document.querySelector('#menuFX')"),10000,"native menu settings again");
  await js("(()=>{const e=document.querySelector('#menuFX');e.value='on';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('.returnBtn').click()})()");
  await wait(()=>js("document.querySelector('.voidward-haven')?.dataset.motion==='on'&&document.getAnimations().filter(a=>a.effect?.target?.closest?.('.voidward-atmosphere')).length>=32"),10000,"native menu atmosphere animations");
+ if(!curse){
+   await js("document.querySelector('.gateway.training').click()");
+   await wait(()=>js("document.querySelector('#trainingGuide:not([hidden]) h2')?.textContent.includes('Добро пожаловать') && !document.querySelector('#trainingGuide button').disabled"),75000,"native offline tutorial");
+   await js("document.querySelector('#trainingGuide button').click()");
+   await wait(()=>js("document.querySelector('#trainingGuide h2')?.textContent==='Первая башня'"),15000,"native tutorial first objective");
+   await js("document.querySelector('#trainingGuide button').click()");
+   await wait(()=>js("!!document.querySelector('.forgeBuy[data-j=\"0\"]')"),20000,"native tutorial real forge");
+   await js("document.querySelector('.forgeBuy').click()");
+   await wait(()=>js("document.querySelector('#trainingGuide h2')?.textContent==='Замедление врагов'"),15000,"native tutorial build accepted");
+   await js("document.querySelector('.operations [data-a=exit]').click()");
+   await wait(()=>js("!!document.querySelector('#exitPanel[open]')"),10000,"native tutorial exit confirmation");
+   await js("document.querySelector('#exitPanel .end').click()");
+   await wait(()=>js("!!document.querySelector('.gateway.training')&&document.querySelector('#trainingGuide').hidden"),25000,"native tutorial returns to normal menu");
+ }
  await js("document.querySelector('[data-a=profile]').click()");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
  await wait(()=>js("Array.from(document.querySelectorAll('.nt-node img')).length===30 && Array.from(document.querySelectorAll('.nt-node img')).every(x=>x.complete&&x.naturalWidth>0)"),12000,"native talent artwork loaded");

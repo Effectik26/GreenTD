@@ -1,3 +1,4 @@
+import {initTraining,trainingCommand,trainingAllows,trainingTower,trainingFight,trainingCleared} from "./training.mjs";
 import {initCombatJournal,tickCombatJournal,towerDamageType,recordCombatEvent,recordCombatHeal,recordThroneHeal,trackCombatDot,combatDotMeta} from './public/combat-events.mjs';
 import { successfulTalentCrit,weakenResistance,tickTalentPulse } from "./public/talent-combat.mjs";
 import { CURSE_RULES,cursed,validMode } from "./public/curse-config.mjs";
@@ -82,6 +83,7 @@ export function game(
     map = "pass",
     difficulty = "normal",
     mode = "classic",
+    training = false,
     talents = [],
     gates = Array.from({ length: n }, (_, i) => i),
   } = {},
@@ -91,6 +93,7 @@ export function game(
     n < 1 ||
     n > 4 ||
     !validMode(mode) ||
+    (training && (n!==1 || map!=="solo" || mode!=="classic" || difficulty!=="easy")) ||
     !Object.hasOwn(fields, map) ||
     !Object.hasOwn(levels, difficulty)
   )
@@ -150,6 +153,7 @@ export function game(
     initCurseCareer(s);initSpells(s);initCurseEconomy(s);initCombatJournal(s);
     openSpellDraft(s,0);prepareMutations(s,1);
   }
+  if(training)initTraining(s);
   refreshSky(s);
   return s;
 }
@@ -171,6 +175,7 @@ export function command(s, i, m, fromPlayer = false) {
     return true;
   }
   if (s.paused) return false;
+  if(s.training){const special=trainingCommand(s,m);if(special!==null)return special;if(!trainingAllows(s,m))return false;}
   if(cursed(s)){
     if(s.offline&(1<<i))return false;
     if(["cursePick","curseReroll","curseCast"].includes(op))return spellCommand(s,i,m);
@@ -221,6 +226,7 @@ export function command(s, i, m, fromPlayer = false) {
     s.left = count(++s.w, s.laneSize);
     refreshSky(s);
     s.timer = 0;
+    trainingFight(s);
     return true;
   }
   if (
@@ -302,6 +308,7 @@ export function command(s, i, m, fromPlayer = false) {
   t.spent += cost;
   commission(s,t,id,op);
   s.built[id] = Object.assign(t, stats(t));
+  trainingTower(s,m);
   invalidate(s);
   if (detects(t)) refreshSight(s);
   return true;
@@ -405,6 +412,7 @@ export function tick(s, dt = 0.05) {
       }
   settle(s);
   if (s.phase === "prep") {
+    if(s.training)return;
     tickBossAbilities(s);
     checkAbyssClock(s);
     if(cursed(s)&&(spellDraftPending(s)||curseCheckpoint(s)||curseDealPending(s)))return;
@@ -750,6 +758,7 @@ export function tick(s, dt = 0.05) {
 
     s.phase = w == 40 ? "won" : "prep";
     s.countdown = w === 40 ? 0 : durations.between;
+    trainingCleared(s);
     for (let i = 0; i < s.n; i++)
       income(
         s,
@@ -761,7 +770,7 @@ export function tick(s, dt = 0.05) {
   if (s.phase !== "fight") {
     finishWave(s);
     refreshSky(s);
-    if(s.phase === "prep") {
+    if(s.phase === "prep" && !s.training) {
       if(cursed(s)){
         if(s.w%5===0){
           s.curse.checkpoint={wave:s.w,phase:"draft"};

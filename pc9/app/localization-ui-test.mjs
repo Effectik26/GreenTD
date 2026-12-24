@@ -52,7 +52,7 @@ try{
    assert.equal(await picker.inputValue(),lang);
    assert.equal(await page.locator(".captain .pilot b").textContent(),"Профиль","Nickname must never translate");
    if(labelSamples[lang])assert.equal((await page.locator(".gateway.options").innerText()).trim(),labelSamples[lang]);
-   assert.equal(await page.locator(".gateway").count(),6);
+   assert.equal(await page.locator(".gateway").count(),7);
    await page.evaluate(()=>document.fonts.ready);
    const fitted=await page.locator(".gateway span").evaluateAll(xs=>xs.map(x=>{const r=x.getBoundingClientRect(),b=x.closest('button').getBoundingClientRect();return {text:x.textContent,ok:r.top>=b.top-2&&r.bottom<=b.bottom+2&&r.left>=b.left-2&&r.right<=b.right+2&&x.scrollWidth<=x.clientWidth+4};}));
    assert(fitted.every(x=>x.ok),JSON.stringify({lang,fitted}));

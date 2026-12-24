@@ -1,3 +1,4 @@
+import {createTrainingGuide} from "./training-ui.mjs";
 import { t as tr, getLanguage, setLanguage, localizeStatic } from "./i18n.mjs";
 import { createHardcoreUI } from "./hardcore-ui.mjs";
 import { hardcoreBuildFactor, hardcoreBuildBlocked, CURSES } from "./hardcore-enemies.mjs";
@@ -15,7 +16,7 @@ import { prepareDemo } from "./demo-landscape.mjs";
 import { phase as sunPhase } from "./sky.mjs";
 import { updateDial } from "./sky-ui.mjs";
 import { feed, lockedCard, confirmLand, compose } from "./overlays.mjs";
-import { initialPlots, slotOf, isOpen, landPrice, layouts as gameLayouts } from "./data.mjs";
+import { initialPlots, slotOf, isOpen, landPrice, layouts as gameLayouts, position } from "./data.mjs";
 import {
   changes,
   openGear,
@@ -192,6 +193,21 @@ function send(op, data = {}) {
     action: { op, name: nick, matchId: room?.matchId, ...data },
   });
 }
+const updateTraining = createTrainingGuide(action=>{
+ if(!s?.training||s.sync||s.paused)return;
+ if(action==="next")send("trainingNext");
+ else if(action==="wave"){id=-1;selectedUnit=null;draw();send("wave");}
+ else if(action==="focus"){
+  const step=s.training.stage;
+  const free=sites(s,me.i).filter(n=>isOpen(s,n));
+  const suggested=step==="archer"?0:1;
+  id=step==="upgrade"?+(Object.keys(s.built).find(n=>s.built[n].k===0)??Object.keys(s.built)[0]):free.includes(suggested)?suggested:free[0];
+  if(!Number.isInteger(id)){id=-1;return;}
+  selectedUnit=null;selection=step==="ice"?2:0;navigate(position(s,id));draw();
+ }else if(action==="scout"){scout(s,true);send("trainingNext");}
+ else if(action==="exit"){worker.postMessage({type:"leave"});}
+ else if(action==="again"){send("again");}
+});
 const updateAbyssUI = createAbyssUI(send);
 const merchantUI = createMerchantUI(send);
 const atlasUI = createAtlasUI();
@@ -272,8 +288,7 @@ function connect() {
       case "failed":
         connected = true;
         joinResult(false, e.message);
-        const solo = ui.querySelector(".solo");
-        if (solo) solo.disabled = false;
+        for(const b of ui.querySelectorAll(".solo,.training"))b.disabled=false;
         note(e.message);
         break;
       case "left":
@@ -399,7 +414,7 @@ function draw() {
     ui.classList.add("entering");
   } else ui.classList.remove("entering");
   document.body.className = s ? "game" : "title";
-  if (!s) { fieldSettings.close();if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); hardcoreUI.update(null,room,me?.i,connected); }
+  if (!s) { updateTraining(null,ui); fieldSettings.close();if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); hardcoreUI.update(null,room,me?.i,connected); }
   if (["lost","won"].includes(s?.phase) && s.finale >= 5)
     atlasUI.close({restore:false});
 
@@ -458,7 +473,7 @@ function draw() {
   }
   let t = s.built[id],
     prep = s.phase == "prep",
-    wave = s.w + (prep ? 1 : 0);
+    wave = Math.min(s.training?.total??40,s.w + (prep ? 1 : 0));
   let boss = s.units.find((u) => u.k === 9 && u.i === i);
   const unit = s.units.find((u) => !u.hidden && u.id === selectedUnit);
   if (!unit) selectedUnit = null;
@@ -500,6 +515,7 @@ function draw() {
     s.hp,
     id >= 0 ? s.gold[i] : 0,
     s.phase,
+    s.training?.stage,
     merchantVisit(s)?.wave,
     sunPhase(s),
     s.weather.key,
@@ -541,7 +557,7 @@ function draw() {
    <aside class="landStats" title="${tr("Открытые и закрытые площадки · Токены строительства")}">${tr("Участки")}　${initialPlots(s.map) + s.expanded[i]} / ${gameLayouts[s.map].pads[s.gates[i]].length} · ${tr("закрыто")} ${gameLayouts[s.map].pads[s.gates[i]].length - initialPlots(s.map) - s.expanded[i]}　|　${tr("Токены")} ${s.permits[i]}${s.n > 1 ? "　·　"+tr("Чат")+" ↵" : ""}</aside><div class="boosts effectBar" data-i="${i}"></div><aside class="orders">${prep && s.walls.length && s.walls[i] < 120 ? `<button data-a="repair">${tr("Починить заслон · 25")}</button>` : ""}
    ${prep ? '<span id="clock"></span>' + (i ? "" : '<button class="main" data-a="wave">' + icon("play") + " "+tr("Начать сейчас")+"</button>") : `<span id="leftCount">${tr("Идёт бой")}</span>`}</aside>` +
       (["lost", "won"].includes(s.phase)
-        ? results(room, i, account)
+        ? (s.training?"":results(room, i, account))
         : unit
           ? unitCard(s, unit)
           : t
@@ -595,12 +611,13 @@ function draw() {
   updateAbyssUI(s, room, i, connected);
   merchantUI.update(s, room, i, connected, ui);
   hardcoreUI.update(s,room,i,connected);
+  updateTraining(s,ui);
   if (["lost", "won"].includes(s.phase)) return;
   scout(s);
   if (unit) refreshUnit(s, unit);
   const clock = ui.querySelector("#clock");
   if(s.mode==="curse"){const b=ui.querySelector("[data-a=wave]");if(b){const pending=s.curse?.spells?.draft?.players?.some(p=>p.chosen===null)||s.curse?.checkpoint||s.curseEconomy?.deal?.status==="pending";b.disabled=!!pending||b.dataset.rush==="1"&&s.countdown<=s.sky?.warning;}}
-  if (clock)
+  if (clock&&!s.training)
     clock.textContent = ["offer", "vote"].includes(s.abyss?.status)
       ? tr("Врата бездны · выбор отряда")
       : s.mode==="curse"&&s.curse?.spells?.draft?.players?.some(p=>p.chosen===null) ? tr("Дар Бездны · выбор отряда") : tr("Волна через")+" " + Math.ceil(s.countdown - 1e-6) + " с";
@@ -742,6 +759,9 @@ ui.onclick = async (e) => {
       partySize = j;
       return menuPage("coop", '[data-j="' + j + '"]');
     }
+    if (a === "training") {
+      el.disabled=true;n=1;return send("create",{n,training:true});
+    }
     if (a === "solo") {
       el.disabled = true;
       n = 1;
@@ -779,7 +799,7 @@ ui.onclick = async (e) => {
   if (a === "full") return window.vale.window("fullscreen");
   if (a === "quit") return window.vale.window("quit");
   if (a === "gate") return send("gate", { gate: j });
-  if (a === "scout") return scout(s, true);
+  if (a === "scout") {scout(s,true);if(s.training?.stage==="scout")send("trainingNext");return;}
   if (a === "give" && s.paused) return;
   if (a === "give")
     return openBank(
@@ -903,7 +923,7 @@ onkeydown = (e) => {
   if (s && (s.sync || ["lost", "won"].includes(s.phase))) return;
   if (s && ["KeyI", "KeyR"].includes(e.code))
     { cue("choose");return openGear(e.code === "KeyI" ? "bag" : "casino", room, me.i, send, id); }
-  if (s && e.code === "KeyV") return scout(s, true);
+  if (s && e.code === "KeyV") {scout(s,true);if(s.training?.stage==="scout")send("trainingNext");return;}
   if (e.code === "KeyM") {
     const b = ui.querySelector('[data-a="sound"]');
     if (b) b.click();

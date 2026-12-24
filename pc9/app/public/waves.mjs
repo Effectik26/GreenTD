@@ -118,6 +118,7 @@ export function profile(s, w, k, boss = bossAt(w, count(w))) {
         : help,
     name: golden ? "Золотой гоблин" : k === 9 ? label : monsters[k],
   };
+  if(s.training){p.baseMax=Math.max(1,Math.round(p.baseMax*.65));p.max=Math.max(1,Math.round(p.max*.65));p.speed*=1.15;}
   return cursed(s)?hardcoreProfile(s,p,w,k):p;
 }
 export function preview(s, w) {

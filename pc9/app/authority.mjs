@@ -19,11 +19,11 @@ function levelOf(r, i) {
   const p = r.players[i],
     xp =
       p.profile.xp +
-      (r.s ? award(r.s.career[i], r.difficulty, r.s.talents[i], r.mode).xp : 0);
+      (r.s && !r.training ? award(r.s.career[i], r.difficulty, r.s.talents[i], r.mode).xp : 0);
   return Math.max(p.profile.xp,Math.min(cap, xp));
 }
 function bank(r) {
-  if (r.s) r.players.forEach((p, i) => {
+  if (r.s && !r.training) r.players.forEach((p, i) => {
     const earned=levelOf(r,i);
     if(p.nextProfile){p.profile=p.nextProfile;delete p.nextProfile;}
     p.profile.xp=Math.max(p.profile.xp,earned);
@@ -69,7 +69,7 @@ export async function authority(n) {
     r.round++;
     r.s = game(r.players.length, {
       ...r,
-      talents: r.players.map((q) => q.profile.ranks!=null ? structuredClone(q.profile) : q.profile.learned),
+      talents: r.training ? [0] : r.players.map((q) => q.profile.ranks!=null ? structuredClone(q.profile) : q.profile.learned),
       gates: r.players.map((q) => q.gate),
     });
     r.s.sync = true;
@@ -141,6 +141,7 @@ export async function authority(n) {
       map: r.map,
       difficulty: r.difficulty,
       mode:r.mode,
+      ...(r.training?{training:true}:{}),
       matchId: r.id,
       step: r.step,
       players: r.players.map((p, i) => ({
@@ -232,7 +233,9 @@ export async function authority(n) {
           do {
             code = crypto.randomUUID().slice(0, 5).toUpperCase();
           } while (rooms.has(code));
-          const { map = Object.keys(fields)[n - 1], difficulty = "normal", mode="classic" } = m;
+          const training=m.training===true;
+          if(training&&n!==1)return error("Обучение доступно только одному игроку");
+          const { map = Object.keys(fields)[n - 1], difficulty = "normal", mode="classic" } = training?{map:"solo",difficulty:"easy",mode:"classic"}:m;
           if (!validMode(mode)||!validSettings(map, difficulty))
             return error("Некорректные параметры матча");
           r = {
@@ -241,6 +244,7 @@ export async function authority(n) {
             map,
             difficulty,
             mode,
+            ...(training?{training:true}:{}),
             n: n === 1 ? 1 : fields[map].paths.length,
             players: [],
             seq: 0,
@@ -299,6 +303,7 @@ export async function authority(n) {
           token: p.token,
           addresses: local ? addresses(port) : undefined,
         });
+        if(r.training&&!r.s)startRound(r);
         snapshot(r);
         return;
       }
@@ -334,12 +339,12 @@ export async function authority(n) {
         return snapshot(r);
       }
       if (m.op === "mode") {
-        if(i!==0||r.s||!validMode(m.mode))return error("Режим выбирает ведущий в лобби");
+        if(i!==0||r.s||r.training||!validMode(m.mode))return error("Режим выбирает ведущий в лобби");
         if(r.mode!==m.mode){r.mode=m.mode;for(const q of r.players.slice(1))q.ready=false;}
         return snapshot(r);
       }
       if (m.op === "settings") {
-        if (i !== 0 || r.s)
+        if (i !== 0 || r.s || r.training)
           return error("Сменить настройки может хост в лобби");
         if (!validSettings(m.map, m.difficulty, r.players.filter(q => q.ws).length))
           return error("Выберите карту для всего отряда и доступную сложность");
@@ -444,7 +449,7 @@ export async function authority(n) {
           );
         r.s.serials[i] = m.opId;
         // Publish the tower and affected enemies together, even before a pause.
-        if (sightEdit) return snapshot(r);
+        if (sightEdit || r.training) return snapshot(r);
         if (m.op === "pause") r.lastPause = now;
         if (m.op === "chat") p.lastChat = now;
         if (

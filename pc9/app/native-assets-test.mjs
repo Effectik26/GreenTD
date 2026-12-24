@@ -53,7 +53,7 @@ for(const [url,method] of [
 ])assert.equal((await handler({method,url})).status,404,url);
 const flat=await handler({method:"GET",url:"vale://game/index.html"});
 assert.equal(flat.status,200);
-for(const f of ["voidward-menu.webp","voidward-logo.webp","voidward-frame.webp","voidward-avatar.webp","voidward-menu.css","voidward-screens.css","i18n.mjs","i18n-content-en.mjs","localization-fonts.css","locale-latin-ext.woff2","locale-arabic.woff2","locale-hindi.woff2","locale-thai.woff2","locale-ja.woff2","locale-ko.woff2","locale-zh.woff2"]){
+for(const f of ["voidward-menu.webp","voidward-logo.webp","voidward-frame.webp","voidward-avatar.webp","voidward-menu.css","voidward-screens.css","training.css","training-ui.mjs","i18n.mjs","i18n-content-en.mjs","localization-fonts.css","locale-latin-ext.woff2","locale-arabic.woff2","locale-hindi.woff2","locale-thai.woff2","locale-ja.woff2","locale-ko.woff2","locale-zh.woff2"]){
  const result=await handler({method:"GET",url:"vale://game/"+f});
  assert.equal(result.status,200,f);
  assert.deepEqual(Buffer.from(await result.arrayBuffer()),await readFile(path.join(root,"public",f)));

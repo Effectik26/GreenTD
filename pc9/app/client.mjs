@@ -197,7 +197,7 @@ function incoming(data) {
   awaitingAck = !!m.s && !m.players[session.i].ack;
   send({ op: "received", seq });
   const c = m.s?.career?.[session.i];
-  if (c?.seq && lastReceipt !== m.matchId + "." + c.seq) {
+  if (!m.training && !m.s?.training && c?.seq && lastReceipt !== m.matchId + "." + c.seq) {
     lastReceipt = m.matchId + "." + c.seq;
     emit("progress", {
       receipt: {
@@ -303,7 +303,7 @@ async function begin(a) {
         return;
       }
       server = next;
-      initial = { op: "create", n: a.n, name, profile: a.profile, ...(a.mode?{mode:a.mode}:{}) };
+      initial = { op: "create", n: a.n, name, profile: a.profile, ...(a.mode?{mode:a.mode}:{}), ...(a.training===true?{training:true}:{}) };
     } else {
       if (!/^[A-F0-9]{5}$/.test(a.code))
         throw Error("Нужен пятизначный код комнаты.");

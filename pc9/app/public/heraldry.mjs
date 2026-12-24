@@ -19,6 +19,7 @@ export const brand = `<div class="valeMark" role="img" aria-label="VOIDWARD TD">
 export const menuFrame = `<img class="voidward-menu-frame" src="/voidward-frame.webp" alt="" draggable="false" aria-hidden="true"/>`;
 const helm = `<path d="M8 22Q7 8 24 6Q41 8 40 22L28 19L24 32L20 19ZM9 24L19 27L21 42L11 36ZM39 24L29 27L27 42L37 36ZM20 6L24 1L28 6L24 18Z"/>`;
 const emblems = {
+  training: '<path d="M5 9Q15 4 24 12Q34 4 43 9V36Q33 33 24 41Q15 33 5 36ZM24 12V41" stroke="#bba0d5" stroke-width="2"/>',
   solo: `<path d="M12 5 39 24 12 43Z" stroke="#62566c" stroke-width="2"/>`,
   coop: `<g transform="translate(0 3) scale(.72)">${helm}</g><g transform="translate(15 12) scale(.72)" stroke="#27190e" stroke-width="3" paint-order="stroke">${helm}</g>`,
   profile:

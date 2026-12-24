@@ -94,7 +94,7 @@ jobs:
       - name: Upload test artifact (no release)
         uses: actions/upload-artifact@v4
         with:
-          name: VOIDWARD-TD-0.24.0-RC3-Win64
+          name: VOIDWARD-TD-0.24.0-RC4-Win64
           path: pc9/out/*.zip
           retention-days: 14
           compression-level: 0

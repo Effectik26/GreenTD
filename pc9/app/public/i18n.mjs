@@ -16,6 +16,7 @@ const dictionaries=Object.fromEntries(LANGUAGES.map(({id})=>[id,new Map()]));
 // Deeper descriptions deliberately fall back to English where present, then Russian.
 // Keys are exact Russian display strings, never values used for gameplay.
 const rows=String.raw`Язык|Language|Idioma|Idioma|Sprache|Langue|Lingua|Język|Мова|Dil|语言|言語|언어|اللغة|भाषा|Bahasa|Ngôn ngữ|ภาษา|Taal|Jazyk|Språk
+Обучение|Tutorial|Tutorial|Tutorial|Tutorial|Tutoriel|Tutorial|Samouczek|Навчання|Eğitim|教程|チュートリアル|튜토리얼|التدريب|प्रशिक्षण|Tutorial|Hướng dẫn|บทช่วยสอน|Tutorial|Výuka|Handledning
 Одиночная игра|Play solo|Individual|Jogar solo|Einzelspieler|Solo|Giocatore singolo|Gra solo|Одиночна гра|Tek oyuncu|单人游戏|ソロプレイ|싱글 플레이|لعب فردي|एकल खेल|Main solo|Chơi đơn|เล่นคนเดียว|Solo spelen|Hra jednoho hráče|Enspelare
 Кооператив|Co-op|Cooperativo|Cooperativo|Koop|Coop|Co-op|Kooperacja|Кооператив|Eşli oyun|合作游戏|協力プレイ|협동 플레이|لعب تعاوني|सहकारी खेल|Kooperatif|Chơi phối hợp|ร่วมมือ|Coöp|Kooperace|Samarbete
 Профиль и таланты|Profile & talents|Perfil y talentos|Perfil e talentos|Profil & Talente|Profil et talents|Profilo e talenti|Profil i talenty|Профіль і таланти|Profil ve yetenekler|档案与天赋|プロフィールと才能|프로필 및 특성|الملف والمواهب|प्रोफ़ाइल और प्रतिभाएँ|Profil & bakat|Hồ sơ và tài năng|โปรไฟล์และพรสวรรค์|Profiel en talenten|Profil a talenty|Profil och talanger

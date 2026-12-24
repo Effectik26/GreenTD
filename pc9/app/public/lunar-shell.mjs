@@ -1,4 +1,5 @@
 import { t as tr, formatNumber } from "./i18n.mjs";
+import { trainingName } from "./training-ui.mjs";
 import { mapName } from "./map-catalog.mjs";
 import { lunarIcon as icon, title } from "./lunar-art.mjs";
 import { gauge } from "./progression.mjs";
@@ -19,7 +20,7 @@ const commands=[
 ];
 export function shell(s,i,w,lan){
  const day=dial(s,i);
- const waveLabel=s.abyss?.status==="active"?tr("Врата бездны"):tr("Волна")+" "+w+" / 40";
+ const waveLabel=s.abyss?.status==="active"?tr("Врата бездны"):tr("Волна")+" "+w+" / "+(s.training?.total??40);
  const wave=ribbon(s,w).replace("<b>",icon("flag")+waveLabel+'<div class="forecast"><b>').replace("</button>","</div></button>");
  return `<div class="moonHUD">
  <header class="top">
@@ -32,7 +33,7 @@ export function shell(s,i,w,lan){
  </header>
  <button class="mini" data-a="matchProfile" aria-label="${tr("Открыть профиль")}"><i></i><span><strong></strong><small></small><em></em></span></button>
  <nav class="dock" aria-label="${tr("Командная панель")}">${commands.map(([k,ic,label,key])=>`<button data-a="${k}" class="${k==='matchProfile'?'profileLive':''}" title="${tr(label)} · ${key}">${icon(ic)}${tr(label)}<kbd>${key}</kbd></button>`).join(sep)}</nav>
- <button class="mapname atlas-match-trigger" data-a="book" title="${tr("Открыть Атлас мира")}">${mapName(s.map)}<span>${lan?`${tr("Кооператив")} · ${tr(s.n===1?"1 игрок":"{n} игрока",{n:s.n})}`:tr("Одиночная игра")}</span></button>
+ <button class="mapname atlas-match-trigger" data-a="book" title="${tr("Открыть Атлас мира")}">${s.training?trainingName():mapName(s.map)}<span>${lan?`${tr("Кооператив")} · ${tr(s.n===1?"1 игрок":"{n} игрока",{n:s.n})}`:tr("Одиночная игра")}</span></button>
  </div>`;
 }
 export function updateCompact(ui,account){

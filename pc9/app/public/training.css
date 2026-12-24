@@ -1,0 +1,17 @@
+body.game #trainingGuide{position:fixed;z-index:52;top:calc(var(--fit,1)*160px);left:clamp(12px,1.5vw,30px);width:clamp(258px,25vw,375px);max-width:calc(100vw - 24px);padding:15px 18px 17px;box-sizing:border-box;border:1px solid #9c80bb;border-radius:5px;background:linear-gradient(135deg,#211831f6,#100d19f7 72%);box-shadow:0 7px 20px #000a,inset 0 0 0 3px #251d35;pointer-events:auto;color:#ede3f5;font:15px/1.45 man,system-ui,sans-serif}
+#trainingGuide[hidden]{display:none!important}
+#trainingGuide header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e0b9ff;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+#trainingGuide header small{color:#d9d0e2;font-size:11px;white-space:nowrap}
+#trainingGuide .training-progress{margin:8px 0 12px;height:4px;border-radius:3px;background:#393045;overflow:hidden}
+#trainingGuide .training-progress i{height:100%;display:block;background:linear-gradient(90deg,#8d45dc,#e4c0ff);box-shadow:0 0 8px #a85cff;transition:width .2s}
+#trainingGuide h2{font:700 22px/1.2 legend,Georgia,serif;margin:0 0 8px;color:#ffedd5}
+#trainingGuide p{margin:0;line-height:1.45}
+#trainingGuide .training-live:not(:empty){margin-top:10px;color:#e3c4ff;font-weight:700}
+#trainingGuide button{display:block;width:100%;margin-top:13px;padding:10px 12px;color:#fff4e5;font:700 15px man,system-ui;background:linear-gradient(#694a89,#39254e);border:1px solid #c3a5db;border-radius:3px;cursor:pointer}
+#trainingGuide button:hover:not(:disabled){background:linear-gradient(#9268bb,#4b3167)}
+#trainingGuide button:disabled{opacity:.5;cursor:default}
+body.game:has(.forgeWindow) #trainingGuide{z-index:42}
+@media(max-height:770px){body.game #trainingGuide{top:calc(var(--fit,1)*151px);font-size:13px;padding:10px 12px;width:clamp(235px,25vw,325px)}#trainingGuide h2{font-size:18px}#trainingGuide button{font-size:13px;padding:7px;margin-top:9px}}
+@media(prefers-reduced-motion:reduce){#trainingGuide .training-progress i{transition:none}}
+body.game #trainingGuide{max-height:calc(100dvh - var(--fit,1)*455px - 12px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8f65b4 #1c1527}
+body.game[data-training-stage="archer"] .forgeBuy[data-j="0"],body.game[data-training-stage="ice"] .forgeBuy[data-j="2"],body.game[data-training-stage="upgrade"] [data-a="up"],body.game[data-training-stage="scout"] [data-a="scout"],body.game[data-training-stage="wave1"] [data-a="wave"],body.game[data-training-stage="wave2"] [data-a="wave"]{outline:2px solid #dba8ff;outline-offset:3px;box-shadow:0 0 12px #b875f98c}
