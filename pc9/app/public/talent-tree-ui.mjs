@@ -184,6 +184,51 @@ export function renderTreeProfile(p,view=createTreeView(),opts={}){
  ${tab==="talents"?treeContent(p,view,ro):tab==="achievements"?achievementContent(p,view,ro):overviewContent(p,view,opts.totals)}
  </main>`;
 }
+// Reconcile the mounted talent profile, not its backdrop/image layers. The
+// generated markup is the same authoritative render used for a fresh screen.
+// Template contents are inert until inserted; unchanged images never reload.
+function talentDomKey(n){
+ if(n.nodeType!==1)return "";
+ if(n.hasAttribute("data-tree-id"))return "talent:"+n.getAttribute("data-tree-id");
+ if(n.hasAttribute("data-tree-action"))return "action:"+n.getAttribute("data-tree-action")+":"+(n.getAttribute("data-value")??"")+":"+(n.getAttribute("data-slot")??"");
+ if(n.id)return "id:"+n.id;
+ for(const k of ["nt-lock","nt-capmark","nt-info","nt-tree","nt-footer","nt-bonuses","nt-popover"])
+   if(n.classList.contains(k))return k;
+ return "";
+}
+function sameTalentNode(a,b){
+ if(!a||!b||a.nodeType!==b.nodeType)return false;
+ return a.nodeType!==1||(a.localName===b.localName&&a.namespaceURI===b.namespaceURI&&talentDomKey(a)===talentDomKey(b));
+}
+function patchTalentNode(live,fresh){
+ if(live.nodeType!==1){if(live.nodeValue!==fresh.nodeValue)live.nodeValue=fresh.nodeValue;return;}
+ for(const a of [...live.attributes])if(!fresh.hasAttributeNS(a.namespaceURI,a.localName))live.removeAttributeNS(a.namespaceURI,a.localName);
+ for(const a of fresh.attributes)if(live.getAttributeNS(a.namespaceURI,a.localName)!==a.value)live.setAttributeNS(a.namespaceURI,a.name,a.value);
+ let current=live.firstChild;
+ for(const target of fresh.childNodes){
+   // Lock and cap markers are the only variable children inside a node;
+   // keep the icon, rank diamonds, button, tooltip and SVG path identities.
+   if(!sameTalentNode(current,target)){
+     if(sameTalentNode(current?.nextSibling,target)){const old=current;current=current.nextSibling;old.remove();}
+     else{live.insertBefore(target.cloneNode(true),current);continue;}
+   }
+   patchTalentNode(current,target);
+   current=current.nextSibling;
+ }
+ while(current){const next=current.nextSibling;current.remove();current=next;}
+}
+export function refreshTalentProfile(root,markup){
+ const live=root.querySelector(".nt-profile.nt-tab-talents");
+ if(!live)return false;
+ const tpl=document.createElement("template");tpl.innerHTML=markup;
+ const fresh=tpl.content.querySelector(".nt-profile.nt-tab-talents");
+ if(!fresh||live.classList.contains("read-only")!==fresh.classList.contains("read-only"))return false;
+ // Compare already-localized strings; otherwise every non-Russian receipt
+ // would write Russian and then translate the unchanged elements again.
+ localizeStatic(fresh);
+ patchTalentNode(live,fresh);
+ return true;
+}
 export function handleTreeAction(target,p,view,readOnly=false){
  const b=target?.closest?.("[data-tree-action]");if(!b)return null;
  const a=b.dataset.treeAction,v=b.dataset.value,id=b.dataset.treeId,slot=Number(b.dataset.slot);
@@ -200,7 +245,7 @@ export function handleTreeAction(target,p,view,readOnly=false){
  if(readOnly)return null;
  if(a==="askReset"){view.confirm=true;return repaint;}
  if(a==="reset"){view.confirm=false;view.selected=null;return {op:"treeReset",arg:true};}
- if(a==="buy"){const tree=readTree(p);if(rankLock(tree.ranks,id,gauge(p.xp).points))return repaint;view.purchase={id,rank:tree.ranks[id]??0};return {op:"treeBuy",arg:id};}
+ if(a==="buy"){const tree=readTree(p);if(rankLock(tree.ranks,id,gauge(p.xp).points))return null;view.purchase={id,rank:tree.ranks[id]??0};return {op:"treeBuy",arg:id};}
  if(a==="save"){const name=b.closest(".nt-preset-row")?.querySelector("input")?.value??"Билд "+(slot+1);return {op:"treeSave",arg:{slot,name}};}
  if(a==="load")return {op:"treeLoad",arg:slot};
  if(a==="delete")return {op:"treeDelete",arg:slot};

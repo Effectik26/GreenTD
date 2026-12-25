@@ -1,6 +1,6 @@
 import { t as tr, getLanguage, formatNumber, localizeStatic } from "./i18n.mjs";
 import {gauge,GEM} from "./progression.mjs";
-import {createTreeView,renderTreeProfile,handleTreeAction} from "./talent-tree-ui.mjs";
+import {createTreeView,renderTreeProfile,handleTreeAction,refreshTalentProfile} from "./talent-tree-ui.mjs";
 export function attachProfile(dialog,state){
  const view=createTreeView("overview");let revision=null,previousTab="overview",lastPaint=0,treeSignature="";
  dialog.classList.add("nt-dialog");
@@ -15,7 +15,9 @@ export function attachProfile(dialog,state){
   const main=dialog.querySelector(".nt-profile");
   // Keep the live title, tabs and return button mounted during receipt-driven
   // refreshes. A match can issue receipts while the player is clicking a tab.
-  if(background&&previousTab===view.tab&&main){
+  if(previousTab===view.tab&&view.tab==="talents"&&refreshTalentProfile(dialog,markup)){
+    // Read-only ranks/receipts and popup actions use the same stable tree.
+  }else if(background&&previousTab===view.tab&&main){
     const tpl=document.createElement("template");tpl.innerHTML=markup;
     const fresh=tpl.content.querySelector(".nt-profile");
     const level=main.querySelector(".nt-plinth small");

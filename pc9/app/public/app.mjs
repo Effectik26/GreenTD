@@ -34,6 +34,7 @@ import { auras } from "./auras.mjs";
 import { talents, towerPrice, gauge } from "./progression.mjs";
 import { profileScreen, profileBody, profileAction, profileSelection, ascend, matchRank } from "./profile-ui.mjs";
 import { treeSpent } from "./talent-tree.mjs";
+import { refreshTalentProfile } from "./talent-tree-ui.mjs";
 import { achievementRows } from "./achievements.mjs";
 const initial = await window.vale.profile("init", clean(localStorage.valeName));
 let account = initial.profile,
@@ -439,7 +440,10 @@ function draw() {
       // The stable title profile shell is retained during tab changes and
       // progress receipts; only the live content needs to be replaced.
       const profileShell=page==="profile"&&ui.firstElementChild?.matches(".sanctum.nt-sanctum")?ui.firstElementChild:null;
-      if(profileShell) profileShell.innerHTML=profileBody(account);
+      if(profileShell){
+        const markup=profileBody(account);
+        if(!refreshTalentProfile(profileShell,markup))profileShell.innerHTML=markup;
+      }
       else ui.innerHTML =
         page === "profile"
           ? profileScreen(account, selectedTalent, resetting, flash)
@@ -701,19 +705,27 @@ function menuHover(e) {
 }
 ui.addEventListener("pointerover", menuHover);
 ui.addEventListener("focusin", menuHover);
+let profileActionPending=false;
 async function treeAction(el){
- if(s||page!=="profile")return;
+ if(s||page!=="profile"||profileActionPending)return;
  const result=profileAction(el,account);
  if(!result)return;
  if(result.op){
-  el.disabled=true;
-  const before=treeSpent(account.talentTree?.ranks??{});account=await window.vale.profile(result.op,result.arg);
-  if(treeSpent(account.talentTree?.ranks??{})>before)cue("talent");
+  // A pending profile write is serialized without disabling the focused
+  // talent button (native disabled toggles focus and tooltip compositing).
+  profileActionPending=true;
+  try {
+   const before=treeSpent(account.talentTree?.ranks??{});
+   account=await window.vale.profile(result.op,result.arg);
+   if(treeSpent(account.talentTree?.ranks??{})>before)cue("talent");
+  }catch(error){console.warn("Profile action failed",error);note("Не удалось сохранить профиль.");}
+  finally{profileActionPending=false;}
  }
- // Pure selection keeps the list, its scroll position and focus intact;
- // authoritative profile changes still take the full render path.
- if(!result.op&&el.dataset.treeAction==="achSelect"&&profileSelection(ui,account))return;
- draw();
+ // Preserve the selected achievements list and the live talent tree.
+ if(!s&&page==="profile"){
+  if(!result.op&&el.dataset.treeAction==="achSelect"&&profileSelection(ui,account))return;
+  draw();
+ }
 }
 function refreshDialogLocale(){
  for(const id of ["joinPanel","exitPanel","bank","network","core"])

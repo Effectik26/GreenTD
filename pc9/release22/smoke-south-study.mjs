@@ -52,7 +52,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 14')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 15')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -134,9 +134,14 @@ try {
  assert.deepEqual(firstProfile,{opacity:'1',animation:'none',backdrop:'none'});
  console.log("Native title talents first frame opaque; no repeated background blur");
  await wait(()=>js("document.querySelectorAll('.nt-node').length===30 && document.querySelectorAll('.nt-branch').length===3"),18000,"actual new talent tree in native client");
+ assert.ok(await js("(()=>{const t=document.querySelector('#ui .nt-tree');window.__smokeTalentTree=t;window.__smokeTalentImages=[...t.querySelectorAll('.nt-node img')];const c=getComputedStyle(t);return c.opacity==='1'&&c.animationName==='none'&&window.__smokeTalentImages.length===30})()"),"Native talent tree must be opaque");
+
  await js("document.querySelector('[data-tree-action=presets]').click()");
  await wait(()=>js("!!document.querySelector('.nt-popover')"),10000,"native presets");
  assert.equal(await js("window.__smokeTitleProfileShell===document.querySelector('#ui>.nt-sanctum')"),true,"Title profile shell retained");
+ assert.ok(await js("(()=>{const t=document.querySelector('#ui .nt-tree');return t===window.__smokeTalentTree&&window.__smokeTalentImages.every((im,i)=>t.querySelectorAll('.nt-node img')[i]===im)&&getComputedStyle(t).opacity==='1'})()"),"Talent tree and all 30 icons retained");
+ console.log("Native talent tree is always opaque; all 30 icons retained during preset action");
+
  await js("document.querySelector('.nt-popover [data-tree-action=presets]').click()");
  await wait(()=>js("!document.querySelector('.nt-popover')"),10000,"native presets close");
  await js("document.querySelector('[data-tree-action=stats]').click()");

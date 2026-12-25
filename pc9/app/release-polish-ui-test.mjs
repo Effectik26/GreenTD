@@ -43,7 +43,7 @@ try{
  await page.locator("#voidwardLanguage").waitFor();
  assert(await page.locator("#voidwardLanguage option").count()>=12);
  assert.equal(await menus.count(),7);
- assert.equal(await page.title(),"VOIDWARD TD · 0.24.0 RC 14");
+ assert.equal(await page.title(),"VOIDWARD TD · 0.24.0 RC 15");
  const sizes=[[1920,1080],[2560,1440],[1366,768],[1280,720],[1024,768]];
  const check=async (loc,w,h)=>{const boxes=await loc.evaluateAll(els=>els.map(e=>e.getBoundingClientRect().toJSON()));assert(boxes.every(b=>b.x>=0&&b.y>=0&&b.right<=w+1&&b.bottom<=h+1),JSON.stringify({w,h,boxes}));};
  for(const [w,h] of sizes){
@@ -55,7 +55,7 @@ try{
      return {brandVsMenu:intersect(a,b),brandVsProfile:intersect(b,c),brandVsLocale:intersect(b,d),buttons:[...document.querySelectorAll(".gateway span")].map(x=>({text:x.textContent,client:[x.clientWidth,x.clientHeight],scroll:[x.scrollWidth,x.scrollHeight],fits:x.scrollWidth<=x.clientWidth+3&&x.scrollHeight<=x.clientHeight+5}))};
    });if(process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+"/voidward-home-"+w+".png"});
    assert(!layout.brandVsMenu&&!layout.brandVsProfile&&!layout.brandVsLocale&&layout.buttons.every(x=>x.fits),JSON.stringify({w,h,layout}));
-   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC14-menu.png"});
+   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC15-menu.png"});
  }
  await page.setViewportSize({width:1920,height:1080});await page.locator(".gateway.options").click();
  await page.locator(".slate .config").waitFor();await page.locator(".slate .returnBtn").click();
@@ -79,7 +79,7 @@ try{
    await check(page.locator(".lobby,.gate-card"),w,h);
    await page.locator("[data-a=start]").scrollIntoViewIfNeeded();
    await check(page.locator("[data-a=start]"),w,h);
-   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC14-lobby.png"});
+   if(process.env.SHOT_DIR&&w===1920)await page.screenshot({path:process.env.SHOT_DIR+"/VOIDWARD-TD-RC15-lobby.png"});
  }
  await page.locator("[data-a=exit]").click();await home.waitFor();
  assert.deepEqual(errors,[]);

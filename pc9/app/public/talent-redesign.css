@@ -106,7 +106,9 @@
 .nt-v9 .nt-spread .power{color:#e7ab76}.nt-v9 .nt-spread .control{color:#9fc9f4}.nt-v9 .nt-spread .resilience{color:#a5d8af}
 .nt-v9 .nt-footer .nt-button{min-width:8.4em;padding:.68em 1em;font:600 clamp(14px,1.62vh,22px) system-ui}
 .nt-v9 .nt-tab-talents>.nt-bonuses,.nt-v9 .nt-popover{bottom:9%;border:1px solid #a09378;background:linear-gradient(#272f37,#172027);box-shadow:0 12px 36px #000a}
-.nt-v9 .nt-tree,.nt-v9 .nt-popover{animation:ntReveal .18s ease-out both}
+/* The tree itself is always fully visible. Only a small popover may animate. */
+.nt-v9 .nt-tree{opacity:1;animation:none}
+.nt-v9 .nt-popover{animation:ntReveal .18s ease-out both}
 @keyframes ntReveal{from{opacity:.5}to{opacity:1}}
 @media(min-height:1200px){.nt-v9{--node:clamp(94px,7.1vh,108px);--important:clamp(106px,8.25vh,124px);--cap:clamp(120px,9.65vh,144px)}}
 @media(max-height:850px){
