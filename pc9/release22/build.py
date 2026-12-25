@@ -5,7 +5,8 @@ ci=bool(os.getenv('GREENTD_RUNTIME'))
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 out=Path('out' if ci else '/workspace/output')
 out.mkdir(exist_ok=True)
-dest=out/f'VOIDWARD-TD-{version}-RC15-Win64.zip'
+public_release=os.getenv('VOIDWARD_PUBLIC_RELEASE')=='1'
+dest=out/(f'VOIDWARD-TD-{version}-Win64.zip' if public_release else f'VOIDWARD-TD-{version}-RC15-Win64.zip')
 assert not dest.exists()
 client=Path('release22')/APP_FOLDER
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}
@@ -32,6 +33,19 @@ with zipfile.ZipFile(dest) as z:
    assert b.read()==b''
  def read(rel):return z.read(prefix+rel)
  assert json.loads(read('package.json'))['version']==version
+ if public_release:
+  assert 'RC 15' not in read('public/index.html').decode('utf-8')
+  assert hashlib.sha256(read('public/theme.ogg')).hexdigest()=='2cb9fda2688ad481043e79db9ec01e4b5df658ca815b1f774e613c853801f036'
+  assert hashlib.sha256(read('public/combat-hd.ogg')).hexdigest()==hashlib.sha256((Path('app')/'public/combat-hd.ogg').read_bytes()).hexdigest()
+  assert json.loads(read('steam-app.json')).get('appId',0) in (0,None,'')
+  assert not any(n.endswith('SETUP-STEAM-DEV.ps1') for n in z.namelist())
+  for n in ('THIRD-PARTY-NOTICES.txt','licenses/ffmpeg/COPYING.LGPLv2.1','licenses/ffmpeg/CREDITS.chromium','licenses/ffmpeg/LICENSE.md','licenses/ffmpeg/BUILD-SOURCE.md','VOIDWARD-TD-FFmpeg-Source-v45.7.0.zip'):
+   assert z.read(APP_FOLDER+'/'+n),n
+  assert hashlib.sha256(z.read(APP_FOLDER+'/ffmpeg.dll')).hexdigest()=='4dd4b5d353bd7e9e52b3f8fb14e5e3b3bf3671f24b5f1481cd2c784e4dc300c9'
+  import io
+  with zipfile.ZipFile(io.BytesIO(z.read(APP_FOLDER+'/VOIDWARD-TD-FFmpeg-Source-v45.7.0.zip'))) as sz:
+   assert sz.testzip() is None and 'licenses/ffmpeg/ffmpeg-rc9-corresponding-source.tar.gz' in sz.namelist()
+
  exe=z.read(f'{APP_FOLDER}/{EXE_NAME}')
  pe=struct.unpack_from('<I',exe,60)[0]
  assert exe[:2]==b'MZ' and exe[pe:pe+6]==b'PE\0\0\x64\x86', 'Expected x64 PE'

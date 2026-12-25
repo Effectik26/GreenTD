@@ -1,26 +1,48 @@
-name: GreenTD Windows x64
+name: VOIDWARD TD 0.24.0 Release Windows x64
 
 on:
   workflow_dispatch:
   push:
-    tags: ['v*.*.*']
-    branches: ['release/v*.*.*']
+    branches: ['release/v0.24.0']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: greentd-windows-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  corresponding-source:
+    if: github.ref == 'refs/heads/release/v0.24.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recreate and validate complete FFmpeg corresponding source
+        run: python pc9/release22/prepare-ffmpeg-dist.py pc9/release22/ffmpeg-dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voidward-ffmpeg-corresponding-source
+          path: pc9/release22/ffmpeg-dist/
+          retention-days: 14
+          if-no-files-found: error
   client:
-    if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
+    if: github.ref == 'refs/heads/release/v0.24.0'
+    needs: corresponding-source
+    permissions:
+      contents: write
     runs-on: windows-latest
     timeout-minutes: 25
     env:
       PYTHONUTF8: '1'
       GREENTD_RUNTIME: ${{ github.workspace }}/electron-x64
+      VOIDWARD_PUBLIC_RELEASE: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,6 +73,10 @@ jobs:
           $pattern = "^$sha\s+\*?" + [regex]::Escape($name) + '$'
           if (!(Select-String -Path SHASUMS256.txt -Pattern $pattern -Quiet)) { throw 'Electron SHA256 mismatch' }
           Expand-Archive -LiteralPath $name -DestinationPath $env:GREENTD_RUNTIME
+      - uses: actions/download-artifact@v4
+        with:
+          name: voidward-ffmpeg-corresponding-source
+          path: pc9/release22/ffmpeg-dist
       - name: Stage standalone client, brand EXE and verify ZIP
         working-directory: pc9
         shell: cmd
@@ -61,7 +87,7 @@ jobs:
         run: |
           npm --prefix app test
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $client = Start-Process -PassThru -FilePath "release22/Vale/Vale.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          $client = Start-Process -PassThru -FilePath "release22/VOIDWARD-TD/VOIDWARD-TD.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
           try {
             for ($s=0; $s -lt 75; $s++) {
               Start-Sleep -Seconds 1
@@ -79,7 +105,42 @@ jobs:
               if (!$client.WaitForExit(6000)) { $client.Kill($true) }
             }
           }
-      - name: Publish verified archive
+      - name: Launch Windows client and select Curse mode
+        working-directory: pc9
+        run: |
+          $client = Start-Process -PassThru -FilePath "release22/VOIDWARD-TD/VOIDWARD-TD.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          try {
+            node release22/smoke-south-study.mjs --moonfall --curse
+            if ($LASTEXITCODE) { throw "Native Curse match smoke failed" }
+          } finally {
+            if (!$client.HasExited) {
+              $null = $client.CloseMainWindow()
+              if (!$client.WaitForExit(6000)) { $client.Kill($true) }
+            }
+          }
+      - name: Launch Windows client and verify South Study map
+        working-directory: pc9
+        run: |
+          $client = Start-Process -PassThru -FilePath "release22/VOIDWARD-TD/VOIDWARD-TD.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          try {
+            node release22/smoke-south-study.mjs
+            if ($LASTEXITCODE) { throw "Native South Study 3D map regression failed" }
+          } finally {
+            if (!$client.HasExited) {
+              $null = $client.CloseMainWindow()
+              if (!$client.WaitForExit(6000)) { $client.Kill($true) }
+            }
+          }
+      - name: Upload verified release candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VOIDWARD-TD-0.24.0-Win64
+          path: pc9/out/*.zip
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Publish exact verified full release and corresponding source
         working-directory: pc9
         env:
           GH_TOKEN: ${{ github.token }}

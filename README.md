@@ -1,47 +1,80 @@
-# VOIDWARD TD
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Effectik26/GreenTD/d071c3de95bcd9c1a32f314b493b9261c545fa05/pc9/app/public/voidward-logo.webp" alt="VOIDWARD TD" width="600">
+  <h1>VOIDWARD TD</h1>
+  <p>Фэнтезийная 3D Tower Defense для 1–4 игроков<br>A tactical fantasy 3D tower defense for 1–4 players</p>
+  <p><b>0.24.0 · Curse of the Abyss</b> · Windows x64 · Solo / LAN / VPN</p>
+  <p><a href="https://github.com/Effectik26/GreenTD/releases/tag/v0.24.0"><b>⬇ Скачать игру / Download</b></a> · <a href="https://github.com/Effectik26/GreenTD/releases">Все версии / All releases</a></p>
+  <img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.0/docs/release-024/menu.webp" alt="Главное меню / VOIDWARD TD main menu" width="100%">
+</div>
 
-**Защити последний трон.** Тактическая фэнтезийная Tower Defense для Windows x64: 1–4 игрока, 40 волн, развивающиеся башни, боссы, смена дня и ночи, профиль и совместные испытания.
+[Русский](#русский) · [English](#english) · [Изменения / Release notes](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.0)
 
-Эта ветка содержит кандидат на релиз 0.24.0 RC 15. Стабильная версия остаётся доступна в [истории релизов](https://github.com/Effectik26/GreenTD/releases). Кандидат пока не объявлен стабильным.
+## Русский
 
-## Языки
+**VOIDWARD TD** (ранее GreenTD) — тактическая игра, где каждый игрок развивает свои башни и вместе с союзниками защищает общий трон. Выбирайте специализацию, комбинируйте заклинания, используйте торговца и отражайте 40 волн противников.
 
-В главном меню можно выбрать один из 21 языка. Переведены главное меню, настройки, управление, карты, лобби и основные элементы интерфейса. Расширенный игровой справочник использует английский словарь; для пока не переведённых фрагментов язык источника сохраняется. Выбор действует локально и не меняет сетевой протокол.
+| Система | Возможности |
+|---|---|
+| Бой | 40 волн, 9 семейств башен, 77 вариантов моделей, боссы с уникальными способностями |
+| Карты | 7 карт для 1–4 игроков + отдельное обучение |
+| Режимы | Классика и **Проклятие Бездны** |
+| Заклинания | 12 обычных + 6 ультимативных, 71 улучшение, 5 синергий |
+| Прогресс | 50 уровней, 30 талантов, три специализации и пресета, 121 достижение |
+| Испытания | Врата Бездны на 10/20/30-й волнах, торговец, казино Грума, артефакты |
+| Кооператив | Авторитетный ведущий, локальная сеть / VPN, переподключение |
 
-## Обучение
+<table>
+<tr><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.0/docs/release-024/gameplay.webp" alt="Gameplay — Moonfall"></td><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.0/docs/release-024/talents.webp" alt="Talent tree"></td></tr>
+<tr><td align="center">Игровая карта / Gameplay</td><td align="center">Древо талантов / Talent tree</td></tr>
+</table>
+<sub>Реальные кадры релиз-кандидата RC15; выпуск 0.24.0 использует те же ресурсы и механики.</sub>
 
-В главном меню доступен «Учебный рубеж» — самостоятельный офлайн-сценарий на основе Каменного тракта, две волны, строительство, замедление, улучшение и разведка. Обучение не меняет профиль.
+### Карты / Maps
+| Карта / Map | Игроки / Players |
+|---|:---:|
+| Каменный тракт / Stone Road | 1 |
+| Лунный водопад / Moonfall | 1 |
+| Двойная застава / Twin Outpost | 1–2 |
+| Три перевала / Three Passes | 1–3 |
+| Южные врата / South Gates | 1–4 |
+| Сумеречная переправа / Twilight Crossing | 1–4 |
+| Аметистовый рубеж / Amethyst Frontier | 1–4 |
+| Учебный рубеж / Training Grounds | 1 |
 
-## Карты
+### Запуск
+1. Скачайте полный Windows x64 ZIP из [релиза 0.24.0](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.0).
+2. Распакуйте в **новую папку** и откройте <code>VOIDWARD-TD/VOIDWARD-TD.exe</code>. Не устанавливайте поверх старой игры. Для одиночной игры не нужны интернет, Node.js или Blender.
+3. Кооператив: все игроки используют одинаковую сборку; хост создаёт комнату, друзья подключаются по IP-приглашению. Локальная сеть или VPN; порт 3070.
 
-| Карта | Игроки | Особенности |
-|---|---:|---|
-| Каменный тракт | 1 | Извилистый горный маршрут |
-| Лунный водопад | 1 | Два моста и лунная цитадель |
-| Двойная застава | 1–2 | Две линии с собственными мостами |
-| Три перевала | 1–3 | Три подхода к цитадели |
-| Южные врата | 1–4 | Четыре бастиона, баррикады и общий мост |
-| Сумеречная переправа | 1–4 | Четыре извилистые дороги без баррикад |
-| Аметистовый рубеж | 1–4 | Четыре маршрута, 15 площадок на сектор |
+Профиль: <code>%APPDATA%\ValeTD-CurseTest</code>. Сделайте резервную копию профиля при закрытой игре. [GreenTD 0.23.17](https://github.com/Effectik26/GreenTD/releases/tag/v0.23.17) сохранена отдельно.
 
-Неактивные линии не порождают врагов.
+### Управление
+| Действие | Клавиши |
+|---|---|
+| Камера | Стрелки, колесо, ПКМ, пробел — свой сектор |
+| Башни и золото | Q W E / A S D / Z X F, C — строительство, G — передача |
+| Панели | P/T — профиль/таланты, B/I — сумка, R — Грум, V — разведка |
+| Система | Pause, M — звук, F8 — GPU/SW, F9 — HUD, F11 — полноэкранный режим |
 
-## Режимы
+В Проклятии клавиши заклинаний переназначаются. 21 язык основного интерфейса; непереведённые длинные описания показываются на английском или русском.
 
-- **Классический** — 40 волн, девять семейств башен, события, Врата Бездны после волн 10, 20 и 30 по желанию.
-- **Проклятие Бездны** — заклинания, проклятия, элита, мутации боссов и обязательные Врата Бездны.
-- **Торговец и Грум** — разные механики покупки предметов за золото и за кристаллы фарта.
+## English
+VOIDWARD TD is a fantasy tower defense game combining tactical combat and RPG progression. Defend the throne solo or in a group of up to four. Choose Classic or Curse of the Abyss, build nine tower families, develop talents, cast spells and survive forty waves.
 
-## Steam (тестовый этап)
+- Seven maps plus a separate two-wave tutorial.
+- 30 talents, three specializations, 121 local achievements and a level 50 cap.
+- Curse mode introduces spells, curses, elite enemies, boss mutations and mandatory Abyss Gates.
+- Windows x64 standalone ZIP. Offline solo and LAN/VPN co-op; same version for all players. Download from [Releases](https://github.com/Effectik26/GreenTD/releases), extract into a fresh folder and run <code>VOIDWARD-TD.exe</code>.
+- Controls: arrows, mouse wheel, RMB, Space; Q W E / A S D / Z X F towers; C build, G transfer gold; P/T profile/talents, B/I inventory, R Gruum, V scouting; Pause, M, F8/F9/F11.
 
-Меню Steam, лобби, надежный транспорт, отдельные сохранения Steam и сопоставление 100 достижений готовы к проверке с собственным AppID; отдельный SDK-адаптер для Windows настраивается после регистрации приложения. Публичный релиз Steam пока не сделан.
+## Steam status / Подготовка Steam
+Steam lobby, invites, relay transport, separate SteamID profiles and initial achievement mapping have been prepared and tested with a simulated SDK. Live Steam is **not included** in the regular GitHub client; a real AppID and tests with Steam accounts are still required. This is a GitHub release, not a Steam publication.
 
-## Запуск и кооператив
+## Документация / Documentation
+- [История релизов / Release history](https://github.com/Effectik26/GreenTD/releases)
+- [Steam developer setup](https://github.com/Effectik26/GreenTD/blob/v0.24.0/pc9/app/STEAM.md)
+- [Audio credits and licenses](https://github.com/Effectik26/GreenTD/blob/v0.24.0/pc9/app/AUDIO_LICENSES.md)
+- [Graphics and sources](https://github.com/Effectik26/GreenTD/blob/v0.24.0/pc9/app/GRAPHICS.md)
+- [Report an issue / Сообщить об ошибке](https://github.com/Effectik26/GreenTD/issues)
 
-Распакуйте весь архив и откройте `VOIDWARD-TD/VOIDWARD-TD.exe`. Для одиночной игры не нужен интернет. Для сетевой игры всем участникам требуется одинаковая версия. Ведущий создаёт комнату, участники вставляют приглашение по IP, выбирают ворота и подтверждают готовность. Поддерживаются локальная сеть и VPN; интеграция Steam не входит в этот кандидат.
-
-## Профиль
-
-30 талантов, три ветки, до 50 уровней, 121 достижение. Прогресс тестовой версии сохраняется между обновлениями. Внутренние имена и идентификаторы прежние для совместимости сохранений. Смотрите `README.txt` внутри архива.
-
-[Описание кандидата](docs/voidward-rc11.md) · [Лицензии аудио](pc9/app/AUDIO_LICENSES.md) · [Лицензии аудио Проклятия](pc9/app/CURSE_AUDIO.md)
+Original, AI-assisted and documented third-party resources are used. The Windows package contains applicable notices and corresponding FFmpeg source. Full commercial clearance and Steam review remain separate steps. Source access is not a blanket license to redistribute game art or code.

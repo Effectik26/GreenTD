@@ -1,3 +1,8 @@
+# VOIDWARD TD 0.24.0
+
+- Rebrand, Curse of the Abyss, tutorial, 30 talents, 121 achievements, localized interface, new combat audio, release fixes and prepared Steam developer adapter.
+- [Complete release notes](docs/releases/0.24.0.md). Previous GreenTD release history follows.
+
 # TEST 02 — художественные иконки заклинаний
 
 - 18 новых самостоятельных иллюстраций (12 обычных + 6 ультимативных).
