@@ -87,6 +87,12 @@ body.title .slate .returnBtn{white-space:normal;min-width:0;max-width:100%;}
  body.title .haven .slate:has(.mixer){padding-block:16px;}
  body.title .slate .config{gap:6px;}
 }
+/* The title profile already has its own full-window artwork. Do not
+ * re-composite an unnecessary blurred copy of the previous menu behind it. */
+body.title .sanctum.nt-sanctum {
+  background:#15101e;
+  backdrop-filter:none;
+}
 body:is(.title,.game,.collection) .nt-v9 {
   --nt-text:var(--vw-ink);--nt-gold:#dbc8eb;
   color:var(--vw-ink);background:linear-gradient(180deg,#100a1ce8,#0d0b15f5 46%,#181023ea),url('/voidward-menu.webp') center/cover;

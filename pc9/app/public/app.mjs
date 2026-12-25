@@ -32,7 +32,7 @@ import { front, soundLabel } from "./front.mjs";
 import { luckCrystal } from "./talent-art.mjs";
 import { auras } from "./auras.mjs";
 import { talents, towerPrice, gauge } from "./progression.mjs";
-import { profileScreen, profileAction, profileSelection, ascend, matchRank } from "./profile-ui.mjs";
+import { profileScreen, profileBody, profileAction, profileSelection, ascend, matchRank } from "./profile-ui.mjs";
 import { treeSpent } from "./talent-tree.mjs";
 import { achievementRows } from "./achievements.mjs";
 const initial = await window.vale.profile("init", clean(localStorage.valeName));
@@ -417,9 +417,10 @@ function draw() {
     if (menuState === "match") document.getElementById("quests")?.remove();
     menuState = view;
     menuMusic(!s);
-    ui.classList.add("entering");
-  } else ui.classList.remove("entering");
-  document.body.className = s ? "game" : "title";
+  }
+  // Never toggle a full-screen opacity animation on a title transition.
+  // Avoid writing the same title class on repeated profile/lobby repaints.
+  if (s || document.body.className !== "title") document.body.className = s ? "game" : "title";
   if (!s) { updateTraining(null,ui); fieldSettings.close();if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); hardcoreUI.update(null,room,me?.i,connected); }
   if (["lost","won"].includes(s?.phase) && s.finale >= 5)
     atlasUI.close({restore:false});
@@ -435,7 +436,11 @@ function draw() {
       const scroll=oldList?.scrollTop??0, sideScroll=oldSide?.scrollTop??0;
       const signature=()=>["category","filter","achLayout"].map(a=>ui.querySelector('[data-tree-action="'+a+'"][aria-pressed="true"]')?.dataset.value).join("|");
       const oldSig=oldList?signature():null;
-      ui.innerHTML =
+      // The stable title profile shell is retained during tab changes and
+      // progress receipts; only the live content needs to be replaced.
+      const profileShell=page==="profile"&&ui.firstElementChild?.matches(".sanctum.nt-sanctum")?ui.firstElementChild:null;
+      if(profileShell) profileShell.innerHTML=profileBody(account);
+      else ui.innerHTML =
         page === "profile"
           ? profileScreen(account, selectedTalent, resetting, flash)
           : front(page, nick, partySize, account);

@@ -5,7 +5,7 @@ ci=bool(os.getenv('GREENTD_RUNTIME'))
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
 out=Path('out' if ci else '/workspace/output')
 out.mkdir(exist_ok=True)
-dest=out/f'VOIDWARD-TD-{version}-RC13-Win64.zip'
+dest=out/f'VOIDWARD-TD-{version}-RC14-Win64.zip'
 assert not dest.exists()
 client=Path('release22')/APP_FOLDER
 filelist={p.relative_to(client.parent).as_posix():p for p in client.rglob('*') if p.is_file()}

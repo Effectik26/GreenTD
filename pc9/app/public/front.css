@@ -339,26 +339,17 @@ body.title .menu .lobby button:not(.main, .station, .mark):hover {
   outline: 1px solid #ffdf99;
   outline-offset: 2px;
 }
-@keyframes veilOpen {
-  from {
-    opacity: 0.94;
-  }
-  to {
-    opacity: 1;
-  }
-}
-body.title #ui.entering > :is(.haven, .menu, .sanctum),
+/* Menus render fully opaque on the very first frame. Never animate the
+   complete window (including the background) or the screen will flash on
+   every navigation. Local button and atmosphere animations remain. */
+body.title #ui > :is(.haven, .menu, .sanctum),
 body.title dialog[open] {
-  /* A long, invisible, translated pane delayed pointer feedback and
-     stable click targets. Keep a subtle compositor-only fade instead. */
-  animation: veilOpen 100ms ease-out both;
+  opacity: 1;
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .haven * {
     transition: none !important;
-  }
-  body.title #ui.entering > * {
-    animation: none !important;
   }
 }
 

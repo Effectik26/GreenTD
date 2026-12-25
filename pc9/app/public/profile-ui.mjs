@@ -85,8 +85,11 @@ export function records(p) {
     .join("")}</tbody></table>`;
 }
 const newProfileView=createTreeView("talents");
+export function profileBody(p,readOnly=false) {
+ return renderTreeProfile(p,newProfileView,{readOnly});
+}
 export function profileScreen(p,index,confirm,flash,readOnly=false) {
- return "<div class=\"sanctum nt-sanctum\">"+renderTreeProfile(p,newProfileView,{readOnly})+"</div>";
+ return "<div class=\"sanctum nt-sanctum\">"+profileBody(p,readOnly)+"</div>";
 }
 export function profileAction(target,p){
  return handleTreeAction(target,p,newProfileView,false);
