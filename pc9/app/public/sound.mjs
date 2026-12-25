@@ -1,6 +1,7 @@
-// One local Vorbis bank for transients. Only the inexpensive source nodes
+// Local Vorbis banks for transients. Only the inexpensive source nodes
 // are single-use. Loops, sample buffers and the six mix buses are shared.
 import { clips } from "./audio-bank.mjs";
+import { hdClips } from "./combat-hd-bank.mjs";
 import { juiceSettings } from "./combat-juice-settings.mjs";
 export const channels = {
   master: "Общая громкость",
@@ -29,6 +30,7 @@ for (const k in levels) {
 let enabled = localStorage.valeSound !== "off",
   ctx,
   bank,
+  hdBank,
   scene = "",
   curseMusic = "",
   curseMix = new Map(),
@@ -101,7 +103,7 @@ function load(name) {
   }
   return cache.get(name);
 }
-let loading, menuRetry = null, menuFailures = 0;
+let loading, hdLoading, menuRetry = null, menuFailures = 0;
 function cancelMenuRetry() {
   if (menuRetry !== null) clearTimeout(menuRetry);
   menuRetry = null;
@@ -162,6 +164,10 @@ function wake() {
       else scheduleDefeat();
       return b;
     });
+  // Decode the small stereo recording bank once, not during an attack.
+  // The original bank remains the fallback if the new file cannot load.
+  if (!hdLoading)
+    hdLoading = load("combat-hd").then((b) => { hdBank = b; return b; });
   syncLoops();
   scheduleDefeat();
 }
@@ -321,6 +327,18 @@ const rules = {
 // A frame can contain an entire volley. Pick the closest audible occurrence
 // per cue, then allocate voices in priority order before starting any nodes.
 const pending = new Map();
+// Full B takes only on actual impacts; the existing shot reads as the launch.
+// Preserve the remaining tower families, UI, ambient loops and music.
+const hdRules={
+  hit1:["combat",2,.32,.24,2],
+  hit2:["combat",2,.36,.26,2],
+  hit3:["combat",2,.34,.22,2],
+  crit:["combat",4,.39,.23,2],
+};
+const hdStrikeKeys={
+  "strike-fire":"hit1","strike-ice":"hit2","strike-electric":"hit3","strike-critical":"crit",
+};
+
 function flush() {
   const batch = [...pending.values()].sort((a, b) => b.weight - a.weight);
   pending.clear();
@@ -375,7 +393,7 @@ export function setMatchAudioState(s,matchId){
 }
 const menuCues = new Set(["hover", "choose", "bell", "talent"]);
 const ordinary = ["ui", 4, 0.46, 0.14, 2];
-export function cue(key, pos, ally = false) {
+export function cue(key, pos, ally = false, strength = 1) {
   if(key==="talent-destroyer"||key==="talent-time"||key==="talent-guardian")return cueCurse(key,{pos,ally,urgent:key==="talent-guardian",impact:true,notice:key==="talent-guardian"});
   if (defeat && !menuCues.has(key)) return;
   if (scene === "hall" && !menuCues.has(key)) return;
@@ -392,7 +410,10 @@ export function cue(key, pos, ally = false) {
     return;
   }
   const family = key.replace(/\d+$/, ""),
-    [channel, priority, amount, gap, limit] = rules[family] || ordinary;
+    spatialRecording = !!(hdBank && hdClips[key]),
+    [channel, priority, baseAmount, gap, limit] = (spatialRecording && hdRules[key]) || rules[family] || ordinary;
+  const amount = baseAmount * Math.max(.3,Math.min(1.35,strength)) *
+    (hdBank && ["shot1","shot2","shot3"].includes(key) ? .68 : 1);
   const now = ctx.currentTime;
   const group = family === "death" || family === "fall" ? family : key;
   if (!levels[channel] || now - last[group] < gap) return;
@@ -401,9 +422,10 @@ export function cue(key, pos, ally = false) {
   const weight = priority + distance - (ally ? 0.8 : 0);
   if (pending.get(group)?.weight >= weight) return;
   if (!pending.size) queueMicrotask(flush);
-  pending.set(group, { key, group, channel, weight, distance, amount, pan, limit });
+  pending.set(group, { key, group, channel, weight, distance, amount, pan, limit, spatialRecording });
+  return true;
 }
-function startVoice({ key, group, channel, weight, distance, amount, pan, limit }) {
+function startVoice({ key, group, channel, weight, distance, amount, pan, limit, spatialRecording }) {
   const now = ctx.currentTime;
   let combat = 0,
     same = 0,
@@ -433,7 +455,8 @@ function startVoice({ key, group, channel, weight, distance, amount, pan, limit 
       victim.src.stop(now);
     } else start = release(victim, 0.009);
   }
-  const variants = clips[key],
+  const useHD=spatialRecording && hdBank;
+  const variants = useHD ? hdClips[key] : clips[key],
     n = variants.length;
   const index =
     n === 1
@@ -444,7 +467,7 @@ function startVoice({ key, group, channel, weight, distance, amount, pan, limit 
   recent[key] = index;
   last[group] = now;
   const [offset, duration] = variants[index],
-    v = route(bank, channel, pan);
+    v = route(useHD || bank, channel, pan);
   Object.assign(v, { key, group, weight, start });
   voices.add(v);
   v.src.playbackRate.value =
@@ -611,6 +634,11 @@ export function cueCurse(key,{pos,ally=false,urgent=false,impact=false,phase,spe
   if(!levels[channel])return false;
   if(!ctx)wake();
   if(!ctx||ctx.state!=="running")return false;
+  // Curse uses the authoritative combat journal instead of legacy hit effects.
+  // Reuse the same recorded impact and voice budget, never add a synthesized
+  // strike on top of its B take. A missing HD bank retains the old cue.
+  if(hdBank && hdStrikeKeys[key] && !urgent && !isNotice)
+    return !!cue(hdStrikeKeys[key],pos,ally,strength);
   const now=ctx.currentTime, stage=phase??(impact?"impact":"activation"),
     family=key==="ready" ? "ready" : key.startsWith("strike-") ? "strike" : key.startsWith("death-") ? "death" : key.startsWith("boss-death") ? "boss-death" : key.startsWith("streak") ? "streak" : key+":"+stage;
   const gap=family==="ready"?.34:family==="strike"?.13:family==="death"?.22:family==="boss-death"?.9:family==="streak"?1:.24;

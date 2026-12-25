@@ -52,7 +52,7 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 12')"), 'Wrong packaged window version');
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title.includes('0.24.0 RC 13')"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -63,6 +63,11 @@ try {
  const menuTheme=await js("fetch('/theme.ogg').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,44100).decodeAudioData(b)).then(b=>({duration:b.duration,channels:b.numberOfChannels}))");
  assert.ok(Math.abs(menuTheme.duration-191.6865)<.1&&menuTheme.channels===2,"Packaged CC0 menu music did not decode");
  console.log("Packaged menu theme decoded (Joth CC0)",JSON.stringify(menuTheme));
+ // Verify each exact B take has a non-silent, finite stereo waveform.
+ const hd=await js("Promise.all([import('/combat-hd-bank.mjs'),fetch('/combat-hd.ogg').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b))]).then(([{hdClips},b])=>({duration:b.duration,channels:b.numberOfChannels,clips:Object.values(hdClips).flat().map(([s,d])=>{let sum=0,peak=0;for(let ch=0;ch<2;ch++){const a=b.getChannelData(ch);for(let i=Math.round(s*b.sampleRate);i<Math.round((s+d)*b.sampleRate);i++){sum+=a[i]*a[i];peak=Math.max(peak,Math.abs(a[i]));}}return {peak,rms:Math.sqrt(sum/(2*d*b.sampleRate))}})}))");
+ assert.equal(hd.channels,2);assert.equal(hd.clips.length,8);assert.ok(hd.clips.every(x=>Number.isFinite(x.rms)&&x.peak>.1&&x.peak<1&&x.rms>.008));
+ console.log("Packaged stereo combat B bank decoded (8 takes)",JSON.stringify(hd));
+
 
  // Native Chromium pointer hit-test through the actual packaged UI, not a
  // synthetic CSS class. Exactly one active rim, no idle/default glow.

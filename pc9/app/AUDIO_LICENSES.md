@@ -116,3 +116,30 @@
 ## Музыка главного меню · RC9
 Текущий `public/theme.ogg`: **Fantasy Orchestral Theme — Joth**, [страница записи](https://opengameart.org/content/fantasy-orchestral-theme), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Использована уже находившаяся в проекте стереозапись Vorbis из v0.23.15 (blob `c3ca9879734bdf6377a7c2dba8061f6f353ee075`), сверенная с исходным MP3 `pc9/audio21/FantasyOrchestralTheme_1.mp3`; 191.686531 с, SHA-256 `2cb9fda2688ad481043e79db9ec01e4b5df658ca815b1f774e613c853801f036`. Новый внешний музыкальный файл не загружался. Музыка звучит только в меню, через существующие настройки громкости и плавный переход. Лицензия источника была проверена в предшествующем аудите.
 Summer Countryside Ambience (Suno, предоставленная владельцем проекта) использовалась до RC8 включительно; в RC9 не используется и не включена в архив. Права на её использование отдельно не подтверждены. Остальные вопросы лицензирования проекта (происхождение артов, LGPL FFmpeg) остаются самостоятельными.
+
+## RC13 — объёмные боевые попадания (CC0 1.0)
+
+Отдельный стереобанк `public/combat-hd.ogg` (индекс `combat-hd-bank.mjs`)
+содержит ровно одобренные варианты B из аудиотеста: по два дубля на попадание.
+Нарезка, EQ, наложение и короткие отражения из исходных записей, без новых
+синтезированных эффектов. Источник для этого банка — согласованный
+стереофайл прослушивания MP3, экспорт Vorbis quality 7 без дополнительного
+нормализатора. Исходный банк и музыка не изменены.
+Все перечисленные исходники CC0 1.0 (коммерческое использование и модификация).
+
+- Мортира: [Fire Spell — qubodup](https://freesound.org/people/qubodup/sounds/442871/),
+  Fire Spell Impact 4 — [lentikula](https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx),
+  [Beefy Explosions — SamsterBirdies](https://freesound.org/people/SamsterBirdies/sounds/745549/).
+- Молния: [ELECTRIC_ZAP_001 — JoelAudio](https://freesound.org/people/JoelAudio/sounds/136542/),
+  Lightning Spell Impact 5 — lentikula (там же),
+  [Electricity — FlashTrauma](https://freesound.org/people/FlashTrauma/sounds/398274/).
+- Лёд: [Ice Magic Arrow — lotteria001](https://freesound.org/people/lotteria001/sounds/709888/),
+  Ice Spell Impact 3 — lentikula (там же),
+  [Freezing HZA — hz37](https://freesound.org/people/hz37/sounds/396447/).
+- Крит: [Hit Impact Sword 3 — CogFireStudios](https://freesound.org/people/CogFireStudios/sounds/547042/),
+  [Impact SFX PS 060 — AudioPapkin](https://freesound.org/people/AudioPapkin/sounds/812726/),
+  Earth Spell Impact 2 — [lentikula](https://lentikula.itch.io/druid-spell-impacts).
+- Первоначальные WAV lentikula из [150 Combat Sound Effects](https://opengameart.org/content/150-combat-sound-effects).
+
+[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+Это документация новых эффектов, а не заключение о лицензиях всей игры.
