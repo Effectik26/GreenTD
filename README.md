@@ -1,51 +1,80 @@
-# GreenTD · Изумрудный рубеж
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Effectik26/GreenTD/d071c3de95bcd9c1a32f314b493b9261c545fa05/pc9/app/public/voidward-logo.webp" alt="VOIDWARD TD" width="600">
+  <h1>VOIDWARD TD</h1>
+  <p>Фэнтезийная 3D Tower Defense для 1–4 игроков<br>A tactical fantasy 3D tower defense for 1–4 players</p>
+  <p><b>0.24.0 · Curse of the Abyss</b> · Windows x64 · Solo / LAN / VPN</p>
+  <p><a href="https://github.com/Effectik26/GreenTD/releases/tag/v0.24.0"><b>⬇ Скачать игру / Download</b></a> · <a href="https://github.com/Effectik26/GreenTD/releases">Все версии / All releases</a></p>
+  <img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.0/docs/release-024/menu.webp" alt="Главное меню / VOIDWARD TD main menu" width="100%">
+</div>
 
-**Фэнтезийная Tower Defense для Windows. В одиночку или в кооперативе до 4 игроков.**
+[Русский](#русский) · [English](#english) · [Изменения / Release notes](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.0)
 
-Защитите трон Вейрона от 40 волн. Выберите ворота, развивайте башни и помогайте союзникам на соседних линиях. У каждого босса свой приём: Хозяйка бурь глушит башни цепной молнией, а Страж чащи восстанавливает здоровье, пока его не оглушат.
+## Русский
 
-**Текущая версия: 0.23.16 · Атлас мира и способности боссов**
+**VOIDWARD TD** (ранее GreenTD) — тактическая игра, где каждый игрок развивает свои башни и вместе с союзниками защищает общий трон. Выбирайте специализацию, комбинируйте заклинания, используйте торговца и отражайте 40 волн противников.
 
-[**Скачать GreenTD для Windows x64 (ZIP)**](https://github.com/Effectik26/GreenTD/releases/download/v0.23.16/GreenTD-0.23.16-Win64.zip) · [Что изменилось](https://github.com/Effectik26/GreenTD/releases/tag/v0.23.16) · [Все релизы](https://github.com/Effectik26/GreenTD/releases)
+| Система | Возможности |
+|---|---|
+| Бой | 40 волн, 9 семейств башен, 77 вариантов моделей, боссы с уникальными способностями |
+| Карты | 7 карт для 1–4 игроков + отдельное обучение |
+| Режимы | Классика и **Проклятие Бездны** |
+| Заклинания | 12 обычных + 6 ультимативных, 71 улучшение, 5 синергий |
+| Прогресс | 50 уровней, 30 талантов, три специализации и пресета, 121 достижение |
+| Испытания | Врата Бездны на 10/20/30-й волнах, торговец, казино Грума, артефакты |
+| Кооператив | Авторитетный ведущий, локальная сеть / VPN, переподключение |
 
-![Бой на Южных вратах: Хозяйка бурь применяет цепную молнию, над отключённой башней виден таймер](docs/screens/v0.23.16/boss-battle.webp)
+<table>
+<tr><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.0/docs/release-024/gameplay.webp" alt="Gameplay — Moonfall"></td><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.0/docs/release-024/talents.webp" alt="Talent tree"></td></tr>
+<tr><td align="center">Игровая карта / Gameplay</td><td align="center">Древо талантов / Talent tree</td></tr>
+</table>
+<sub>Реальные кадры релиз-кандидата RC15; выпуск 0.24.0 использует те же ресурсы и механики.</sub>
 
-*Хозяйка бурь на 24-й волне. Фиолетовая метка показывает, сколько времени башня не сможет атаковать.*
+### Карты / Maps
+| Карта / Map | Игроки / Players |
+|---|:---:|
+| Каменный тракт / Stone Road | 1 |
+| Лунный водопад / Moonfall | 1 |
+| Двойная застава / Twin Outpost | 1–2 |
+| Три перевала / Three Passes | 1–3 |
+| Южные врата / South Gates | 1–4 |
+| Сумеречная переправа / Twilight Crossing | 1–4 |
+| Аметистовый рубеж / Amethyst Frontier | 1–4 |
+| Учебный рубеж / Training Grounds | 1 |
 
-## Что нового в 0.23.16
+### Запуск
+1. Скачайте полный Windows x64 ZIP из [релиза 0.24.0](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.0).
+2. Распакуйте в **новую папку** и откройте <code>VOIDWARD-TD/VOIDWARD-TD.exe</code>. Не устанавливайте поверх старой игры. Для одиночной игры не нужны интернет, Node.js или Blender.
+3. Кооператив: все игроки используют одинаковую сборку; хост создаёт комнату, друзья подключаются по IP-приглашению. Локальная сеть или VPN; порт 3070.
 
-- **Восемь боссов с разными способностями.** Опасные приёмы предупреждают за 3 секунды, а атаки по башням отмечают цель и зону. У Вейрона три фазы: защита, подавление башен и ярость.
-- **Атлас мира из 12 разделов.** Ищите башни, противников и события, сравнивайте параметры на разных сложностях, вращайте 3D-модели и смотрите анимации. Атлас можно открыть в бою без паузы в кооперативе.
-- **Свечение башен и баланс Бездны.** Вернулось свечение у оснований башен. Здоровье врагов Бездны теперь рассчитано по числу участвующих линий, а не по вместимости карты.
+Профиль: <code>%APPDATA%\ValeTD-CurseTest</code>. Сделайте резервную копию профиля при закрытой игре. [GreenTD 0.23.17](https://github.com/Effectik26/GreenTD/releases/tag/v0.23.17) сохранена отдельно.
 
-![Новый Атлас мира GreenTD с интерактивной моделью Вейрона](docs/screens/v0.23.16/world-atlas.webp)
+### Управление
+| Действие | Клавиши |
+|---|---|
+| Камера | Стрелки, колесо, ПКМ, пробел — свой сектор |
+| Башни и золото | Q W E / A S D / Z X F, C — строительство, G — передача |
+| Панели | P/T — профиль/таланты, B/I — сумка, R — Грум, V — разведка |
+| Система | Pause, M — звук, F8 — GPU/SW, F9 — HUD, F11 — полноэкранный режим |
 
-## Что есть в игре
+В Проклятии клавиши заклинаний переназначаются. 21 язык основного интерфейса; непереведённые длинные описания показываются на английском или русском.
 
-- **Шесть карт и четыре сложности.** От одиночной карты до четырёх маршрутов на «Южных вратах · новый маршрут». Свободные позиции можно оставить пустыми: враги выходят на активных линиях.
-- **Девять типов башен с ветками улучшений.** Сочетайте прямой урон, замедление, обнаружение невидимых целей и ауры. Готовьтесь к смене дня и ночи и отдельным эффектам багровой луны.
-- **Врата бездны.** Добровольное испытание после 10-й, 20-й и 30-й волн. Выберите один из трёх уровней; в кооперативе нужно согласие всех активных игроков.
-- **Странствующий торговец и Грум.** У торговца видны товары и цены до покупки, а ассортимент меняется с каждым визитом. Кристаллы фарта действуют только в текущем матче.
-- **Профиль и таланты.** 60 уровней и 20 талантов в четырёх главах. Профиль можно открыть прямо в матче.
+## English
+VOIDWARD TD is a fantasy tower defense game combining tactical combat and RPG progression. Defend the throne solo or in a group of up to four. Choose Classic or Curse of the Abyss, build nine tower families, develop talents, cast spells and survive forty waves.
 
-| Врата бездны | Лавка странствующего торговца |
-| :-- | :-- |
-| ![Фиолетовый портал активных Врат бездны и счётчик оставшихся врагов](docs/screens/v0.23.16/abyss-gates.webp) | ![Ассортимент торговца: предметы, услуги и цены в золоте](docs/screens/v0.23.16/merchant.webp) |
+- Seven maps plus a separate two-wave tutorial.
+- 30 talents, three specializations, 121 local achievements and a level 50 cap.
+- Curse mode introduces spells, curses, elite enemies, boss mutations and mandatory Abyss Gates.
+- Windows x64 standalone ZIP. Offline solo and LAN/VPN co-op; same version for all players. Download from [Releases](https://github.com/Effectik26/GreenTD/releases), extract into a fresh folder and run <code>VOIDWARD-TD.exe</code>.
+- Controls: arrows, mouse wheel, RMB, Space; Q W E / A S D / Z X F towers; C build, G transfer gold; P/T profile/talents, B/I inventory, R Gruum, V scouting; Pause, M, F8/F9/F11.
 
-*Все скриншоты сняты в игре.*
+## Steam status / Подготовка Steam
+Steam lobby, invites, relay transport, separate SteamID profiles and initial achievement mapping have been prepared and tested with a simulated SDK. Live Steam is **not included** in the regular GitHub client; a real AppID and tests with Steam accounts are still required. This is a GitHub release, not a Steam publication.
 
-## Как запустить
+## Документация / Documentation
+- [История релизов / Release history](https://github.com/Effectik26/GreenTD/releases)
+- [Steam developer setup](https://github.com/Effectik26/GreenTD/blob/v0.24.0/pc9/app/STEAM.md)
+- [Audio credits and licenses](https://github.com/Effectik26/GreenTD/blob/v0.24.0/pc9/app/AUDIO_LICENSES.md)
+- [Graphics and sources](https://github.com/Effectik26/GreenTD/blob/v0.24.0/pc9/app/GRAPHICS.md)
+- [Report an issue / Сообщить об ошибке](https://github.com/Effectik26/GreenTD/issues)
 
-1. Скачайте ZIP и **распакуйте его целиком** в новую папку.
-2. Запустите `Vale/Vale.exe`. Устанавливать Node.js, Blender или старые версии не нужно.
-3. Для игры одному выберите «Одиночная игра». Для совместной защиты все должны запустить **одну и ту же версию клиента**.
-
-<details>
-<summary><strong>Подключение к кооперативу по IP</strong></summary>
-
-1. Подключитесь к общей локальной сети. Если используете Radmin VPN или Hamachi, все участники должны быть в одной виртуальной сети.
-2. Ведущий открывает «Кооператив», создаёт комнату, выбирает карту и сложность.
-3. Ведущий копирует приглашение с адресом общей сети, портом и кодом. Для игры через VPN используйте адрес его адаптера.
-4. Остальные выбирают «Подключиться по IP», вставляют приглашение, занимают ворота на мини-карте и подтверждают готовность. Ведущий запускает матч.
-
-</details>
+Original, AI-assisted and documented third-party resources are used. The Windows package contains applicable notices and corresponding FFmpeg source. Full commercial clearance and Steam review remain separate steps. Source access is not a blanket license to redistribute game art or code.
