@@ -67,8 +67,10 @@ export function play({
       rank(0, 8, 1);
       rank(6, 0, 1);
       rank(7, 3, 2);
-      rank(6, 0, 4);
-      rank(7, 3, 1);
+      // Range and attack speed keep the archer firing at magic-immune enemies.
+      rank(6, 0, 4, 2);
+      // Finish chain lightning before investing in additional mines.
+      rank(7, 3, 2);
       rank(0, 8, 2);
       rank(2, 8, 3);
       rank(4, 8, 3);
@@ -78,7 +80,6 @@ export function play({
       rank(17, 7, 5, 1, 1);
       rank(14, 5);
       rank(11, 7, 5, 1, 3);
-      rank(7, 3, 1);
       rank(9, 3);
       rank(1, 5);
       rank(13, 5);
@@ -159,7 +160,10 @@ export function play({
   while (s.phase === "prep") {
     for (let i = 0; i < n; i++) {
       const plan = plans[i];
-      if ([6, 14, 19, 23, 29].includes(s.w)) plan.unshift(plan.scout);
+      // Buy detection one wave early in solo Siege. After wave 6 the
+      // archer upgrade can leave less than the 100 gold needed for wave 7.
+      const firstScout = siegePlan && map === "solo" ? 5 : 6;
+      if ([firstScout, 14, 19, 23, 29].includes(s.w)) plan.unshift(plan.scout);
       if (siegePlan && map === "solo" && s.w === 34) {
         plan.length = 0;
         for (const id of [0, 2, 3, 4, 5]) command(s, i, { op: "sell", id });
@@ -255,6 +259,7 @@ export function play({
       milestones.push([s.w, s.hp, Math.round(s.elapsed), s.totals[0].crystals]);
   }
   return {
+    phase: s.phase,
     w: s.w,
     hp: s.hp,
     seconds: Math.round(s.elapsed),

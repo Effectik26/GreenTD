@@ -45,12 +45,13 @@ for (const args of rows) {
     assert(result.items.every((v) => v === 0));
   }
 }
-const args = {
-  map: "solo",
-  siegePlan: true,
-  difficulty: "siege",
-};
-const result = replay(args);
-assert.equal(result.w, 40);
-assert(result.hp > 0);
-console.log(JSON.stringify({ args, ...result }));
+// Keep the original weather sequence and cover the other reported failures.
+for (const seed of [73, 74, 75, 76, 77]) {
+  const args = { map: "solo", siegePlan: true, difficulty: "siege", seed };
+  const result = replay(args);
+  console.log(JSON.stringify({ args, ...result }));
+  assert.equal(result.w, 40, `Solo siege seed ${seed} ended on wave ${result.w}`);
+  assert(result.hp > 0, `Solo siege seed ${seed} lost the throne`);
+  assert.equal(result.phase, "won");
+  assert.deepEqual(result.items, [0]);
+}
