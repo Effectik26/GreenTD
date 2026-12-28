@@ -28,12 +28,12 @@ jobs:
         run: npm pack --ignore-scripts @hagicode/steamworks.js@0.4.0
         shell: bash
       - name: Verify both archives and assemble limited playtest
-        run: python playtest/build.py full.zip hagicode-steamworks.js-0.4.0.tgz Playtest
+        run: python playtest/build.py full.zip hagicode-steamworks.js-0.4.0.tgz BetaKit
       - name: Validate LAN, profile, limits, spells and combat audio
-        run: node Playtest/Tools/Test.mjs
+        run: node BetaKit/Tools/Test.mjs
       - name: Start Windows Playtest, decode both banks and enter Curse
         run: |
-          $client = Start-Process -PassThru -FilePath "Playtest/Content/VOIDWARD-TD-Playtest.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
+          $client = Start-Process -PassThru -FilePath "BetaKit/Content/VOIDWARD-TD-Playtest.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
           try {
             node playtest/smoke.mjs
             if ($LASTEXITCODE) { throw 'Windows Playtest smoke test failed' }
@@ -46,6 +46,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: VOIDWARD-TD-0.24.1-Steam-Playtest-Win64
-          path: Playtest/
+          path: BetaKit/
           retention-days: 30
           if-no-files-found: error

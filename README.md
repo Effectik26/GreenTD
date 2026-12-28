@@ -29,8 +29,8 @@
 ```powershell
 curl.exe -fL https://github.com/Effectik26/GreenTD/releases/download/v0.24.1/VOIDWARD-TD-0.24.1-Win64.zip -o full.zip
 npm pack --ignore-scripts @hagicode/steamworks.js@0.4.0
-python playtest/build.py full.zip hagicode-steamworks.js-0.4.0.tgz Playtest
-node Playtest/Tools/Test.mjs
+python playtest/build.py full.zip hagicode-steamworks.js-0.4.0.tgz BetaKit
+node BetaKit/Tools/Test.mjs
 ```
 
 Сборщик проверяет SHA-256 исходных архивов, копирует только разрешённые файлы из релиза и заменяет модули правил и интерфейса кодом этой ветки. Он сравнивает 21 общий файл магии и звука с оригиналом и создаёт контрольные суммы. Проверки включают LAN, лимиты, прохождение, профиль, обучение, звук и графику.
