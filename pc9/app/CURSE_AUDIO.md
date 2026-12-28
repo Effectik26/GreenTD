@@ -44,3 +44,6 @@ Tests: node curse-juice-audio-test.mjs (mock WebAudio, state transition,
 dedup/reconnect/loop cleanup and original OGG headers); node audio-test.mjs
 (classic/legacy sample routing). These tests do not claim subjective listening
 or physical sound-device verification.
+
+## 0.24.1
+Spell and ultimate events use spell-audio.mjs. The battle mixer routes positional tower, creature, boss and merchant cues separately. Repeated non-boss wound cues use one voice and a 550 ms interval. Boss reactions retain their own channel and priority.

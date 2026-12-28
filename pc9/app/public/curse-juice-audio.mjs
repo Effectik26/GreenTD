@@ -97,6 +97,9 @@ export function createCombatJuiceAudio(mixer=defaultMixer,clock=()=>performance.
       for(const e of rows){
         if(!Number.isSafeInteger(e.id)||e.id<=oldId)continue;
         lastId=Math.max(lastId,e.id);
+        // The host also sends typed projectile contacts and creature deaths in
+        // s.effects. Give those, and spell impacts, exactly one owner.
+        if(Array.isArray(s.effects)&&(e.kind==="kill" || (e.kind==="hit"&&(e.tower!=null||e.spell))))continue;
         const age=now-e.at;
         if(s.paused||s.sync||age<-.10||age>(e.kind==="kill"?JUICE_AUDIO_LIMITS.killTTL:JUICE_AUDIO_LIMITS.hitTTL))continue;
         const candidate=combatCueFor(e,seat,prefs,mixer.perspective);

@@ -18,7 +18,7 @@ import {
 } from "./luck.mjs";
 
 import { limits } from "./limits.mjs";
-import { towers, slotOf } from "./data.mjs";
+import { towers, slotOf, layouts } from "./data.mjs";
 import { clean } from "./lobby.mjs";
 import { cue } from "./sound.mjs";
 import { auras, auraRange } from "./auras.mjs";
@@ -70,7 +70,7 @@ export function openGear(mode, room, i, sendAction, id, uid = 0) {
   send = sendAction;
   dialog.classList.toggle("isCasino", mode === "casino");
   tab = mode;
-  if (mode === "casino") greetDealer();
+  if (mode === "casino") { greetDealer();cue("dealer",layouts[room.s.map]?.ogre); }
   last = "";
   seen = room.s.history[i].length;
   if (!dialog.open) dialog.show();
@@ -268,7 +268,7 @@ dialog.onclick = (e) => {
     selected = 0;
   } else if (op in options) {
     tab = op;
-    if (op === "casino") greetDealer();
+    if (op === "casino") { greetDealer();cue("dealer",layouts[current.s.map]?.ogre); }
     last = "";
   } else if (uid !== undefined) {
     if (selected && dest !== undefined && selected !== +uid) move(selected, el);

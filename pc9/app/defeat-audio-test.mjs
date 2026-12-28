@@ -14,7 +14,7 @@ class Param{
  setValueAtTime(v){this.value=v;}
  linearRampToValueAtTime(v){this.value=v;}
  exponentialRampToValueAtTime(v){this.value=v;}
- cancelAndHoldAtTime(){}
+ cancelAndHoldAtTime(){} cancelScheduledValues(){}
 }
 class AudioNode{
  gain=new Param();frequency=new Param();pan=new Param();playbackRate=new Param();

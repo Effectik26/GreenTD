@@ -143,3 +143,6 @@ Summer Countryside Ambience (Suno, предоставленная владель
 
 [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
 Это документация новых эффектов, а не заключение о лицензиях всей игры.
+
+## 0.24.1 • Stereo effects
+The local 48 kHz stereo Vorbis banks public/spell-hd.ogg and public/battle-stereo.ogg contain project sound design for spells and battlefield cues. The time indices are spell-bank.mjs and field-bank.mjs. Previously credited recordings and notices remain with the base game.

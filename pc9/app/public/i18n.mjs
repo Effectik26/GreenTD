@@ -270,6 +270,8 @@ Esc — закрыть атлас.|Esc — close atlas.
 Крит. попадания|Critical hits
 Нанесено урона|Damage dealt
 Заклинания|Spells
+Существа и торговцы|Creatures and merchants
+Боссы и Врата|Bosses and Gates
 Элитные NPC|Elite enemies
 Кооп матчи|Co-op matches
 Рекорды классических карт|Classic map records

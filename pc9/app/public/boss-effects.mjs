@@ -2,7 +2,6 @@
 import { box, gem, glow, ring, contour, orb, bar, shine, PI, TAU, sin, cos } from "./forge.mjs";
 import { bossAbilities, bossPhases } from "./boss-abilities.mjs";
 import { chiefs } from "./bosses.mjs";
-import { cueBossAbility } from "./sound.mjs";
 
 export const bossFxColors=[0xe9a66a,0xff8135,0x99d7fd,0xc485ff,0x83dc89,0xcb77ff,0x68ddff,0xf6cb63];
 const phaseColors=[0x68ddff,0xda7bff,0xff6e94];
@@ -18,7 +17,7 @@ const tint=(e)=>e.boss===6?phaseColors[Math.min(2,Math.max(0,(Number(e.phase)||1
 const active=(s)=>s && s.phase!=="won"&&s.phase!=="lost"&&s.bossEvents?.length ? s.bossEvents.filter(e=>e.until>s.elapsed && e.at<=s.elapsed+.15):[];
 const validPos=p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1]);
 const cap=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-let layer, roster=[], picked, heard=new Set(), highId=-Infinity;
+let layer, roster=[], picked;
 function node(tag,cls,parent){
  const e=document.createElement(tag);e.className=cls;parent.append(e);return e;
 }
@@ -34,21 +33,12 @@ function ensure(){
  }
 }
 export function resetBossEffects(){
- heard.clear();highId=-Infinity;
  if(layer){layer.hidden=true;picked.replaceChildren();delete picked.dataset.id;}
-}
-function sound(e){
- if(heard.has(e.id)||e.id<=highId-256)return;
- heard.add(e.id);
- if(typeof e.id==="number")highId=Math.max(highId,e.id);
- if(heard.size>300) for(const i of heard) if(i<highId-256)heard.delete(i);
- cueBossAbility(e.boss,e.stage);
 }
 export function labelBossEffects(s,project){
  const events=active(s);
  if(!events.length){if(layer){layer.hidden=true;picked.replaceChildren();delete picked.dataset.id;}return;}
  ensure();layer.hidden=false;
- for(const e of events) sound(e);
  for(const {row} of roster)row.hidden=true;
  let n=0, offscreen;
  for(const e of [...events].sort((a,b)=>(a.stage==="phase"?0:a.stage==="warning"?1:2)-(b.stage==="phase"?0:b.stage==="warning"?1:2))){

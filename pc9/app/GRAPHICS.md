@@ -60,3 +60,6 @@
 ## Ограничения проверки
 
 Кадры получены из работающего клиента на Linux. Для воспроизводимого сравнения участка в тестовой копии заданы одинаковые виды башен и противников, положение камеры и стартовые параметры волны. В поставляемом клиенте эти подстановки отсутствуют. Целевую производительность на Ryzen 9 5900 и RX 6800 XT, запуск Windows и реальное соединение через VPN здесь измерить нельзя.
+
+## 0.24.1
+The high-detail Curse renderer uses spell-stage.mjs, spell-light.mjs and spell-shaders.mjs for twelve spells. It consumes replicated state without modifying simulation data. Both high graphics and full combat effects are required.

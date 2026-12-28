@@ -219,15 +219,7 @@ export function feed(r, i, send) {
         const type = prizes[roll.pid].type;
         if (roll.player === i || big)
           cue(
-            type === "jackpot"
-              ? "jackpot"
-              : big
-                ? "treasure"
-                : type === "permit"
-                  ? "stamp"
-                  : type === "loss"
-                    ? "miss"
-                    : "loot",
+            type==="jackpot"||big ? "jackpot" : type==="loss" ? "miss" : "loot",
           );
       }
     }

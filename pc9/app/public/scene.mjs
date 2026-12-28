@@ -3,6 +3,7 @@ import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,dea
 import { renderCombatJuice,resetCombatJuice } from "./combat-juice-ui.mjs";
 import { updateCombatJuiceAudio,resetCombatJuiceAudio } from "./curse-juice-audio.mjs";
 import { juiceSettings } from "./combat-juice-settings.mjs";
+import {createSpellStage} from "./spell-stage.mjs";
 import { createCurseFxPool, beginCurseFx, endCurseFx, prewarmCurseFx, createCurseFrameBudget } from "./curse-fx-pool.mjs";
 import { drawCurseEffects, drawCurseUnit, labelCurseEffects, resetCurseEffects, curseAtmosphereVisual, curseDetail, setCurseDetail } from "./curse-effects.mjs";
 import { drawBossEffects, drawBossStatus, labelBossEffects, resetBossEffects } from "./boss-effects.mjs";
@@ -173,6 +174,7 @@ const base = new T.Group(),
   atlas = batch(base),
   plotArt = createPlotArt(base);
 scene.add(base, actors);
+const spellStage=createSpellStage(actors);
 const curseFxPool=createCurseFxPool(actors), curseFrameBudget=createCurseFrameBudget();
 let curseLastFrame=0;
 const abyssStage=createAbyssVisualStage(actors,cueAbyssOpen);
@@ -381,7 +383,7 @@ export function center(i, initial, variant) {
     }
     document.documentElement.classList.remove("panorama");
     resetOverlays();
-    resetBossEffects(); resetCurseEffects(); curseFrameBudget.reset(); curseLastFrame=0;
+    resetBossEffects(); resetCurseEffects(); spellStage.reset(); curseFrameBudget.reset(); curseLastFrame=0;
     resetCombatJuiceVfx();resetCombatJuice();resetCombatJuiceAudio();
     latest = 0;
     lastRadar = 0;
@@ -792,7 +794,7 @@ function coreFeedback(s, t) {
         (shown ? Math.max(92, y - 61) : innerHeight * 0.7 + lane * 24) + "px";
       labels.append(label);
       setTimeout(() => label.remove(), 1080);
-      cue("breach");
+      cue("breach",field.core);
       const hud = document.getElementById("core-score");
       if (!reduceMotion.matches) {
         hud?.animate(
@@ -1952,7 +1954,7 @@ export function setup(state, select) {
     structures(book ? null : s);
     begin(moving);
     abyssStage.begin(book?null:s,t,quality);
-    if (book) { curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); if(juiceInMatch)renderCombatJuice(s,clock,localPlayer,projectGround); showcase(book, t, aspect, dt); }
+    if (book) { spellStage.reset(); curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); if(juiceInMatch)renderCombatJuice(s,clock,localPlayer,projectGround); showcase(book, t, aspect, dt); }
     else {
       cam.top = Math.max(19.35, 27.9 / aspect) / zoom;
       cam.bottom = -cam.top;
@@ -2014,7 +2016,9 @@ export function setup(state, select) {
       curseLastFrame=ms;
       setCurseDetail(spellDetail);
       beginCurseFx(curseFxPool,curseMode,spellDetail,[focus[0]-cam.right-3,focus[0]+cam.right+3,focus[1]-cam.top/sin(angle)-4,focus[1]+cam.top/sin(angle)+4]);
-      drawCurseEffects(s,t,quality,localPlayer);
+      const spellPass=spellStage.begin(curseMode,quality,curseMode?juiceSettings():null,spellDetail,t);
+      drawCurseEffects(s,t,quality,localPlayer,spellPass);
+      spellStage.end();
       drawCombatJuiceVfx(s,t,localPlayer,spellDetail);
       objects(s);
       combat(s,t,dt,selectedUnit,localPlayer,spellDetail,finishing ? f : s.finale);

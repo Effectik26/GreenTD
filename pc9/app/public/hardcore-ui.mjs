@@ -311,7 +311,11 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
  function ownerEconomy(){return eco()?.players?.[seat];}
  function marketOpen(){const m=eco()?.market;return m&&m.until>s.elapsed?m:null;}
  const dealOpen=()=>{const d=eco()?.deal;return d?.status==="pending"?d:null;};
- function openEconomy(tab){if(blocked()||draftPending())return;mode=tab;marketKey="";refreshEconomy(true);}
+ function tradeAudio(){
+  if(economyDlg.open&&mode==="casino")cue("dealer");
+  if(economyDlg.open&&mode==="market")cue("shop");
+ }
+ function openEconomy(tab){if(blocked()||draftPending())return;mode=tab;marketKey="";refreshEconomy(true);tradeAudio();}
  const cta=(txt,attrs)=>`<button type="button" ${attrs}>${txt}</button>`;
  const shopRows=()=>{
   const m=marketOpen();if(!m)return "<p>Чёрный рынок открывается вместе со странствующим торговцем.</p>";
@@ -358,7 +362,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
  economyDlg.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.hasAttribute("data-curse-close"))return economyDlg.close();
-  if(b.dataset.curseTab){mode=b.dataset.curseTab;marketKey="";refreshEconomy();return;}
+  if(b.dataset.curseTab){mode=b.dataset.curseTab;marketKey="";refreshEconomy();tradeAudio();return;}
   if(blocked())return;
   if(b.dataset.cursePurchase){
    const id=b.dataset.cursePurchase,wave=marketOpen()?.wave;

@@ -1,11 +1,11 @@
-"""Publish the exact validated 0.24.0 release only after successful native tests."""
+"""Publish the exact validated 0.24.1 release only after successful native tests."""
 import hashlib,json,os,subprocess
 from pathlib import Path
 
 repo=os.environ['GITHUB_REPOSITORY']
 assert repo.lower()=='effectik26/greentd'
 version=json.loads(Path('app/package.json').read_text(encoding='utf-8'))['version']
-assert version=='0.24.0' and os.environ['GITHUB_REF']=='refs/heads/release/v0.24.0'
+assert version=='0.24.1' and os.environ['GITHUB_REF']=='refs/heads/release/v0.24.1'
 tag='v'+version
 archive=Path(f'out/VOIDWARD-TD-{version}-Win64.zip')
 source=Path('release22/ffmpeg-dist/VOIDWARD-TD-FFmpeg-Source-v45.7.0.zip')
@@ -34,7 +34,7 @@ while True:
     release=next((r for r in releases if r['tag_name']==tag),None)
     if release or len(releases)<100:break
     page+=1
-title='VOIDWARD TD 0.24.0 — Curse of the Abyss / Проклятие Бездны'
+title='VOIDWARD TD 0.24.1 — Магия и звук боя / Spell VFX & Battle Audio'
 if not release:
     release=api('releases','POST',tag_name=tag,target_commitish=commit,name=title,draft=True,prerelease=False,body=body)
 if not release['draft']:raise RuntimeError('Existing published release preserved')

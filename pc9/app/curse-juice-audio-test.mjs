@@ -12,7 +12,7 @@ class Param{
  setValueAtTime(v){this.value=v}
  linearRampToValueAtTime(v){this.value=v}
  exponentialRampToValueAtTime(v){this.value=v}
- cancelAndHoldAtTime(){}
+ cancelAndHoldAtTime(){} cancelScheduledValues(){}
 }
 class AudioNode {
  id=++nextId;gain=new Param();frequency=new Param();pan=new Param();playbackRate=new Param();
@@ -146,8 +146,8 @@ assert(audio.combatCueFor(e("kill",{owner:3,boss:6}),0,settings.juiceSettings(),
 settings.resetJuiceSettings();
 sound.environment("hall");await flush();advance(3);assert.deepEqual(playing(),["hall","theme"]);
 console.log("Curse Juice audio: 18×5 distinct stage routes, 18 readiness cues, 7 streaks, mixer stems, synchronized layers, hysteresis, heartbeat, pause/reset/dedup and original OGG headers OK (mock WebAudio)");
-// Curse hosts with the new journal no longer produce a second legacy hit,
-// death, or crit sample. Without it (old wire-compatible test build) preserve
+// The journal handles statuses. The host effects own projectile contacts,
+// creature deaths and criticals, with or without a journal. Preserve
 // the identical sample fallback used by the classic game.
 const {game}=await import("./game.mjs"), {battleAudio}=await import("./public/battle-audio.mjs");
 const sample=game(1,{map:"solo"}),snapshot=(s,seq)=>({s,seq,matchId:"audio",players:[{level:1}]});
@@ -161,5 +161,12 @@ assert.deepEqual(legacy(old,newer),["hit0","death0","crit"]);
 old.mode=newer.mode="curse";old.curse={};newer.curse={};
 assert.deepEqual(legacy(old,newer),["hit0","death0","crit"]);
 old.curse.combatEvents=[];newer.curse.combatEvents=[];
-assert.deepEqual(legacy(old,newer),[]);
+assert.deepEqual(legacy(old,newer),["hit0","death0","crit"]);
+const muted=[];
+const fxController=audio.createCombatJuiceAudio({...mixer,cue:k=>muted.push(k)},()=>pendingTime,settings.juiceSettings);
+const current={...s,phase:"fight",effects:[],curse:{...s.curse,combatEvents:[]}};
+fxController.update(current);
+current.curse.combatEvents.push(e("hit",{tower:1}),e("kill",{boss:3}),e("hit",{spell:"meteor"}));
+for(let j=0;j<3;j++){pendingTime+=150;fxController.update(current);}
+assert.deepEqual(muted,[],"no second journal sample");
 console.log("New journal avoids duplicate sample voices; legacy Curse/classic fallback unchanged");

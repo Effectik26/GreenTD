@@ -311,7 +311,7 @@ function finishZone(z,t,d){
   else if(d)dust(x,zz,r*.7,c,p,d,5,false);
  }
 }
-export function drawCurseEffects(s,t,quality,seat=0){
+export function drawCurseEffects(s,t,quality,seat=0,spellPass=null){
  unitBudget=0;frameSeat=seat;frameTime=t;
  if(!curse(s)){unitLabels.clear();frozenSeen.clear();activeZones.clear();expiredZones.clear();burned.clear();chainTouched.clear();effectClock.reset();return;}
  unitLabels.clear();burned.clear();chainTouched.clear();
@@ -341,6 +341,7 @@ export function drawCurseEffects(s,t,quality,seat=0){
  // times. No new game event or damage prediction is produced by the renderer.
  const pendingMeteors=(sp?.jobs??[]).filter(j=>j.kind==="meteor"&&j.at>clock&&j.at-clock<=1.001&&valid(j.pos)&&visibleCurseFx(j.pos[0],j.pos[1],j.d?.radius??2));
 
+ const enhanced=spellPass?.(events,visibleZones,pendingMeteors,sp,field.core,seat,juiceSettings(),effectClock,clock);
  // PRIORITY PASS: exact active zones and cast/impact positions remain visible
  // at LOW and when ally decorative effects are disabled.
  for(const z of visibleZones){const [x,zz]=z.pos,r=clip(z.radius??2,.3,10);circle(x,zz,r,COLORS[z.kind]??0xb875ff);}
@@ -348,7 +349,7 @@ export function drawCurseEffects(s,t,quality,seat=0){
   const e=events[j],[x,z]=e.position,c=COLORS[e.spell]??0xc58aff;
   if(isArea(e)&&e.kind!=="impact"){const match=visibleZones.some(zone=>zone.kind===e.spell&&Math.hypot(zone.pos[0]-x,zone.pos[1]-z)<.25);
    if(!match)circle(x,z,clip(e.radius,.3,10),c);
-  }else if(e.kind==="beam"){if(remainingCurseFx()>4)lightning(e.from,e.to,c,t,0,effectClock.progress(e),e.id);}
+  }else if(e.kind==="beam"){if(!enhanced?.has(e)&&remainingCurseFx()>4)lightning(e.from,e.to,c,t,0,effectClock.progress(e),e.id);}
   else if(e.kind==="impact")shockWave(x,z,clip(e.radius||1.1,.3,10),c,effectClock.progress(e),0);
   else if(e.kind==="cast"&&nonAreaCast.has(e.spell))shockWave(x,z,e.spell==="chain"?.48:1.6,c,effectClock.progress(e),0);
   else if(e.kind==="ultimate"||e.kind==="synergy"||e.kind==="spread")shockWave(x,z,e.kind==="ultimate"?2.9:1.1,c,effectClock.progress(e),0);
@@ -363,6 +364,7 @@ export function drawCurseEffects(s,t,quality,seat=0){
  // across simultaneous casts by capping each spell and reserving room for statuses.
  let count=0,beams=0;
  for(const job of pendingMeteors){
+  if(enhanced?.has(job))continue;
   if(remainingCurseFx()<14)break;
   const e={id:"meteor-job:"+job.i+":"+job.pos.join(","),owner:job.i,at:job.at-1,until:job.at};
   const localD=cosmeticDetail(e,d);if(!localD)continue;
@@ -372,6 +374,7 @@ export function drawCurseEffects(s,t,quality,seat=0){
 
  for(let j=events.length-1;j>=0&&remainingCurseFx()>[2,8,18,26][d];j--){
   const e=events[j],[x,z]=e.position,c=COLORS[e.spell]??0xbc94ff,r=clip(e.radius||2.2,.3,10);
+  if(enhanced?.has(e))continue;
   const age=effectClock.age(e),p=effectClock.progress(e),localD=cosmeticDetail(e,d);
   if(count++>=[8,12,18,24][d])break;
   if(e.kind==="beam"){if(localD&&beams++<[1,3,5,8][d])lightning(e.from,e.to,c,t,localD,p,e.id);continue;}
@@ -394,6 +397,7 @@ export function drawCurseEffects(s,t,quality,seat=0){
  // Active zones keep full duration and follow authoritative coordinates.
  for(const zone of visibleZones){
   if(remainingCurseFx()<[2,7,16,24][d])break;
+  if(enhanced?.has(zone))continue;
   const localD=cosmeticDetail(zone,d);if(!localD)continue;
   const r=clip(zone.radius??2,.3,10),p=effectClock.progress(zone,"zone");
   areaFx(zone.kind,zone.pos,r,COLORS[zone.kind]??0xb875ff,t,p,localD,true);
@@ -402,7 +406,7 @@ export function drawCurseEffects(s,t,quality,seat=0){
  // A shield always remains visible while the host's throne protection is active.
  if(sp?.throneUntil>clock&&valid(field.core)){
   const [x,z]=field.core;circle(x,z,1.55,COLORS.ward,.21);
-  if(remainingCurseFx()>8)dome(x,z,1.6,COLORS.ward,t,d,0);
+  if(!enhanced?.has("throne")&&remainingCurseFx()>8)dome(x,z,1.6,COLORS.ward,t,d,0);
  }
  // Compact persistent geometry: existing route entrances only. Strong
  // pulses follow actual global spell activation and later-wave intensity.
@@ -443,7 +447,7 @@ export function drawCurseEffects(s,t,quality,seat=0){
   shockWave(x,z,clip(a.radius||1.45,.5,8),c,effectClock.progress(a,"alert"),d);
  }
 }
-let lastElapsed=-1,lastDraft=null,lastSpin=null,lastActive=false,priorReady=[];
+let lastElapsed=-1,lastDraft=null,lastActive=false,priorReady=[];
 const heard=new Set();
 let labelLayer,pool=[];
 function labelNodes(){
@@ -459,14 +463,14 @@ function labelNodes(){
 }
 function hideLabels(){if(labelLayer)labelLayer.hidden=true;}
 export function resetCurseEffects(){
- heard.clear();lastElapsed=-1;lastDraft=null;lastSpin=null;lastActive=false;priorReady=[];
+ heard.clear();lastElapsed=-1;lastDraft=null;lastActive=false;priorReady=[];
  unitLabels.clear();frozenSeen.clear();activeZones.clear();expiredZones.clear();burned.clear();chainTouched.clear();effectClock.reset();hideLabels();resetCurseAudio();
 }
 function once(id,fn){if(heard.has(id))return;heard.add(id);fn();}
 export function labelCurseEffects(s,seat=0,project){
  if(!curse(s)||!["prep","fight"].includes(s.phase)){lastActive=false;hideLabels();return;}
  const first=lastElapsed<0||s.elapsed+1e-5<lastElapsed;
- if(first){heard.clear();priorReady=[];lastDraft=null;lastSpin=null;}
+ if(first){heard.clear();priorReady=[];lastDraft=null;}
  lastElapsed=s.elapsed;lastActive=true;
  const settings=juiceSettings();
  const data=s.curse.spells;
@@ -483,26 +487,24 @@ export function labelCurseEffects(s,seat=0,project){
    else if(e.kind==="synergy"&&(e.owner===seat||settings.allies))cueCurse("synergy",{spell:e.spell,pos:e.position,ally:e.owner!==seat,phase:"impact"});
    else if(e.kind==="cast"||e.kind==="ultimate"||e.kind==="impact"||e.kind==="beam"||e.kind==="zone"){
     const foreign=e.owner!=null&&e.owner!==seat;
-    if(foreign&&!settings.allies&&e.kind!=="ultimate")return;
+    if((foreign&&!settings.allies)||s.paused||s.sync)return;
     const phase=e.kind==="impact"||e.kind==="beam"?"impact":e.kind==="zone"?"sustain":e.spell==="meteor"&&e.kind==="cast"?"prepare":"activation";
-    cueCurse(e.spell,{spell:e.spell,phase,pos:e.kind==="ultimate"?undefined:e.position,ally:foreign&&e.kind!=="ultimate",urgent:e.kind==="ultimate",impact:phase==="impact"});
+    cueCurse(e.spell,{spell:e.spell,phase,pos:e.kind==="ultimate"?undefined:e.position,ally:foreign,urgent:e.kind==="ultimate",impact:phase==="impact",owner:e.owner,at:e.at,age:Math.max(0,s.elapsed-e.at),legendary:e.legendary});
    }
   });
  }
  for(const e of s.curse.alerts??[]){
   if(e.until<=s.elapsed)continue;
-  once("alert"+e.id,()=>{if(!first||s.elapsed-e.at<.35)cueCurse(e.type==="curse"?"curse":"mutation",{pos:e.type==="curse"?undefined:e.pos,urgent:e.type==="curse"||e.type==="warning"||e.type==="mutation"});});
+  if(e.type==="curse")once("alert"+e.id,()=>{if(!first||s.elapsed-e.at<.35)cueCurse("curse",{urgent:true});});
  }
  if(heard.size>340){const live=new Set([...(data?.fx??[]).map(e=>"fx"+e.id),...(s.curse.alerts??[]).map(e=>"alert"+e.id),...[...expiredZones.keys()].map(id=>"finish"+id)]);for(const id of heard)if(!live.has(id))heard.delete(id);}
- for(const z of expiredZones.values())once("finish"+z.id,()=>{if(z.owner===seat||settings.allies)cueCurse(z.kind,{spell:z.kind,phase:"finish",pos:z.pos,ally:z.owner!==seat});});
+ for(const z of expiredZones.values())once("finish"+z.id,()=>{if(z.owner===seat||settings.allies)cueCurse(z.kind,{spell:z.kind,phase:"finish",pos:z.pos,ally:z.owner!==seat,owner:z.owner});});
  const normal=data?.players?.[seat]?.normal??[];
  for(let j=0;j<normal.length;j++){
   const q=normal[j],ready=s.elapsed>=q.readyAt;
   if(priorReady[j]===false&&ready&&settings.ready)cueCurse("ready",{spell:q.id});
   priorReady[j]=ready;
  }
- const spin=s.curseEconomy?.players?.[seat]?.lastSpin;
- if(spin?.order&&spin.order!==lastSpin){if(!first)cueCurse("casino");lastSpin=spin.order;}
  if(typeof project!=="function"||curseDetail(1)===0){hideLabels();return;}
  const eligible=s.units.filter(u=>u.hp>0&&!u.hidden&&(u.elite||u.mutations?.length));
  if(!eligible.length){hideLabels();return;}

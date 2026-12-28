@@ -6,7 +6,7 @@ import {setJuiceSetting} from "./public/combat-juice-settings.mjs";
 let t=1, decoded=[], starts=[], live=new Set(), peak=0, fail=false;
 globalThis.localStorage={};
 globalThis.document={hidden:false,addEventListener(){}};
-class Param { value=1; setTargetAtTime(v){this.value=v;} setValueAtTime(v){this.value=v;} linearRampToValueAtTime(v){this.value=v;} exponentialRampToValueAtTime(v){this.value=v;} cancelAndHoldAtTime(){} }
+class Param { value=1; setTargetAtTime(v){this.value=v;} setValueAtTime(v){this.value=v;} linearRampToValueAtTime(v){this.value=v;} exponentialRampToValueAtTime(v){this.value=v;} cancelAndHoldAtTime(){} cancelScheduledValues(){} }
 class Node {
  gain=new Param();frequency=new Param();pan=new Param();playbackRate=new Param();threshold=new Param();knee=new Param();ratio=new Param();attack=new Param();release=new Param();
  connect(){return this;} disconnect(){}

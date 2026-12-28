@@ -24,6 +24,6 @@ for(const [id,name] of Object.entries(names)){
  assert(card.includes(name)&&card.includes(cap)&&card.includes(`/${id}.webp`));
 }
 const pkg=JSON.parse(readFileSync(new URL("./package.json",import.meta.url)));
-assert.equal(pkg.productName,"VOIDWARD TD");assert.equal(pkg.version,"0.24.0");
-assert.match(readFileSync(new URL("./public/index.html",import.meta.url),"utf8"),/<title>VOIDWARD TD · 0\.24\.0<\/title>/);
+assert.equal(pkg.productName,"VOIDWARD TD");assert.equal(pkg.version,"0.24.1");
+assert.match(readFileSync(new URL("./public/index.html",import.meta.url),"utf8"),/<title>VOIDWARD TD · 0\.24\.1<\/title>/);
 console.log("Seven distinct player-facing map names, actual capacity, exact unchanged map IDs, Atlas and lobby labels, release branding verified");

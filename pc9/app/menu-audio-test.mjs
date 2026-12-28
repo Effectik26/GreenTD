@@ -13,7 +13,7 @@ class Param{
  setTargetAtTime(v){this.value=v;}
  setValueAtTime(v){this.value=v;}
  linearRampToValueAtTime(v){this.value=v;}
- cancelAndHoldAtTime(){}
+ cancelAndHoldAtTime(){} cancelScheduledValues(){}
 }
 class AudioNode{
  gain=new Param();frequency=new Param();pan=new Param();playbackRate=new Param();
@@ -52,7 +52,7 @@ const sound=await import("./public/sound.mjs");
 assert.equal(sound.volume("music"),0,"explicit user mute preserved");
 assert.equal(sound.volume("master"),60,"malformed empty preference ignores blank");
 sound.menuMusic(true);await flush();
-assert.deepEqual(rateAttempts,[32000,null],"native-rate fallback");
+assert.deepEqual(rateAttempts,[48000,null],"native-rate fallback");
 assert.deepEqual(starts,["hall"]);
 assert.equal(requests.theme,1);
 assert.equal(timers.size,1);
