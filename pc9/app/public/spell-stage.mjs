@@ -57,5 +57,11 @@ export function createSpellStage(parent){
  }
  let owner=null;
  function reset(){handled.clear();owner=null;if(layer)layer.group.visible=false;}
- return {begin,end(){if(layer?.group.visible)layer.end();},reset,dispose(){layer?.dispose();layer=null;reset();}};
+ function throne(pos,age,graphics,prefs){
+  if(graphics<2||prefs.quality<2){reset();return;}
+  layer??=createSpellLight(parent);
+  layer.begin(age,Math.min(graphics,prefs.quality),prefs);
+  layer.throne(pos[0],pos[1],age);
+ }
+ return {begin,throne,end(){if(layer?.group.visible)layer.end();},reset,dispose(){layer?.dispose();layer=null;reset();}};
 }

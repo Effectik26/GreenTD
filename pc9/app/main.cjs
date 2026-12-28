@@ -14,7 +14,7 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "VOIDWARD TD Playtest · 0.24.1 · PT2";
+const title = "VOIDWARD TD Playtest · 0.24.1 · PT2.1";
 // Steam partner builds contain the explicitly reviewed, pinned native addon
 // in this fixed directory. A standalone LAN build never loads an addon or
 // silently uses Spacewar 480. No API keys or login credentials are needed.

@@ -31,7 +31,7 @@ jobs:
         run: python playtest/build.py full.zip hagicode-steamworks.js-0.4.0.tgz BetaKit
       - name: Validate LAN, profile, limits, spells and combat audio
         run: node BetaKit/Tools/Test.mjs
-      - name: Start Windows Playtest, decode both banks and enter Curse
+      - name: Start Windows Playtest, decode all three stereo banks and enter Curse
         run: |
           $client = Start-Process -PassThru -FilePath "BetaKit/Content/VOIDWARD-TD-Playtest.exe" -ArgumentList "--use-angle=swiftshader","--enable-unsafe-swiftshader","--remote-debugging-port=9337","--remote-debugging-address=127.0.0.1"
           try {
@@ -45,7 +45,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: VOIDWARD-TD-0.24.1-Steam-Playtest-Win64
+          name: VOIDWARD-TD-0.24.1-PT2.1-Throne-Win64
           path: BetaKit/
           retention-days: 30
           if-no-files-found: error

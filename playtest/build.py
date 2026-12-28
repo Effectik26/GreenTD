@@ -23,10 +23,10 @@ for path in out.rglob('*'):
 allow = json.loads((root/'content-list.json').read_text(encoding='utf-8'))
 prefix = 'resources/app/'
 shared = ['public/'+file for file in (
-    'spell-hd.ogg','spell-light.mjs','spell-shaders.mjs','spell-stage.mjs','spell-audio.mjs',
+    'spell-hd.ogg','spell-shaders.mjs','spell-audio.mjs',
     'spell-bank.mjs','battle-stereo.ogg','field-bank.mjs','field-audio.mjs','field-variants.mjs',
-    'sound.mjs','battle-audio.mjs','boss-effects.mjs','curse-effects.mjs','curse-juice-audio.mjs',
-    'merchant-scene.mjs','merchant-site.mjs','merchant-ui.mjs','scene.mjs','gear-ui.mjs','i18n.mjs')]
+    'battle-audio.mjs','boss-effects.mjs','curse-effects.mjs','curse-juice-audio.mjs',
+    'merchant-scene.mjs','merchant-site.mjs','merchant-ui.mjs','gear-ui.mjs','i18n.mjs')]
 with zipfile.ZipFile(full) as archive:
     for name in allow:
         check(not Path(name).is_absolute() and '..' not in Path(name).parts, name)
@@ -36,6 +36,10 @@ with zipfile.ZipFile(full) as archive:
         target.parent.mkdir(parents=True, exist_ok=True)
         source = 'VOIDWARD-TD/'+('VOIDWARD-TD.exe' if name=='VOIDWARD-TD-Playtest.exe' else name)
         rel = name.removeprefix(prefix)
+        if rel == 'public/throne-fall.ogg':
+            check(digest(app/rel) == '019fc3b060fc0d947a279a70136ff70b5b91f87e2b199e2aed35462c6f5f2fb2', 'Throne sound')
+            shutil.copyfile(app/rel,target)
+            continue
         if name.startswith(prefix) and target.suffix in {'.mjs','.cjs','.json','.html','.md','.css'}:
             data = (app/rel).read_bytes().replace(b'\r\n',b'\n')
             if source not in archive.namelist() or archive.read(source).replace(b'\r\n',b'\n') != data:
@@ -50,6 +54,9 @@ with zipfile.ZipFile(full) as archive:
         if rel.endswith('.ogg'):
             check(data == (app/rel).read_bytes(),rel)
         print(hashlib.sha256(data).hexdigest(),rel)
+for file in ('throne-light','throne-motion','world','scene','spell-stage','spell-light','sound'):
+    rel='public/'+file+'.mjs'
+    check((out/'Content'/prefix/rel).read_bytes().replace(b'\r\n',b'\n')==(app/rel).read_bytes().replace(b'\r\n',b'\n'),rel)
 check(sorted(f.relative_to(out/'Content').as_posix() for f in (out/'Content').rglob('*') if f.is_file())==allow,'Content inventory')
 with tarfile.open(sdk) as package:
     for name in ('LICENSE','index.js','package.json','dist/win64/steam_api64.dll','dist/win64/steamworksjs.win32-x64-msvc.node'):

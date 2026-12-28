@@ -48,8 +48,8 @@ async function js(expression) {
 try {
  await post('Runtime.enable');
  await wait(()=>js("!!document.querySelector('.gateway.solo')"),75000,'boot');
- assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.1 · PT2");
- for (const name of ['spell-hd','battle-stereo']) {
+ assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.1 · PT2.1");
+ for (const name of ['spell-hd','battle-stereo','throne-fall']) {
    const channels=await js(`fetch('/${name}.ogg').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>b.numberOfChannels)`);
    assert.equal(channels,2);
  }
