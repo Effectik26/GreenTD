@@ -23,7 +23,7 @@ const srv=createServer(async(req,res)=>{try{
  }
  if(path==="/world.mjs"){
  let x=await readFile(p,"utf8");
- const marker='const fall = Math.min(1, Math.max(0, (f - 2.15) / 0.83)) ** 2;';
+ const marker='const {fall,drop,charge,crush,time}=fallPose(f);';
  assert(x.includes(marker));x=x.replace(marker,marker+'\n globalThis.__altar.push({age:f,fall});');
  return res.writeHead(200,{"Content-Type":"text/javascript"}).end(x);
  }

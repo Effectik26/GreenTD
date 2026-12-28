@@ -146,3 +146,6 @@ Summer Countryside Ambience (Suno, предоставленная владель
 
 ## 0.24.1 • Stereo effects
 The local 48 kHz stereo Vorbis banks public/spell-hd.ogg and public/battle-stereo.ogg contain project sound design for spells and battlefield cues. The time indices are spell-bank.mjs and field-bank.mjs. Previously credited recordings and notices remain with the base game.
+
+## 0.24.2 • Fall of the Throne (Playtest 02.1)
+The new five-second throne-fall.ogg is a project-specific stereo mix. AI-generated stone and crystal Foley are combined with synthesized pressure, resonance, stereo space and decay. The clip plays once on defeat.

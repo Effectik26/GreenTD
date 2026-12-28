@@ -1,3 +1,4 @@
+import { THRONE_BREAK } from "./throne-motion.mjs";
 import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
   drawCombatJuiceVfx,drawCombatUnitHit,drawCombatShotFX,combatShake,combatLightPulse } from "./combat-juice-vfx.mjs";
 import { renderCombatJuice,resetCombatJuice } from "./combat-juice-ui.mjs";
@@ -761,7 +762,7 @@ function coreFeedback(s, t) {
     y = ((1 - mark.y) * innerHeight) / 2;
   const shown =
     x > 65 && x < innerWidth - 65 && y > 100 && y < innerHeight - 12;
-  core.hidden = !shown || s.finale >= 5 || s.phase === "won";
+  core.hidden = !shown || s.phase === "lost" || s.phase === "won";
   if (shown)
     core.style.transform =
       "translate3d(" +
@@ -780,7 +781,7 @@ function coreFeedback(s, t) {
       );
       core.style.setProperty("--hp", String(pct));
     }
-    if (amount > 0) {
+    if (amount > 0 && s.phase !== "lost") {
       impactTime = t;
       const label = document.createElement("b");
       label.textContent = (shown ? "" : "Ядро  ") + "−" + displayThroneHp(amount) + " HP";
@@ -1838,13 +1839,14 @@ export function setup(state, select) {
     if (finishing && !cinema) cinema = { from: [...focus], angle, zoom };
     if (!atlasOpen && finishing) {
       document.documentElement.classList.remove("panorama");
-      if(s.mode!=="curse"){
+      if(s.mode!=="curse" || s.phase==="lost"){
         const last = s.fallenWardens?.at(-1);
         const slain = last?.at === s.elapsed && s.phase === "won";
         const a = Math.min(1, f / (slain ? 0.63 : 1.75)),
           e = a * a * (3 - 2 * a);
-        const shake =
-          s.phase === "won" ? 0 : 0.2 * Math.max(0, 1 - Math.abs(f - 2.4) * 0.85);
+        const strike=f-THRONE_BREAK;
+        const shake = s.phase==="lost" && !reduceMotion.matches && juiceSettings().shake && strike>=0
+          ? .125*Math.exp(-strike*6.4) : 0;
         focus = (slain ? last.pos : fields[s.map].core).map(
           (x, j) =>
             cinema.from[j] * (1 - e) + (x - j) * e + shake * sin(f * 61 + j * 3),
@@ -1961,7 +1963,7 @@ export function setup(state, select) {
       cam.left = -(cam.right = cam.top * aspect);
       listenAt(focus, cam.right, cam.top / sin(angle));
       cam.updateProjectionMatrix();
-      if(s.mode==="curse"){
+      if(s.mode==="curse" && !finishing){
         const [jx,jz]=combatShake(s,t,localPlayer);
         cam.position.set(focus[0]+jx,60*sin(angle),focus[1]+jz+60*cos(angle));
         cam.lookAt(focus[0]+jx,0,focus[1]+jz);
@@ -2016,17 +2018,22 @@ export function setup(state, select) {
       curseLastFrame=ms;
       setCurseDetail(spellDetail);
       beginCurseFx(curseFxPool,curseMode,spellDetail,[focus[0]-cam.right-3,focus[0]+cam.right+3,focus[1]-cam.top/sin(angle)-4,focus[1]+cam.top/sin(angle)+4]);
-      const spellPass=spellStage.begin(curseMode,quality,curseMode?juiceSettings():null,spellDetail,t);
-      drawCurseEffects(s,t,quality,localPlayer,spellPass);
+      if(s.phase==="lost"){
+        const opts=juiceSettings();
+        spellStage.throne(fields[s.map].core,f,quality,reduceMotion.matches?{...opts,flash:false,particles:"low"}:opts);
+      }else{
+        const spellPass=spellStage.begin(curseMode,quality,curseMode?juiceSettings():null,spellDetail,t);
+        drawCurseEffects(s,t,quality,localPlayer,spellPass);
+      }
       spellStage.end();
-      drawCombatJuiceVfx(s,t,localPlayer,spellDetail);
+      if(s.phase!=="lost")drawCombatJuiceVfx(s,t,localPlayer,spellDetail);
       objects(s);
       combat(s,t,dt,selectedUnit,localPlayer,spellDetail,finishing ? f : s.finale);
       endCurseFx();
       if(curseMode&&s.phase==="prep")prewarmCurseFx(curseFxPool);
       labelCurseEffects(atlasOpen?null:s,localPlayer,projectGround);
       if(curseMode)renderCombatJuice(s,t,localPlayer,projectGround);
-      if (id >= 0 || hover >= 0) {
+      if (!finishing && (id >= 0 || hover >= 0)) {
         let j = id >= 0 ? id : hover,
           [x, z] = plots[j],
           range = s.built[j]?.slots

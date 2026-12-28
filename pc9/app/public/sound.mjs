@@ -1,3 +1,4 @@
+import { THRONE_BREAK, FINALE_END } from "./throne-motion.mjs";
 import {fieldBank} from "./field-bank.mjs";
 import {createFieldAudio,fieldChannel,hurtTrim} from "./field-audio.mjs";
 // Local Vorbis banks for transients. Only the inexpensive source nodes
@@ -98,6 +99,7 @@ export function toggleSound() {
     wake();
     cue("bell");
   } else {
+    if(defeat)defeat.consumed=true;
     for (const voice of voices) release(voice);
     silenceCurseSustain();stopCurseCues();stopField();
     cancelMenuRetry();
@@ -136,6 +138,7 @@ function load(name) {
   }
   return cache.get(name);
 }
+let collapseBuffer, collapseLoading;
 let loading, hdLoading, menuRetry = null, menuFailures = 0;
 function cancelMenuRetry() {
   if (menuRetry !== null) clearTimeout(menuRetry);
@@ -202,6 +205,13 @@ function wake() {
   // Decode the small stereo recording bank once, not during an attack.
   // The original bank remains the fallback if the new file cannot load.
   loadSpells();loadField();
+  if ((scene !== "hall" || defeat) && !collapseLoading) {
+    collapseLoading=load("throne-fall").then(buffer=>{
+      if(!buffer)collapseLoading=null;
+      collapseBuffer=buffer;
+      scheduleDefeat();
+    });
+  }
   if (!hdLoading)
     hdLoading = load("combat-hd").then((b) => { hdBank = b; return b; });
   syncLoops();
@@ -220,6 +230,7 @@ for (const event of ["keydown", "pointerdown"])
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     cancelMenuRetry();
+    if(defeat)defeat.consumed=true;
     for (const v of voices) release(v);
     silenceCurseSustain();stopCurseCues();stopField();
     ctx?.suspend().catch(() => {});
@@ -354,8 +365,6 @@ const rules = {
   blood: ["alert", 8, 0.62, 2, 1],
   moon: ["alert", 8, 0.7, 2, 1],
   won: ["alert", 10, 0.8, 3, 1],
-  lost: ["alert", 10, 0.74, 3, 1],
-  collapse: ["alert", 8, 0.55, 2, 1],
   level: ["alert", 8, 0.66, 1, 1],
   jackpot: ["alert", 7, 0.66, 0.8, 1],
   treasure: ["alert", 6, 0.56, 0.6, 1],
@@ -381,31 +390,26 @@ function flush() {
   if (!enabled || document.hidden) return;
   for (const event of batch) startVoice(event);
 }
-// The defeat sequence uses only the shipped sound bank. Its time base is the
-// AudioContext, not the render loop or replicated snapshots. The stone fall
-// begins at the cinematic collapse, then the defeat sting plays once.
-const defeatCues=Object.freeze([{key:"collapse",at:2.25,gain:.61},{key:"lost",at:5.18,gain:.50}]);
+// One authored stereo waveform covers the whole five-second cinematic.
+// A delayed decode seeks into the build-up. Never replay the impact after it passed.
+const recentLosses=new Set();
 function scheduleDefeat(){
- if(!defeat||defeat.scheduled||!enabled||document.hidden||!ctx||ctx.state!=="running"||!bank)return;
- defeat.scheduled=true;
- const age=Math.max(0,(performance.now()-defeat.start)/1000);
- if(!levels.alert||!levels.master)return;
- for(const event of defeatCues){
-  // Late reconnect/window restore skips sounds already begun rather than
-  // replaying snippets or spawning a stack of catch-up cues.
-  if(age>event.at+.16)continue;
-  const [offset,duration]=clips[event.key][0],when=ctx.currentTime+Math.max(0,event.at-age);
-  const v=route(bank,"alert");
-  Object.assign(v,{key:event.key,group:"defeat",weight:100,start:when,finale:true});
+  if(!defeat || defeat.consumed || audioPaused || !enabled || document.hidden ||
+     ctx?.state!=="running" || !collapseBuffer) return;
+  defeat.consumed=true;
+  const age=Math.max(0,(performance.now()-defeat.start)/1000);
+  if(age>=THRONE_BREAK || !levels.alert || !levels.master) return;
+  const now=ctx.currentTime, duration=Math.min(FINALE_END,collapseBuffer.duration)-age;
+  if(duration<=0)return;
+  const v=route(collapseBuffer,"alert");
+  Object.assign(v,{key:"throne-fall",group:"defeat",weight:100,start:now,finale:true});
+  v.src.loop=false;
   v.src.playbackRate.value=1;
-  v.gain.gain.value=0;
-  v.gain.gain.setValueAtTime(0,when);
-  v.gain.gain.linearRampToValueAtTime(event.gain,when+.015);
-  v.gain.gain.setValueAtTime(event.gain,when+duration-.055);
-  v.gain.gain.linearRampToValueAtTime(0,when+duration);
+  const gain=v.gain.gain;
+  gain.setValueAtTime(0,now);
+  gain.linearRampToValueAtTime(.56,now+.012);
   voices.add(v);
-  v.src.start(when,offset,duration);
- }
+  v.src.start(now,age,duration);
 }
 function clearDefeat(){
  if(!defeat)return;
@@ -421,9 +425,19 @@ export function setMatchAudioState(s,matchId){
   if(defeat){clearDefeat();syncLoops();}
   return;
  }
- if(defeat?.id===matchId){scheduleDefeat();return;}
+ if(defeat && defeat.id===matchId){
+   if(!defeat.consumed && !pausing)defeat.start=Math.min(defeat.start,performance.now()-1000*(s.finale||0));
+   scheduleDefeat();return;
+ }
  clearDefeat();
- defeat={id:matchId,start:performance.now()-1000*Math.max(0,s.finale||0),scheduled:false};
+ // A reconnect may pass through a lobby or a stale running frame.
+ const age=Math.max(0,s.finale||0);
+ const duplicate=matchId!=null && recentLosses.has(matchId);
+ if(matchId!=null){
+   recentLosses.add(matchId);
+   if(recentLosses.size>16)recentLosses.delete(recentLosses.values().next().value);
+ }
+ defeat={id:matchId,start:performance.now()-1000*age,consumed:duplicate||age>=THRONE_BREAK||!enabled||document.hidden};
  pending.clear();
  if(ctx)for(const v of [...voices])release(v,.07);
  silenceCurseSustain();stopCurseCues();stopField();
@@ -434,6 +448,7 @@ export function setMatchAudioState(s,matchId){
 const menuCues = new Set(["hover", "choose", "bell", "talent"]);
 const ordinary = ["ui", 4, 0.46, 0.14, 2];
 export function cue(key, pos, ally = false, strength = 1) {
+  if(key==="collapse" || key==="lost")return;
   if(key==="talent-destroyer"||key==="talent-time"||key==="talent-guardian")return cueCurse(key,{pos,ally,urgent:key==="talent-guardian",impact:true,notice:key==="talent-guardian"});
   if (defeat && !menuCues.has(key)) return;
   if (scene === "hall" && !menuCues.has(key)) return;
@@ -537,7 +552,7 @@ const bossMotifs=[ [98,.5], [65,.54], [136,1.7], [180,1.49], [105,1.34], [124,.7
 let lastBossAudio=-Infinity;
 export function cueBossAbility(boss, stage) {
  const channel="bosses";
- if(!enabled||document.hidden||!levels.master||!levels[channel]||scene==="hall")return;
+ if(defeat||!enabled||document.hidden||!levels.master||!levels[channel]||scene==="hall")return;
  if(!ctx)wake();
  if(!ctx||ctx.state!=="running"||ctx.currentTime-lastBossAudio<.15)return;
  lastBossAudio=ctx.currentTime;

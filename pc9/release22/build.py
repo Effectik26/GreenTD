@@ -34,8 +34,9 @@ with zipfile.ZipFile(dest) as z:
  def read(rel):return z.read(prefix+rel)
  assert json.loads(read('package.json'))['version']==version
  if public_release:
-  for asset in ('spell-hd.ogg','battle-stereo.ogg','field-audio.mjs','spell-audio.mjs','spell-light.mjs','spell-stage.mjs','spell-shaders.mjs'):
+  for asset in ('spell-hd.ogg','battle-stereo.ogg','field-audio.mjs','spell-audio.mjs','spell-light.mjs','spell-stage.mjs','spell-shaders.mjs','throne-fall.ogg','throne-motion.mjs','throne-light.mjs','scene.mjs','sound.mjs','world.mjs'):
    assert read('public/'+asset)==(Path('app/public')/asset).read_bytes()
+  assert hashlib.sha256(read('public/throne-fall.ogg')).hexdigest()=='019fc3b060fc0d947a279a70136ff70b5b91f87e2b199e2aed35462c6f5f2fb2'
   assert 'RC 15' not in read('public/index.html').decode('utf-8')
   assert hashlib.sha256(read('public/theme.ogg')).hexdigest()=='2cb9fda2688ad481043e79db9ec01e4b5df658ca815b1f774e613c853801f036'
   assert hashlib.sha256(read('public/combat-hd.ogg')).hexdigest()==hashlib.sha256((Path('app')/'public/combat-hd.ogg').read_bytes()).hexdigest()

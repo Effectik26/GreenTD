@@ -2,14 +2,18 @@
   <img src="https://raw.githubusercontent.com/Effectik26/GreenTD/d071c3de95bcd9c1a32f314b493b9261c545fa05/pc9/app/public/voidward-logo.webp" alt="VOIDWARD TD" width="600">
   <h1>VOIDWARD TD</h1>
   <p>Фэнтезийная 3D Tower Defense для 1–4 игроков<br>A tactical fantasy 3D tower defense for 1–4 players</p>
-  <p><b>0.24.1 · Магия и звук боя / Spell VFX & Battle Audio</b> · Windows x64 · Solo / LAN / VPN</p>
-  <p><a href="https://github.com/Effectik26/GreenTD/releases/tag/v0.24.1"><b>⬇ Скачать игру / Download</b></a> · <a href="https://github.com/Effectik26/GreenTD/releases">Все версии / All releases</a></p>
-  <img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.1/docs/release-024/menu.webp" alt="Главное меню / VOIDWARD TD main menu" width="100%">
+  <p><b>0.24.2 · Падение трона / Fall of the Throne</b> · Windows x64 · Solo / LAN / VPN</p>
+  <p><a href="https://github.com/Effectik26/GreenTD/releases/tag/v0.24.2"><b>⬇ Скачать игру / Download</b></a> · <a href="https://github.com/Effectik26/GreenTD/releases">Все версии / All releases</a></p>
+  <img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.2/docs/release-024/menu.webp" alt="Главное меню / VOIDWARD TD main menu" width="100%">
 </div>
 
-[Русский](#русский) · [English](#english) · [Изменения / Release notes](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.1)
+[Русский](#русский) · [English](#english) · [Изменения / Release notes](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.2)
 
 ## Русский
+
+**[Падение трона](docs/releases/0.24.2.md)** · Кристалл раскалывается, ударная волна расходится по земле, башни рушатся по очереди. Исправлен повтор звука при поражении.
+
+![Падение трона в четырёх кадрах](docs/release-0242/throne.webp)
 
 **[Магия и звук боя](docs/releases/0.24.1.md)** · 12 обновлённых эффектов заклинаний, стереозвук башен, существ и боссов, отдельные настройки громкости.
 
@@ -28,7 +32,7 @@
 | Кооператив | Авторитетный ведущий, локальная сеть / VPN, переподключение |
 
 <table>
-<tr><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.1/docs/release-024/gameplay.webp" alt="Gameplay — Moonfall"></td><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.1/docs/release-024/talents.webp" alt="Talent tree"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.2/docs/release-024/gameplay.webp" alt="Gameplay — Moonfall"></td><td><img src="https://raw.githubusercontent.com/Effectik26/GreenTD/v0.24.2/docs/release-024/talents.webp" alt="Talent tree"></td></tr>
 <tr><td align="center">Игровая карта / Gameplay</td><td align="center">Древо талантов / Talent tree</td></tr>
 </table>
 <sub>Реальные кадры релиз-кандидата RC15; в 0.24.1 обновлены эффекты заклинаний и звук.</sub>
@@ -46,7 +50,7 @@
 | Учебный рубеж / Training Grounds | 1 |
 
 ### Запуск
-1. Скачайте полный Windows x64 ZIP из [релиза 0.24.1](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.1).
+1. Скачайте полный Windows x64 ZIP из [релиза 0.24.2](https://github.com/Effectik26/GreenTD/releases/tag/v0.24.2).
 2. Распакуйте в **новую папку** и откройте <code>VOIDWARD-TD/VOIDWARD-TD.exe</code>. Не устанавливайте поверх старой игры. Для одиночной игры не нужны интернет, Node.js или Blender.
 3. Кооператив: все игроки используют одинаковую сборку; хост создаёт комнату, друзья подключаются по IP-приглашению. Локальная сеть или VPN; порт 3070.
 
@@ -76,9 +80,9 @@ Steam lobby, invites, relay transport, separate SteamID profiles and initial ach
 
 ## Документация / Documentation
 - [История релизов / Release history](https://github.com/Effectik26/GreenTD/releases)
-- [Steam developer setup](https://github.com/Effectik26/GreenTD/blob/v0.24.1/pc9/app/STEAM.md)
-- [Audio credits and licenses](https://github.com/Effectik26/GreenTD/blob/v0.24.1/pc9/app/AUDIO_LICENSES.md)
-- [Graphics and sources](https://github.com/Effectik26/GreenTD/blob/v0.24.1/pc9/app/GRAPHICS.md)
+- [Steam developer setup](https://github.com/Effectik26/GreenTD/blob/v0.24.2/pc9/app/STEAM.md)
+- [Audio credits and licenses](https://github.com/Effectik26/GreenTD/blob/v0.24.2/pc9/app/AUDIO_LICENSES.md)
+- [Graphics and sources](https://github.com/Effectik26/GreenTD/blob/v0.24.2/pc9/app/GRAPHICS.md)
 - [Report an issue / Сообщить об ошибке](https://github.com/Effectik26/GreenTD/issues)
 
 Original, AI-assisted and documented third-party resources are used. The Windows package contains applicable notices and corresponding FFmpeg source. Full commercial clearance and Steam review remain separate steps. Source access is not a blanket license to redistribute game art or code.

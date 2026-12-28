@@ -1,3 +1,4 @@
+import { drawThroneLight } from "./throne-light.mjs";
 // VOIDWARD TD. Presentation-only geometry for Curse spell effects, in world coordinates.
 // CPU buffers / GPU resources are independent of the number of units in a match.
 import * as T from './three.js';
@@ -256,5 +257,7 @@ export function createSpellLight(parent){
   for(const m of batches){m.geometry.dispose();m.material.dispose();m.dispose();}
  }
  begin(0,0);
- return {begin,draw,end,dispose,group};
+ const pool={line,glow,decal,fog,lamp,crystal,orbit,shower};
+ function throne(x,z,age){drawThroneLight(pool,x,z,age,detail,factor,flash);}
+ return {begin,draw,throne,end,dispose,group};
 }

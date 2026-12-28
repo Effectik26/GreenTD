@@ -19,7 +19,7 @@ def sha(p):
 def download(url,path):
     for i in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'VOIDWARD-TD-release-source-build/0.24.1'}),timeout=90) as response, path.open('wb') as dest:
+            with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'VOIDWARD-TD-release-source-build/0.24.2'}),timeout=90) as response, path.open('wb') as dest:
                 shutil.copyfileobj(response,dest)
             return
         except Exception:
@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory(prefix='voidward-ffmpeg-') as tmp:
     # Gitiles gzip bytes can change while the source tree stays exactly pinned.
     doc=info/LICENSES/'BUILD-SOURCE.md'
     content=doc.read_text(encoding='utf-8').replace('36c0024da650399e8174ef7052457e16eef8a904b178275175dff4d2d8770fe6',sha(raw)).replace('6adc5cb2196fb3138398687d93d377d7bf70601974546940f74891908958dc90',sha(prepared))
-    content+='\n## Release 0.24.1 source integrity\n\nAll 11,114 patched source files were validated against the verified RC15 source file-tree SHA-256: `'+TREE+'`. The gzip container SHA may differ because of archive timestamps but the complete patched file contents are identical.\n'
+    content+='\n## Release 0.24.2 source integrity\n\nAll 11,114 patched source files were validated against the verified RC15 source file-tree SHA-256: `'+TREE+'`. The gzip container SHA may differ because of archive timestamps but the complete patched file contents are identical.\n'
     doc.write_text(content,encoding='utf-8')
     notice=info/'THIRD-PARTY-NOTICES.txt';notice.write_text(notice.read_text(encoding='utf-8').replace('Release-candidate Windows x64 runtime','Windows x64 release runtime').replace('accompanies this release candidate','accompanies this release'),encoding='utf-8')
     OUT.mkdir(parents=True)
