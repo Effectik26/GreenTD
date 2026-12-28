@@ -1,6 +1,8 @@
+import {getLanguage} from "./i18n.mjs";
+import { MAP_IDS } from "./playtest.mjs";
 import { t } from "./i18n.mjs";
 import { layouts } from "./data.mjs";
-export const catalog = layouts,
+export const catalog = Object.freeze(Object.fromEntries(MAP_IDS.map(id=>[id,layouts[id]]))),
   demo = layouts.demo;
 export const layoutOf = (id) => (id === "demo" ? "pass" : id);
 export const available = (id, n) =>
@@ -18,7 +20,9 @@ const descriptions = Object.freeze({
   demo:"Четыре извилистые дороги сходятся у единственного моста. Без баррикад."
 });
 export const mapName = id => t(names[id]);
-export const mapDescription = id => t(descriptions[id] ?? catalog[id].description);
+export const mapDescription = id => getLanguage()==="en" ?
+  (id==="solo" ? "A winding road with tight bends. Cover several turns with each tower." : "Four bastions protect one bridge. Only occupied lanes spawn enemies.") :
+  t(descriptions[id] ?? catalog[id].description);
 export const playerLabel = (id) => {
   const max = catalog[id].paths.length;
   return max === 1 ? t("1 игрок") : t("1–{n} игрока",{n:max});

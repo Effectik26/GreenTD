@@ -3,7 +3,6 @@ export const levels = {
   easy: { name: "Лёгкая", hp: 0.75, speed: 0.9, gold: 300 },
   normal: { name: "Обычная", hp: 1, speed: 1, gold: 240 },
   hard: { name: "Сложная", hp: 1.35, speed: 1.08, gold: 220 },
-  siege: { name: "Осада", hp: 1.75, speed: 1.16, gold: 200 },
 };
 export const throneHP = (n) => [0, 32, 47, 62, 78][n];
 export const durations = { initial: 30, between: 15 };

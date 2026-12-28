@@ -1,19 +1,20 @@
+import { GAME_KEY, validPlayMode, defaultMap } from "./public/playtest.mjs";
 // Steam-specific orchestration runs only in Electron's trusted main process.
 // The renderer is never allowed to call native packet APIs or choose a peer.
 import {wireVersion} from "./public/protocol.mjs";
 import {catalog,available} from "./public/map-catalog.mjs";
 import {levels} from "./public/data.mjs";
 import {STEAM_CHANNEL,MAX_STEAM_PACKET} from "./steam-transport.mjs";
-export const GAME_KEY="voidward-td";
+export {GAME_KEY};
 export const STEAM_SCHEMA=1;
 const VISIBILITY={private:0,friends:1,public:2};
 const sid=v=>{const s=String(v?.steamId64??v??"");return /^[1-9]\d{15,19}$/.test(s)?s:null;};
 const safeName=x=>String(x??"").replace(/[\x00-\x1f<>]/g,"").trim().slice(0,40)||"VOIDWARD TD";
 export function normalizePreferences(value={}){
  const n=[2,3,4].includes(Number(value.n))?Number(value.n):3;
- const mode=value.mode==="curse"?"curse":"classic";
+ const mode=validPlayMode(value.mode)?value.mode:"classic";
  const difficulty=Object.hasOwn(levels,value.difficulty)?value.difficulty:"normal";
- const map=available(value.map,n)?value.map:({2:"duo",3:"trio",4:"pass"}[n]);
+ const map=available(value.map,n)?value.map:defaultMap(n);
  return {n,mode,difficulty,map,visibility:Object.hasOwn(VISIBILITY,value.visibility)?value.visibility:"public",title:safeName(value.title)};
 }
 export function decodeLobby(lobby,requireOpen=true){
@@ -21,7 +22,7 @@ export function decodeLobby(lobby,requireOpen=true){
   const m=JSON.parse(lobby.getData("vtd")??"null");
   const id=sid(lobby.id),nativeOwner=requireOpen?null:sid(lobby.getOwner()),owner=sid(m?.owner),count=Number(lobby.getMemberCount()),limit=Number(lobby.getMemberLimit()??(requireOpen?m?.slots:0));
   if(!m||m.game!==GAME_KEY||m.schema!==STEAM_SCHEMA||m.wire!==wireVersion||!id||!owner||(nativeOwner&&nativeOwner!==owner)||(!requireOpen&&nativeOwner!==owner)||
-     ![2,3,4].includes(m.slots)||!available(m.map,m.slots)||!Object.hasOwn(levels,m.difficulty)||!["classic","curse"].includes(m.mode)||
+     ![2,3,4].includes(m.slots)||!available(m.map,m.slots)||!Object.hasOwn(levels,m.difficulty)||!validPlayMode(m.mode)||
      !Object.hasOwn(VISIBILITY,m.visibility)||!Number.isSafeInteger(count)||count<1||count>4||
      !Number.isSafeInteger(limit)||limit<2||limit>4||m.slots>limit||!["opening","open","playing","closed"].includes(m.state))return null;
   if(requireOpen&&(m.state!=="open"||count>=m.slots||!/^[A-F0-9]{5}$/.test(m.code)))return null;
@@ -52,7 +53,7 @@ export class SteamService {
  describe(l){const d=decodeLobby(l);if(!d)return null;const {code,owner,...view}=d;return view;}
  async search(filter={}){
   const list=await this.api.matchmaking.getLobbies();
-  const mode=["classic","curse"].includes(filter.mode)?filter.mode:null;
+  const mode=validPlayMode(filter.mode)?filter.mode:null;
   return list.map(l=>this.describe(l)).filter(r=>r&&r.visibility==="public"&&(!mode||r.mode===mode)).sort((a,b)=>b.count-a.count||a.id.localeCompare(b.id)).slice(0,50);
  }
  setMeta(m){

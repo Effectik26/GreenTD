@@ -75,7 +75,7 @@ function treeContent(p,view,ro){
  const tree=readTree(p),ranks=tree.ranks,points=gauge(p.xp).points,spent=treeSpent(ranks),free=Math.max(0,points-spent);
  return `<div class="nt-info">Вкладывайте очки в любую специализацию. Новый ярус открывается по мере развития ветки.${ro?' <b>В матче только просмотр.</b>':""}</div>
  <div class="nt-tree">${TREE.map(b=>branch(b,ranks,points,view,ro)).join("")}</div>
- <footer class="nt-footer"><div class="nt-points"><span class="nt-crystal"></span><div>Свободные очки <small>${tr("Вложено {spent} / {points} · максимум 30",{spent,points})}</small></div><strong>${free}</strong></div>
+ <footer class="nt-footer"><div class="nt-points"><span class="nt-crystal"></span><div>Свободные очки <small>${tr("Вложено {spent} / {points} · максимум 30",{spent,points}).replace("30",String(MAX-1))}</small></div><strong>${free}</strong></div>
  <div class="nt-specialization">${specialization(ranks)?esc(tr(TREE.find(b=>b.id===specialization(ranks))?.name)):"Смешанный билд"}<div class="nt-spread">${TREE.map(b=>`<span class="${b.id}"><i></i>${treeSpent(ranks,b.id)}</span>`).join("")}</div></div>
  ${view.confirm?btn("reset","Подтвердить сброс",'', "warn")+btn("cancelReset","Отмена"):btn("askReset","Сбросить",ro||!spent?"disabled":"")}
  ${btn("presets","Пресеты ▾","","purple")}${btn("stats","Бонусы ▾","","purple")}</footer>

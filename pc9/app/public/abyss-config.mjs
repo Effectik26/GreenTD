@@ -2,7 +2,7 @@
 // ordinary preparation unchanged and suppress every offer.
 export const abyssConfig = Object.freeze({
   enabled: true,
-  checkpoints: Object.freeze([10, 20, 30]),
+  checkpoints: Object.freeze([10]),
   offerSeconds: 15,
   voteSeconds: 20,
   ordinary: Object.freeze([1]),
