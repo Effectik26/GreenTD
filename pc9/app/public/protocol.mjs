@@ -1,3 +1,4 @@
+import { WIRE } from "./playtest.mjs";
 // Each update is self-contained. Removing a frame never invalidates the next.
 // Keep full JS precision and supply the same game objects as the local simulation.
 const layouts = {
@@ -36,7 +37,7 @@ function transform(s, fn) {
     obj.built[id] = fn(t, layouts.built);
   return obj;
 }
-export const wireVersion = 21;
+export const wireVersion = WIRE;
 export function encode(msg) {
   if (!msg.s) return JSON.stringify(msg);
   return JSON.stringify({

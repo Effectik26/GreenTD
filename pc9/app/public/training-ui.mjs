@@ -8,8 +8,8 @@ const RU = {
  upgrade:["Улучшение башни","За завершение волны ты получаешь золото. Выбери построенную башню и улучши её. Следующие уровни открывают ветви развития.","Показать башню","focus"],
  scout:["Разведка","Враги отличаются бронёй, скоростью, иммунитетами и способностями. Открой разведку (V), чтобы увидеть характеристики следующей волны.","Открыть разведку","scout"],
  wave2:["Проверка обороны","Во второй волне идут скелеты. Можно построить ещё башни, открыть участок либо починить баррикаду. Сражайся, когда готов.","Начать волну","wave"],
- fight2:["Вторая волна","Наблюдай, как улучшенная оборона справляется со скелетами. В основной игре тебя ждут 40 волн, в том числе боссы."],
- recap:["Что дальше?","Ты освоил строительство, замедление, улучшения и разведку. В обычном матче каждые 5 волн приходит торговец; после 10/20/30 доступны Врата Бездны. Грум принимает кристаллы фарта. В режиме «Проклятие Бездны» появятся заклинания и мутации. Таланты и достижения открываются в профиле; Атлас объясняет все механики.","Завершить обучение","next"],
+ fight2:["Вторая волна","Наблюдай, как улучшенная оборона справляется со скелетами. В классике 18 волн, в «Проклятии Бездны» — 10."],
+ recap:["Что дальше?","Ты освоил строительство, замедление, улучшения и разведку. В обычном матче каждые 5 волн приходит торговец; после 10-й волны доступны Врата Бездны. Грум принимает кристаллы фарта. Таланты и достижения открываются в профиле; Атлас объясняет все механики.","Завершить обучение","next"],
  done:["Обучение пройдено!","Теперь попробуй «Каменный тракт» на лёгкой сложности. Поиграй с комбинациями башен и затем зови друзей. Учебное золото, опыт и достижения не переносятся в профиль.","В главное меню","exit"],
  lost:["Трон пал","Ничего страшного. Повтори обучение: строй башни ближе к дороге и комбинируй урон с замедлением.","Повторить","again"]
 };
@@ -22,8 +22,8 @@ const EN = {
  upgrade:["Upgrade a tower","Finishing a wave grants gold. Select an existing tower and upgrade it. Later levels unlock upgrade branches.","Show tower","focus"],
  scout:["Scout the next wave","Enemies differ in armor, speed, immunities and abilities. Open scouting (V) to inspect the next wave.","Open scouting","scout"],
  wave2:["Test your defense","Skeletons are coming. Build more towers, unlock plots or repair the barricade if needed. Start when ready.","Start wave","wave"],
- fight2:["Second wave","Watch your upgraded defenses fight skeletons. Normal matches contain 40 waves, including bosses."],
- recap:["What comes next?","You learned building, slowing, upgrading and scouting. In normal matches the merchant arrives every 5 waves; Abyss Gates are offered after waves 10/20/30. Groom takes luck crystals. Curse of the Abyss adds spells and mutations. Talents and achievements live in your profile; consult the Atlas for every mechanic.","Finish tutorial","next"],
+ fight2:["Second wave","Watch your upgraded defenses fight skeletons. Classic has 18 waves. Curse of the Abyss has 10."],
+ recap:["What comes next?","You learned building, slowing, upgrading and scouting. In normal matches the merchant arrives every 5 waves; Abyss Gates are offered after wave 10. Groom takes luck crystals. Talents and achievements live in your profile; consult the Atlas for every mechanic.","Finish tutorial","next"],
  done:["Tutorial complete!","Try Stone Road on Easy next. Experiment with tower combinations and invite friends. Training gold, XP and achievements do not carry over.","Main menu","exit"],
  lost:["The throne fell","No problem. Try again: build near the road and combine damage with slows.","Retry","again"]
 };

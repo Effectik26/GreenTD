@@ -1,3 +1,4 @@
+import { waveCap, allowedMap } from "./public/playtest.mjs";
 import {initTraining,trainingCommand,trainingAllows,trainingTower,trainingFight,trainingCleared} from "./training.mjs";
 import {initCombatJournal,tickCombatJournal,towerDamageType,recordCombatEvent,recordCombatHeal,recordThroneHeal,trackCombatDot,combatDotMeta} from './public/combat-events.mjs';
 import { successfulTalentCrit,weakenResistance,tickTalentPulse } from "./public/talent-combat.mjs";
@@ -94,7 +95,7 @@ export function game(
     n > 4 ||
     !validMode(mode) ||
     (training && (n!==1 || map!=="solo" || mode!=="classic" || difficulty!=="easy")) ||
-    !Object.hasOwn(fields, map) ||
+    !allowedMap(map) || !Object.hasOwn(fields, map) ||
     !Object.hasOwn(levels, difficulty)
   )
     throw Error("Некорректные параметры матча");
@@ -756,8 +757,8 @@ export function tick(s, dt = 0.05) {
   else if (!s.units.length && !s.left) {
     s.shots = [];
 
-    s.phase = w == 40 ? "won" : "prep";
-    s.countdown = w === 40 ? 0 : durations.between;
+    s.phase = w === waveCap(s.mode) ? "won" : "prep";
+    s.countdown = w === waveCap(s.mode) ? 0 : durations.between;
     trainingCleared(s);
     for (let i = 0; i < s.n; i++)
       income(

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spellKeys,space,createSpellAudio} from './public/spell-audio.mjs';
+import {spellBank} from './public/spell-bank.mjs';
+import {SPELLS,ULTIMATES} from './public/curse-spell-defs.mjs';
+const data=readFileSync(new URL('./public/spell-hd.ogg',import.meta.url));
+assert.equal(data.subarray(0,4).toString(),'OggS');
+const header=data.indexOf(Buffer.from([1,...Buffer.from('vorbis')]));
+assert(header>0);assert.equal(data.readUInt8(header+11),2);assert.equal(data.readUInt32LE(header+12),48000);
+const rate=data.readUInt32LE(header+12);
+const duration=Number(data.readBigUInt64LE(data.lastIndexOf('OggS')+6))/rate;
+assert.deepEqual(spellKeys,new Set(Object.keys({...SPELLS,...ULTIMATES})));
+let prev=0;
+for(const [key,[t,d]] of Object.entries(spellBank)){assert(t>prev&&d>0&&t+d<=duration,key);prev=t+d;}
+const cam={p:[0,0],w:10,d:8},left=space([-8,0],cam),right=space([8,0],cam),off=space([13,0],cam);
+assert(left.pan<-.5&&left.pan===-right.pan);
+assert(space([0,0],cam).gain>right.gain&&right.gain>off.gain&&right.hz>off.hz);
+assert(space([0,0],cam,true).gain<1);
+const starts=[],pans=[];
+const param=()=>({setTargetAtTime(v){this.value=v},setValueAtTime(v){this.value=v},cancelAndHoldAtTime(){},linearRampToValueAtTime(){}});
+const node=()=>({gain:param(),frequency:param(),Q:param(),playbackRate:param(),connect(){},disconnect(){},start(...args){starts.push(args)},stop(){}});
+const ctx={sampleRate:rate,currentTime:1,createGain:node,createBiquadFilter:node,createBufferSource:node,createStereoPanner(){const p=param();pans.push(p);return {...node(),pan:p}}};
+const m=createSpellAudio(ctx,{numberOfChannels:2,duration},{},cam);
+for(const id of spellKeys){assert(m.preview(id));m.cancelPreview();assert.equal(m.active,0);}
+starts.length=0;
+assert(m.cue('meteor',{pos:[-8,0]}));assert.equal(starts.length,1);
+assert.equal(starts[0][1],spellBank.meteor[0]);assert(pans.at(-1).value<0);
+ctx.currentTime+=.05;cam.p=[-14,0];m.update();assert(pans.at(-1).value>0);
+ctx.currentTime+=1;
+assert(m.cue('meteor',{phase:'impact'}));assert.equal(starts[1][1],spellBank['meteor-hit'][0]);
+assert(!m.cue('meteor',{phase:'impact'}));
+assert(m.cue('chain'));for(let j=0;j<18;j++)m.cue('chain',{phase:'impact',at:2});
+assert.equal(starts.filter(s=>s[1]===spellBank.jump[0]).length,5);
+for(const k of spellKeys)m.cue(k,{owner:1,ally:true});
+assert.equal(m.active,10);assert(m.cue('armageddon'));assert.equal(m.active,10);
+m.stop();assert.equal(m.active,0);
+console.log('Spell audio PASS, 48 kHz stereo, 18 previews, positions, distance, hit timing, duplicates and priority');

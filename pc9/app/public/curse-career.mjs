@@ -92,7 +92,7 @@ export function validCurseCareer(c,prev=curseCareer(),main={},party=1) {
 }
 export const curseAchievements=Object.freeze([
   {id:"first",name:"Первое погружение",description:"Первое успешное прохождение режима.",title:"Погружённый",frame:"amethyst",qualify:({c})=>!!c.wins},
-  {id:"conqueror",name:"Покоритель Бездны",description:"Победа на 40-й волне.",title:"Покоритель Бездны",frame:"amethyst",qualify:({c})=>!!c.wins&&c.reach===40},
+  {id:"conqueror",name:"Покоритель Бездны",description:"Победа на 10-й волне.",title:"Покоритель Бездны",frame:"amethyst",qualify:({c})=>!!c.wins&&c.reach===10},
   {id:"untouched",name:"Неприкосновенный трон",description:"Победа без полученного троном урона.",title:"Страж неприкосновенного трона",frame:"sapphire",qualify:({c})=>!!c.perfect},
   {id:"archmage",name:"Архимаг",description:"Победа с заклинанием V уровня.",title:"Архимаг Бездны",frame:"sapphire",qualify:({c,x})=>!!c.wins&&!!x.levelV},
   {id:"last-chance",name:"Последний шанс",description:"Победа с остатком здоровья трона не выше 5%.",title:"Последняя надежда",frame:"ruby",qualify:({c,x})=>!!c.wins&&!!x.lastChance},
@@ -102,7 +102,7 @@ export const curseAchievements=Object.freeze([
   {id:"ogre",name:"Любимчик огра",description:"Получение редкой награды проклятого казино.",title:"Любимчик бездны",frame:"amethyst",qualify:({x})=>!!x.rareCasino},
   {id:"titans",name:"Охотник на титанов",description:"Победа над всеми боссами за один успешный матч.",title:"Охотник на титанов",frame:"gold",qualify:({c,x})=>!!c.wins&&!!x.allBosses},
   {id:"elements",name:"Мастер стихий",description:"Активация не менее двух разных комбинаций заклинаний.",title:"Мастер стихий",frame:"sapphire",qualify:({x})=>popcount(x.synergies)>=2},
-].map(Object.freeze));
+].filter(a=>!["archmage","elements","no-mistakes"].includes(a.id)).map(Object.freeze));
 const record=()=>({matches:0,wins:0,losses:0,maxWave:0,bestTime:0});
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 const safeRecord=x=>{

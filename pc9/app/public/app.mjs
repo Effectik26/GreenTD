@@ -1,3 +1,4 @@
+import { matchWaves } from "./playtest.mjs";
 import {mountSteamMenu,steamInviteReceived} from "./steam-ui.mjs";
 import {createTrainingGuide} from "./training-ui.mjs";
 import { t as tr, getLanguage, setLanguage, localizeStatic } from "./i18n.mjs";
@@ -463,7 +464,7 @@ function draw() {
     if (room.map === "demo") prepareDemo();
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · ПОДГОТОВКА")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="curse"?`<p class="abyss-solo-note">${tr("Испытания Врат обязательны после 10/20/30-й волн.")}</p>`:abyssConfig.enabled ? `<p class="abyss-solo-note">${tr("Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.")}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · PLAYTEST 02")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й волны.":"Abyss Gates open after wave 10."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
@@ -490,7 +491,7 @@ function draw() {
   }
   let t = s.built[id],
     prep = s.phase == "prep",
-    wave = Math.min(s.training?.total??40,s.w + (prep ? 1 : 0));
+    wave = Math.min(matchWaves(s),s.w + (prep ? 1 : 0));
   let boss = s.units.find((u) => u.k === 9 && u.i === i);
   const unit = s.units.find((u) => !u.hidden && u.id === selectedUnit);
   if (!unit) selectedUnit = null;

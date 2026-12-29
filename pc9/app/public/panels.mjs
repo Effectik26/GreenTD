@@ -42,7 +42,7 @@ export function settings(room, i) {
     `<label>${tr(label)}<select id="${id}" ${i ? "disabled" : ""}>${(id === "field" ? orderedMapEntries() : Object.entries(items))
       .map(
         ([k, v]) =>
-          `<option value="${k}" ${id === "field" && (!available(k,n)||(room.steam&&!available(k,2))) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,
+          `<option value="${k}" ${id === "field" && (!available(k,n)||(room.lan&&!available(k,2))) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,
       )
       .join("")}</select></label>`;
   const d = levels[difficulty], hc=room.mode==="curse";
@@ -126,7 +126,7 @@ export function unitCard(s, u) {
  ${row("Скорость", '<span id="pace"></span>')}${row("Урон ядру", breachDamage(u) + " HP")}
  ${s.walls.length ? row("Урон заслону", wallDamage(u, s.w) || "Обходит") : ""}
  ${row("Базовая награда", num(reward(u) * (tier?.gold ?? 1)) + " зол." + (!tier && u.boss === 7 ? " · 3 кристалла фарта" : ""))}
- 
+
  <p id="effects"></p></section>`;
 }
 export function refreshUnit(s, u) {

@@ -1,3 +1,4 @@
+import { LAST_WAVE } from "./playtest.mjs";
 // Achievements are earned from accepted authoritative, cumulative match receipts;
 // claims are separate persistent transactions. Percent values in the reward
 // definitions denote the total for the chain rank, never a repeated max reward.
@@ -81,7 +82,9 @@ const curseRows=curseAchievements.map(x=>Object.freeze({
  // Existing Curse achievements already automatically grant their cosmetics.
  reward:makeReward({title:x.title,frame:x.frame,badge:x.id})
 }));
-export const achievementDefinitions=Object.freeze([...oldTalents,...chains,...curseRows]);
+export const achievementDefinitions=Object.freeze([...oldTalents,...chains,...curseRows].filter(a=>
+  !["siegeReach","siegeWins"].includes(a.key) &&
+  (!["normalRun","hardReach","siegeReach","cleanWaveStreak"].includes(a.key)||a.goal<=LAST_WAVE)));
 const byId=new Map(achievementDefinitions.map(x=>[x.id,x]));
 const chainList=[...new Set(chains.map(x=>x.chain))];
 const validIds=ids=>[...new Set(Array.isArray(ids)?ids.slice(0,achievementDefinitions.length*2).filter(x=>typeof x==="string"&&byId.has(x)):[])];
@@ -248,9 +251,7 @@ export function claimAchievementRewards(p, ids, cap=Number.MAX_SAFE_INTEGER){
   if(!wanted.has(d.id)||!eligible.has(d.id)||a.claimed.includes(d.id))continue;
   if(d.chain&&Array.from({length:d.rank-1},(_,i)=>d.chain+"-"+(i+1)).some(id=>!a.claimed.includes(id)))continue;
   a.earned.push(...(a.earned.includes(d.id)?[]:[d.id]));a.claimed.push(d.id);a.recent.push(d.id);changed=true;
-  // XP above the new cap can be grandfathered from an old level-60 profile.
-  // Never reduce existing XP, and never award the same claim again.
-  p.xp=Math.max(safe(p.xp),Math.min(cap,plus(p.xp,d.reward.xp*XP)));
+  p.xp=Math.min(cap,plus(p.xp,d.reward.xp*XP));
   p.gems=plus(p.gems,d.reward.gems*GEM);
  }
  if(changed){a.recent=a.recent.slice(-12);p.achievements=a;}

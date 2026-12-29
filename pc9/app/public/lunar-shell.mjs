@@ -1,3 +1,4 @@
+import { matchWaves } from "./playtest.mjs";
 import { t as tr, formatNumber } from "./i18n.mjs";
 import { trainingName } from "./training-ui.mjs";
 import { mapName } from "./map-catalog.mjs";
@@ -20,7 +21,7 @@ const commands=[
 ];
 export function shell(s,i,w,lan){
  const day=dial(s,i);
- const waveLabel=s.abyss?.status==="active"?tr("Врата бездны"):tr("Волна")+" "+w+" / "+(s.training?.total??40);
+ const waveLabel=s.abyss?.status==="active"?tr("Врата бездны"):tr("Волна")+" "+w+" / "+(matchWaves(s));
  const wave=ribbon(s,w).replace("<b>",icon("flag")+waveLabel+'<div class="forecast"><b>').replace("</button>","</div></button>");
  return `<div class="moonHUD">
  <header class="top">
