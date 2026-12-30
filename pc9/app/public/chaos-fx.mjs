@@ -6,9 +6,12 @@ const {sin,cos,PI}=Math, ember=0xff702e, arc=0xbc45ff, hot=0xffe8b4;
 // target instead of recomputing range or acquiring hidden enemies locally.
 export function chaosBolt(p,u,time,quality){
   const heavy=p.chaos===2, turns=quality ? (heavy?14:10) : 5;
-  const dx=p.to[0]-p.from[0],dz=p.to[1]-p.from[1],length=Math.hypot(dx,dz)||1;
+  let dx=p.to[0]-p.from[0],dz=p.to[1]-p.from[1],length=Math.hypot(dx,dz)||1;
   const w=heavy?.232:.123, peak=Math.sin(PI*u), color=heavy?ember:arc;
-  const a=[p.from[0],p.origin,p.from[1]], b=[p.to[0],p.end,p.to[1]];
+  const reach=(p.preview?1:.91*.756)*1.126*(1-.055*Math.exp(-u*(heavy?.32:.22)*5));
+  const y0=p.preview?p.origin:p.origin+(2.709-3.06)*.91;
+  const a=[p.from[0]+reach*dx/length,y0,p.from[1]+reach*dz/length], b=[p.to[0],p.end,p.to[1]];
+  dx=b[0]-a[0];dz=b[2]-a[2];length=Math.hypot(dx,dz)||1;
   beam(shine+hot,a,b,w*(1+peak*.5));
   if(quality>0){
     const q=[...a],prev=[...a];
@@ -17,14 +20,14 @@ export function chaosBolt(p,u,time,quality){
       for(let i=1;i<=turns;i++){
         const f=i/turns,phase=f*13-time*19,r=side*w*1.9*sin(PI*f);
         q[0]=a[0]+dx*f+dz/length*r*cos(phase);
-        q[1]=a[1]+(p.end-p.origin)*f+r*sin(phase);
+        q[1]=a[1]+(p.end-y0)*f+r*sin(phase);
         q[2]=a[2]+dz*f-dx/length*r*cos(phase);
         beam(shine+(side<0?color:0xff369c),prev,q,w*.42);
         prev[0]=q[0];prev[1]=q[1];prev[2]=q[2];
       }
     }
   }
-  const x=a[0]+dx*u, y=a[1]+(p.end-p.origin)*u, z=a[2]+dz*u;
+  const x=a[0]+dx*u, y=a[1]+(p.end-y0)*u, z=a[2]+dz*u;
   orb(shine+hot,x,y,z,w*3.2);
   glow(color,x,y,z,w*14);
   glow(color,...a,1.53+peak);
@@ -32,7 +35,7 @@ export function chaosBolt(p,u,time,quality){
     const points=heavy?8:4;
     for(let j=1;j<points;j++){
       const f=j/points;
-      glow(color,a[0]+dx*f,a[1]+(p.end-p.origin)*f,a[2]+dz*f,w*5.2);
+      glow(color,a[0]+dx*f,a[1]+(p.end-y0)*f,a[2]+dz*f,w*5.2);
     }
   }
 }

@@ -47,7 +47,7 @@ import {renderRift} from './public/chaos-audio.mjs'
 import {encode,decode} from './public/protocol.mjs'
 import {battleAudio} from './public/battle-audio.mjs'
 import {buildAtlas} from './public/atlas-registry.mjs'
-import {createHeart} from './public/chaos-model.mjs'
+import {readFileSync} from 'node:fs'
 
 const snapshot=s=>decode(JSON.parse(encode({s}))).s;
 function build(s,i,id,l=5,k=3,branch=1){
@@ -131,13 +131,27 @@ for(const mode of ['classic','curse']){
 }
 const atlas=buildAtlas()[0].entries.find(e=>e.preview?.chaos);
 assert.equal(atlas.name,heart.name);
-const model=createHeart();let tris=0,draws=0;
-model.root.traverse(o=>{
-  if(!o.geometry)return;
-  draws++;tris+=(o.geometry.index??o.geometry.attributes.position).count/3;
-  assert(o.geometry.attributes.position.array.every(Number.isFinite));
-});
-assert(draws<=16&&tris<=15000);
+const citadelStats=[];
+for(const [name,limit,textures] of [['field',23000,3],['citadel',70000,6]]){
+ const buf=readFileSync(new URL('./public/chaos-'+name+'.glb',import.meta.url));
+ assert.equal(buf.toString('ascii',0,4),'glTF');
+ assert.equal(buf.readUInt32LE(8),buf.length);
+ const end=20+buf.readUInt32LE(12),doc=JSON.parse(buf.toString('utf8',20,end));
+ assert.equal(doc.images.length,textures);
+ assert(doc.images.every(im=>im.bufferView!=null));
+ for(const k of ['Fortress','Turret','Runestones','Iris','Meridian','Equator','Stream','Pole'])assert(doc.nodes.some(n=>n.name===k));
+ let tris=0,draws=0;
+ for(const mesh of doc.meshes)for(const p of mesh.primitives){
+   draws++;tris+=doc.accessors[p.indices].count/3;
+   const pos=doc.accessors[p.attributes.POSITION],v=doc.bufferViews[pos.bufferView];
+   assert.equal(pos.componentType,5126);
+   const ptr=end+8+(v.byteOffset||0)+(pos.byteOffset||0);
+   for(let j=0;j<pos.count*3;j++)assert(Number.isFinite(buf.readFloatLE(ptr+4*j)));
+   if(doc.materials[p.material].pbrMetallicRoughness.baseColorTexture)assert(p.attributes.COLOR_0!=null);
+ }
+ assert(draws<=25&&tris>10000&&tris<=limit);
+ citadelStats.push({name,tris,draws});
+}
 const ctx={createBuffer:(n,size,hz)=>{
  const channels=Array.from({length:n},()=>new Float32Array(size));
  return {channels,hz,getChannelData:i=>channels[i]};
@@ -148,7 +162,7 @@ for(const name of ['rift1','rift2','rift3']){
  assert(channels[0].some((x,i)=>Math.abs(x-channels[1][i])>.01));
  for(const c of channels)assert(c.every(x=>Math.abs(x)<1)&&Math.abs(c.at(-1))<1e-5&&c[0]===0);
 }
-console.log('Chaos gates, co-op, sale, damage, charge, stealth, immunity, wire and stereo passed.',{tris,draws});
+console.log('Chaos gates, co-op, sale, damage, charge, stealth, immunity, wire and stereo passed.',citadelStats);
 for(const [mode,order] of [['classic','7067766007766'],['curse','70077666']]){
  const run=replay(mode,'normal',73,order);
  assert.equal(run.phase,'won');

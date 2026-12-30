@@ -1,4 +1,4 @@
-import { chaosStage } from "./chaos-model.mjs";
+import { chaosStage, loadCitadel } from "./chaos-model.mjs";
 import { chaosBolt, chaosBurst } from "./chaos-fx.mjs";
 import { THRONE_BREAK } from "./throne-motion.mjs";
 import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
@@ -217,6 +217,7 @@ function structures(s) {
   begin(masonry);
   if (s.phase !== "lost") fortress();
   for (const o of rows) {
+    if (o.k===3 || o.chaos) loadCitadel("field");
     if (o.chaos || readyTower(o)) continue;
     const build = () =>
       joint(o.pos[0], builtTowerY, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
@@ -1100,8 +1101,8 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
     // Preparation broadcasts sparse snapshots. Ambient motion is a local
     // rendering effect; shots still use the authoritative simulation clock.
     if (o.chaos) {
-      hearts.draw(x,builtTowerY,z,.63,.91,t,o.charge,
-        s.phase==="fight"&&o.firedAt!=null ? now-o.firedAt : 10,o.disabledUntil>s.elapsed,quality);
+      hearts.draw(x,builtTowerY,z,.24,.91,t,o.charge,
+        s.phase==="fight"&&o.firedAt!=null ? now-o.firedAt : 10,o.disabledUntil>s.elapsed,quality,false,o.yaw==null?undefined:o.yaw+.5*PI);
     }
     const imported = o.chaos || drawTower(o, x, builtTowerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
       time:t, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
@@ -1510,7 +1511,7 @@ function showcase(book, time, aspect, dt) {
     time * 0.116,
   );
   shadow(0, 0.013, 0, 2.21);
-  const facing = spin + (book.chaos?.72:.187) + (book.atlas ? 0 : 0.219 * sin(time * 0.6));
+  const facing = spin + (book.chaos?.244:.187) + (book.atlas ? 0 : 0.219 * sin(time * 0.6));
   const chosen=validPreviewClips.has(book.previewClip)?book.previewClip:"idle";
   const motionKey=[tab,k,book.chaos,book.abyss,chosen,book.previewSeq].join(":");
   if(motionKey!==atlasMotionKey){atlasMotionKey=motionKey;atlasMotionTime=time;}
@@ -1519,10 +1520,10 @@ function showcase(book, time, aspect, dt) {
   if(book.chaos){
     const attack=chosen==="attack", cycle=age%4.5, charge=Math.floor(cycle/1.5);
     const since=cycle%1.5;
-    hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality);
+    hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality,true,attack?Math.atan2(1.37,.73):undefined);
     if(attack){
       const heavy=charge===0, duration=heavy?.32:.22;
-      const pos=[1.37,.73],p={from:[0,0],to:pos,origin:3.09,end:.33,chaos:heavy?2:1};
+      const pos=[1.37,.73],p={from:[0,0],to:pos,preview:true,origin:2.736,end:.33,chaos:heavy?2:1};
       if(since<duration)chaosBolt(p,since/duration,time,quality);
       else if(since<duration+.58)chaosBurst({pos,y:.33,radius:heavy?1.13:.76,chaos:p.chaos},(since-duration)/.58,quality);
     }

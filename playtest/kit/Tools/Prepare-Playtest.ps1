@@ -34,7 +34,7 @@ try {
 "AppBuild"
 {
     "AppID" "$PlaytestAppId"
-    "Desc" "VOIDWARD TD Playtest 02.3 Chaos v0.24.3 Win64 Classic 18 + Curse 10, max level 10"
+    "Desc" "VOIDWARD TD Playtest 02.4 Citadel v0.24.3 Win64 Classic 18 + Curse 10, max level 10"
     "Preview" "$preview"
     "ContentRoot" "Content"
     "BuildOutput" "Output"

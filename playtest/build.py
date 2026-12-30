@@ -34,6 +34,11 @@ shared = ['public/'+file for file in (
 extended = ['public/'+file for file in (
     'scene.mjs','gear-ui.mjs','i18n.mjs','sound.mjs','field-audio.mjs','battle-audio.mjs',
     'chaos-audio.mjs','chaos-fx.mjs','chaos-model.mjs','chaos-ui.mjs','chaos.mjs')]
+citadel_files = {
+    "public/chaos.webp": "0771b2c77b0c278b09fcd589851f4057a1865f66e8b712d213569925ce43fd3b",
+    "public/chaos-citadel.glb": "f750c7cf02caa1bf6b26a9d194602430f220e656172c86b21aa6993c4ffe9a3f",
+    "public/chaos-field.glb": "f98655599f2bfed98c64f284490274ae7b9647a0ca15cc9179f527e9fe7707ab"
+}
 with zipfile.ZipFile(full) as archive:
     for name in allow:
         check(not Path(name).is_absolute() and '..' not in Path(name).parts, name)
@@ -43,8 +48,8 @@ with zipfile.ZipFile(full) as archive:
         target.parent.mkdir(parents=True, exist_ok=True)
         source = 'VOIDWARD-TD/'+('VOIDWARD-TD.exe' if name=='VOIDWARD-TD-Playtest.exe' else name)
         rel = name.removeprefix(prefix)
-        if name==prefix+'public/chaos.webp':
-            check(digest(app/rel)=='e0fa5957b555f957745dc987eea8e792e384e2ebf9068415ed1595ac529a857d','Chaos portrait')
+        if name.startswith(prefix) and rel in citadel_files:
+            check(digest(app/rel)==citadel_files[rel],rel)
             shutil.copyfile(app/rel,target)
             continue
         if name.startswith(prefix) and target.suffix in {'.mjs','.cjs','.json','.html','.md','.css'}:

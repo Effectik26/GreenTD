@@ -1,19 +1,19 @@
-﻿VOIDWARD TD   •   PLAYTEST 02.3 · 0.24.3   •   Windows x64
+﻿VOIDWARD TD   •   PLAYTEST 02.4 · 0.24.3   •   Windows x64
 
-СЕРДЦЕ ХАОСА · PT2.3
+СЕРДЦЕ ХАОСА · PT2.4
 Откройте «Атлас мира» → «Башни» → «Сердце Хаоса» и выберите анимацию «Атака».
 В матче выберите свою «Молнию» любой ветки и нажмите «Пробудить».
 Классика — после волны 12, Молния V, 1 250 золота и 5 кристаллов фарта.
 Проклятие Бездны — после волны 7, Молния III или выше, 800 золота и 6 кристаллов фарта.
 Одна башня на игрока. Экипировка сохраняется. Продажа не возвращает кристаллы.
-Для сетевой игры всем участникам нужна PT2.3 Chaos. Старые клиенты несовместимы.
+Для сетевой игры всем участникам нужна PT2.4 Citadel. Старые клиенты несовместимы.
 В этой сборке используется графический конвейер HDR на высоких настройках и при наличии поддержки видеокарты.
 
-HEART OF CHAOS · PT2.3
+HEART OF CHAOS · PT2.4
 World Atlas → Towers → Heart of Chaos → Attack. Select your Lightning tower and press Awaken.
 Classic requires rank V, 12 cleared waves, 1,250 gold and 5 Luck Crystals.
 Curse requires rank III or higher, 7 cleared waves, 800 gold and 6 Luck Crystals.
-One per player. Equipment is retained. Selling does not refund crystals. All players need PT2.3.
+One per player. Equipment is retained. Selling does not refund crystals. All players need PT2.4.
 
 КРИСТАЛЛ · PT2.2
 Загрузка игры и матча сопровождается стереотемой «Кристалл». Громкость зависит от настроек музыки и общей громкости. Esc пропускает заставку после готовности, стрелка вправо меняет совет. В коопе на карте видны выбранные ворота.
@@ -47,7 +47,7 @@ One per player. Equipment is retained. Selling does not refund crystals. All pla
 Достижения и таланты действуют внутри тестового профиля. Некоторые тексты переведены частично.
 
 Совместная игра
-Все игроки используют Playtest 02.3, протокол 84. Комнаты полной версии несовместимы.
+Все игроки используют Playtest 02.4, протокол 84. Комнаты полной версии несовместимы.
 В Steam после активации Playtest откройте «Кооператив», выберите размер команды и создайте лобби.
 Пригласите друзей через оверлей или найдите публичную комнату. У каждого участника должен быть доступ к тесту.
 В LAN или Radmin VPN ведущий выбирает «Создать комнату», сетевой адрес и копирует приглашение.
@@ -73,7 +73,7 @@ Classic mode. Defend the throne through wave 18. Bosses appear on waves 6, 12 an
 Stone Road is for one player. Southern Gates supports one to four players. Both modes support solo and co-op. Training, Easy, Normal, Hard and nine tower types are included.
 In Classic the merchant visits after waves 5, 10 and 15. Optional Abyss Gates open after wave 10.
 Curse of the Abyss ends after wave 10. Half throne health and double XP. Pick spells before wave 1 and after wave 5. Profile cap in both modes is level 10 with nine talent points.
-Use Playtest 02.3 Chaos (protocol 84) v0.24.3 on all PCs. In the configured Steam edition each player needs playtest access. Open Multiplayer, create a lobby and invite friends or use quick play.
+Use Playtest 02.4 Citadel (protocol 84) v0.24.3 on all PCs. In the configured Steam edition each player needs playtest access. Open Multiplayer, create a lobby and invite friends or use quick play.
 For LAN or VPN, create a room, choose your network address and share the invitation. Guests join by IP. Default port is TCP 3070.
 Pick different gates. Guests ready up, then the host starts. Host departure ends the session.
 Local playtest saves are separate from the main game. This build has no Steam Cloud or platform achievements. Some localization is incomplete.

@@ -311,6 +311,8 @@
  "resources/app/public/cartography.mjs",
  "resources/app/public/cast.mjs",
  "resources/app/public/chaos-audio.mjs",
+ "resources/app/public/chaos-citadel.glb",
+ "resources/app/public/chaos-field.glb",
  "resources/app/public/chaos-fx.mjs",
  "resources/app/public/chaos-model.mjs",
  "resources/app/public/chaos-ui.mjs",
