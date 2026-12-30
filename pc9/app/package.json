@@ -1,7 +1,7 @@
 {
   "name": "voidward-td-playtest-02",
   "productName": "VOIDWARD TD Playtest 02",
-  "version": "0.24.3-playtest.2.5",
+  "version": "0.24.3-playtest.2.6",
   "description": "VOIDWARD TD Playtest · Classic + Curse · 1–4",
   "main": "main.cjs",
   "private": true

@@ -33,11 +33,21 @@ shared = ['public/'+file for file in (
 # against the checkout. Unmodified audio banks and VFX stay release-pinned.
 extended = ['public/'+file for file in (
     'scene.mjs','gear-ui.mjs','i18n.mjs','sound.mjs','field-audio.mjs','battle-audio.mjs',
-    'chaos-audio.mjs','chaos-fx.mjs','chaos-model.mjs','chaos-ui.mjs','chaos.mjs')]
-citadel_files = {
+    'chaos-audio.mjs','chaos-fx.mjs','chaos-model.mjs','chaos-ui.mjs','chaos.mjs','gold-vein.mjs','imported-towers.mjs')]
+demo_art = {
     "public/chaos.webp": "0771b2c77b0c278b09fcd589851f4057a1865f66e8b712d213569925ce43fd3b",
     "public/chaos-citadel.glb": "f750c7cf02caa1bf6b26a9d194602430f220e656172c86b21aa6993c4ffe9a3f",
-    "public/chaos-field.glb": "f98655599f2bfed98c64f284490274ae7b9647a0ca15cc9179f527e9fe7707ab"
+    "public/chaos-field.glb": "f98655599f2bfed98c64f284490274ae7b9647a0ca15cc9179f527e9fe7707ab",
+    "public/vein.glb": "b4c41535b904c598b69a013fd519eb7cadba5425995644394371912d121062ff",
+    "public/vein-field.glb": "ef0ff567b408acbf135c0c449f631d9947636b167590c3766bffe6a297b60e20",
+    "public/amethyst-portrait-8-0.webp": "87553a054792bffe332e58b53c8c69af483e6890919d050c59612f151f8485e3",
+    "public/amethyst-portrait-8-1.webp": "842bc01319fecdea4b305c9a514a98ee122d0e7289defbe57b352461fa29f383",
+    "public/amethyst-portrait-8-2.webp": "884b48a7c9af9f416de3c2bc2ee16e2389d330024537f5021a23178228c8b98f",
+    "public/amethyst-portrait-8-3.webp": "e3cd54ab4d9276aa475eb370b5167d241e5f335acdf8b060264f5537f37b13b8",
+    "public/amethyst-portrait-8-4.webp": "6e62f8f1aa324145cea5d3bc0a7de94ab48707c7fc67f4eccd4f66db34112b4e",
+    "public/amethyst-portrait-8-5.webp": "8a38bedeae20baeb4c32061252aad204fddb3a79733e7c8ba45259c33a5ddf08",
+    "public/amethyst-portrait-8-6.webp": "25d30f603ee23e89249ad04ca9c6c7bad2e8b04f23c5c40b61454851a8eca4fd",
+    "public/amethyst-portrait-8-7.webp": "239dbcfb002ea414ade97649cb2e50938a050e733dd4e650e1a085a5c7bf9814"
 }
 with zipfile.ZipFile(full) as archive:
     for name in allow:
@@ -48,8 +58,8 @@ with zipfile.ZipFile(full) as archive:
         target.parent.mkdir(parents=True, exist_ok=True)
         source = 'VOIDWARD-TD/'+('VOIDWARD-TD.exe' if name=='VOIDWARD-TD-Playtest.exe' else name)
         rel = name.removeprefix(prefix)
-        if name.startswith(prefix) and rel in citadel_files:
-            check(digest(app/rel)==citadel_files[rel],rel)
+        if name.startswith(prefix) and rel in demo_art:
+            check(digest(app/rel)==demo_art[rel],rel)
             shutil.copyfile(app/rel,target)
             continue
         if name.startswith(prefix) and target.suffix in {'.mjs','.cjs','.json','.html','.md','.css'}:

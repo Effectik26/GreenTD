@@ -52,7 +52,7 @@ try {
  const crystal=await js("fetch('/crystal.flac').then(r=>r.arrayBuffer()).then(data=>new OfflineAudioContext(2,1,48000).decodeAudioData(data)).then(b=>[b.numberOfChannels,b.sampleRate,b.length])");
  assert.deepEqual(crystal,[2,48000,1296000],"Crystal lossless stereo");
  console.log("Crystal start and lossless stereo decode passed");
- assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.3 · PT2.5 Singularity");
+ assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.3 · PT2.6 Gold Vein");
  for (const name of ['spell-hd','battle-stereo','throne-fall']) {
    const channels=await js(`fetch('/${name}.ogg').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>b.numberOfChannels)`);
    assert.equal(channels,2);
@@ -68,6 +68,12 @@ try {
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
    return select.value;
  })()`),"attack");
+ await js(`document.querySelector('[data-atlas-entry="towers:tower-8"]').click()`);
+ for(const [index,variant] of [0,1,2,5,3,6,4,7].entries()){
+   await js(`(()=>{const select=document.querySelector('#worldAtlas [data-atlas-variant]');select.value="${index}";select.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+   await wait(()=>js(`document.documentElement.dataset.vein==="${variant}"`),20000,'Gold Vein '+variant);
+ }
+ console.log("Gold Vein ranks I–V and both branches passed");
  await js(`document.querySelector('#worldAtlas .atlas-close').click()`);
  console.log("Heart of Chaos atlas, portrait and attack selector passed");
  await js("document.querySelector('.gateway.solo').click()");

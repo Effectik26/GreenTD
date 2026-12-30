@@ -1,3 +1,4 @@
+import {minePaid} from "./gold-vein.mjs";
 import { chaosStage, loadCitadel } from "./chaos-model.mjs";
 import { chaosEffects, previewAttack } from "./chaos-fx.mjs";
 import { THRONE_BREAK } from "./throne-motion.mjs";
@@ -240,7 +241,7 @@ function paint(view, album) {
   if (!soft || album) {
     r.autoClear = true;
     r.shadowMap.autoUpdate = true;
-    if (quality >= 2 && (!album || album.chaos) && gl.getExtension("EXT_color_buffer_float"))
+    if (quality >= 2 && (!album || album.chaos || (album.tab===0&&album.k===8)) && gl.getExtension("EXT_color_buffer_float"))
       post(quality);
     else r.render(scene, cam);
     return;
@@ -399,6 +400,7 @@ export function center(i, initial, variant) {
     cinema = null;
     finaleClock.reset();
     lastState = previousCore = null;
+    minePulses.clear();
     guardianVisualKey=null;
     strikes = [];
     flashes = [];
@@ -421,6 +423,7 @@ export function center(i, initial, variant) {
   focus = i == null ? [x, z] : [...fields[mapName].views[i]];
   zoom = i == null ? scale : 1.82;
 }
+const minePulses=new Map();
 let lastState,
   oldUnits = new Map(),
   stamp = 0,
@@ -477,6 +480,11 @@ function update(s, time, seat=0, detail=quality) {
   if (s === lastState) return;
   const curseMode=s.mode==="curse",juice=curseMode?juiceSettings():null;
   const typed=curseMode&&Array.isArray(s.curse?.combatEvents);
+  for(const [uid,start] of minePulses)if(time-start>1.4)minePulses.delete(uid);
+  if(minePaid(lastState,s)){
+    for(const [key,mine] of Object.entries(s.built))
+      if(mine.k===8&&mine.uid===lastState.built[key]?.uid)minePulses.set(mine.uid,time);
+  }
   if (lastState) {
     for (const [j, p] of Object.entries(s.unlocked))
       if (!lastState.unlocked[j]) {
@@ -1105,7 +1113,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
         s.phase==="fight"&&o.firedAt!=null ? now-o.firedAt : 10,o.disabledUntil>s.elapsed,quality,false,o.yaw==null?undefined:o.yaw+.5*PI);
     }
     const imported = o.chaos || drawTower(o, x, builtTowerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
-      time:t, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
+      time:t, paidAge:o.k===8?t-(minePulses.get(o.uid)??-Infinity):Infinity, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
     });
     const draw = () =>
       joint(x, builtTowerY, z, 0, 0, 0, 0.91, () =>
@@ -1475,6 +1483,7 @@ function showcase(book, time, aspect, dt) {
     ? (heights[k] + 0.1 * (l - 1)) * 0.48 + (k === 0 ? 0.237 : 0)
     : (j === 15 ? 1.59 : j === 3 ? .59 : skin ? 1.16 : 1.0) + flyHeight(j) * .6;
   if(book.chaos){h=2.02;view=2.65;}
+  if(stand&&k===8){h=l===1?.87:1.15;view=1.98;}
   let small = innerWidth < 760;
   const pane=book.atlas ? document.querySelector("#atlas-preview-frame")?.getBoundingClientRect() : null;
   const framed=pane?.width>30 && pane.height>80;

@@ -1,3 +1,4 @@
+import { createMine } from "./gold-vein.mjs";
 import { prepareTowerReadability, towerReadabilityPreview, authoredFront } from "./tower-readability.mjs";
 import { prepareTowerSurfaces } from "./tower-surface.mjs";
 import { amethystTowerVariant } from "./amethyst-variants.mjs";
@@ -10,7 +11,7 @@ const active=new Map();
 let parent, epoch=0;
 function get(name) {
  if(assets.has(name))return assets.get(name);
- if(!jobs.has(name))jobs.set(name,loader.loadAsync("./amethyst-"+name+".glb").then(g=>{
+ if(!jobs.has(name))jobs.set(name,loader.loadAsync(name.startsWith("vein")?"./"+name+".glb":"./amethyst-"+name+".glb").then(g=>{
   g.scene.traverse(m=>{ if(!m.isMesh)return; m.castShadow=false; m.receiveShadow=true; m.geometry.computeBoundingSphere(); });
   if(name.startsWith("tower-")){
    prepareTowerSurfaces(g.scene,()=>{artRevision++;});
@@ -22,6 +23,7 @@ function get(name) {
 }
 export function openTowerStage(group){parent=group;epoch++}
 function remove(key,o) {
+ o.userData.mine?.dispose();
  removeTowerEffects(o);
  o.removeFromParent();
  active.delete(key);
@@ -37,8 +39,8 @@ function place(key,name,k,variant,x,y,z,dir,size){
   // Keep the current imported model through the whole async load. Removing it
   // early used to expose a legacy placeholder for one or more rendered frames.
   if(!sameFamily(o,k))return null;
- }else if(!o||o.userData.name!==name){
-  const next=asset.clone(true);
+ }else if(!o||o.userData.name!==name||o.userData.towerVariant!==variant){
+  const next=k===8?createMine(asset,variant,name==="vein"):asset.clone(true);
   next.userData.name=name;
   next.userData.towerFamily=k;
   next.userData.towerVariant=variant;
@@ -47,7 +49,7 @@ function place(key,name,k,variant,x,y,z,dir,size){
  }
  o.userData.epoch=epoch;o.position.set(x,y,z);o.rotation.y=dir;o.scale.setScalar(size);return o;
 }
-function id(k,variant){return "tower-"+k+"-"+variant}
+function id(k,variant){return k===8?"vein-field":"tower-"+k+"-"+variant}
 export function readyTower(o) {
  const target=id(o.k,amethystTowerVariant(o));
  return !!get(target)||sameFamily(active.get("tower/"+o.uid),o.k);
@@ -55,7 +57,16 @@ export function readyTower(o) {
 export function drawTower(o,x,y,z,dir=0,size=.91,key=o.uid,motion={}){
  towerReadabilityPreview(motion.preview);
  const variant=amethystTowerVariant(o);
- const root=place("tower/"+key,id(o.k,variant),o.k,variant,x,y,z,authoredFront(o.k,dir,motion.preview),size);
+ const name=o.k===8&&motion.preview?"vein":id(o.k,variant);
+ const heading=o.k===8?(motion.preview?dir+.47:.62):authoredFront(o.k,dir,motion.preview);
+ const root=place("tower/"+key,name,o.k,variant,x,y,z,heading,size);
+ if(root&&o.k===8){
+  const w=motion.preview?size:size*.817;
+  root.scale.set(w,size,w);
+  root.userData.mine.animate(motion.time??0,motion.paidAge??Infinity,motion.detail??true,motion.disabled,Number(o.uid)||0);
+  if(motion.preview)document.documentElement.dataset.vein=String(variant);
+  return true;
+ }
  if(!root)return false;
  if(!root.userData.towerFx)attachTowerEffects(root,o.k,key,root.userData.towerVariant);
  const t=motion.time??0;

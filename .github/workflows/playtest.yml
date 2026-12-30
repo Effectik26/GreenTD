@@ -1,4 +1,4 @@
-name: VOIDWARD TD 0.24.3 Singularity Playtest
+name: VOIDWARD TD 0.24.3 Gold Vein Playtest
 on:
   push:
     branches: ['steam/playtest-0.24.3']
@@ -45,7 +45,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: VOIDWARD-TD-0.24.3-PT2.5-Singularity-Win64
+          name: VOIDWARD-TD-0.24.3-PT2.6-Gold-Vein-Win64
           path: BetaKit/
           compression-level: 0
           retention-days: 30
@@ -55,8 +55,8 @@ jobs:
       - name: Attach verified player ZIP to this test run
         uses: actions/upload-artifact@v4
         with:
-          name: Heart-of-Chaos-Standalone
-          path: VOIDWARD-TD-0.24.3-Singularity-Demo-Win64.zip
+          name: Gold-Vein-Standalone
+          path: VOIDWARD-TD-0.24.3-Gold-Vein-Demo-Win64.zip
           compression-level: 0
           retention-days: 14
           if-no-files-found: error
