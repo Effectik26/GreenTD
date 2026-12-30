@@ -14,18 +14,18 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "VOIDWARD TD · 0.24.3";
+const title = "VOIDWARD TD Playtest · 0.24.3 · PT2.2";
 // Steam partner builds contain the explicitly reviewed, pinned native addon
 // in this fixed directory. A standalone LAN build never loads an addon or
 // silently uses Spacewar 480. No API keys or login credentials are needed.
-let steamModule=null,steam=null,steamStarting=false,connectionOpening=false,steamReason="Steam AppID не настроен.",launchInvite=null;
+let steamModule=null,steam=null,steamStarting=false,connectionOpening=false,steamReason="Steam Playtest offline · LAN / VPN",launchInvite=null;
 let steamAppId=null,steamAchievementsEnabled=false,steamProgress=null,steamProgressTimer=null;
 try{
  const config=JSON.parse(require("node:fs").readFileSync(path.join(__dirname,"steam-app.json"),"utf8"));
  const id=Number(config.appId),env=process.env.SteamAppId?Number(process.env.SteamAppId):id;
- if(Number.isSafeInteger(id)&&id>0&&id<=0xffffffff&&env===id&&(id!==480||config.developmentAppId480===true)){
+ if(Number.isSafeInteger(id)&&id>0&&id<=0xffffffff&&env===id&&id!==480){
    steamAppId=id;
-   steamAchievementsEnabled=config.achievementsEnabled===true && id!==480;
+   steamAchievementsEnabled=false;
    try{steamModule=require(path.join(__dirname,"steam-native"));steamModule.electronEnableSteamOverlay?.(true);}
    catch(e){steamReason="Steamworks-компонент не установлен в этой сборке.";steamModule=null;}
  }else if(config.appId)steamReason="AppID Steam не совпадает с конфигурацией игры.";
@@ -33,8 +33,12 @@ try{
 const arg=process.argv.findIndex(x=>x==="+connect_lobby");
 if(arg>=0&&/^[1-9]\d{15,19}$/.test(process.argv[arg+1]??""))launchInvite=process.argv[arg+1];
 
-app.setName("ValeTD-CurseTest");
-app.setAppUserModelId("ValeTD.CurseTest");
+app.setName("VOIDWARD TD Playtest 02");
+const ptPath=path.join(app.getPath("appData"),"VOIDWARD-TD-Playtest-02");
+require("node:fs").mkdirSync(ptPath,{recursive:true});
+app.setPath("userData",ptPath);
+app.setPath("sessionData",ptPath);
+app.setAppUserModelId("VOIDWARD.TD.Playtest.02");
 app.commandLine.appendSwitch("disable-background-networking");
 app.commandLine.appendSwitch("disable-component-update");
 app.commandLine.appendSwitch("disable-sync");
@@ -220,7 +224,8 @@ app
     if(steamModule&&steamAppId){
       try{
        const api=steamModule.init(steamAppId);
-       if(!api.apps?.isSubscribedApp?.(steamAppId)&&steamAppId!==480)throw Error("Текущий аккаунт Steam не имеет доступа к приложению.");
+       if(api.utils?.getAppId?.()!==steamAppId)throw Error("Steam Playtest AppID mismatch");
+       if(!api.apps?.isSubscribed?.())throw Error("Текущий аккаунт Steam не имеет доступа к приложению.");
        const {SteamService}=require("./steam-service.mjs");
        steam=new SteamService({api,SteamCallback:steamModule.SteamCallback,shutdown:steamModule.shutdown},{
          onPacket:(peer,bytes)=>worker?.postMessage({type:"steamPacket",peer,bytes}),

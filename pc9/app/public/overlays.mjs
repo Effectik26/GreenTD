@@ -1,3 +1,4 @@
+import { t as ptTranslate } from "./i18n.mjs";
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { skyCards, arrivals } from "./battle-announcements.mjs";
 import { bosses } from "./creatures.mjs";
@@ -21,7 +22,7 @@ const strips = element(layer, "strips"),
   battle = element(layer, "battle-notices"),
   banner = element(layer, "triumph");
 banner.innerHTML =
-  "<small>СОРОК ВОЛН　 /　 ТРОН УСТОЯЛ</small><strong>ПОБЕДА</strong>";
+  "<small></small><strong>"+ptTranslate("Победа")+"</strong>";
 battle.setAttribute("aria-live","polite");
 banner.hidden = true;
 const pool = Array.from({ length: 32 }, () => element(layer, "skyLabel"));
@@ -224,6 +225,7 @@ export function feed(r, i, send) {
       }
     }
   first = false;
+  if (s.phase === "won") banner.firstElementChild.textContent = `PLAYTEST 02　 /　 ${s.w} / ${s.w}`;
   banner.hidden =
     s.phase !== "won" ||
     s.finale >= 5 ||

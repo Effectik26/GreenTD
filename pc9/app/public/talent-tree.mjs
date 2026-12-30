@@ -2,7 +2,8 @@
 // increments. The client renders these same definitions; authority validates
 // the exact rank distribution before using any modifiers.
 export const tierRequirements=Object.freeze([0,0,3,6,10,15,20]);
-export const TREE_MAX_POINTS=30;
+import {MAX_LEVEL} from "./playtest.mjs";
+export const TREE_MAX_POINTS=MAX_LEVEL-1;
 export const MAX_PRESETS=3;
 export const TALENT_COMBAT=Object.freeze({destroyerEvery:10,destroyerCooldown:3,destroyerRadius:2,destroyerDamage:.75,timeInterval:30,timeDuration:3,timeSlow:.40,timeBossSlow:.20});
 export const TALENT_RESILIENCE=Object.freeze({lowHpThreshold:.25,lowHpDamage:15,lowHpSpeed:10,guardianHealth:1,guardianSeconds:3,recoveryDisable:5});

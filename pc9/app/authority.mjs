@@ -1,3 +1,4 @@
+import { defaultMap } from "./public/playtest.mjs";
 import {validMode} from "./public/curse-config.mjs";
 import { merchantOpen } from "./merchant.mjs";
 import { abyssPending, checkAbyssClock } from "./abyss.mjs";
@@ -236,8 +237,8 @@ export async function authority(n,{steamTransport=null}={}) {
           } while (rooms.has(code));
           const training=m.training===true;
           if(training&&n!==1)return error("Обучение доступно только одному игроку");
-          const { map = Object.keys(fields)[n - 1], difficulty = "normal", mode="classic" } = training?{map:"solo",difficulty:"easy",mode:"classic"}:m;
-          if (!validMode(mode)||!validSettings(map, difficulty))
+          const { map = defaultMap(n), difficulty = "normal", mode="classic" } = training?{map:"solo",difficulty:"easy",mode:"classic"}:m;
+          if (!validMode(mode)||!validSettings(map, difficulty,n))
             return error("Некорректные параметры матча");
           r = {
             code,
@@ -246,7 +247,7 @@ export async function authority(n,{steamTransport=null}={}) {
             difficulty,
             mode,
             ...(training?{training:true}:{}),
-            n: n === 1 ? 1 : steamTransport?Math.min(n,fields[map].paths.length):fields[map].paths.length,
+            n: n,
             players: [],
             seq: 0,
             step: 0,
@@ -351,12 +352,12 @@ export async function authority(n,{steamTransport=null}={}) {
       if (m.op === "settings") {
         if (i !== 0 || r.s || r.training)
           return error("Сменить настройки может хост в лобби");
-        if ((steamTransport&&fields[m.map]?.paths.length<2)||!validSettings(m.map, m.difficulty, r.players.filter(q => q.ws).length))
+        if ((n>1&&m.map!==defaultMap(n))||!validSettings(m.map, m.difficulty, r.players.filter(q => q.ws).length))
           return error("Выберите карту для всего отряда и доступную сложность");
         if (r.map !== m.map || r.difficulty !== m.difficulty) {
           compact(r);
           r.map = m.map;
-          r.n = n === 1 ? 1 : steamTransport?Math.min(n,fields[r.map].paths.length):fields[r.map].paths.length;
+          r.n = n;
           const indices = [...fields[r.map].paths.keys()];
           for (const q of r.players)
             if (q.gate >= indices.length)
