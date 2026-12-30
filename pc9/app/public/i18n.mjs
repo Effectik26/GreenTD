@@ -493,15 +493,16 @@ V — разведка　·　Enter — чат|V — scout · Enter — chat
 Сердце Хаоса|Heart of Chaos
 Башня Хаоса|Chaos Tower
 Коллапс|Collapse
+Сингулярность|Singularity
 Пробудить|Awaken
 Заряд|Charge
 Пройдено волн|Waves cleared
 Уже построена|Already built
 Хаос · Молния {rank} · после волны {wave}|Chaos · Lightning {rank} · after wave {wave}
-Сначала бьёт босса, затем самого живучего врага. Каждый третий разряд наносит двойной урон по области.|Prioritizes bosses, then the enemy with the most health. Every third strike deals double area damage.
+Сначала бьёт босса, затем самого живучего врага. После двух «Лучей Бездны» выпускает «Сингулярность» с двойным уроном по области.|Prioritizes bosses, then the enemy with the most health. Two Abyss Rays are followed by a Singularity dealing double area damage.
 Одна на игрока. Кристаллы фарта при продаже не возвращаются.|One per player. Selling does not refund Luck Crystals.
 Выберите свою Молнию и нажмите «Пробудить». Обе ветки подходят. Снаряжение сохранится.|Select your Lightning tower and press Awaken. Either path works. Equipped items stay in place.
-Обычный разряд наносит соседям 60% урона. Коллапс поражает все видимые цели в круге на полную силу.|Normal shots deal 60% damage to nearby enemies. Collapse hits every visible enemy in the circle at full strength.
+Луч Бездны наносит соседям 60% урона. Сингулярность поражает все видимые цели в круге на полную силу.|Abyss Ray deals 60% damage to nearby enemies. Singularity hits every visible enemy in the circle at full strength.
 До зачистки|Until cleared
 До конца проклятия|Until curse ends
 Цикл|Cycle

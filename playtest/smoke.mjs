@@ -52,7 +52,7 @@ try {
  const crystal=await js("fetch('/crystal.flac').then(r=>r.arrayBuffer()).then(data=>new OfflineAudioContext(2,1,48000).decodeAudioData(data)).then(b=>[b.numberOfChannels,b.sampleRate,b.length])");
  assert.deepEqual(crystal,[2,48000,1296000],"Crystal lossless stereo");
  console.log("Crystal start and lossless stereo decode passed");
- assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.3 · PT2.4 Citadel");
+ assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.3 · PT2.5 Singularity");
  for (const name of ['spell-hd','battle-stereo','throne-fall']) {
    const channels=await js(`fetch('/${name}.ogg').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>b.numberOfChannels)`);
    assert.equal(channels,2);

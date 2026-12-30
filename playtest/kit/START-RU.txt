@@ -1,19 +1,21 @@
-﻿VOIDWARD TD   •   PLAYTEST 02.4 · 0.24.3   •   Windows x64
+﻿VOIDWARD TD   •   PLAYTEST 02.5 · 0.24.3   •   Windows x64
 
-СЕРДЦЕ ХАОСА · PT2.4
+СЕРДЦЕ ХАОСА · PT2.5
+Два «Луча Бездны», затем «Сингулярность» с двойным уроном по области.
 Откройте «Атлас мира» → «Башни» → «Сердце Хаоса» и выберите анимацию «Атака».
 В матче выберите свою «Молнию» любой ветки и нажмите «Пробудить».
 Классика — после волны 12, Молния V, 1 250 золота и 5 кристаллов фарта.
 Проклятие Бездны — после волны 7, Молния III или выше, 800 золота и 6 кристаллов фарта.
 Одна башня на игрока. Экипировка сохраняется. Продажа не возвращает кристаллы.
-Для сетевой игры всем участникам нужна PT2.4 Citadel. Старые клиенты несовместимы.
+Для сетевой игры всем участникам нужна PT2.5 Singularity. Старые клиенты несовместимы.
 В этой сборке используется графический конвейер HDR на высоких настройках и при наличии поддержки видеокарты.
 
-HEART OF CHAOS · PT2.4
+HEART OF CHAOS · PT2.5
+Two Abyss Rays followed by a Singularity dealing double area damage.
 World Atlas → Towers → Heart of Chaos → Attack. Select your Lightning tower and press Awaken.
 Classic requires rank V, 12 cleared waves, 1,250 gold and 5 Luck Crystals.
 Curse requires rank III or higher, 7 cleared waves, 800 gold and 6 Luck Crystals.
-One per player. Equipment is retained. Selling does not refund crystals. All players need PT2.4.
+One per player. Equipment is retained. Selling does not refund crystals. All players need PT2.5.
 
 КРИСТАЛЛ · PT2.2
 Загрузка игры и матча сопровождается стереотемой «Кристалл». Громкость зависит от настроек музыки и общей громкости. Esc пропускает заставку после готовности, стрелка вправо меняет совет. В коопе на карте видны выбранные ворота.
@@ -37,7 +39,7 @@ One per player. Equipment is retained. Selling does not refund crystals. All pla
 КАК ПОИГРАТЬ СЕЙЧАС
 Распакуйте весь ZIP в новую папку. Запустите Play.cmd или Content\VOIDWARD-TD-Playtest.exe.
 Для проверки с друзьями через LAN или Radmin VPN им достаточно папки Content целиком. Папку Tools оставьте у себя.
-Для совместной игры всем нужна PT2.4 Citadel на базе 0.24.3. Ведущий выбирает «Кооператив», число мест и «Создать комнату», затем копирует приглашение. Гости нажимают «Подключиться по IP». Выберите разные ворота и подтвердите готовность. По умолчанию используется TCP 3070.
+Для совместной игры всем нужна PT2.5 Singularity на базе 0.24.3. Ведущий выбирает «Кооператив», число мест и «Создать комнату», затем копирует приглашение. Гости нажимают «Подключиться по IP». Выберите разные ворота и подтвердите готовность. По умолчанию используется TCP 3070.
 Подробнее об управлении и профилях — в Content\README.txt.
 
 ЧТО ДОСТУПНО

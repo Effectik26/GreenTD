@@ -3,7 +3,7 @@ import { t } from "./i18n.mjs";
 import { hardcoreBuildBlocked } from "./hardcore-enemies.mjs";
 
 export const chaosTitle="Башня Хаоса";
-export const chaosDescription="Сначала бьёт босса, затем самого живучего врага. Каждый третий разряд наносит двойной урон по области.";
+export const chaosDescription="Сначала бьёт босса, затем самого живучего врага. После двух «Лучей Бездны» выпускает «Сингулярность» с двойным уроном по области.";
 export const chaosRule="Одна на игрока. Кристаллы фарта при продаже не возвращаются.";
 export const chaosHint=s=>t("Хаос · Молния {rank} · после волны {wave}",{
   rank:recipe(s).rank===5?"V":"III",wave:recipe(s).cleared
@@ -11,7 +11,7 @@ export const chaosHint=s=>t("Хаос · Молния {rank} · после во�
 export function chaosPanel(s,o,i){
   if(s.training || o.k!==3) return "";
   if(o.chaos){
-    return `<div class="eclipseCard"><b>${t("Коллапс")} · ×2</b>
+    return `<div class="eclipseCard"><b>${t("Сингулярность")} · ×2</b>
       <span>${t("Радиус")} ${heart.novaRadius} · ${t("Заряд")} ${o.charge}/2</span>
       <div class="chargeRail">${[1,2].map(j=>`<i class="${o.charge>=j?"lit":""}"></i>`).join("")}</div></div>`;
   }

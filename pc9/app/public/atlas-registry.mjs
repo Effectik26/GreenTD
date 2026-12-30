@@ -63,13 +63,13 @@ function chaosEntry(){
  return row("tower-chaos",heart.name,chaosTitle,chaosDescription,{
   badge:"Новое",portrait:heart.portrait,preview:{tab:0,j:3,l:5,chaos:true},
   tags:["Молния","Воздух",chaosTitle],stats:[
-    stat("Урон",fmt(heart.power)),stat("Коллапс",fmt(heart.power*2)),stat("Дальность",heart.range),
+    stat("Урон",fmt(heart.power)),stat("Сингулярность",fmt(heart.power*2)),stat("Дальность",heart.range),
     stat("Интервал атаки",seconds(heart.delay)),stat("Физический / магия","40% / 60%"),
     stat("Пробитие брони / магии","40% / 40%"),stat("Радиус",fmt(heart.radius)+" → "+fmt(heart.novaRadius)),
   ],sections:[
     text("Классический",cost("classic")),text("Проклятие Бездны",cost("curse")),
     text("Пробудить",tr("Выберите свою Молнию и нажмите «Пробудить». Обе ветки подходят. Снаряжение сохранится.")+" "+tr(chaosRule)),
-    text("Коллапс","Обычный разряд наносит соседям 60% урона. Коллапс поражает все видимые цели в круге на полную силу."),
+    text("Сингулярность","Луч Бездны наносит соседям 60% урона. Сингулярность поражает все видимые цели в круге на полную силу."),
   ]});
 }
 function tower(k,special){

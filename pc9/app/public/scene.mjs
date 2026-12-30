@@ -1,5 +1,5 @@
 import { chaosStage, loadCitadel } from "./chaos-model.mjs";
-import { chaosBolt, chaosBurst } from "./chaos-fx.mjs";
+import { chaosEffects, previewAttack } from "./chaos-fx.mjs";
 import { THRONE_BREAK } from "./throne-motion.mjs";
 import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
   drawCombatJuiceVfx,drawCombatUnitHit,drawCombatShotFX,combatShake,combatLightPulse } from "./combat-juice-vfx.mjs";
@@ -177,7 +177,7 @@ const base = new T.Group(),
   atlas = batch(base),
   plotArt = createPlotArt(base);
 scene.add(base, actors);
-const hearts=chaosStage(actors);
+const hearts=chaosStage(actors), attacks=chaosEffects(actors);
 const spellStage=createSpellStage(actors);
 const curseFxPool=createCurseFxPool(actors), curseFrameBudget=createCurseFrameBudget();
 let curseLastFrame=0;
@@ -1133,7 +1133,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
     } else if(!o.chaos) draw();
   }
   for (const e of s.effects)
-    if(e.chaos)chaosBurst(e,Math.min(1,(e.age+alpha*.055)/.58),qualityDetail);
+    if(e.chaos)attacks.burst(e,Math.min(1,(e.age+alpha*.055)/.58),qualityDetail);
     else if (e.coins || e.k === 16)
       specialFX(e, Math.min(1, (e.age + alpha * 0.079) / 0.58));
   for (let u of s.units) {
@@ -1394,7 +1394,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
   for (let p of s.shots) {
     let c = towers[p.k][6],
       a = Math.min(1, (p.age + 0.09 * alpha) / p.duration);
-    if (p.chaos){chaosBolt(p,a,t,qualityDetail);continue;}
+    if (p.chaos){attacks.bolt(p,a,t,qualityDetail);continue;}
     let path = (f) => [
       p.from[0] + (p.to[0] - p.from[0]) * f,
       flight(p.k, p.duration, f, p.origin, p.end),
@@ -1518,14 +1518,13 @@ function showcase(book, time, aspect, dt) {
   const age=Math.max(0,time-atlasMotionTime), window=oneShotPreview[chosen];
   const selectedMotion={clip:chosen,rate:1,age,phase:window ? Math.min(.9998,(age%(window+.5))/window) : null};
   if(book.chaos){
-    const attack=chosen==="attack", cycle=age%4.5, charge=Math.floor(cycle/1.5);
-    const since=cycle%1.5;
-    hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality,true,attack?Math.atan2(1.37,.73):undefined);
+    const attack=chosen==="attack", {charge,since,heavy}=previewAttack(age);
+    hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality,true,attack?Math.atan2(1.635,.56):undefined);
     if(attack){
-      const heavy=charge===0, duration=heavy?.32:.22;
-      const pos=[1.37,.73],p={from:[0,0],to:pos,preview:true,origin:2.736,end:.33,chaos:heavy?2:1};
-      if(since<duration)chaosBolt(p,since/duration,time,quality);
-      else if(since<duration+.58)chaosBurst({pos,y:.33,radius:heavy?1.13:.76,chaos:p.chaos},(since-duration)/.58,quality);
+      const duration=heavy?.32:.22;
+      const pos=[1.635,.56],p={from:[0,0],to:pos,preview:true,origin:2.736,end:.33,chaos:heavy?2:1};
+      if(since<duration)attacks.bolt(p,since/duration,time,quality);
+      else if(since<duration+.58)attacks.burst({pos,y:.33,radius:heavy?1.13:.76,chaos:p.chaos},(since-duration)/.58,quality);
     }
     return;
   }
@@ -1977,6 +1976,7 @@ export function setup(state, select) {
     hideWardens();
     openStage(actors, t, dt, quality, book ? 7 : zoom);
     hearts.begin();
+    attacks.begin();
     openTowerStage(actors);
     bossStage.begin(actors, dt);
     structures(book ? null : s);
@@ -2085,6 +2085,8 @@ export function setup(state, select) {
     end();
     endStage();
     closeTowerStage();
+    attacks.setShadows(quality>=2 && (!soft || !!book));
+    attacks.finish();
     bossStage.end();
     paint(view + (soft && !book ? skyKey : ""), book);
     if(s&&!book&&!firstMapPaint){

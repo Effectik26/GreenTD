@@ -169,3 +169,27 @@ for(const [mode,order] of [['classic','7067766007766'],['curse','70077666']]){
  assert(run.buy && run.shots>5);
  console.log('Earned through play on normal',mode,run);
 }
+
+// Validate the visual cycle and pooled geometry under four simultaneous attacks.
+import {chaosEffects,previewAttack} from './public/chaos-fx.mjs'
+import {Group} from './public/three.js'
+assert.deepEqual([0,1.5,3,4.5].map(age=>previewAttack(age).heavy),[false,false,true,false])
+const scene=new Group(),fx=chaosEffects(scene);
+for(const q of [0,1,2,3])for(const kind of [1,2])for(const u of [0,.15,.32,.74,1]){
+ fx.begin()
+ for(let j=0;j<4;j++){
+  const pos=[j+2,1]
+  fx.bolt({from:[j,0],to:pos,origin:2.7846,end:.79,chaos:kind},u,u,q)
+  fx.burst({pos,y:.79,radius:kind===2?2.5:1.3,chaos:kind},u,q)
+ }
+ fx.finish()
+ const group=scene.children[0]
+ assert.equal(group.children.filter(m=>m.isInstancedMesh&&m.material.isMeshBasicMaterial&&!m.material.transparent&&m.visible).length,kind===2?1:0)
+ for(const m of group.children.filter(m=>m.isInstancedMesh)){
+  assert(m.count<m.instanceMatrix.count)
+  assert(m.instanceMatrix.array.subarray(0,m.count*16).every(Number.isFinite))
+ }
+}
+fx.begin();fx.finish()
+assert(scene.children[0].children.every(m=>!m.isInstancedMesh||!m.visible))
+console.log('Abyss Ray / Singularity sequence, quality tiers, four-seat geometry and cleanup PASS')

@@ -1,64 +1,150 @@
-import { beam, orb, glow, gem, ring, shine } from "./forge.mjs";
+import * as T from "./three.js";
 
-const {sin,cos,PI}=Math, ember=0xff702e, arc=0xbc45ff, hot=0xffe8b4;
+// Both clients and the Atlas use the host's shot/impact kind. No local hit detection.
+export function previewAttack(age){
+  const index=Math.floor(age/1.5)%3;
+  return {since:age%1.5,charge:(index+1)%3,heavy:index===2};
+}
+const V=(...p)=>new T.Vector3(...p),up=V(0,1,0),front=V(0,0,1);
+const {sin,cos,PI,min,max,exp}=Math;
+const violet=new T.Color(1.03,.074,3.8),rose=new T.Color(2.7,.18,1.73),
+      amber=new T.Color(3.1,.46,.056),gold=new T.Color(3.1,1.89,.38),
+      white=new T.Color(5,3.4,5),stone=new T.Color(.14,.083,.18),black=new T.Color(.002,.0003,.007);
 
-// Two filaments spiral around the ray. The contact point tracks the server's
-// target instead of recomputing range or acquiring hidden enemies locally.
-export function chaosBolt(p,u,time,quality){
-  const heavy=p.chaos===2, turns=quality ? (heavy?14:10) : 5;
-  let dx=p.to[0]-p.from[0],dz=p.to[1]-p.from[1],length=Math.hypot(dx,dz)||1;
-  const w=heavy?.232:.123, peak=Math.sin(PI*u), color=heavy?ember:arc;
-  const reach=(p.preview?1:.91*.756)*1.126*(1-.055*Math.exp(-u*(heavy?.32:.22)*5));
-  const y0=p.preview?p.origin:p.origin+(2.709-3.06)*.91;
-  const a=[p.from[0]+reach*dx/length,y0,p.from[1]+reach*dz/length], b=[p.to[0],p.end,p.to[1]];
-  dx=b[0]-a[0];dz=b[2]-a[2];length=Math.hypot(dx,dz)||1;
-  beam(shine+hot,a,b,w*(1+peak*.5));
-  if(quality>0){
-    const q=[...a],prev=[...a];
-    for(let side of [-1,1]){
-      prev[0]=a[0];prev[1]=a[1];prev[2]=a[2];
-      for(let i=1;i<=turns;i++){
-        const f=i/turns,phase=f*13-time*19,r=side*w*1.9*sin(PI*f);
-        q[0]=a[0]+dx*f+dz/length*r*cos(phase);
-        q[1]=a[1]+(p.end-y0)*f+r*sin(phase);
-        q[2]=a[2]+dz*f-dx/length*r*cos(phase);
-        beam(shine+(side<0?color:0xff369c),prev,q,w*.42);
-        prev[0]=q[0];prev[1]=q[1];prev[2]=q[2];
+export function chaosEffects(parent){
+  const group=new T.Group(),bins=[],tmp=new T.Object3D(),d=V(),mid=V();
+  const energy=new T.MeshBasicMaterial({blending:T.AdditiveBlending,transparent:true,depthWrite:false});
+  function batch(geo,capacity,material=energy){
+    const mesh=new T.InstancedMesh(geo,material,capacity);
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=material!==energy;
+    group.add(mesh);bins.push(mesh);
+    return (p,x,y,z,color,intensity=1,n=null,normal=up,spin=0)=>{
+      if(mesh.count>=capacity||Math.min(x,y,z,intensity)<=0)return;
+      tmp.position.copy(p);tmp.scale.set(x,y,z);
+      if(n)tmp.quaternion.setFromUnitVectors(normal,n);else tmp.rotation.set(spin,spin*.79,spin*.36);
+      tmp.updateMatrix();mesh.setMatrixAt(mesh.count,tmp.matrix);
+      mesh.setColorAt(mesh.count++,tint.copy(color).multiplyScalar(intensity));
+    };
+  }
+  const tint=new T.Color();
+  let line,ring,ball,hole,chips,rubble,light,best;
+  function init(){
+    parent.add(group);
+    line=batch(new T.CylinderGeometry(1,1,1,6),768);
+    ring=batch(new T.TorusGeometry(1,.033,5,48),80);
+    ball=batch(new T.SphereGeometry(1,14,9),64);
+    hole=batch(new T.SphereGeometry(1,28,18),12,new T.MeshBasicMaterial());
+    chips=batch(new T.OctahedronGeometry(),224);
+    rubble=batch(new T.DodecahedronGeometry(.86),96,new T.MeshStandardMaterial({roughness:.55,metalness:.29}));
+    light=new T.SpotLight(0xffffff,0,7,1.23,.71,1.7);
+    light.shadow.mapSize.setScalar(512);light.shadow.camera.near=.07;
+    light.shadow.bias=-.001;light.shadow.normalBias=.012;
+    group.add(light,light.target);
+    for(const m of bins)m.count=0;
+  }
+  function begin(){
+    best=0;
+    if(light)light.intensity=0;
+    for(const m of bins)m.count=0;
+  }
+  function finish(){
+    for(const m of bins){
+      m.visible=m.count>0;
+      if(m.visible)m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;
+    }
+  }
+  function flash(p,heavy,strength,q){
+    if(q<1||strength<=best)return;
+    best=strength;light.color.setHex(heavy?0xff8a28:0xb453ff);
+    light.position.copy(p);light.position.y+=.79;light.position.z+=.41;
+    light.target.position.copy(p).setY(0);
+    light.intensity=strength*(q>1?1:.56);
+  }
+  function segment(a,b,w,c,i=1){
+    d.subVectors(b,a);const len=d.length();
+    if(len>.0001)line(mid.lerpVectors(a,b,.5),w,len,w,c,i,d.normalize());
+  }
+  function hoop(p,r,n,c,i=1){ring(p,r,r,r,c,i,n,front)}
+  function glow(p,r,c,i){
+    for(let j=1;j<=4;j++){const w=r*j/4;ball(p,w,w,w,c,i*(5-j)*.023)}
+  }
+  function vortex(p,r,t,q){
+    hole(p,r*.79,r*.79,r*.79,black);
+    for(let j=0;j<(q>0?5:3);j++){
+      const n=V(.39*sin(t*3+j*.45),.65-.246*j,.95).normalize();
+      hoop(p,r*(.826+j*.148),n,j===0?white:j%2?amber:gold,1-j*.126);
+    }
+    for(let j=0;j<(q>=2?30:8);j++){
+      const a=j*2.4-t*6,h=r*(1.41+.37*sin(j*57));
+      const x=p.clone().add(V(sin(a)*h,cos(a)*h*.18,cos(a)*h));
+      segment(x,x.clone().addScaledVector(V(cos(a),-.18*sin(a),-sin(a)),r*.27),r*.014,j%3?amber:gold);
+    }
+  }
+  function bolt(p,u,t,q){
+    if(!light)init();
+    const heavy=p.chaos===2,c=heavy?amber:violet,scale=p.preview?.68:1;
+    const aim=V(p.to[0]-p.from[0],0,p.to[1]-p.from[1]).normalize();
+    const reach=(p.preview?1:.91*.756)*1.126*(1-.055*exp(-u*(heavy?.32:.22)*5));
+    const a=V(p.from[0],p.preview?p.origin:p.origin-.351*.91,p.from[1]).addScaledVector(aim,reach);
+    const b=V(p.to[0],p.end,p.to[1]),axis=b.clone().sub(a).normalize();
+    const side=axis.clone().cross(up);if(side.lengthSq()<.001)side.set(1,0,0);
+    side.normalize();const top=side.clone().cross(axis);
+    const at=(f,r=0,k=0)=>a.clone().lerp(b,f).addScaledVector(side,r*sin(k)).addScaledVector(top,r*cos(k));
+    const head=at(u);
+    flash(head,heavy,heavy?31:22,q);
+    glow(a,.49*scale,c,1);
+    for(let j=0;j<(q?3:1);j++)hoop(at(.014+.032*j),(.19+.05*j)*scale,axis,j===1?white:c);
+    if(heavy){
+      vortex(head,scale*(.144+.277*sin(PI*u)+.17*u),t,q);
+      for(let j=0;j<(q?32:9);j++){
+        const f=j/(q?32:9),k=j*2.4+t*6,r=.27*scale*(1-f),g=max(0,u-f*.42);
+        segment(at(g,r,k),at(max(0,g-.11),r*.74,k-.51),.023*(1-f)*scale,j%3?amber:gold);
+      }
+    }else{
+      segment(a,head,.046*scale,white);segment(a,head,.13*scale,c,.34);
+      if(q)segment(a,head,.216*scale,c,.089);
+      const steps=q>=2?34:16;
+      for(let j=0;j<(q?3:1);j++){
+        let prev=a;
+        for(let k=1;k<=steps;k++){
+          const f=k/steps*u,next=at(f,.199*scale*sin(PI*k/steps),f*19-t*14+j*2*PI/3);
+          segment(prev,next,.022*scale,j?c:rose);prev=next;
+        }
+      }
+      if(q)for(let j=0;j<4;j++)hoop(at(((u*.9+j*.25)%1)*u),.273*scale,axis,rose,.79);
+      ball(head,.137*scale,.137*scale,.137*scale,white);glow(head,.62*scale,c,1);
+    }
+  }
+  function burst(e,u,q){
+    if(u>=1)return;
+    if(!light)init();
+    const heavy=e.chaos===2,c=heavy?amber:violet,h=heavy?gold:rose;
+    const p=V(e.pos[0],e.y,e.pos[1]),foot=p.clone().setY(.086);
+    const pull=heavy?max(0,1-u/.32):0,f=heavy?max(0,(u-.32)/.68):u,fade=1-f;
+    const scale=min(1,e.radius/(heavy?2.5:1.3)),spread=1-fade**3;
+    if(pull){
+      vortex(p,scale*(.315+.443*sin(PI*pull)),u*1.7,q);
+      flash(p,true,32,q);
+    }else{
+      const w=scale*.485*exp(-9*f);
+      ball(p,w,w,w,white);glow(p,1.29*scale,c,fade);flash(p,heavy,42*exp(-6*f),q);
+      hoop(foot,e.radius*(.1+.9*spread),up,c,fade);
+      if(q)hoop(foot,e.radius*(.08+.71*spread),up,h,fade);
+      for(let j=0;j<(q?18:6);j++){
+        const a=j*2.4,r=e.radius*(.59+.258*cos(j*88));
+        const v=V(sin(a)*r,scale*(.67+sin(j*53)),cos(a)*r);
+        segment(p.clone().addScaledVector(v,spread*.31),p.clone().addScaledVector(v,spread),.031*fade*scale,j%2?c:h,fade);
       }
     }
-  }
-  const x=a[0]+dx*u, y=a[1]+(p.end-y0)*u, z=a[2]+dz*u;
-  orb(shine+hot,x,y,z,w*3.2);
-  glow(color,x,y,z,w*14);
-  glow(color,...a,1.53+peak);
-  if(quality>0){
-    const points=heavy?8:4;
-    for(let j=1;j<points;j++){
-      const f=j/points;
-      glow(color,a[0]+dx*f,a[1]+(p.end-y0)*f,a[2]+dz*f,w*5.2);
+    for(let j=0;j<(q>=2?54:q?24:9);j++){
+      const k=.5+.5*sin(j*113.51),a=j*2.4+pull*1.9;
+      const r=e.radius*(.54+.41*k)*(pull+.1+.87*f);
+      const y=.072+scale*(4*f*fade*(.95+.69*cos(j*73))+.94*sin(PI*pull));
+      const x=V(p.x+r*sin(a),y,p.z+r*cos(a)),w=scale*(.036+.083*k)*fade*(1-pull**4);
+      if(j%3===0)rubble(x,w,w,w,stone,1,null,up,a+u*6);
+      else chips(x,w*.32,w*2.16,w*.32,j%2?c:h,fade,null,up,a+u*6);
     }
   }
-}
-export function chaosBurst(e,u,quality){
-  const [x,z]=e.pos,heavy=e.chaos===2,r=e.radius*(1-(1-u)**3);
-  const color=heavy?ember:arc,fade=1-u;
-  if(u<.46) {
-    const w=e.radius*(.46-u);
-    orb(shine+hot,x,e.y,z,w);
-    glow(color,x,e.y,z,w*5);
-  }
-  const n=quality===0 ? 5 : heavy ? 16 : 9;
-  for(let i=0;i<n;i++){
-    const a=i*2*PI/n, d=r*(.71+.28*sin(i*31));
-    const h=.15+fade*(e.y*.6+(i%3+.5)*u*e.radius);
-    const size=.094*fade*(heavy?1.42:1);
-    gem(shine+(i%3?color:hot),x+d*sin(a),h,z+d*cos(a),size,size*3.6,size,a,u*2,0);
-  }
-  if(u<.72)ring(shine+color,x,.085,z,2*r,2*r,.22,0,PI/2);
-  if(heavy&&quality>0&&u<.53){
-    const a=[x,5.8*fade,z],b=[x,.12,z];
-    beam(shine+arc,a,b,.19*fade);
-    beam(shine+hot,[x,.15,z],[x,3.1*fade,z],.315*fade);
-    glow(ember,x,1,z,3.2*fade);
-  }
+  return {begin,finish,bolt,burst,setShadows(enabled){if(light)light.castShadow=enabled}};
 }
