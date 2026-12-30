@@ -149,3 +149,6 @@ The local 48 kHz stereo Vorbis banks public/spell-hd.ogg and public/battle-stere
 
 ## 0.24.2 • Fall of the Throne (Playtest 02.1)
 The new five-second throne-fall.ogg is a project-specific stereo mix. AI-generated stone and crystal Foley are combined with synthesized pressure, resonance, stereo space and decay. The clip plays once on defeat.
+
+## 0.24.3 • Crystal
+`public/crystal.flac` — custom instrumental cue for VOIDWARD TD. Original AI-generated harp and cello music (OpenAI Sound), mixed with synthesized tuned resonances, stereo reflections and original automation. Lossless FLAC, 48 kHz stereo, 27 s. Opening / solo / co-op cues start at 0, 6.5 and 16.75 s. SHA-256: `1234952a21a7520249dfdccf537efda67416dcc6ed4e6db9b07b3f2a3ba0fc5b`. The menu theme and third-party credits above remain unchanged.

@@ -319,6 +319,7 @@ document.body.append(mapStatus);
 function showMapStatus(failed=false){
   mapStatus.textContent=getLanguage()==="ru"?(failed?"Не удалось загрузить карту. Выйдите и начните новый матч.":"Загрузка карты…"):(failed?"Could not load the map. Exit and start a new match.":"Loading map…");
   mapStatus.hidden=false;
+  if(failed)window.dispatchEvent(new Event("vale-map-error"));
 }
 let angle = 0.927295218,
   zoom = 1,
@@ -2064,6 +2065,7 @@ export function setup(state, select) {
     if(s&&!book&&!firstMapPaint){
       firstMapPaint=true;mapStatus.hidden=true;
       r.domElement.dataset.mapReady="true";
+      window.dispatchEvent(new Event("vale-map-painted"));
       prepareActorsAfterMap();
     }
     stats(ms);

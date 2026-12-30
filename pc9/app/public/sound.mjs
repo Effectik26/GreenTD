@@ -95,6 +95,7 @@ export function toggleSound() {
   enabled = !enabled;
   localStorage.valeSound = enabled ? "on" : "off";
   refresh("master");
+  if (!enabled) crystalRun?.stop(.04);
   if (enabled) {
     wake();
     cue("bell");
@@ -229,6 +230,7 @@ for (const event of ["keydown", "pointerdown"])
   );
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    crystalRun?.stop(.04);
     cancelMenuRetry();
     if(defeat)defeat.consumed=true;
     for (const v of voices) release(v);
@@ -265,17 +267,63 @@ function route(buffer, channel, pan = 0) {
   };
   return v;
 }
+// One stereo recording with independent, non-looping intro, solo and co-op phrases.
+// Keep the shared AudioContext, mixer, visibility policy and user volume controls.
+let crystalBuffer, crystalRun;
+export function playCrystal(section) {
+  crystalRun?.stop(.06);
+  if(!enabled || document.hidden || !levels.music || !levels.master)return;
+  const offsets=[0,6.5,16.75,27];
+  const start=offsets[section], length=offsets[section+1]-start;
+  const token={time:performance.now(),stop};
+  crystalRun=token;
+  function stop(fade=.28){
+    if(crystalRun!==token)return;
+    crystalRun=null;
+    if(token.voice)release(token.voice,fade);
+    if(enabled&&!document.hidden)syncLoops();
+  }
+  try {
+    wake();
+    if(!ctx){stop();return}
+    crystalBuffer??=fetch("/crystal.flac").then(response=>{
+      if(!response.ok)throw Error(response.status);
+      return response.arrayBuffer();
+    }).then(data=>ctx.decodeAudioData(data)).catch(e=>{
+      crystalBuffer=null;
+      console.warn("VOIDWARD crystal theme",e);
+      return null;
+    });
+    crystalBuffer.then(buffer=>{
+      if(crystalRun!==token)return;
+      const lag=(performance.now()-token.time)/1000;
+      if(!buffer || document.hidden || !enabled || lag>1.75){stop();return}
+      const v=token.voice=route(buffer,"music");
+      const at=ctx.currentTime+.024;
+      v.start=at;
+      v.gain.gain.setValueAtTime(0,at);
+      v.gain.gain.linearRampToValueAtTime(.95,at+(section ? .22 : .04));
+      v.gain.gain.setValueAtTime(.95,at+length-.8);
+      v.gain.gain.linearRampToValueAtTime(0,at+length);
+      const detach=v.src.onended;
+      v.src.onended=()=>{token.voice=null;detach();stop()};
+      v.src.start(at,start,length);
+    }).catch(error=>{console.warn("VOIDWARD crystal playback",error);stop()});
+  }catch(error){console.warn("VOIDWARD crystal unavailable",error);stop()}
+  return stop;
+}
+
 function syncLoops() {
   if (!ctx) return;
-  const wanted = defeat ? [] : scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
-  if (!defeat && scene !== "hall" && curseMix.size) {
+  const wanted = (defeat || crystalRun) ? [] : scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
+  if (!defeat && !crystalRun && scene !== "hall" && curseMix.size) {
     if(curseMusicClock===null)curseMusicClock=ctx.currentTime;
     wanted.push(...curseMix.keys());
   }
   for (const [key, v] of loops)
     if (!wanted.includes(key)) {
       loops.delete(key);
-      if (v && !v.finished) release(v, defeat ? .32 : key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
+      if (v && !v.finished) release(v, crystalRun ? .18 : defeat ? .32 : key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
     }
   for (const key of wanted) {
     if (loops.has(key)) {

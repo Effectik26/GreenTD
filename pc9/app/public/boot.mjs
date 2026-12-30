@@ -1,6 +1,10 @@
+import { openGame, menuReady, cancelLoading } from "./crystal.mjs";
 try {
+  const intro=openGame();
   await import("./app.mjs");
+  await menuReady(intro);
 } catch (error) {
+  cancelLoading();
   console.error(error);
   const box = document.createElement("dialog");
   box.innerHTML =

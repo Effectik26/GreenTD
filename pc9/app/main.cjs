@@ -14,7 +14,7 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "VOIDWARD TD · 0.24.2";
+const title = "VOIDWARD TD · 0.24.3";
 // Steam partner builds contain the explicitly reviewed, pinned native addon
 // in this fixed directory. A standalone LAN build never loads an addon or
 // silently uses Spacewar 480. No API keys or login credentials are needed.
@@ -55,6 +55,7 @@ const mime = {
   jpg: "image/jpeg",
   webp: "image/webp",
   ogg: "audio/ogg",
+  flac: "audio/flac",
   svg: "image/svg+xml",
   woff2: "font/woff2",
 };
@@ -296,7 +297,7 @@ app
       minWidth: 1000,
       minHeight: 680,
       show: false,
-      backgroundColor: "#0b2026",
+      backgroundColor: "#070811",
       title,
       autoHideMenuBar: true,
       icon: path.join(__dirname, "crest.png"),

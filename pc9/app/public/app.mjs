@@ -1,3 +1,5 @@
+import { openMatch, cancelLoading, loadingMatch } from "./crystal.mjs";
+import { mapName as loadingTitle } from "./map-catalog.mjs";
 import {mountSteamMenu,steamInviteReceived} from "./steam-ui.mjs";
 import {createTrainingGuide} from "./training-ui.mjs";
 import { t as tr, getLanguage, setLanguage, localizeStatic } from "./i18n.mjs";
@@ -216,6 +218,7 @@ const merchantUI = createMerchantUI(send);
 const atlasUI = createAtlasUI();
 const hardcoreUI = createHardcoreUI({send,note,groundAt,projectGround,enemyAt,closeAtlas:()=>atlasUI.close({restore:false}),isAtlasOpen:()=>atlasUI.isOpen()});
 async function leave(message) {
+  cancelLoading();
   const oldRoom = room;
   connected = false;
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
@@ -359,7 +362,15 @@ function connect() {
             selectedUnit = null;
             document.querySelectorAll("dialog[open]").forEach((d) => d.close());
           }
-          if (m.s && !s) center(null, m.s, m.map);
+          if (m.s && !s) {
+            const state=m.s;
+            openMatch({
+              state, seat:me.i, layout:gameLayouts[state.map], name:loadingTitle(state.map),
+              difficulty:tr(levels[state.difficulty]?.name),
+              total:state.training?.total??40
+            },()=>{ if(s&&room?.matchId===m.matchId)hardcoreUI.update(s,room,me?.i,connected); });
+            center(null, state, m.map);
+          } else if(loadingMatch() && (!m.s || m.s.phase!=="prep" || m.s.w>0)) cancelLoading();
           const priorAudio = connected && s ? room : null;
           changes(s, m.s, me.i, note);
           if (!connected || toast.dataset.network) {
@@ -636,7 +647,7 @@ function draw() {
   buffs(s);
   updateAbyssUI(s, room, i, connected);
   merchantUI.update(s, room, i, connected, ui);
-  hardcoreUI.update(s,room,i,connected);
+  if(!loadingMatch())hardcoreUI.update(s,room,i,connected);
   updateTraining(s,ui);
   if (["lost", "won"].includes(s.phase)) return;
   scout(s);

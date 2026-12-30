@@ -52,7 +52,11 @@ const field = moonfall ? "moonfall" : "south-study";
 try {
  await post("Runtime.enable");
  await wait(()=>js("!!document.querySelector('[data-a=solo]')"),75000,"main menu");
- assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title==='VOIDWARD TD · 0.24.2'"), 'Wrong packaged window version');
+ await wait(()=>js("document.querySelector('#crystal-loading')?.hidden && document.querySelector('#crystal-loading').dataset.result==='ready'"),45000,"loading screen released menu");
+ const crystal=await js("fetch('/crystal.flac').then(r=>r.arrayBuffer()).then(data=>new OfflineAudioContext(2,1,48000).decodeAudioData(data)).then(b=>[b.numberOfChannels,b.sampleRate,b.length])");
+ assert.deepEqual(crystal,[2,48000,1296000],"Crystal lossless stereo");
+ console.log("Crystal start and lossless stereo decode passed");
+ assert.ok(await js("document.title.includes('VOIDWARD TD')&&document.title==='VOIDWARD TD · 0.24.3'"), 'Wrong packaged window version');
  assert.equal(await js("document.querySelector('.valeMark')?.getAttribute('aria-label')"),'VOIDWARD TD');
  assert.ok(await js("document.querySelector('#voidwardLanguage')?.options.length>=12"),"Language picker available");
  assert.ok(await js("new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>=1600);i.onerror=()=>resolve(false);i.src='/voidward-menu.webp'})"),"New menu artwork decoded in native renderer");
@@ -190,6 +194,10 @@ try {
  await wait(()=>js(`document.querySelector('.landStats')?.textContent.includes('/ ${moonfall ? 30 : 15}') && document.querySelector('#map svg polyline')!==null`),90000,"live selected map match");
  await wait(()=>js(`document.querySelectorAll('#map svg polyline[stroke-width=".89"]').length===${moonfall ? 1 : 5} && !!document.querySelector('canvas')`),45000,"real routes in the active match");
  await wait(()=>js("document.querySelector('canvas[data-map-ready=true]')?.dataset.mapBakes==='1'"),90000,"one complete 3D map bake");
+ await wait(()=>js("document.querySelector('#crystal-loading')?.hidden && document.querySelector('#crystal-loading').dataset.scene==='solo' && document.querySelector('#crystal-loading').dataset.result==='ready'"),35000,"loading screen released match");
+ const loadingSummary=await js("document.querySelector('#crystal-loading').shadowRoot.querySelector('#land .stats').textContent");
+ assert.ok(loadingSummary.includes('40'),"Match-specific wave count");
+ console.log("Crystal solo loading screen passed",loadingSummary);
  console.log("Native complete 3D map rendered once");
  if(curse){
    await wait(()=>js("document.querySelectorAll('[data-curse-card]').length===3 && !!document.querySelector('[data-curse-card]:not([disabled])')"),25000,"three real spell draft cards");

@@ -1,9 +1,9 @@
-name: VOIDWARD TD 0.24.2 Release Windows x64
+name: VOIDWARD TD 0.24.3 Release Windows x64
 
 on:
   workflow_dispatch:
   push:
-    branches: ['release/v0.24.2']
+    branches: ['release/v0.24.3']
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   corresponding-source:
-    if: github.ref == 'refs/heads/release/v0.24.2'
+    if: github.ref == 'refs/heads/release/v0.24.3'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,7 +33,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
   client:
-    if: github.ref == 'refs/heads/release/v0.24.2'
+    if: github.ref == 'refs/heads/release/v0.24.3'
     needs: corresponding-source
     permissions:
       contents: write
@@ -134,7 +134,7 @@ jobs:
       - name: Upload verified release candidate artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VOIDWARD-TD-0.24.2-Win64
+          name: VOIDWARD-TD-0.24.3-Win64
           path: pc9/out/*.zip
           retention-days: 14
           compression-level: 0
