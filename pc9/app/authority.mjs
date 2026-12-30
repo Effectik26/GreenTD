@@ -91,9 +91,10 @@ export async function authority(n,{steamTransport=null}={}) {
         permits: s.permits,
         unlocked: s.unlocked,
       });
-    else if (["build", "up", "sell"].includes(m.op)) {
+    else if (["build", "up", "sell", "ascend"].includes(m.op)) {
       edits[m.id] = s.built[m.id] ?? null;
       fields.nextTower = s.nextTower;
+      if (m.op === "ascend") fields.crystals = s.crystals;
       if (m.op === "sell") fields.bags = s.bags;
     } else {
       Object.assign(fields, {
@@ -462,6 +463,7 @@ export async function authority(n,{steamTransport=null}={}) {
           [
             "build",
             "up",
+            "ascend",
             "unlock",
             "sell",
             "moveItem",

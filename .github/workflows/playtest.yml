@@ -1,4 +1,4 @@
-name: VOIDWARD TD 0.24.3 Steam Playtest
+name: VOIDWARD TD 0.24.3 Chaos Playtest
 on:
   push:
     branches: ['steam/playtest-0.24.3']
@@ -8,8 +8,6 @@ permissions:
 jobs:
   playtest:
     if: github.ref == 'refs/heads/steam/playtest-0.24.3'
-    permissions:
-      contents: write
     runs-on: windows-latest
     timeout-minutes: 20
     env:
@@ -47,15 +45,18 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: VOIDWARD-TD-0.24.3-PT2.2-Crystal-Win64
+          name: VOIDWARD-TD-0.24.3-PT2.3-Chaos-Win64
           path: BetaKit/
           compression-level: 0
           retention-days: 30
           if-no-files-found: error
       - name: Package only the verified standalone demo client
         run: python playtest/package-demo.py
-      - name: Publish verified demo as a separate prerelease
-        if: github.event_name == 'push' && github.repository == 'Effectik26/GreenTD'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python playtest/publish.py
+      - name: Attach verified player ZIP to this test run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Heart-of-Chaos-Standalone
+          path: VOIDWARD-TD-0.24.3-Chaos-Demo-Win64.zip
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error

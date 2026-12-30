@@ -16,7 +16,7 @@ for(const n of [1,2,3,4]){
    throw Error(JSON.stringify([n,obj,expected,msgs.map(x=>x.op)]))
   }
   let cr={op:"create",name:"QA",n}
-  for(const patch of [{mode:"unknown"},{wire:81},{wire:82},{difficulty:"siege"},{map:"moonfall"},{map:"demo"},{wire:21},...(n>1?[{map:"solo"}]:[])]){
+  for(const patch of [{mode:"unknown"},{wire:81},{wire:82},{wire:83},{difficulty:"siege"},{map:"moonfall"},{map:"demo"},{wire:21},...(n>1?[{map:"solo"}]:[])]){
     await expect({...cr,...patch},"error")
   }
   let r=await expect(cr,"snapshot");assert.equal(r.n,n);assert.equal(r.map,n===1?"solo":"pass");assert.equal(r.mode,"classic")

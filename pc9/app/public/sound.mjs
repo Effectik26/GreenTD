@@ -1,3 +1,4 @@
+import {isChaosCue} from "./chaos-audio.mjs";
 import { THRONE_BREAK, FINALE_END } from "./throne-motion.mjs";
 import {fieldBank} from "./field-bank.mjs";
 import {createFieldAudio,fieldChannel,hurtTrim} from "./field-audio.mjs";
@@ -501,10 +502,11 @@ export function cue(key, pos, ally = false, strength = 1) {
   if (defeat && !menuCues.has(key)) return;
   if (scene === "hall" && !menuCues.has(key)) return;
   if (!enabled || document.hidden || !levels.master) return;
-  if (Object.hasOwn(fieldBank,key)) {
+  if (Object.hasOwn(fieldBank,key)||isChaosCue(key)) {
     if (audioPaused || !levels[fieldChannel(key)] || (ally && !juiceSettings().allies)) return false;
     if (!ctx) wake();
     if (fieldAudio) return ctx.state==="running" && fieldAudio.cue(key,pos,ally,strength);
+    if(isChaosCue(key))return false;
     // The previous bank is a fallback while decoding, never layered on a new cue.
     if (/^(warn|skill|phase)/.test(key))return cueBossAbility(+key.at(-1),key.startsWith("warn")?"warning":key.startsWith("skill")?"cast":"phase");
     if (key==="gate")key="abyssOpen";

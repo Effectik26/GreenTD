@@ -62,6 +62,7 @@ export function battleAudio(before, frame, i, play, environment) {
       prev = a.built[key];
     if (t.i === i) {
       if (prev?.uid !== t.uid) play(t.k===7?"aura"+t.aura:t.k===8?"mine":"build", t.pos);
+      else if(t.chaos&&!prev.chaos) play("rift3",t.pos);
       else if (t.l > prev.l) play(t.k===7?"aura"+t.aura:"upgrade", t.pos);
       if(payout&&!paid&&t.k===8){paid=true;play("income",t.pos);}
     }
@@ -70,7 +71,7 @@ export function battleAudio(before, frame, i, play, environment) {
       t.firedAt !== prev?.firedAt &&
       s.elapsed - t.firedAt < 0.36
     )
-      play("shot"+t.k,t.pos,t.i!==i,.94+.045*Math.min(5,t.l||1));
+      play(t.chaos ? (t.charge===0?"rift2":"rift1") : "shot"+t.k,t.pos,t.i!==i,.94+.045*Math.min(5,t.l||1));
   }
   const old = new Map(a.units.map((u) => [u.id, u]));
   const voice=(k,abyss)=>abyss?(k===8?10:9):k;
@@ -115,7 +116,7 @@ export function battleAudio(before, frame, i, play, environment) {
     if (e.id <= a.event || e.age > 0.48) continue;
     const ally=e.source!=null&&e.source!==i;
     if(e.k===9)play(e.type===9?"fall"+boss(e.boss,e.abyss):"death"+voice(e.type,e.abyss),e.pos,ally);
-    else if(e.k<=6)play("hit"+e.k,e.pos,ally);
+    else if(e.k<=6&&!e.chaos)play("hit"+e.k,e.pos,ally);
     else if(effectNames[e.k])play(effectNames[e.k],e.pos,e.k>=17?ally:e.to!=null&&e.to!==i);
   }
 }

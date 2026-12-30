@@ -1,3 +1,4 @@
+import { canAscend, heart, recipe } from "./public/chaos.mjs";
 import { waveCap, allowedMap } from "./public/playtest.mjs";
 import {initTraining,trainingCommand,trainingAllows,trainingTower,trainingFight,trainingCleared} from "./training.mjs";
 import {initCombatJournal,tickCombatJournal,towerDamageType,recordCombatEvent,recordCombatHeal,recordThroneHeal,trackCombatDot,combatDotMeta} from './public/combat-events.mjs';
@@ -181,7 +182,7 @@ export function command(s, i, m, fromPlayer = false) {
     if(s.offline&(1<<i))return false;
     if(["cursePick","curseReroll","curseCast"].includes(op))return spellCommand(s,i,m);
     if(["curseSpin","abyssArtifact","curseTower","abyssDealVote"].includes(op))return curseEconomyCommand(s,i,m);
-    if(op==="build"&&hardcoreBuildBlocked(s))return false;
+    if((op==="build"||op==="ascend")&&hardcoreBuildBlocked(s))return false;
   }
   if(op==="merchantBuy"){
     const hp=s.hp;
@@ -268,7 +269,13 @@ export function command(s, i, m, fromPlayer = false) {
     if (detects(t)) refreshSight(s);
     return true;
   }
-  if (op == "build" && !t && Number.isInteger(k) && towers[k]) {
+  if (op === "ascend") {
+    // Bind to the selected instance. Stale packets cannot transmute a replacement.
+    if (!canAscend(s,t,i) || m.uid!==t.uid) return false;
+    cost=recipe(s).gold;
+    t={...t, chaos:true, charge:0, l:5};
+    delete t.firedAt;
+  } else if (op == "build" && !t && Number.isInteger(k) && towers[k]) {
     if (k === 7 && (!Number.isInteger(aura) || !auras[aura])) return false;
     cost = k === 7 ? auras[aura].cost : towers[k][1];
     t = {
@@ -296,9 +303,10 @@ export function command(s, i, m, fromPlayer = false) {
       branch: t.l == 2 ? (detects(t) ? 2 : branch) : t.branch,
     };
   } else return false;
-  cost = towerPrice(s.talents[i],cost,op==="up"?"upgrade":"build");
+  if (op!=="ascend") cost = towerPrice(s.talents[i],cost,op==="up"?"upgrade":"build");
   if(cursed(s)&&op==="build")cost=Math.ceil(cost*hardcoreBuildFactor(s)*curseConstructionFactor(s,i));
   if (s.gold[i] < cost) return false;
+  if (op==="ascend") s.crystals[i]-=recipe(s).shards;
   s.gold[i] -= cost;
   s.totals[i].spent += cost;
   if (op === "build") {
@@ -480,7 +488,7 @@ export function tick(s, dt = 0.05) {
     let a = s.units
       .filter(
         (u) =>
-          !u.hidden &&
+          !u.hidden && (!t.chaos || u.hp>0) &&
           (u.boss !== 6 || s.elapsed - u.spawnAt >= 1.35) &&
           dist(u.pos, t.pos) <= z.range &&
           (u.k !== 5 || z.air) &&
@@ -497,6 +505,12 @@ export function tick(s, dt = 0.05) {
       t.cd = 0;
       continue;
     }
+    if (t.chaos) {
+      // Boss first, then the unit with most health. Ties retain lane priority.
+      a.sort((x,y)=>Number(y.k===9)-Number(x.k===9) || y.hp-x.hp);
+      t.charge=(t.charge+1)%heart.cycle;
+    }
+    const nova=t.chaos && t.charge===0;
     let power = z.phys + z.magic;
     t.firedAt = s.elapsed;
     t.cd = z.delay + Math.min(0, t.cd);
@@ -505,7 +519,7 @@ export function tick(s, dt = 0.05) {
     const volley = { pos: t.pos, total: 0, until: 0 };
     for (let u of a.slice(0, z.jumps)) {
       let duration =
-        t.k == 3
+        t.chaos ? (nova ? .32 : .22) : t.k == 3
           ? 0.15
           : Math.max(0.15, dist(from, u.pos) / (t.k == 1 ? 8 : 19));
       let aim =
@@ -518,8 +532,8 @@ export function tick(s, dt = 0.05) {
           : null;
       const shot = {
         from,
-        origin:
-          from === t.pos
+        ...(t.chaos ? {chaos:nova ? 2 : 1} : {}),
+        origin: t.chaos ? heart.height*.91 : from === t.pos
             ? [2.06, 1.46, 2.08, 2.46, 1.95, 2.11, 1.65][t.k] +
               0.102 * (t.l - 1)
             : 0.83,
@@ -536,7 +550,7 @@ export function tick(s, dt = 0.05) {
       };
       Object.defineProperty(shot, "volley", { value: volley });
       volley.until = Math.max(volley.until, duration);
-      Object.defineProperty(shot, "traits", { value: z });
+      Object.defineProperty(shot, "traits", { value: nova ? {...z,radius:heart.novaRadius} : z });
       s.shots.push(shot);
       from = u.pos;
     }
@@ -561,7 +575,8 @@ export function tick(s, dt = 0.05) {
     effect(s, p.k, p.to, {
       source: p.source,
       y: p.end,
-      radius: p.k === 2 ? p.traits.radius : undefined,
+      radius: p.chaos || p.k === 2 ? p.traits.radius : undefined,
+      ...(p.chaos ? {chaos:p.chaos} : {}),
     });
     if (p.k === 1 || p.k === 3)
       field.props.forEach((pos, id) => {
@@ -579,6 +594,7 @@ export function tick(s, dt = 0.05) {
           (v) =>
             !v.hidden &&
             v.hp > 0 &&
+            (!p.chaos || v.boss !== 6 || s.elapsed - v.spawnAt >= 1.35) &&
             (v.k !== 5 || z.air) &&
             dist(v.pos, p.to) < z.radius,
         )
@@ -592,7 +608,8 @@ export function tick(s, dt = 0.05) {
       const factor =
         (p.k === 6 && v.k === 5 ? 4 : 1) *
         (lucky ? 3 : critical ? z.mult : 1) *
-        (p.k !== 1 && v !== u ? (p.k === 2 ? 0.74 : 0.46) : 1);
+        (p.chaos===2 ? 2 : p.chaos ? (v===u ? 1 : .6) :
+          p.k !== 1 && v !== u ? (p.k === 2 ? 0.74 : 0.46) : 1);
       const strike =
         (z.phys * (1 - deb.armor * (1 - z.arpen)) + z.magic * magic) * factor;
       if (strike <= 0) {

@@ -50,7 +50,7 @@ function paintPreview(entry, variant) {
  const choices=entry.variants;
  return `<div class="atlas-stage"><figure id="atlas-preview-frame"><figcaption>Зажмите и потяните для вращения · колесо для приближения</figcaption></figure><div class="atlas-model-controls">
   ${choices?.length ? `<label>Модель и улучшение<select data-atlas-variant>${choices.map((v,i)=> `<option value="${i}" ${i===variant ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select></label>` : ""}
-  <label>Анимация<select data-atlas-clip>${(entry.preview.tab===0 ? [["idle","Ожидание"]] : clipNames).map(([c,n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
+  <label>Анимация<select data-atlas-clip>${(entry.preview.chaos ? [["idle","Ожидание"],["attack","Атака"]] : entry.preview.tab===0 ? [["idle","Ожидание"]] : clipNames).map(([c,n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
   <div class="atlas-model-actions"><button type="button" data-atlas-action="replay" aria-label="Повторить анимацию" title="Повторить анимацию">↻</button><button type="button" data-atlas-action="minus" aria-label="Отдалить">−</button><button type="button" data-atlas-action="plus" aria-label="Приблизить">+</button></div>
  </div></div>`;
 }

@@ -1,3 +1,4 @@
+import {ownsHeart} from "./chaos.mjs";
 import { openMatch, cancelLoading, loadingMatch } from "./crystal.mjs";
 import { mapName as loadingTitle } from "./map-catalog.mjs";
 import { matchWaves } from "./playtest.mjs";
@@ -524,6 +525,8 @@ function draw() {
     t?.k,
     t?.l,
     t?.branch,
+    t?.chaos, t?.charge, t?.k===3 && ownsHeart(s,i),
+    t?.k===3 && s.abyss?.status,
     t?.slots,
     t?.aura,
     s.crystals[i],
@@ -857,6 +860,7 @@ ui.onclick = async (e) => {
     return;
   if (["bag", "casino", "team"].includes(a))
     return openGear(a, room, me.i, send, id, +el.dataset.uid);
+  if (a === "ascend") return send(a,{id,uid:Number(el.dataset.uid)});
   if (a === "land" || a === "token")
     return confirmLand(s, me.i, id, a === "land" ? "gold" : "token", send);
   if(a==="build" && hardcoreBuildBlocked(s))return note("Проклятие: строительство запрещено на этой волне.");

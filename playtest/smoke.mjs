@@ -52,11 +52,23 @@ try {
  const crystal=await js("fetch('/crystal.flac').then(r=>r.arrayBuffer()).then(data=>new OfflineAudioContext(2,1,48000).decodeAudioData(data)).then(b=>[b.numberOfChannels,b.sampleRate,b.length])");
  assert.deepEqual(crystal,[2,48000,1296000],"Crystal lossless stereo");
  console.log("Crystal start and lossless stereo decode passed");
- assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.3 · PT2.2");
+ assert.equal(await js("document.title"),"VOIDWARD TD Playtest · 0.24.3 · PT2.3 Chaos");
  for (const name of ['spell-hd','battle-stereo','throne-fall']) {
    const channels=await js(`fetch('/${name}.ogg').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(2,1,48000).decodeAudioData(b)).then(b=>b.numberOfChannels)`);
    assert.equal(channels,2);
  }
+ await js(`document.querySelector('[data-a="book"]').click()`);
+ await wait(()=>js(`!!document.querySelector('[data-atlas-entry="towers:tower-chaos"]')`),20000,'Chaos entry');
+ await js(`document.querySelector('[data-atlas-entry="towers:tower-chaos"]').click()`);
+ await wait(()=>js(`document.querySelector('#worldAtlas .atlas-detail img')?.naturalWidth>0 && !!document.querySelector('#atlas-preview-frame')`),20000,'Chaos portrait and 3D view');
+ assert.equal(await js(`(async()=>{
+   const select=document.querySelector('#worldAtlas [data-atlas-clip]');
+   select.value="attack"; select.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+   return select.value;
+ })()`),"attack");
+ await js(`document.querySelector('#worldAtlas .atlas-close').click()`);
+ console.log("Heart of Chaos atlas, portrait and attack selector passed");
  await js("document.querySelector('.gateway.solo').click()");
  await wait(()=>js("!!document.querySelector('#field')"),30000,'solo lobby');
  assert.deepEqual(await js("Array.from(document.querySelectorAll('#difficulty option'),o=>o.value)"),['easy','normal','hard']);

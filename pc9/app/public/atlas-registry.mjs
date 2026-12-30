@@ -1,3 +1,6 @@
+import { heart, recipe } from "./chaos.mjs";
+import { chaosTitle, chaosRule, chaosDescription, chaosHint } from "./chaos-ui.mjs";
+import { t as tr } from "./i18n.mjs";
 import { waveCap } from "./playtest.mjs";
 
 // Read-only projection of the same registries/estimators used by the game.
@@ -51,6 +54,23 @@ function towerStats(k,v){
   ...(k===7?[stat("Эффект ауры",auras[v.aura]?.text),stat("Сила",fmt(s.boost)),stat("Радиус",fmt(s.range))]:
    k===8?[stat("Доход после волны",money(s.income))]:[stat("Урон",fmt(s.power)),stat("Радиус",fmt(s.range)),stat("Интервал атаки",seconds(s.delay)),stat("Тип",towerKinds(k)),stat("Цели",airTowers.includes(k)?"Наземные и воздушные":"Наземные")]),
   stat("Назначение",nm[5])];
+}
+function chaosEntry(){
+ const cost=mode=>{
+  const s={mode},r=recipe(s);
+  return chaosHint(s)+" · "+fmt(r.gold)+" "+tr("зол.")+" + "+r.shards+" ◆";
+ };
+ return row("tower-chaos",heart.name,chaosTitle,chaosDescription,{
+  badge:"Новое",portrait:heart.portrait,preview:{tab:0,j:3,l:5,chaos:true},
+  tags:["Молния","Воздух",chaosTitle],stats:[
+    stat("Урон",fmt(heart.power)),stat("Коллапс",fmt(heart.power*2)),stat("Дальность",heart.range),
+    stat("Интервал атаки",seconds(heart.delay)),stat("Физический / магия","40% / 60%"),
+    stat("Пробитие брони / магии","40% / 40%"),stat("Радиус",fmt(heart.radius)+" → "+fmt(heart.novaRadius)),
+  ],sections:[
+    text("Классический",cost("classic")),text("Проклятие Бездны",cost("curse")),
+    text("Пробудить",tr("Выберите свою Молнию и нажмите «Пробудить». Обе ветки подходят. Снаряжение сохранится.")+" "+tr(chaosRule)),
+    text("Коллапс","Обычный разряд наносит соседям 60% урона. Коллапс поражает все видимые цели в круге на полную силу."),
+  ]});
 }
 function tower(k,special){
  const auraIds=k===7?auras.map(a=>a.id):[0];
@@ -174,7 +194,7 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
   row("pt2-curse","Проклятие Бездны","Режим","Выбери заклинание перед боем и после пятой волны. Для победы удержи трон до конца десятой волны.",{stats:[stat("Опыт","×2"),stat("Здоровье трона","50%"),stat("Здоровье врагов","+50%"),stat("Здоровье боссов","+75%")]}),
   row("match-rules","Победа, поражение и кооп","Правила","Доведите оборону до финала; если трон разрушен, матч проигран.",{stats:[stat("Основных волн",waves.length),stat("Первый старт",seconds(durations.initial)),stat("Обычная подготовка",seconds(durations.between))],sections:[text("Подключение","Создайте лобби, сообщите адрес и код комнаты, выберите свободные позиции и подтвердите готовность. Используйте одинаковую версию клиента."),text("Сложность","Доступны: "+Object.values(levels).map(x=>x.name).join(", ")+"."),text("Интерфейс","Атлас и профиль можно смотреть во время матча, не ставя его на паузу.")] }),
  ];
- return [sec("towers","Башни",towers.map((_,k)=>tower(k,s.special))),sec("npcs","Обычные противники",npc),sec("bosses","Боссы",bosses.filter(Boolean)),
+ return [sec("towers","Башни",[...towers.map((_,k)=>tower(k,s.special)),chaosEntry()]),sec("npcs","Обычные противники",npc),sec("bosses","Боссы",bosses.filter(Boolean)),
   sec("casino","Казино Грума",casino),sec("merchant","Таинственный торговец",shop),sec("abyss","Врата бездны",live.mode==="curse"?[]:abyss),sec("events","Игровые события",events),
   sec("items","Предметы и эффекты",[...allItems,...effects]),sec("profile","Профиль и звания",profileRows),sec("talent-tree","Таланты и достижения",talentRows),sec("maps","Карты",maps),
   sec("waves","Календарь волн",calendar),sec("basics","Основы игры",basics)].filter(x=>x.entries.length);

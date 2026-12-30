@@ -9,7 +9,7 @@ try {
  cpSync(new URL('./Tests/',import.meta.url),dir,{recursive:true})
  const match=readFileSync(join(dir,'run-match.mjs'),'utf8')
  writeFileSync(join(dir,'instrument.mjs'),match.replace('    phase: s.phase,','    s, phase: s.phase,'))
- for (const id of ['defeat-audio-test','throne-test','field-audio-test','spell-audio-test','spell-light-test','guard','limits','curse','curse-lan-test','play','release-lan-maps-test','training-test']){
+ for (const id of ['chaos-test','chaos-lan-test','defeat-audio-test','throne-test','field-audio-test','spell-audio-test','spell-light-test','guard','limits','curse','curse-lan-test','play','release-lan-maps-test','training-test']){
    const r=spawnSync(process.execPath,[id+'.mjs'],{cwd:dir,stdio:'inherit',timeout:150000})
    if(r.status!==0)throw new Error('Test failed: '+id)
  }

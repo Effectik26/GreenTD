@@ -24,11 +24,16 @@ allow = json.loads((root/'content-list.json').read_text(encoding='utf-8'))
 prefix = 'resources/app/'
 shared = ['public/'+file for file in (
     'crystal.flac','crystal.mjs','boot.mjs','throne-fall.ogg','throne-motion.mjs','throne-light.mjs','world.mjs',
-    'scene.mjs','sound.mjs','spell-stage.mjs','spell-light.mjs',
+    'spell-stage.mjs','spell-light.mjs',
     'spell-hd.ogg','spell-shaders.mjs','spell-audio.mjs',
-    'spell-bank.mjs','battle-stereo.ogg','field-bank.mjs','field-audio.mjs','field-variants.mjs',
-    'battle-audio.mjs','boss-effects.mjs','curse-effects.mjs','curse-juice-audio.mjs',
-    'merchant-scene.mjs','merchant-site.mjs','merchant-ui.mjs','gear-ui.mjs','i18n.mjs')]
+    'spell-bank.mjs','battle-stereo.ogg','field-bank.mjs','field-variants.mjs',
+    'boss-effects.mjs','curse-effects.mjs','curse-juice-audio.mjs',
+    'merchant-scene.mjs','merchant-site.mjs','merchant-ui.mjs')]
+# The demo extends these specific components. Verify their packaged bytes
+# against the checkout. Unmodified audio banks and VFX stay release-pinned.
+extended = ['public/'+file for file in (
+    'scene.mjs','gear-ui.mjs','i18n.mjs','sound.mjs','field-audio.mjs','battle-audio.mjs',
+    'chaos-audio.mjs','chaos-fx.mjs','chaos-model.mjs','chaos-ui.mjs','chaos.mjs')]
 with zipfile.ZipFile(full) as archive:
     for name in allow:
         check(not Path(name).is_absolute() and '..' not in Path(name).parts, name)
@@ -38,6 +43,10 @@ with zipfile.ZipFile(full) as archive:
         target.parent.mkdir(parents=True, exist_ok=True)
         source = 'VOIDWARD-TD/'+('VOIDWARD-TD.exe' if name=='VOIDWARD-TD-Playtest.exe' else name)
         rel = name.removeprefix(prefix)
+        if name==prefix+'public/chaos.webp':
+            check(digest(app/rel)=='e0fa5957b555f957745dc987eea8e792e384e2ebf9068415ed1595ac529a857d','Chaos portrait')
+            shutil.copyfile(app/rel,target)
+            continue
         if name.startswith(prefix) and target.suffix in {'.mjs','.cjs','.json','.html','.md','.css'}:
             data = (app/rel).read_bytes().replace(b'\r\n',b'\n')
             if source not in archive.namelist() or archive.read(source).replace(b'\r\n',b'\n') != data:
@@ -46,6 +55,9 @@ with zipfile.ZipFile(full) as archive:
                 continue
         with archive.open(source) as src, target.open('xb') as dst:
             shutil.copyfileobj(src, dst)
+    for rel in extended:
+        data = (out/'Content'/prefix/rel).read_bytes().replace(b'\r\n',b'\n')
+        check(data == (app/rel).read_bytes().replace(b'\r\n',b'\n'),rel)
     for rel in shared:
         data = (out/'Content'/prefix/rel).read_bytes()
         check(data == archive.read('VOIDWARD-TD/'+prefix+rel),rel)

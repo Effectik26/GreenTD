@@ -1,3 +1,4 @@
+import {isChaosCue, renderRift} from "./chaos-audio.mjs";
 import { fieldBank } from "./field-bank.mjs";
 import { space } from "./spell-audio.mjs";
 
@@ -7,6 +8,7 @@ import { space } from "./spell-audio.mjs";
 // The longest hurt take is 0.49 s, slightly longer at the slowest playback rate.
 export const hurtTrim=.4;
 const rules={
+ rift:["combat",.56,.143,3,4],
  shot:["combat",.32,.067,4,3], hit:["combat",.25,.073,4,2],
  crit:["combat",.29,.23,1,3], aura:["combat",.53,.14,2,5],
  arrive:["creatures",.34,.97,1,2],hurt:["creatures",.22,.55,1,1],
@@ -30,6 +32,7 @@ export const fieldChannel=k=>spec(k)[0];
 export function createFieldAudio(ctx,bank,buses,camera,spellTrim){
  if(bank.numberOfChannels!==2||Object.values(fieldBank).some(([a,d])=>a+d>bank.duration+.01))
    throw Error("Incomplete battlefield audio");
+ const rifts=new Map();
  const voices=new Set(),queued=new Map(),last=new Map(),takes=new Map();
  const bed={};
  for(const id of ["combat","creatures"]){
@@ -87,9 +90,11 @@ export function createFieldAudio(ctx,bank,buses,camera,spellTrim){
    const n=takes.get(key)||0;
    if(!test)takes.set(key,n+1);
    const take=!test&&n%2&&fieldBank[key+"B"]?key+"B":key;
-   const [offset,duration]=fieldBank[take];
+   if(isChaosCue(key)&&!rifts.has(key))rifts.set(key,renderRift(ctx,key));
+   const clip=rifts.get(key);
+   const [offset,duration]=clip ? [0,clip.duration] : fieldBank[take];
    const src=ctx.createBufferSource(),panner=ctx.createStereoPanner(),vol=ctx.createGain(),filter=ctx.createBiquadFilter();
-   src.buffer=bank;
+   src.buffer=clip??bank;
    src.playbackRate.value=test||priority>=5?1:[1,.974,1.019,.987,1.032][n%5];
    filter.type="lowpass";filter.Q.value=-3;
    src.connect(filter).connect(panner).connect(vol).connect(test?buses[bus]:bed[bus]??buses[bus]);
@@ -107,7 +112,7 @@ export function createFieldAudio(ctx,bank,buses,camera,spellTrim){
    for(const row of selected)start(row);
  }
  function cue(key,pos,ally=false,strength=1){
-   if(!Object.hasOwn(fieldBank,key))return false;
+   if(!Object.hasOwn(fieldBank,key)&&!isChaosCue(key))return false;
    const [bus,,,,priority]=spec(key),family=group(key);
    const score=space(pos,camera,ally).gain*strength;
    if(score<.09&&bus!=="bosses")return false;

@@ -1,3 +1,5 @@
+import { chaosStage } from "./chaos-model.mjs";
+import { chaosBolt, chaosBurst } from "./chaos-fx.mjs";
 import { THRONE_BREAK } from "./throne-motion.mjs";
 import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
   drawCombatJuiceVfx,drawCombatUnitHit,drawCombatShotFX,combatShake,combatLightPulse } from "./combat-juice-vfx.mjs";
@@ -175,6 +177,7 @@ const base = new T.Group(),
   atlas = batch(base),
   plotArt = createPlotArt(base);
 scene.add(base, actors);
+const hearts=chaosStage(actors);
 const spellStage=createSpellStage(actors);
 const curseFxPool=createCurseFxPool(actors), curseFrameBudget=createCurseFrameBudget();
 let curseLastFrame=0;
@@ -202,6 +205,7 @@ function structures(s) {
           o.k,
           o.l,
           o.branch,
+          o.chaos,
           o.aura,
           o.disabledUntil > s.elapsed,
           ...o.pos,
@@ -213,7 +217,7 @@ function structures(s) {
   begin(masonry);
   if (s.phase !== "lost") fortress();
   for (const o of rows) {
-    if (readyTower(o)) continue;
+    if (o.chaos || readyTower(o)) continue;
     const build = () =>
       joint(o.pos[0], builtTowerY, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
     if (o.disabledUntil > s.elapsed) dim(build);
@@ -235,7 +239,7 @@ function paint(view, album) {
   if (!soft || album) {
     r.autoClear = true;
     r.shadowMap.autoUpdate = true;
-    if (quality >= 2 && !album && gl.getExtension("EXT_color_buffer_float"))
+    if (quality >= 2 && (!album || album.chaos) && gl.getExtension("EXT_color_buffer_float"))
       post(quality);
     else r.render(scene, cam);
     return;
@@ -483,8 +487,8 @@ function update(s, time, seat=0, detail=quality) {
         cue(p.method === "token" ? "stamp" : "build", plots[j]);
       }
     for (let [key, t] of Object.entries(s.built))
-      if (t.l !== lastState.built[key]?.l) {
-        flashes.push({ pos: t.pos, born: time, c: gold });
+      if (t.l !== lastState.built[key]?.l || (t.chaos&&!lastState.built[key]?.chaos)) {
+        flashes.push({ pos: t.pos, born: time, c: t.chaos ? 0xe148ff : gold });
       }
     s.walls.forEach((hp, i) => {
       if (lastState.walls[i] < hp)
@@ -543,7 +547,7 @@ function update(s, time, seat=0, detail=quality) {
   for (let e of s.effects)
     if (e.id > latest) {
       latest = e.id;
-      if (e.k === 9 || e.k === 16 || e.k===19) continue;
+      if (e.chaos || e.k === 9 || e.k === 16 || e.k===19) continue;
       if(typed&&(e.k<=6||e.k===13))continue; // actual typed impact/crit events drive the bounded pool
       if (e.k === 13) {
         flashes.push({ pos: e.pos, born: time, c: 0xffbd33, k: 0, y: 1.45 });
@@ -1095,7 +1099,11 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
     const detail = quality > 0 && zoom >= visual.closeZoom;
     // Preparation broadcasts sparse snapshots. Ambient motion is a local
     // rendering effect; shots still use the authoritative simulation clock.
-    const imported = drawTower(o, x, builtTowerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
+    if (o.chaos) {
+      hearts.draw(x,builtTowerY,z,.63,.91,t,o.charge,
+        s.phase==="fight"&&o.firedAt!=null ? now-o.firedAt : 10,o.disabledUntil>s.elapsed,quality);
+    }
+    const imported = o.chaos || drawTower(o, x, builtTowerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
       time:t, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
     });
     const draw = () =>
@@ -1121,10 +1129,11 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
           prev = next;
         }
       }
-    } else draw();
+    } else if(!o.chaos) draw();
   }
   for (const e of s.effects)
-    if (e.coins || e.k === 16)
+    if(e.chaos)chaosBurst(e,Math.min(1,(e.age+alpha*.055)/.58),qualityDetail);
+    else if (e.coins || e.k === 16)
       specialFX(e, Math.min(1, (e.age + alpha * 0.079) / 0.58));
   for (let u of s.units) {
     if (u.hidden) continue;
@@ -1384,6 +1393,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
   for (let p of s.shots) {
     let c = towers[p.k][6],
       a = Math.min(1, (p.age + 0.09 * alpha) / p.duration);
+    if (p.chaos){chaosBolt(p,a,t,qualityDetail);continue;}
     let path = (f) => [
       p.from[0] + (p.to[0] - p.from[0]) * f,
       flight(p.k, p.duration, f, p.origin, p.end),
@@ -1463,6 +1473,7 @@ function showcase(book, time, aspect, dt) {
   let h = stand
     ? (heights[k] + 0.1 * (l - 1)) * 0.48 + (k === 0 ? 0.237 : 0)
     : (j === 15 ? 1.59 : j === 3 ? .59 : skin ? 1.16 : 1.0) + flyHeight(j) * .6;
+  if(book.chaos){h=2.02;view=2.65;}
   let small = innerWidth < 760;
   const pane=book.atlas ? document.querySelector("#atlas-preview-frame")?.getBoundingClientRect() : null;
   const framed=pane?.width>30 && pane.height>80;
@@ -1499,12 +1510,24 @@ function showcase(book, time, aspect, dt) {
     time * 0.116,
   );
   shadow(0, 0.013, 0, 2.21);
-  const facing = spin + 0.187 + (book.atlas ? 0 : 0.219 * sin(time * 0.6));
+  const facing = spin + (book.chaos?.72:.187) + (book.atlas ? 0 : 0.219 * sin(time * 0.6));
   const chosen=validPreviewClips.has(book.previewClip)?book.previewClip:"idle";
-  const motionKey=[tab,k,book.abyss,chosen,book.previewSeq].join(":");
+  const motionKey=[tab,k,book.chaos,book.abyss,chosen,book.previewSeq].join(":");
   if(motionKey!==atlasMotionKey){atlasMotionKey=motionKey;atlasMotionTime=time;}
   const age=Math.max(0,time-atlasMotionTime), window=oneShotPreview[chosen];
   const selectedMotion={clip:chosen,rate:1,age,phase:window ? Math.min(.9998,(age%(window+.5))/window) : null};
+  if(book.chaos){
+    const attack=chosen==="attack", cycle=age%4.5, charge=Math.floor(cycle/1.5);
+    const since=cycle%1.5;
+    hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality);
+    if(attack){
+      const heavy=charge===0, duration=heavy?.32:.22;
+      const pos=[1.37,.73],p={from:[0,0],to:pos,origin:3.09,end:.33,chaos:heavy?2:1};
+      if(since<duration)chaosBolt(p,since/duration,time,quality);
+      else if(since<duration+.58)chaosBurst({pos,y:.33,radius:heavy?1.13:.76,chaos:p.chaos},(since-duration)/.58,quality);
+    }
+    return;
+  }
   joint(0, 0.027, 0, facing, 0, 0, 1, () => {
     if (stand) {
       const o = { k, l, branch: book.branch ?? (l > 2 ? 1 : 0), aura:book.aura };
@@ -1651,7 +1674,7 @@ export function setup(state, select) {
       test(
         ...o.pos,
         0.26,
-        (heights[o.k] + 0.1 * (o.l - 1)) * 0.91,
+        (o.chaos ? 4.17 : heights[o.k] + 0.1 * (o.l - 1)) * 0.91,
         0.9,
         Number(id),
       );
@@ -1952,6 +1975,7 @@ export function setup(state, select) {
     base.visible = !book;
     hideWardens();
     openStage(actors, t, dt, quality, book ? 7 : zoom);
+    hearts.begin();
     openTowerStage(actors);
     bossStage.begin(actors, dt);
     structures(book ? null : s);

@@ -1,3 +1,4 @@
+import {chaosHint} from "./chaos-ui.mjs";
 import { matchWaves } from "./playtest.mjs";
 import { t as tr, formatNumber } from "./i18n.mjs";
 import { trainingName } from "./training-ui.mjs";
@@ -73,7 +74,7 @@ export function inspect(s,i,k,cost){
  const base=stats({k,l:1});
  return `<div class="sample"><img alt="" src="${portrait({k})}"><div><h3>${tr(towers[k][0])}</h3>${tr(towers[k][5])}</div></div>
  <div class="power">${base.power?tr("Урон")+"　"+base.power+"　　 "+tr("Дальность")+"　"+fmt(base.range):k===7?tr("Девять аур на выбор"):tr("Доход за волну")+"　"+base.income}</div>
- <div class="targets">${tr(buildAdvice[k][1])}</div>${evolution(k)}
+ <div class="targets">${k===3&&!s.training?'<b class="chaosHint">✦ '+chaosHint(s)+'</b>':tr(buildAdvice[k][1])}</div>${evolution(k,!s.training)}
  <button class="forgeBuy" data-a="build" data-j="${k}" ${cost>s.gold[i]?"disabled":""}>${price}</button>`;
 }
 export const ornaments=`<svg class="diadem"><use href="#lunar-diadem"/></svg>`+["nw","ne","sw","se"].map(c=>`<svg class="gilt ${c}"><use href="#lunar-filigree"/></svg>`).join("");

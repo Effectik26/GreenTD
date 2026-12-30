@@ -490,6 +490,18 @@ C — строительство　·　F — шахта|C — build · F — mi
 Pause — пауза　·　M — звук　·　F9 — интерфейс|Pause — pause · M — sound · F9 — interface
 G — золото　·　R — казино|G — gold · R — casino
 V — разведка　·　Enter — чат|V — scout · Enter — chat
+Сердце Хаоса|Heart of Chaos
+Башня Хаоса|Chaos Tower
+Коллапс|Collapse
+Пробудить|Awaken
+Заряд|Charge
+Пройдено волн|Waves cleared
+Уже построена|Already built
+Хаос · Молния {rank} · после волны {wave}|Chaos · Lightning {rank} · after wave {wave}
+Сначала бьёт босса, затем самого живучего врага. Каждый третий разряд наносит двойной урон по области.|Prioritizes bosses, then the enemy with the most health. Every third strike deals double area damage.
+Одна на игрока. Кристаллы фарта при продаже не возвращаются.|One per player. Selling does not refund Luck Crystals.
+Выберите свою Молнию и нажмите «Пробудить». Обе ветки подходят. Снаряжение сохранится.|Select your Lightning tower and press Awaken. Either path works. Equipped items stay in place.
+Обычный разряд наносит соседям 60% урона. Коллапс поражает все видимые цели в круге на полную силу.|Normal shots deal 60% damage to nearby enemies. Collapse hits every visible enemy in the circle at full strength.
 До зачистки|Until cleared
 До конца проклятия|Until curse ends
 Цикл|Cycle
