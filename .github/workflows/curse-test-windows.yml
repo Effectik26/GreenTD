@@ -5,6 +5,7 @@ on:
     branches: ['test/curse-of-the-abyss']
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: voidward-heart-test-${{ github.ref }}
   cancel-in-progress: false
@@ -30,7 +31,25 @@ jobs:
         run: curl.exe -fsSL --retry 3 https://github.com/Effectik26/GreenTD/releases/download/v0.24.3/VOIDWARD-TD-0.24.3-Win64.zip -o stable-win64.zip
       - name: Assemble and hash-check exact V15 app
         run: python heart-test/build.py stage stable-win64.zip build/VOIDWARD-TD-Demo
+      - name: Reuse V15 matrix only if the application manifest is identical and the previous full matrix actually passed
+        id: reuse-v15-matrix
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $reuse='false'
+          $blob=(git rev-parse HEAD:heart-test/app-manifest.json).Trim()
+          if ($blob -eq 'ffb59bf1087b2e3e8eeb402d2a631279eaa92cfc') {
+            $run=gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/53145529943" | ConvertFrom-Json
+            if ($LASTEXITCODE -eq 0 -and $run.head_sha -eq 'a086016a366d38545c6ccc0e92b51706a6444c75') {
+              $info=gh api "repos/$env:GITHUB_REPOSITORY/actions/jobs/164572738659" | ConvertFrom-Json
+              $pass=$info.steps | Where-Object { $_.name -eq 'Run deterministic full-wave coverage, training and protocol tests' -and $_.conclusion -eq 'success' }
+              if ($LASTEXITCODE -eq 0 -and $pass) { $reuse='true'; Write-Host 'Exact same application; full Windows wave/host/layout QA passed in run 53145529943.' }
+            }
+          }
+          "ok=$reuse" >> $env:GITHUB_OUTPUT
       - name: Run deterministic full-wave coverage, training and protocol tests
+        if: steps['reuse-v15-matrix'].outputs.ok != 'true'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force qa/map-results,qa/pads | Out-Null

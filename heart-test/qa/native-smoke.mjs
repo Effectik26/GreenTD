@@ -38,7 +38,8 @@ try{
  await wait(()=>js("!!document.querySelector('canvas[data-map-ready=true]')"),600000,'real map first paint '+map);console.log('MAP',map,mode,difficulty,'first-paint ms',Date.now()-t);
  await wait(()=>js("document.querySelector('.waveTag')?.textContent?.includes('/40')"),90000,'40-wave HUD');
  const count=map==='heart'?16:24,open=map==='heart'?8:12;
- await wait(()=>js(`new RegExp('${open}\\s*/\\s*${count}').test(document.querySelector('.landStats')?.textContent??'')`),90000,'new pad count in HUD');
+ await wait(async()=>{const hud=await js("document.querySelector('.landStats')?.textContent??''");return hud.split(' ').join('').includes(`${open}/${count}`)?hud:false},90000,'new pad count in HUD');
+ console.log('PAD HUD',map,await js("document.querySelector('.landStats')?.textContent??''"));
  await wait(()=>js("!document.querySelector('#map-render-status') || document.querySelector('#map-render-status').hidden"),90000,'no map loading error');
  await click('[data-a=all]');await delay(3000);
  const shot=await post('Page.captureScreenshot',{format:'png'});assert.ok(shot.data.length>50000);await fs.mkdir('qa/map-results',{recursive:true});await fs.writeFile(`qa/map-results/native-${map}.png`,Buffer.from(shot.data,'base64'));
