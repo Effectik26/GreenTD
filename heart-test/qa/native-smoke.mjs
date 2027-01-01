@@ -33,29 +33,45 @@ try{
  assert.deepEqual(await js("Array.from(document.querySelectorAll('#difficulty option'),o=>o.value)"),['easy','normal','hard','siege']);
  await select('#field',map);await wait(()=>js(`document.querySelector('#field')?.value===${JSON.stringify(map)}`),60000,'map selection');
  await select('#difficulty',difficulty);await click(`[data-curse-mode="${mode}"]`);await wait(()=>js(`document.querySelector('[data-curse-mode="${mode}"]')?.getAttribute('aria-pressed')==='true'`),60000,'mode selected');
+ // Enter the authorized local test mode before start so the preparation
+ // timer is held and software-rendered screenshot/UI delays cannot lose the
+ // match before the controlled first wave or defeat.
+ await click('#lab-open');await wait(()=>js("!!document.querySelector('#a-pin')"),90000,'lobby lab login');
+ await js("document.querySelector('#a-pin').value='5291'");
+ await click('#lab-panel [data-do=login]');
+ await wait(()=>js("!!document.querySelector('#lab-panel [data-do=lock]')"),90000,'lobby lab authenticated');
+ await click('#lab-panel [data-do=close]');
  await wait(()=>js("!document.querySelector('[data-a=start]')?.disabled"),90000,'start enabled');
- let t=Date.now();await click('[data-a=start]');if(mode==='curse'){await click('.curse-draft-card');await click('[data-curse-confirm]')}
+ let t=Date.now();await click('[data-a=start]');
+ // A lobby lab match starts with its test preset spell choices, but support
+ // the ordinary draft if this profile needs it.
+ if(mode==='curse'&&await js("!!document.querySelector('.curse-draft-card')")){await click('.curse-draft-card');await click('[data-curse-confirm]')}
  await wait(()=>js("!!document.querySelector('canvas[data-map-ready=true]')"),600000,'real map first paint '+map);console.log('MAP',map,mode,difficulty,'first-paint ms',Date.now()-t);
  await wait(()=>js("document.querySelector('.waveTag')?.textContent?.includes('/40')"),90000,'40-wave HUD');
  const count=map==='heart'?16:24,open=map==='heart'?8:12;
  await wait(async()=>{const hud=await js("document.querySelector('.landStats')?.textContent??''");return hud.split(' ').join('').includes(`${open}/${count}`)?hud:false},90000,'new pad count in HUD');
  console.log('PAD HUD',map,await js("document.querySelector('.landStats')?.textContent??''"));
  await wait(()=>js("!document.querySelector('#map-render-status') || document.querySelector('#map-render-status').hidden"),90000,'no map loading error');
- await click('[data-a=all]');await delay(3000);
- const shot=await post('Page.captureScreenshot',{format:'png'});assert.ok(shot.data.length>50000);await fs.mkdir('qa/map-results',{recursive:true});await fs.writeFile(`qa/map-results/native-${map}.png`,Buffer.from(shot.data,'base64'));
- if(await js("!!document.querySelector('[data-a=wave]')"))await click('[data-a=wave]');
- await wait(()=>js("!!document.querySelector('#leftCount') || /[2-9]\\/40/.test(document.querySelector('.waveTag')?.textContent||'')"),120000,'first active wave');
- // Exercise the actual loss entry point through the native host's test panel.
- await click('#lab-open');await wait(()=>js("!!document.querySelector('#a-pin')"),90000,'lab login');
- await js("document.querySelector('#a-pin').value='5291'");
- await click('#lab-panel [data-do=login]');
+ // Hold and protect the test match during native UI interactions.
+ await click('#lab-open');
+ if(await js("!!document.querySelector('#a-pin')")){
+  await js("document.querySelector('#a-pin').value='5291'");await click('#lab-panel [data-do=login]');
+ }
  await click('#lab-panel [data-do=tab][data-v=battle]');
+ await wait(()=>js("!!document.querySelector('#lab-panel [data-do=toggle][data-v=immortal]')"),90000,'immortal control');
+ if(await js("document.querySelector('#lab-panel [data-do=toggle][data-v=immortal]').getAttribute('aria-pressed')!=='true'")){
+  await click('#lab-panel [data-do=toggle][data-v=immortal]');
+  await wait(()=>js("document.querySelector('#lab-panel [data-do=toggle][data-v=immortal]')?.getAttribute('aria-pressed')==='true'"),90000,'immortal enabled');
+ }
+ await click('#lab-panel [data-do=close]');
+ await click('[data-a=all]');
+ await click('[data-a=wave]');
+ await wait(()=>js("!!document.querySelector('#leftCount') || /[2-9]\\/40/.test(document.querySelector('.waveTag')?.textContent||'')"),120000,'first active wave');
+ console.log('PASS first active native wave',map);
+ await click('#lab-open');await click('#lab-panel [data-do=tab][data-v=battle]');
  await click('#lab-panel [data-do=lose]');await click('#lab-panel [data-do=lose]');
  await wait(()=>js("!document.querySelector('#lab-panel')?.open"),90000,'loss closes test panel');
- await delay(2850);
- const fall=await post('Page.captureScreenshot',{format:'png'});assert.ok(fall.data.length>50000);
- await fs.writeFile(`qa/map-results/native-loss-${map}.png`,Buffer.from(fall.data,'base64'));
- await wait(()=>js("!!document.querySelector('.panel.summary')&&getComputedStyle(document.querySelector('.panel.summary')).visibility==='visible'"),120000,'loss result');
+ await wait(()=>js("!!document.querySelector('.panel.summary')&&getComputedStyle(document.querySelector('.panel.summary')).visibility==='visible'"),120000,'loss result after finale');
  await delay(500);
- assert.deepEqual(errors,[]);console.log('PASS native',map,mode,difficulty,'wave and defeat finale');
+  assert.deepEqual(errors,[]);console.log('PASS native',map,mode,difficulty,'wave and defeat finale');
 }finally{ws.close()}

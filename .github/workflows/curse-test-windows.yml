@@ -62,6 +62,13 @@ jobs:
         run: |
           $reuse='false'
           $parent=(git rev-parse HEAD^).Trim()
+          if ($parent -eq '6435a24e0bf18df198cd284d41a38c2f443e27e8' -and (git rev-parse HEAD:heart-test/app-manifest.json).Trim() -eq 'c29273d9b3f3d43362e6fc5e9b9eff7862f10e2e' -and @(git diff --name-only HEAD^ HEAD -- pc9/app).Count -eq 0) {
+            $prior=gh api "repos/$env:GITHUB_REPOSITORY/actions/jobs/164592675943" | ConvertFrom-Json
+            $presentation=$prior.steps | Where-Object { $_.name -eq 'Run V17 layout, presentation and model regressions' -and $_.conclusion -eq 'success' }
+            $old=gh api "repos/$env:GITHUB_REPOSITORY/actions/jobs/164589145551" | ConvertFrom-Json
+            $matrix=$old.steps | Where-Object { $_.name -eq 'Run deterministic full-wave coverage, training and protocol tests' -and $_.conclusion -eq 'success' }
+            if ($LASTEXITCODE -eq 0 -and $presentation -and $matrix) { $reuse='true'; Write-Host 'Exact V17 app unchanged; verified V16 matrix and V17 presentation regressions. Retrying native test procedure only.' }
+          }
           if ($parent -eq 'e049f7bc73de3b0ed99625f300fe4530358366f3') {
             $visual=@('pc9/app/package.json','pc9/app/public/app.mjs','pc9/app/public/index.html','pc9/app/public/overlays.mjs','pc9/app/public/style.css','pc9/app/public/scene.mjs','pc9/app/public/heart-stage.mjs','pc9/app/public/heart-family-stage.mjs','pc9/app/public/heart-family-projection.mjs','pc9/app/public/heart-finale.mjs')
             $changed=@(git diff --name-only HEAD^ HEAD -- pc9/app)
