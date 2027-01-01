@@ -27,9 +27,9 @@ function takeWeightedGear(pool, random){
 }
 export const merchantOpen = s => Boolean(merchantConfig.enabled && s.merchant &&
   ["prep","fight"].includes(s.phase) && s.elapsed+EPS<s.merchant.until);
-export function openMerchant(s) {
-  if(!merchantConfig.enabled||s.phase!=="prep"||s.w<=0||s.w>=40||
-     s.w%merchantConfig.visitEvery||s.merchant?.wave===s.w)return false;
+export function openMerchant(s,force=false) {
+  if(!merchantConfig.enabled||(!force&&(s.phase!=="prep"||s.w<=0||s.w>=40||
+     s.w%merchantConfig.visitEvery||s.merchant?.wave===s.w)))return false;
   const random=s.merchantRandom||rng;
   const selectLegendary=random()<merchantConfig.legendaryChance;
   const last=s.merchant?.offers??[];

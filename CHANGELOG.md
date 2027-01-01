@@ -1,3 +1,14 @@
+# VOIDWARD TD 0.24.3 · Демо · Кристалл
+
+При запуске звучит стереотема «Кристалл». В одиночной игре Хранитель даёт советы по выбранному режиму, а в кооперативе на схеме видны занятые ворота и маршруты к трону. Нажмите **→** для следующего совета или **Esc**, чтобы пропустить заставку после загрузки.
+
+[Описание и кадры](playtest/notes.md)
+
+# VOIDWARD TD 0.24.0
+
+- Rebrand, Curse of the Abyss, tutorial, 30 talents, 121 achievements, localized interface, new combat audio, release fixes and prepared Steam developer adapter.
+- [Complete release notes](docs/releases/0.24.0.md). Previous GreenTD release history follows.
+
 # TEST 02 — художественные иконки заклинаний
 
 - 18 новых самостоятельных иллюстраций (12 обычных + 6 ультимативных).

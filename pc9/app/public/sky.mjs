@@ -26,6 +26,7 @@ export const bossWave = (w) =>
   w > 0 && w <= 40 && (w % 6 === 0 || w === MIDAS_WAVE || w >= 37);
 export const preparingBoss = (s) => s.phase === "prep" && bossWave(s.w + 1);
 export function phase(s) {
+  if(s.lab?.sky)return s.lab.sky;
   if (s.phase === "fight" && s.abyss?.status !== "active" && bossWave(s.w)) return "blood";
   if(s.mode==="curse"&&s.weather?.forcedNight)return "night";
   const c = s.sky || defaults;
@@ -34,9 +35,9 @@ export function phase(s) {
 export function skyTime(s) {
   const c = s.sky || defaults,
     pos = (s.elapsed || 0) % (c.day + c.night);
-  const day = pos < c.day,
+  const day = s.lab?.sky ? s.lab.sky==="day" : pos < c.day,
     duration = day ? c.day : c.night,
-    left = day ? c.day - pos : c.day + c.night - pos;
+    left = s.lab?.sky ? duration : day ? c.day - pos : c.day + c.night - pos;
   const name = phase(s);
   return {
     c,

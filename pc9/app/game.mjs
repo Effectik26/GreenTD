@@ -1,3 +1,5 @@
+import { canAscend, heart, recipe } from "./public/chaos.mjs";
+import { waveCap, allowedMap, defaultMap } from "./public/playtest.mjs";
 import {initTraining,trainingCommand,trainingAllows,trainingTower,trainingFight,trainingCleared} from "./training.mjs";
 import {initCombatJournal,tickCombatJournal,towerDamageType,recordCombatEvent,recordCombatHeal,recordThroneHeal,trackCombatDot,combatDotMeta} from './public/combat-events.mjs';
 import { successfulTalentCrit,weakenResistance,tickTalentPulse } from "./public/talent-combat.mjs";
@@ -80,10 +82,10 @@ import { career, commission, participation, finishWave } from "./career.mjs";
 export function game(
   n,
   {
-    map = "pass",
+    map = defaultMap(n),
     difficulty = "normal",
     mode = "classic",
-    training = false,
+    training = false, lab = false,
     talents = [],
     gates = Array.from({ length: n }, (_, i) => i),
   } = {},
@@ -93,8 +95,8 @@ export function game(
     n < 1 ||
     n > 4 ||
     !validMode(mode) ||
-    (training && (n!==1 || map!=="solo" || mode!=="classic" || difficulty!=="easy")) ||
-    !Object.hasOwn(fields, map) ||
+    (training && (n!==1 || map!=="heart-solo" || mode!=="classic" || difficulty!=="easy")) ||
+    !allowedMap(map) || !Object.hasOwn(fields, map) ||
     !Object.hasOwn(levels, difficulty)
   )
     throw Error("Некорректные параметры матча");
@@ -180,7 +182,7 @@ export function command(s, i, m, fromPlayer = false) {
     if(s.offline&(1<<i))return false;
     if(["cursePick","curseReroll","curseCast"].includes(op))return spellCommand(s,i,m);
     if(["curseSpin","abyssArtifact","curseTower","abyssDealVote"].includes(op))return curseEconomyCommand(s,i,m);
-    if(op==="build"&&hardcoreBuildBlocked(s))return false;
+    if((op==="build"||op==="ascend")&&hardcoreBuildBlocked(s))return false;
   }
   if(op==="merchantBuy"){
     const hp=s.hp;
@@ -216,7 +218,7 @@ export function command(s, i, m, fromPlayer = false) {
     if (s.abyss?.status === "vote" || (cursed(s)&&(spellDraftPending(s)||s.curse.checkpoint||curseDealPending(s)))) return false;
     if (s.abyss) delete s.abyss;
     // A host may shorten the delay, but all clients get the entire warning.
-    if (fromPlayer && preparingBoss(s)) {
+    if (fromPlayer && !s.lab?.hold && preparingBoss(s)) {
       s.countdown = Math.min(s.countdown, s.sky.warning);
       return true;
     }
@@ -267,7 +269,13 @@ export function command(s, i, m, fromPlayer = false) {
     if (detects(t)) refreshSight(s);
     return true;
   }
-  if (op == "build" && !t && Number.isInteger(k) && towers[k]) {
+  if (op === "ascend") {
+    // Bind to the selected instance. Stale packets cannot transmute a replacement.
+    if (!canAscend(s,t,i) || m.uid!==t.uid) return false;
+    cost=recipe(s).gold;
+    t={...t, chaos:true, charge:0, l:5};
+    delete t.firedAt;
+  } else if (op == "build" && !t && Number.isInteger(k) && towers[k]) {
     if (k === 7 && (!Number.isInteger(aura) || !auras[aura])) return false;
     cost = k === 7 ? auras[aura].cost : towers[k][1];
     t = {
@@ -295,9 +303,10 @@ export function command(s, i, m, fromPlayer = false) {
       branch: t.l == 2 ? (detects(t) ? 2 : branch) : t.branch,
     };
   } else return false;
-  cost = towerPrice(s.talents[i],cost,op==="up"?"upgrade":"build");
+  if (op!=="ascend") cost = towerPrice(s.talents[i],cost,op==="up"?"upgrade":"build");
   if(cursed(s)&&op==="build")cost=Math.ceil(cost*hardcoreBuildFactor(s)*curseConstructionFactor(s,i));
   if (s.gold[i] < cost) return false;
+  if (op==="ascend") s.crystals[i]-=recipe(s).shards;
   s.gold[i] -= cost;
   s.totals[i].spent += cost;
   if (op === "build") {
@@ -380,6 +389,34 @@ function curseCheckpoint(s){
   }
   return true;
 }
+export function spawnUnit(s,i,k,boss){
+  const w=s.w,field=fields[s.map];
+      const { baseMax, max, speed, armor, res } = profile(s, w, k, boss);
+      s.units.push({
+        i,
+        boss,
+        originGate: s.gates[i],
+        originOwner: i,
+        k,
+        id: ++s.uid,
+        baseMax,
+        max,
+        hp: max,
+        d: 0,
+        pos: field.paths[s.gates[i]][0],
+        slow: 0,
+        dot: 0,
+        speed,
+        armor,
+        res,
+      });
+      if (boss === MIDAS) s.aurumAt = s.elapsed;
+      if (w === GOLD_WAVE) s.units.at(-1).goldFactor = s.special.goldMultiplier;
+      if (invisible(w)) sight(s, s.units.at(-1));
+      if (w === 40) s.units.at(-1).spawnAt = s.elapsed;
+      if (k === 9) initBoss(s,s.units.at(-1));
+      if(cursed(s))decorateEnemy(s,s.units.at(-1));
+}
 export function tick(s, dt = 0.05) {
   if (s.phase === "lost" || s.phase === "won") {
     s.finale = Math.min(5, s.finale + dt);
@@ -417,6 +454,7 @@ export function tick(s, dt = 0.05) {
     checkAbyssClock(s);
     if(cursed(s)&&(spellDraftPending(s)||curseCheckpoint(s)||curseDealPending(s)))return;
     if (s.abyss?.status === "vote") return;
+    if(s.lab?.hold)return;
     s.countdown = Math.max(0, s.countdown - dt);
     // Unclaimed offers never delay the next regular wave. A decided vote or
     // concluded fight gets at least a short result snapshot even if proposed late.
@@ -438,31 +476,7 @@ export function tick(s, dt = 0.05) {
     s.left--;
     s.timer = w > 36 ? [3.55, 3.2, 2.9, 2.65][w - 37] : 0.77;
     for (let i = 0; i < s.lanes; i++) {
-      const { baseMax, max, speed, armor, res } = profile(s, w, k, boss);
-      s.units.push({
-        i,
-        boss,
-        originGate: s.gates[i],
-        originOwner: i,
-        k,
-        id: ++s.uid,
-        baseMax,
-        max,
-        hp: max,
-        d: 0,
-        pos: field.paths[s.gates[i]][0],
-        slow: 0,
-        dot: 0,
-        speed,
-        armor,
-        res,
-      });
-      if (boss === MIDAS) s.aurumAt = s.elapsed;
-      if (w === GOLD_WAVE) s.units.at(-1).goldFactor = s.special.goldMultiplier;
-      if (invisible(w)) sight(s, s.units.at(-1));
-      if (w === 40) s.units.at(-1).spawnAt = s.elapsed;
-      if (k === 9) initBoss(s,s.units.at(-1));
-      if(cursed(s))decorateEnemy(s,s.units.at(-1));
+      spawnUnit(s,i,k,boss);
     }
   }
   tickBossAbilities(s);
@@ -479,7 +493,7 @@ export function tick(s, dt = 0.05) {
     let a = s.units
       .filter(
         (u) =>
-          !u.hidden &&
+          !u.hidden && (!t.chaos || u.hp>0) &&
           (u.boss !== 6 || s.elapsed - u.spawnAt >= 1.35) &&
           dist(u.pos, t.pos) <= z.range &&
           (u.k !== 5 || z.air) &&
@@ -496,6 +510,12 @@ export function tick(s, dt = 0.05) {
       t.cd = 0;
       continue;
     }
+    if (t.chaos) {
+      // Boss first, then the unit with most health. Ties retain lane priority.
+      a.sort((x,y)=>Number(y.k===9)-Number(x.k===9) || y.hp-x.hp);
+      t.charge=(t.charge+1)%heart.cycle;
+    }
+    const nova=t.chaos && t.charge===0;
     let power = z.phys + z.magic;
     t.firedAt = s.elapsed;
     t.cd = z.delay + Math.min(0, t.cd);
@@ -504,7 +524,7 @@ export function tick(s, dt = 0.05) {
     const volley = { pos: t.pos, total: 0, until: 0 };
     for (let u of a.slice(0, z.jumps)) {
       let duration =
-        t.k == 3
+        t.chaos ? (nova ? .32 : .22) : t.k == 3
           ? 0.15
           : Math.max(0.15, dist(from, u.pos) / (t.k == 1 ? 8 : 19));
       let aim =
@@ -517,8 +537,8 @@ export function tick(s, dt = 0.05) {
           : null;
       const shot = {
         from,
-        origin:
-          from === t.pos
+        ...(t.chaos ? {chaos:nova ? 2 : 1} : {}),
+        origin: t.chaos ? heart.height*.91 : from === t.pos
             ? [2.06, 1.46, 2.08, 2.46, 1.95, 2.11, 1.65][t.k] +
               0.102 * (t.l - 1)
             : 0.83,
@@ -535,7 +555,7 @@ export function tick(s, dt = 0.05) {
       };
       Object.defineProperty(shot, "volley", { value: volley });
       volley.until = Math.max(volley.until, duration);
-      Object.defineProperty(shot, "traits", { value: z });
+      Object.defineProperty(shot, "traits", { value: nova ? {...z,radius:heart.novaRadius} : z });
       s.shots.push(shot);
       from = u.pos;
     }
@@ -560,7 +580,8 @@ export function tick(s, dt = 0.05) {
     effect(s, p.k, p.to, {
       source: p.source,
       y: p.end,
-      radius: p.k === 2 ? p.traits.radius : undefined,
+      radius: p.chaos || p.k === 2 ? p.traits.radius : undefined,
+      ...(p.chaos ? {chaos:p.chaos} : {}),
     });
     if (p.k === 1 || p.k === 3)
       field.props.forEach((pos, id) => {
@@ -578,6 +599,7 @@ export function tick(s, dt = 0.05) {
           (v) =>
             !v.hidden &&
             v.hp > 0 &&
+            (!p.chaos || v.boss !== 6 || s.elapsed - v.spawnAt >= 1.35) &&
             (v.k !== 5 || z.air) &&
             dist(v.pos, p.to) < z.radius,
         )
@@ -591,7 +613,8 @@ export function tick(s, dt = 0.05) {
       const factor =
         (p.k === 6 && v.k === 5 ? 4 : 1) *
         (lucky ? 3 : critical ? z.mult : 1) *
-        (p.k !== 1 && v !== u ? (p.k === 2 ? 0.74 : 0.46) : 1);
+        (p.chaos===2 ? 2 : p.chaos ? (v===u ? 1 : .6) :
+          p.k !== 1 && v !== u ? (p.k === 2 ? 0.74 : 0.46) : 1);
       const strike =
         (z.phys * (1 - deb.armor * (1 - z.arpen)) + z.magic * magic) * factor;
       if (strike <= 0) {
@@ -709,7 +732,7 @@ export function tick(s, dt = 0.05) {
         effect(s, s.walls[wall] ? 11 : 12, wallPosition(s.map, s.gates[wall]));
       }
     } else {
-      u.d += Math.min(advance, traffic?.get(u) ?? Infinity);
+      if(!s.lab?.freeze)u.d += Math.min(advance, traffic?.get(u) ?? Infinity);
       delete u.attack;
     }
     u.slow = Math.max(0, u.slow - dt);
@@ -728,7 +751,7 @@ export function tick(s, dt = 0.05) {
         return false;
       }
       if(cursed(s)&&u.k===9&&!u.abyss&&!u.summon)recordCurseTeam(s,"escapedBosses");
-      const leak=applyThroneTalentDamage(s,breachDamage(u)*(cursed(s)?hardcoreBreachFactor(s,u):1),field.core);
+      const leak=s.lab?.immortal?0:applyThroneTalentDamage(s,breachDamage(u)*(cursed(s)?hardcoreBreachFactor(s,u):1),field.core);
       s.damageByLane[u.i] = +(s.damageByLane[u.i]+leak).toFixed(6);
       return false;
     }
@@ -756,8 +779,8 @@ export function tick(s, dt = 0.05) {
   else if (!s.units.length && !s.left) {
     s.shots = [];
 
-    s.phase = w == 40 ? "won" : "prep";
-    s.countdown = w === 40 ? 0 : durations.between;
+    s.phase = w >= (s.lab?40:waveCap(s.mode)) ? "won" : "prep";
+    s.countdown = w >= (s.lab?40:waveCap(s.mode)) ? 0 : durations.between;
     trainingCleared(s);
     for (let i = 0; i < s.n; i++)
       income(
@@ -774,7 +797,7 @@ export function tick(s, dt = 0.05) {
       if(cursed(s)){
         if(s.w%5===0){
           s.curse.checkpoint={wave:s.w,phase:"draft"};
-          openSpellDraft(s,s.w);
+          if(!s.lab?.skipDraft)openSpellDraft(s,s.w);
         }else prepareMutations(s,s.w+1);
       }else{
         offerAbyss(s);

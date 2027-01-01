@@ -1,3 +1,4 @@
+import { newHeartMaps, isNewHeart, isHeartFamily } from "./heart-family-maps.mjs";
 import { study } from "./south-study.mjs";
 import { solo, duo, trio } from "./realms.mjs";
 import { west, summit, bankPads, ridgePads } from "./demo-curves.mjs";
@@ -25,8 +26,8 @@ function arcLengths(path) {
 }
 export function point(i, d, map = "pass") {
   const p = layouts[map].paths[i];
-  if (map === "demo" || map === "south-study" || map === "moonfall") {
-    const ends = (map === "demo" ? demoArcs : map === 'moonfall' ? moonArcs : studyArcs)[i];
+  if (map === "demo" || map === "south-study" || map === "moonfall" || isHeartFamily(map)) {
+    const ends = (isNewHeart(map)?variantArcs[map]:map==="heart"?heartArcs:map === "demo" ? demoArcs : map === 'moonfall' ? moonArcs : studyArcs)[i];
     if (d >= ends.at(-1)) return null;
     let lo = 0,
       hi = p.length - 1;
@@ -205,8 +206,10 @@ const southStudy = {
 const studyArcs = southStudy.paths.map(arcLengths);
 import { moonfall } from "./moonfall.mjs";
 const moonArcs = moonfall.paths.map(arcLengths);
-export const layouts = { ...fields, demo, "south-study":southStudy, moonfall };
-export const isSquad = (map) => map === "pass" || map === "demo" || map === "south-study";
+import {heart} from "./heart-map.mjs";const heartArcs=heart.paths.map(arcLengths);
+const variantArcs=Object.fromEntries(Object.entries(newHeartMaps).map(([id,f])=>[id,f.paths.map(arcLengths)]));
+export const layouts = { ...fields, heart, ...newHeartMaps, demo, "south-study":southStudy, moonfall };
+export const isSquad = (map) => isHeartFamily(map) || map === "pass" || map === "demo" || map === "south-study";
 for (const f of Object.values(layouts)) {
   f.core ??= [0, 0];
   f.lengths = f.paths.map((path) =>
@@ -217,6 +220,8 @@ for (const f of [fields.pass, demo, southStudy])
   f.joinAt = f.paths.map((path) =>
     path.slice(1, -2).reduce((a, b, j) => a + distance(path[j], b), 0),
   );
+heart.joinAt=heart.lengths.map(d=>d-5);
+for(const f of Object.values(newHeartMaps))f.joinAt=f.lengths.map(d=>d-4.17);
 export const onCauseway = (s, u) =>
   isSquad(s.map) && u.d >= layouts[s.map].joinAt[s.gates[u.i]];
 export {

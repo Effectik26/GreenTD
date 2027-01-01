@@ -86,8 +86,8 @@ export function rankLock(ranks,id,points=TREE_MAX_POINTS){
  if(allocated<t.requirement)return "Вложите "+t.requirement+" очков в нижние ярусы ветки";
  return "";
 }
-export function treeBonuses(ranks,mode="classic"){
- const safe=canonicalRanks(ranks),out={};
+export function treeBonuses(ranks,mode="classic",lab=false){
+ const safe=lab?ranks:canonicalRanks(ranks),out={};
  const add=(k,v)=>out[k]=(out[k]||0)+v;
  for(const t of treeTalents){
   const rank=safe[t.id]||0;if(!rank)continue;

@@ -1,3 +1,8 @@
+import {ownsHeart} from "./chaos.mjs";
+import { keepTowerPortraitNodes, restoreTowerPortraitNodes } from "./amethyst-variants.mjs";
+import { openMatch, cancelLoading, loadingMatch } from "./crystal.mjs";
+import { mapName as loadingTitle } from "./map-catalog.mjs";
+import { matchWaves } from "./playtest.mjs";
 import {mountSteamMenu,steamInviteReceived} from "./steam-ui.mjs";
 import {createTrainingGuide} from "./training-ui.mjs";
 import { t as tr, getLanguage, setLanguage, localizeStatic } from "./i18n.mjs";
@@ -5,6 +10,7 @@ import { createHardcoreUI } from "./hardcore-ui.mjs";
 import { hardcoreBuildFactor, hardcoreBuildBlocked, CURSES } from "./hardcore-enemies.mjs";
 import { curseConstructionFactor } from "./curse-economy-config.mjs";
 import { groundAt, projectGround, enemyAt, prepareWardenArt } from "./scene.mjs";
+import {createLabUI} from "./lab-ui.mjs";
 import { shell,updateCompact,fit,forge,inspect,sites,controls } from "./lunar-shell.mjs";
 import { attachProfile } from "./lunar-profile.mjs";
 import { panelSounds } from "./lunar-hud.mjs";
@@ -13,7 +19,6 @@ import { createMerchantUI, merchantButton, merchantVisit } from "./merchant-ui.m
 import { abyssConfig } from "./abyss-config.mjs";
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { createAbyssUI } from "./abyss-ui.mjs";
-import { prepareDemo } from "./demo-landscape.mjs";
 import { phase as sunPhase } from "./sky.mjs";
 import { updateDial } from "./sky-ui.mjs";
 import { feed, lockedCard, confirmLand, compose } from "./overlays.mjs";
@@ -28,6 +33,7 @@ import {
 import { buffs } from "./panels.mjs";
 import { scout, waveUI } from "./wave-ui.mjs";
 import { gatesCard, clean } from "./lobby.mjs";
+import { captureFamilyLobby, bindFamilyLobby } from "./heart-lobby-map.mjs";
 import { front, soundLabel } from "./front.mjs";
 import { luckCrystal } from "./talent-art.mjs";
 import { auras } from "./auras.mjs";
@@ -183,7 +189,7 @@ function note(t) {
   timeout = setTimeout(() => (toast.textContent = ""), 3500);
 }
 function send(op, data = {}) {
-  if (s?.paused && !["chat", "pause"].includes(op))
+  if (s?.paused && !["chat", "pause","lab"].includes(op))
     return note("Матч на паузе");
   if (!connected && !["create", "join"].includes(op)) {
     note("Соединяемся с ведущим…");
@@ -216,6 +222,7 @@ const merchantUI = createMerchantUI(send);
 const atlasUI = createAtlasUI();
 const hardcoreUI = createHardcoreUI({send,note,groundAt,projectGround,enemyAt,closeAtlas:()=>atlasUI.close({restore:false}),isAtlasOpen:()=>atlasUI.isOpen()});
 async function leave(message) {
+  cancelLoading();
   const oldRoom = room;
   connected = false;
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
@@ -303,6 +310,7 @@ function connect() {
       case "expired":
         leave(e.message);
         break;
+      case "labReply": labUI.reply(e);break;
       case "notice":
         note(e.message);
         break;
@@ -359,7 +367,15 @@ function connect() {
             selectedUnit = null;
             document.querySelectorAll("dialog[open]").forEach((d) => d.close());
           }
-          if (m.s && !s) center(null, m.s, m.map);
+          if (m.s && !s) {
+            const state=m.s;
+            openMatch({
+              state, seat:me.i, layout:gameLayouts[state.map], name:loadingTitle(state.map),
+              difficulty:tr(levels[state.difficulty]?.name),
+              total:matchWaves(state)
+            },()=>{ if(s&&room?.matchId===m.matchId)hardcoreUI.update(s,room,me?.i,connected); });
+            center(null, state, m.map);
+          } else if(loadingMatch() && (!m.s || m.s.phase!=="prep" || m.s.w>0)) cancelLoading();
           const priorAudio = connected && s ? room : null;
           changes(s, m.s, me.i, note);
           if (!connected || toast.dataset.network) {
@@ -411,8 +427,10 @@ function connect() {
   worker.postMessage({ type: "init" });
   if (initial.message) note(initial.message);
 }
+const labUI=createLabUI(send);
 let menuState;
 function draw() {
+  labUI.update(room,me?.i,connected);
   const view = s ? "match" : room ? "lobby" : page || "home";
   if (menuState !== view) {
     if (menuState === "match") document.getElementById("quests")?.remove();
@@ -460,10 +478,10 @@ function draw() {
       return;
     }
     prepareWardenArt();
-    if (room.map === "demo") prepareDemo();
+    const previousFamilyLobby=captureFamilyLobby(ui);
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · ПОДГОТОВКА")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="curse"?`<p class="abyss-solo-note">${tr("Испытания Врат обязательны после 10/20/30-й волн.")}</p>`:abyssConfig.enabled ? `<p class="abyss-solo-note">${tr("Врата бездны доступны после 10-й, 20-й и 30-й волн. Выбор сложности запускает испытание без голосования.")}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · HEART V14 TEST")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й, 20-й и 30-й волн.":"Abyss Gates open after waves 10, 20 and 30."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
@@ -473,7 +491,7 @@ function draw() {
         .join("") +
       `<br><button class="wide" data-a="lobbyProfile">${tr("Таланты и достижения")} · ${Math.max(0, (account.xp!=null?talentPoints(account.xp):0)-treeSpent(account.talentTree?.ranks??{}))} ${tr("свободн.")}</button><button class="wide main" data-a="${i ? "clientReady" : "start"}" ${i ? (room.players[i].ready || room.players[i].gate < 0 ? "disabled" : "") : room.players.some((p) => p.online && (!p.ready || p.gate < 0)) ? "disabled" : ""}>${i ? tr("Готов к бою") : tr("Начать матч")} · ${room.players.filter((p) => p.ready && p.online).length}/${room.players.filter((p) => p.online).length}</button><button class="wide" data-a="exit">${tr("В главное меню")}</button>` +
       "</div>" +
-      gatesCard(room, i) +
+      gatesCard(room, i, previousFamilyLobby) +
       "</div>";
     if (room) {
       if(!room.steam)invitation(room.code);
@@ -485,12 +503,13 @@ function draw() {
           if (map.value === "moonfall" && room.players[0].gate < 0) send("gate", { gate: 0 });
         };
     }
+    bindFamilyLobby(ui,previousFamilyLobby);
     signal();
     return;
   }
   let t = s.built[id],
     prep = s.phase == "prep",
-    wave = Math.min(s.training?.total??40,s.w + (prep ? 1 : 0));
+    wave = Math.min(matchWaves(s),s.w + (prep ? 1 : 0));
   let boss = s.units.find((u) => u.k === 9 && u.i === i);
   const unit = s.units.find((u) => !u.hidden && u.id === selectedUnit);
   if (!unit) selectedUnit = null;
@@ -512,6 +531,8 @@ function draw() {
     t?.k,
     t?.l,
     t?.branch,
+    t?.chaos, t?.charge, t?.k===3 && ownsHeart(s,i),
+    t?.k===3 && s.abyss?.status,
     t?.slots,
     t?.aura,
     s.crystals[i],
@@ -554,7 +575,7 @@ function draw() {
         : boss
           ? bosses[boss.boss ?? bossId(s.w)]
           : "");
-    const previousPanel=ui.querySelector(".commands");
+    const previousPanel=ui.querySelector(".commands"),portraitNodes=keepTowerPortraitNodes(previousPanel);
     const rank = ui.querySelector(".matchRank");
     const previousSolar = ui.querySelector(".solar");
     const solarFocused = previousSolar && document.activeElement === previousSolar;
@@ -599,6 +620,7 @@ function draw() {
     const picker=ui.querySelector("#forgePlot");
     if(picker)picker.onchange=()=>{id=+picker.value;draw()};
     const panel=ui.querySelector(".commands");
+    restoreTowerPortraitNodes(panel,portraitNodes);
     if(panel&&getLanguage()!=="ru")localizeStatic(panel);
     if(panel && !previousPanel && !matchMedia("(prefers-reduced-motion:reduce)").matches)
       panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"});
@@ -636,7 +658,7 @@ function draw() {
   buffs(s);
   updateAbyssUI(s, room, i, connected);
   merchantUI.update(s, room, i, connected, ui);
-  hardcoreUI.update(s,room,i,connected);
+  if(!loadingMatch())hardcoreUI.update(s,room,i,connected);
   updateTraining(s,ui);
   if (["lost", "won"].includes(s.phase)) return;
   scout(s);
@@ -773,6 +795,7 @@ ui.onclick = async (e) => {
     }
   }
   if(a==="previewTower"){
+    if(selection===j)return;
     selection=j;
     ui.querySelectorAll(".choices button").forEach((b,k)=>b.setAttribute("aria-pressed",k===j));
     ui.querySelector(".inspection").innerHTML=inspect(s,me.i,j,priceOf(j));
@@ -845,12 +868,19 @@ ui.onclick = async (e) => {
     return;
   if (["bag", "casino", "team"].includes(a))
     return openGear(a, room, me.i, send, id, +el.dataset.uid);
+  if (a === "ascend") return send(a,{id,uid:Number(el.dataset.uid)});
   if (a === "land" || a === "token")
     return confirmLand(s, me.i, id, a === "land" ? "gold" : "token", send);
   if(a==="build" && hardcoreBuildBlocked(s))return note("Проклятие: строительство запрещено на этой волне.");
   if (a === "build" && j === 7) { cue("choose");return chooseAura(s, me.i, id, send); }
   if (a === "full") return window.vale.window("fullscreen");
   if (a === "quit") return window.vale.window("quit");
+  if(a==="atlasMap"&&!s&&room){
+    if(me.i||el.disabled)return;
+    const field=ui.querySelector("#field"),next=el.dataset.map;
+    if(field&&!field.disabled&&field.value!==next&&[...field.options].some(o=>o.value===next&&!o.disabled)){field.value=next;field.dispatchEvent(new Event("change",{bubbles:true}));}
+    return;
+  }
   if (a === "gate") return send("gate", { gate: j });
   if (a === "scout") {scout(s,true);if(s.training?.stage==="scout")send("trainingNext");return;}
   if (a === "give" && s.paused) return;

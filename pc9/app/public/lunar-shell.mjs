@@ -1,3 +1,5 @@
+import {chaosHint} from "./chaos-ui.mjs";
+import { matchWaves } from "./playtest.mjs";
 import { t as tr, formatNumber } from "./i18n.mjs";
 import { trainingName } from "./training-ui.mjs";
 import { mapName } from "./map-catalog.mjs";
@@ -8,6 +10,7 @@ import { layouts, isOpen, slotOf, strideOf, towers } from "./data.mjs";
 import { buildAdvice, evolution } from "./build-advice.mjs";
 import { amethystTowerPortrait as portrait } from "./amethyst-variants.mjs";
 import { stats } from "./defense.mjs";
+import { names } from "./tower-names.mjs";
 import { dial } from "./sky-ui.mjs";
 import { ribbon } from "./wave-ui.mjs";
 import { channels, volume, soundOn } from "./sound.mjs";
@@ -20,7 +23,7 @@ const commands=[
 ];
 export function shell(s,i,w,lan){
  const day=dial(s,i);
- const waveLabel=s.abyss?.status==="active"?tr("Врата бездны"):tr("Волна")+" "+w+" / "+(s.training?.total??40);
+ const waveLabel=s.abyss?.status==="active"?tr("Врата бездны"):tr("Волна")+" "+w+" / "+(matchWaves(s));
  const wave=ribbon(s,w).replace("<b>",icon("flag")+waveLabel+'<div class="forecast"><b>').replace("</button>","</div></button>");
  return `<div class="moonHUD">
  <header class="top">
@@ -55,8 +58,8 @@ export function sites(s,i){
 }
 export function forge(s,i,id,keys,fee,k){
  const plots=sites(s,i).filter(n=>isOpen(s,n));
- const buttons=towers.map(([name],j)=>`<button class="build" data-a="previewTower" data-j="${j}" aria-pressed="${k===j}">
- <kbd>${keys[j]}</kbd><img src="${portrait({k:j})}" alt="">${tr(name)}
+ const buttons=towers.map(([name],j)=>`<button class="build" title="${tr(towers[j][0])}" data-a="previewTower" data-j="${j}" aria-pressed="${k===j}">
+ <kbd>${keys[j]}</kbd><img src="${portrait({k:j})}" alt=""><strong class="towerName">${tr(names[j])}</strong>
  <span class="${s.gold[i]<fee(j)?"costly":""}">${icon("coin")}${fee(j)}${j===7?"+":""}</span></button>`).join("");
  return `<section class="commands forgeWindow" aria-label="${tr("Строительство")}">
  ${ornaments}<button class="lunarClose" data-a="close" aria-label="${tr("Закрыть")}"><svg><use href="#lunar-close"/></svg></button>
@@ -70,9 +73,9 @@ export function forge(s,i,id,keys,fee,k){
 export function inspect(s,i,k,cost){
  const price=cost>s.gold[i]?tr("Не хватает")+" "+(cost-s.gold[i])+" "+tr("зол."):k===7?tr("Выбрать ауру"):tr("Построить за")+" "+cost+" "+tr("зол.");
  const base=stats({k,l:1});
- return `<div class="sample"><img alt="" src="${portrait({k})}"><div><h3>${tr(towers[k][0])}</h3>${tr(towers[k][5])}</div></div>
+ return `<div class="sample"><img alt="" src="${portrait({k})}"><div><h3>${tr(names[k])}</h3>${tr(towers[k][5])}</div></div>
  <div class="power">${base.power?tr("Урон")+"　"+base.power+"　　 "+tr("Дальность")+"　"+fmt(base.range):k===7?tr("Девять аур на выбор"):tr("Доход за волну")+"　"+base.income}</div>
- <div class="targets">${tr(buildAdvice[k][1])}</div>${evolution(k)}
+ <div class="targets">${k===3&&!s.training?'<b class="chaosHint">✦ '+chaosHint(s)+'</b>':tr(buildAdvice[k][1])}</div>${evolution(k,!s.training)}
  <button class="forgeBuy" data-a="build" data-j="${k}" ${cost>s.gold[i]?"disabled":""}>${price}</button>`;
 }
 export const ornaments=`<svg class="diadem"><use href="#lunar-diadem"/></svg>`+["nw","ne","sw","se"].map(c=>`<svg class="gilt ${c}"><use href="#lunar-filigree"/></svg>`).join("");

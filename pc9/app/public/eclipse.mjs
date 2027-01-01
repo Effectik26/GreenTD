@@ -1,4 +1,5 @@
 import { visual } from "./tuning.mjs";
+import { prepareHeartActorLighting } from "./heart-actor-light.mjs";
 import { shareSteel } from "./forge.mjs";
 import * as T from "./three.js";
 import { GLTFLoader } from "./GLTFLoader.js";
@@ -197,6 +198,9 @@ function create(glb) {
       };
     }
   });
+  // Keep the authored rig and its dissolve shader; lift only opaque body
+  // materials during Heart night, never the Warden's spell or shadow sprites.
+  prepareHeartActorLighting(model,false,false,.62);
   world.add(model);
   const pivot = (bone, x, y, z) => {
     let p = parts[bone];

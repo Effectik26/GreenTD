@@ -1,25 +1,42 @@
+import {isHeartFamily,isNewHeart,heartFooting} from "./heart-family-maps.mjs";
+import {eyeHeight} from "./star-eye.mjs";
+import {falconHeight} from "./falcon.mjs";
+import {starShot,starHit,falconShot,falconHit} from "./star-shot.mjs";
+import {solarSignals} from "./solar.mjs";
+import {perks as solarPerks} from "./progression.mjs";
+import {wingHeight,wingFX} from "./wing.mjs";
+import {spireHeight,spireFX} from "./thunder.mjs";
+import {winterHeight,winterFX} from "./winter.mjs";
+import {muzzle,siegeFX} from "./mortar.mjs";
+import {minePaid} from "./gold-vein.mjs";
+import { chaosStage, loadCitadel } from "./chaos-model.mjs";
+import { chaosEffects, previewAttack } from "./chaos-fx.mjs";
+import { THRONE_BREAK } from "./throne-motion.mjs";
 import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
   drawCombatJuiceVfx,drawCombatUnitHit,drawCombatShotFX,combatShake,combatLightPulse } from "./combat-juice-vfx.mjs";
 import { renderCombatJuice,resetCombatJuice } from "./combat-juice-ui.mjs";
 import { updateCombatJuiceAudio,resetCombatJuiceAudio } from "./curse-juice-audio.mjs";
 import { juiceSettings } from "./combat-juice-settings.mjs";
+import {createSpellStage} from "./spell-stage.mjs";
 import { createCurseFxPool, beginCurseFx, endCurseFx, prewarmCurseFx, createCurseFrameBudget } from "./curse-fx-pool.mjs";
 import { drawCurseEffects, drawCurseUnit, labelCurseEffects, resetCurseEffects, curseAtmosphereVisual, curseDetail, setCurseDetail } from "./curse-effects.mjs";
 import { drawBossEffects, drawBossStatus, labelBossEffects, resetBossEffects } from "./boss-effects.mjs";
 import { merchantSite, activeMerchant, createMerchantStage } from "./merchant-scene.mjs";
 import { abyssAppearance, abyssRoster, possessedLow } from "./abyss-roster.mjs";
 import { createAbyssVisualStage } from "./abyss-visuals.mjs";
-import { createPlotArt, builtTowerY, builtTowerShadowY } from "./plot-art.mjs";
+import { createPlotArt } from "./plot-art.mjs";let builtTowerY=.014,builtTowerShadowY=.029;
 import { syncSouthThrone } from "./south-throne.mjs";
 import { createFinaleClock, finaleDuration, finalePresentation } from "./finale-clock.mjs";
 import { guardianActive, displayThroneHp, RESILIENCE_RULES } from "./talent-resilience.mjs";
-import { openTowerStage, closeTowerStage, resetTowerStage, readyTower, drawTower, artRevision } from "./imported-towers.mjs";
-import { sphinx, sphinxAura } from "./aurum.mjs";
-import { bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
+import { openTowerStage, closeTowerStage, resetTowerStage, readyTower, drawTower, artRevision, prepareTowerGeometry, prepareTowerPrograms, towerGeometryReady } from "./imported-towers.mjs";
+import { sphinxAura } from "./aurum.mjs";
+import { bossModelKinds, bossMotion, bossPositionY, bossStage } from "./boss-cast.mjs";
 import { preparingBoss } from "./sky.mjs";
 import { visual } from "./tuning.mjs";
 import { loadWarden, warden, hideWardens, resetWardens, previewWarden } from "./eclipse.mjs";
 import { finalTiming } from "./waves.mjs";
+import { setHeartActorLighting } from "./heart-actor-light.mjs";
+import { weatherAt } from "./heart-weather.mjs";
 import { daylight, lightState, wind } from "./dusk.mjs";
 import { composition } from "./lighting.mjs";
 import { terrainCache } from "./biome.mjs";
@@ -31,11 +48,12 @@ import {
   loadSky,
   preload,
 } from "./cast.mjs";
+import {alchemyEffects,kettleHeight} from "./cauldron.mjs";
 import { dim } from "./forge.mjs";
 import { getLanguage } from "./i18n.mjs";
 import { isOpen, landPrice } from "./data.mjs";
 import { renderOverlays, resetOverlays } from "./overlays.mjs";
-import { detects, detector, auras } from "./auras.mjs";
+import { detector, auras } from "./auras.mjs";
 import { combatStats } from "./modifiers.mjs";
 import * as T from "./three.js";
 import {
@@ -156,11 +174,12 @@ function applyQuality() {
   r.shadowMap.needsUpdate = true;
 }
 applyQuality();
+function heartAA(){if(!soft&&isHeartFamily(mapName)&&quality>=2)r.setPixelRatio(Math.min(quality===3?1.6:1.3,Math.max(devicePixelRatio,quality===3?1.5:1.2)));}
 export function changeQuality(j) {
   quality = j;
   localStorage.valeQuality = j;
   prevView = "";
-  applyQuality();
+  applyQuality();heartAA();
 }
 sun.shadow.normalBias = 0.031;
 sun.shadow.bias = -0.00018;
@@ -173,6 +192,19 @@ const base = new T.Group(),
   atlas = batch(base),
   plotArt = createPlotArt(base);
 scene.add(base, actors);
+import {heartScene} from "./heart-stage.mjs";
+const vista=heartScene(base,actors);
+import {createHeartFamilyScene} from "./heart-family-stage.mjs";
+const familyVista=createHeartFamilyScene(base,actors);
+const currentHeartVista=id=>isNewHeart(id)?familyVista:vista;
+const signals=solarSignals(actors);
+const cutters=wingFX(actors);
+const stormBolts=spireFX(actors);
+const iceStorm=winterFX(actors);
+const siege=siegeFX(actors);
+const brews=alchemyEffects(actors);
+const hearts=chaosStage(actors), attacks=chaosEffects(actors);
+const spellStage=createSpellStage(actors);
 const curseFxPool=createCurseFxPool(actors), curseFrameBudget=createCurseFrameBudget();
 let curseLastFrame=0;
 const abyssStage=createAbyssVisualStage(actors,cueAbyssOpen);
@@ -199,6 +231,7 @@ function structures(s) {
           o.k,
           o.l,
           o.branch,
+          o.chaos,
           o.aura,
           o.disabledUntil > s.elapsed,
           ...o.pos,
@@ -210,7 +243,8 @@ function structures(s) {
   begin(masonry);
   if (s.phase !== "lost") fortress();
   for (const o of rows) {
-    if (readyTower(o)) continue;
+    if (o.k===3 || o.chaos) loadCitadel("field");
+    if (o.chaos || readyTower(o)) continue;
     const build = () =>
       joint(o.pos[0], builtTowerY, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
     if (o.disabledUntil > s.elapsed) dim(build);
@@ -229,10 +263,12 @@ const post = composition(r, scene, cam);
 const merchantStage = createMerchantStage(actors);
 let prevStatic;
 function paint(view, album) {
+  const bakedHeart=!album&&isHeartFamily(mapName);
+  const heartMap=!album&&isHeartFamily(mapName);
   if (!soft || album) {
     r.autoClear = true;
     r.shadowMap.autoUpdate = true;
-    if (quality >= 2 && !album && gl.getExtension("EXT_color_buffer_float"))
+    if (!heartMap && quality >= 2 && (!album || album.chaos || (album.tab===0&&(album.k===0||album.k===5||album.k===7||album.k===6||album.k===3||album.k===2||album.k===1||album.k===4||album.k===8))) && gl.getExtension("EXT_color_buffer_float"))
       post(quality);
     else r.render(scene, cam);
     return;
@@ -242,6 +278,7 @@ function paint(view, album) {
   if (!cache) {
     cache = new T.WebGLRenderTarget(w, h, {
       type: T.HalfFloatType,
+      samples: bakedHeart && quality>0 ? 2 : 0,
       depthTexture: new T.DepthTexture(w, h),
     });
     screenCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 2);
@@ -261,6 +298,9 @@ function paint(view, album) {
     });
     sheetScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), copy));
   }
+  // Resolve the Cycles pass in display space once. Dynamic actors retain ACES.
+  const resolve=sheetScene.children[0].material;
+  if(resolve.toneMapped===bakedHeart){resolve.toneMapped=!bakedHeart;resolve.needsUpdate=true;}
   r.shadowMap.autoUpdate = false;
   if (!prevView || view !== prevStatic) {
     prevStatic = view;
@@ -276,6 +316,7 @@ function paint(view, album) {
   base.visible = false;
   r.autoClear = true;
   r.render(sheetScene, screenCam);
+  if(bakedHeart&&!soft&&quality>=2)r.shadowMap.needsUpdate=true;
   r.autoClear = false;
   r.render(scene, cam);
   base.visible = true;
@@ -292,6 +333,7 @@ loadSky(scene, () => {
 // every frame until the mesh arrived. This could leave a blank scene and
 // dozens of duplicate draw calls for the rest of the match.
 let matchPreload, wardenWarm, wardenState="pending", bakeFailed=false, mapBakeCount=0, firstMapPaint=false;
+let towerProgramsReady=true,towerProgramsPending=false,towerWarmEpoch=0;
 export function prepareWardenArt() {
   if (!wardenWarm) {
     let timeout;
@@ -305,9 +347,15 @@ export function prepareWardenArt() {
   return wardenWarm;
 }
 function prepareActorsAfterMap(){
-  if(!matchPreload)matchPreload=new Promise(resolve=>setTimeout(resolve,500))
-    .then(()=>preload(Array.from({length:16},(_,k)=>k)))
-    .catch(error=>console.warn("VOIDWARD match model prewarm",error));
+  if(!matchPreload)matchPreload=new Promise(resolve=>setTimeout(resolve,120))
+    .then(async()=>{
+      // Stream only approved NPC LODs and the renewed boss/Abyss family.
+      // The prepared boss of the upcoming wave also requests its own model
+      // directly, so even quick starts never depend on legacy art.
+      await preload();
+      const models=[...bossModelKinds,possessedLow.model,...Object.values(abyssRoster).map(s=>s.model)];
+      for(let i=0;i<models.length;i+=2)await Promise.all(models.slice(i,i+2).map(bossStage.request));
+    }).catch(error=>console.warn("VOIDWARD match model prewarm",error));
 }
 const mapStatus=document.createElement("output");
 mapStatus.id="map-render-status";mapStatus.hidden=true;mapStatus.setAttribute("role","status");
@@ -316,6 +364,7 @@ document.body.append(mapStatus);
 function showMapStatus(failed=false){
   mapStatus.textContent=getLanguage()==="ru"?(failed?"Не удалось загрузить карту. Выйдите и начните новый матч.":"Загрузка карты…"):(failed?"Could not load the map. Exit and start a new match.":"Loading map…");
   mapStatus.hidden=false;
+  if(failed)window.dispatchEvent(new Event("vale-map-error"));
 }
 let angle = 0.927295218,
   zoom = 1,
@@ -347,7 +396,7 @@ export function enemyAt(e){
   }
   return found;
 }
-let mapName = "pass",
+let mapName = "heart-solo",
   chosen = [...fields[mapName].paths.keys()];
 function camera() {
   return fields[mapName].camera ?? [0, -3.05, 0.954, 1.057, 26, 26];
@@ -358,13 +407,20 @@ function clampView(v, i) {
 }
 export function center(i, initial, variant) {
   if (initial) {
-    // A fresh Atlas session fetches only its selected art. Match prep can
-    // still prewarm old models in the background before they enter a lane.
+    // Atlas fetches selected art; match prep starts the first approved NPC
+    // before terrain completes, with the rest streamed after first paint.
     prepareWardenArt();
+    preload([0]).catch(error=>console.warn("VOIDWARD first-wave art",error));
+    if(isHeartFamily(initial.map)&&!towerGeometryReady)prepareTowerGeometry();
+    // SwiftShader cannot asynchronously precompile all 72 tower variants.
+    // Geometry still warms below; let new Cycles family maps reach the
+    // first painted frame instead of synchronously blocking for minutes.
+    // Native graphics and the original Heart keep the existing prewarm.
+    towerProgramsReady=!isHeartFamily(initial.map)||(soft&&isNewHeart(initial.map));towerProgramsPending=false;towerWarmEpoch++;
     bakeFailed=false;mapBakeCount=0;firstMapPaint=false;
     r.domElement.dataset.mapBakes="0";
     r.domElement.dataset.mapReady="false";
-    mapName = initial.map;
+    vista.detach();familyVista.detach();mapName = initial.map;applyQuality();heartAA();builtTowerY=isHeartFamily(mapName)?.31:.014;builtTowerShadowY=builtTowerY+.015;if(mapName==="heart")vista.load();else if(isNewHeart(mapName))familyVista.load(fields[mapName]);
     chosen = initial.gates;
     if (baked) {
       for (const o of [...base.children])
@@ -381,7 +437,7 @@ export function center(i, initial, variant) {
     }
     document.documentElement.classList.remove("panorama");
     resetOverlays();
-    resetBossEffects(); resetCurseEffects(); curseFrameBudget.reset(); curseLastFrame=0;
+    resetBossEffects(); resetCurseEffects(); spellStage.reset(); curseFrameBudget.reset(); curseLastFrame=0;
     resetCombatJuiceVfx();resetCombatJuice();resetCombatJuiceAudio();
     latest = 0;
     lastRadar = 0;
@@ -390,6 +446,7 @@ export function center(i, initial, variant) {
     cinema = null;
     finaleClock.reset();
     lastState = previousCore = null;
+    minePulses.clear();
     guardianVisualKey=null;
     strikes = [];
     flashes = [];
@@ -412,6 +469,7 @@ export function center(i, initial, variant) {
   focus = i == null ? [x, z] : [...fields[mapName].views[i]];
   zoom = i == null ? scale : 1.82;
 }
+const minePulses=new Map();
 let lastState,
   oldUnits = new Map(),
   stamp = 0,
@@ -468,6 +526,11 @@ function update(s, time, seat=0, detail=quality) {
   if (s === lastState) return;
   const curseMode=s.mode==="curse",juice=curseMode?juiceSettings():null;
   const typed=curseMode&&Array.isArray(s.curse?.combatEvents);
+  for(const [uid,start] of minePulses)if(time-start>1.4)minePulses.delete(uid);
+  if(minePaid(lastState,s)){
+    for(const [key,mine] of Object.entries(s.built))
+      if(mine.k===8&&mine.uid===lastState.built[key]?.uid)minePulses.set(mine.uid,time);
+  }
   if (lastState) {
     for (const [j, p] of Object.entries(s.unlocked))
       if (!lastState.unlocked[j]) {
@@ -479,8 +542,8 @@ function update(s, time, seat=0, detail=quality) {
         cue(p.method === "token" ? "stamp" : "build", plots[j]);
       }
     for (let [key, t] of Object.entries(s.built))
-      if (t.l !== lastState.built[key]?.l) {
-        flashes.push({ pos: t.pos, born: time, c: gold });
+      if (t.l !== lastState.built[key]?.l || (t.chaos&&!lastState.built[key]?.chaos)) {
+        flashes.push({ pos: t.pos, born: time, c: t.chaos ? 0xe148ff : gold });
       }
     s.walls.forEach((hp, i) => {
       if (lastState.walls[i] < hp)
@@ -539,7 +602,7 @@ function update(s, time, seat=0, detail=quality) {
   for (let e of s.effects)
     if (e.id > latest) {
       latest = e.id;
-      if (e.k === 9 || e.k === 16 || e.k===19) continue;
+      if (e.chaos || e.k===0 || e.k===5 || e.k===6 || e.k===3 || e.k===2 || e.k===1 || e.k===4 || e.k === 9 || e.k === 16 || e.k===19) continue;
       if(typed&&(e.k<=6||e.k===13))continue; // actual typed impact/crit events drive the bounded pool
       if (e.k === 13) {
         flashes.push({ pos: e.pos, born: time, c: 0xffbd33, k: 0, y: 1.45 });
@@ -759,7 +822,7 @@ function coreFeedback(s, t) {
     y = ((1 - mark.y) * innerHeight) / 2;
   const shown =
     x > 65 && x < innerWidth - 65 && y > 100 && y < innerHeight - 12;
-  core.hidden = !shown || s.finale >= 5 || s.phase === "won";
+  core.hidden = !shown || s.phase === "lost" || s.phase === "won";
   if (shown)
     core.style.transform =
       "translate3d(" +
@@ -778,7 +841,7 @@ function coreFeedback(s, t) {
       );
       core.style.setProperty("--hp", String(pct));
     }
-    if (amount > 0) {
+    if (amount > 0 && s.phase !== "lost") {
       impactTime = t;
       const label = document.createElement("b");
       label.textContent = (shown ? "" : "Ядро  ") + "−" + displayThroneHp(amount) + " HP";
@@ -792,7 +855,7 @@ function coreFeedback(s, t) {
         (shown ? Math.max(92, y - 61) : innerHeight * 0.7 + lane * 24) + "px";
       labels.append(label);
       setTimeout(() => label.remove(), 1080);
-      cue("breach");
+      cue("breach",field.core);
       const hud = document.getElementById("core-score");
       if (!reduceMotion.matches) {
         hud?.animate(
@@ -1027,72 +1090,33 @@ function motes(k, id, x, y, z, r, t, impact, ability = false) {
       ring(shine + c, x, y + 0.041 + 0.08 * q, z, d, d, d, 0, PI / 2);
   }
 }
-function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale=s.finale) {
+function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale=s.finale,selectedPlot=-1) {
   targets.length = 0;
   const curseMode=s.mode==="curse";
   update(s,t,seat,qualityDetail);
   let alpha = Math.min(1, (t - stamp) / blendTime);
-  for (let o of Object.values(s.built)) {
-    let [x, z] = o.pos;
-    if (o.k === 7) {
-      let c = auras[o.aura].color;
-      if (detects(o)) {
-        const r = o.range;
-        contour(shine + c, x, 0.148, z, r, r, r, 0, PI / 2);
-        for (let j = 0; j < 12; j++) {
-          const a = t * 0.175 + (j * PI) / 6;
-          gem(
-            shine + c,
-            x + sin(a) * r,
-            0.173,
-            z + cos(a) * r,
-            0.119,
-            0.104,
-            0.245,
-            a,
-          );
-        }
-      }
-      for (let j = 0; j < 6; j++) {
-        let a = t * 0.8 + j * 1.0472;
-        gem(
-          shine + c,
-          x + sin(a) * 1.02,
-          0.6 + 0.24 * cos(3 * a + t),
-          z + cos(a) * 1.02,
-          0.09,
-          0.2,
-          0.08,
-        );
-      }
-    } else if (o.slots) {
-      const zt = combatStats(s, o);
-      if (Object.keys(zt.aura).length)
-        ring(0x449079, x, 0.32, z, 1.67, 1.67, 1.67, 0, PI / 2);
+  const built=Object.values(s.built),focused=s.built[selectedPlot]?.k===7?s.built[selectedPlot]:null
+  const totalLights=built.filter(o=>o.k===7).length
+  for (const o of built) {
+    let [x,z]=o.pos
+    const auraRadius=o.k===7?o.range*(1+(solarPerks(s.talents?.[o.i],s.mode).auraRange||0)/100):0
+    const auraOpacity=.50*(focused?(o===focused?1:.075):Math.max(.15,.87/Math.sqrt(Math.max(1,totalLights))))
+    if(o.slots&&!o.chaos&&totalLights){
+      const keys=combatStats(s,o).aura
+      const h=[2.17,3.16,3.34,3.46,2.96,2.64,3.19][o.k]||2.84
+      signals.mark(keys,x,h*(.761+.051*o.l),z,t)
     }
-    shadow(x, builtTowerShadowY, z, 2.15);
-    if (o.k === 7)
-      for (let l = 0; l < 3; l++) {
-        const a = t * 1.16 + l * 2.094,
-          color = auras[o.aura].color;
-        let p = [x + 0.71 * sin(a), 0.7, z + 0.71 * cos(a)];
-        for (let j = 1; j <= 6; j++) {
-          const u = a - j * 0.256,
-            next = [
-              x + 0.74 * sin(u),
-              0.7 + j * 0.104 + 0.16 * sin(t * 3 + u),
-              z + 0.74 * cos(u),
-            ];
-          beam(shine + color, p, next, 0.029 - j * 0.002);
-          p = next;
-        }
-      }
+    shadow(x,builtTowerShadowY,z,2.15)
     const now = s.elapsed + (s.paused || s.sync ? 0 : alpha * blendTime);
     const detail = quality > 0 && zoom >= visual.closeZoom;
     // Preparation broadcasts sparse snapshots. Ambient motion is a local
     // rendering effect; shots still use the authoritative simulation clock.
-    const imported = drawTower(o, x, builtTowerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
-      time:t, matchTime:now, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
+    if (o.chaos) {
+      hearts.draw(x,builtTowerY,z,.24,.91,t,o.charge,
+        s.phase==="fight"&&o.firedAt!=null ? now-o.firedAt : 10,o.disabledUntil>s.elapsed,quality,false,o.yaw==null?undefined:o.yaw+.5*PI);
+    }
+    const imported = o.chaos || drawTower(o, x, builtTowerY, z, o.yaw == null ? 0 : o.yaw + .5 * PI, .91, o.uid, {
+      time:t, auraRadius,auraOpacity, paidAge:o.k===8?t-(minePulses.get(o.uid)??-Infinity):Infinity, matchTime:now, frameOffset:now-s.elapsed, showShot:s.phase==="fight", detail, disabled:o.disabledUntil > s.elapsed,
     });
     const draw = () =>
       joint(x, builtTowerY, z, 0, 0, 0, 0.91, () =>
@@ -1117,10 +1141,18 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
           prev = next;
         }
       }
-    } else draw();
+    } else if(!o.chaos) draw();
   }
   for (const e of s.effects)
-    if (e.coins || e.k === 16)
+    if(e.k===5&&!e.chaos)starHit(e.pos,e.y??.79,(e.age+alpha*.055)/.58,qualityDetail);
+    else if(e.k===0&&!e.chaos)falconHit(e.pos,e.y??.79,(e.age+alpha*.055)/.58,qualityDetail);
+    else if(e.k===6&&!e.chaos)cutters.hit(e.pos,e.y??.79,(e.age+alpha*.055)/.58,t,qualityDetail);
+    else if(e.k===3&&!e.chaos)stormBolts.hit(e.pos,e.y??.79,(e.age+alpha*.055)/.58,t,qualityDetail);
+    else if(e.k===2&&!e.chaos)iceStorm.hit(e.pos,e.radius,(e.age+alpha*.055)/.58,t,qualityDetail);
+    else if(e.k===1&&!e.chaos)siege.hit(e.pos,e.y??.1,(e.age+alpha*.055)/.58,t,qualityDetail);
+    else if(e.k===4)brews.hit(e.pos,e.y??.79,(e.age+alpha*.055)/.58,t,qualityDetail);
+    else if(e.chaos)attacks.burst(e,Math.min(1,(e.age+alpha*.055)/.58),qualityDetail);
+    else if (e.coins || e.k === 16)
       specialFX(e, Math.min(1, (e.age + alpha * 0.079) / 0.58));
   for (let u of s.units) {
     if (u.hidden) continue;
@@ -1138,16 +1170,21 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
       x += side * cos(angle);
       z -= side * sin(angle);
     }
-    shadow(x, 0.099, z, 1.63 * scale, 1.14 * scale);
+    let y = 0.073 + flyHeight(k);
+    if(isHeartFamily(s.map)){
+      y+=heartFooting(fields[s.map],x,z,chosen[u.i]);
+    }
+    const footing=y-flyHeight(k)-.073;
+    shadow(x,footing+.099,z, 1.63 * scale, 1.14 * scale);
     if (isSquad(s.map)) {
       const w = 1.07 * scale;
-      ring(lanes[u.i], x, 0.114, z, w, w, w, 0, PI / 2);
+      ring(lanes[u.i], x, footing+.114, z, w, w, w, 0, PI / 2);
     }
     if (u.slow > 0 || u.dot > 0)
       ring(
         shine + (u.slow > 0 ? 0x82eaff : 0x9bff25),
         x,
-        0.134,
+        footing+.134,
         z,
         1,
         1,
@@ -1155,7 +1192,6 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
         0,
         PI / 2,
       );
-    let y = 0.073 + flyHeight(k);
     const height = scale * (skin?.height ?? (k === 3 ? 1.37 : k >= 9 ? 2.43 : 1.92));
     if (u.slow > 0)
       for (let j = 0; j < 5; j++) {
@@ -1261,31 +1297,15 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
       });
       const revised = motion && bossStage.draw(u.id, k, x, bossPositionY(k, y), z, angle, scale, motion);
       if (k === 16) {
-        if (revised) {
-          joint(x, y, z, angle, 0, 0, scale, () => sphinxAura(t, quality > 0 && zoom > 1.38));
-        } else
-          joint(x, y, z, angle, 0, 0, scale, () =>
-            sphinx(
-              t,
-              u.d,
-              swinging ? Math.min(1, (u.attack + alpha * blendTime) / 0.65) : 0,
-              hit,
-              0,
-              quality > 0 && zoom > 1.38,
-            ),
-          );
+        if (revised) joint(x, y, z, angle, 0, 0, scale, () => sphinxAura(t, quality > 0 && zoom > 1.38));
       } else {
         motes(k, u.id, x, y, z, scale, t, hit, cast);
-        if (!revised)
+        // New bosses and marked Abyss enemies retain their own identity.
+        // Their model prewarm normally completes before spawn; do not flash
+        // an unrelated old sculpt during an asynchronous load.
+        if (!revised && !motion && !skin)
           actor(
-            u.id,
-            k,
-            x,
-            y,
-            z,
-            angle,
-            scale,
-            mood,
+            u.id, k, x, y, z, angle, scale, mood,
             u.slow > 0 && mood === "walk" ? 0.62 : 1,
             mood === "attack" ? u.attack : mood === "hit" ? hurtAt : null,
           );
@@ -1344,12 +1364,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
     );
     const revised = bossStage.draw(u.id, skin?.model ?? k, x, skin?.y ?? (k === 9 ? 0.097 : y), z, angle, mass,
       { clip: "death", rate: 0, phase: motion }, opacity,tint);
-    if (!revised && k === 16) {
-      const sink = 1 - 0.99 * (1 - opacity);
-      joint(x, y, z, angle, 0, 0, mass * sink, () =>
-        sphinx(t, 0, 0, 0, f, quality > 0 && zoom > 1.38),
-      );
-    } else if (!revised) actor(u.id, k, x, y, z, angle, mass, "death", 0, motion, opacity,tint);
+    if (!revised && !skin && !bossModelKinds.includes(k)) actor(u.id, k, x, y, z, angle, mass, "death", 0, motion, opacity,tint);
     if (u.goldFactor && opacity > 0.5)
       attached(bossStage.matrix(u.id) ?? spineMatrix(u.id), satchel);
     if (quality > 0 && f > 0.35 && !(curseMode&&juice&&juiceSettings().deaths)) {
@@ -1376,26 +1391,51 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
     }
   });
   const shotTowers=curseMode?new Map(Object.values(s.built).map(o=>[o.uid,o])):null;
-  const lightningLinks=curseMode?(s.shots.length>70?[4,6,8,10]:[6,8,10,12])[qualityDetail]:12;
   for (let p of s.shots) {
     let c = towers[p.k][6],
       a = Math.min(1, (p.age + 0.09 * alpha) / p.duration);
+    if (p.chaos){attacks.bolt(p,a,t,qualityDetail);continue;}
+    if(p.k===0||p.k===5){
+      const star=p.k===5,rank=Math.max(1,Math.min(5,1+Math.round((p.origin-(star?2.11:2.06))/.102)));
+      const y=p.origin<1?p.origin:builtTowerY+.91*(star?eyeHeight:falconHeight)(rank);
+      const path=f=>[p.from[0]+f*(p.to[0]-p.from[0]),flight(p.k,p.duration,f,y,p.end),p.from[1]+f*(p.to[1]-p.from[1])]
+      if(star)starShot(path,a,t,qualityDetail);else falconShot(path,a)
+      continue
+    }
+    if(p.k===6){
+      const rank=Math.max(1,Math.min(5,1+Math.round((p.origin-1.65)/.102)));
+      const y=p.origin<1?p.origin:builtTowerY+.91*wingHeight(rank);
+      cutters.bolt([p.from[0],y,p.from[1]],[p.to[0],p.end,p.to[1]],a,t,qualityDetail,rank);
+      continue;
+    }
+    if(p.k===2){
+      const rank=Math.max(1,Math.min(5,1+Math.round((p.origin-2.08)/.102)));
+      const y=p.origin<1?p.origin:builtTowerY+.91*winterHeight(rank);
+      iceStorm.bolt(f=>[p.from[0]+f*(p.to[0]-p.from[0]),y+(p.end-y)*f+.62*f*(1-f),p.from[1]+f*(p.to[1]-p.from[1])],a,t,qualityDetail);
+      continue;
+    }
+    if(p.k===1){
+      const rank=Math.max(1,Math.min(5,1+Math.round((p.origin-1.46)/.102)));
+      const [d,b]=muzzle(rank,.91),dx=p.to[0]-p.from[0],dz=p.to[1]-p.from[1],len=Math.hypot(dx,dz);
+      const start=p.origin<1?0:Math.min(.95,d/Math.max(.001,len)),y=p.origin<1?p.origin:builtTowerY+b;
+      siege.bolt(f=>[p.from[0]+dx*(start+(1-start)*f),y*(1-f)+p.end*f+(3.1+len*.36)*f*(1-f),p.from[1]+dz*(start+(1-start)*f)],a,t,qualityDetail);
+      continue;
+    }
+    if(p.k===4){
+      const rank=Math.max(1,Math.min(5,1+Math.round((p.origin-1.95)/.102)));
+      const y=p.origin<1?p.origin:builtTowerY+.91*kettleHeight(rank);
+      brews.bolt(f=>[p.from[0]+f*(p.to[0]-p.from[0]),y+(p.end-y)*f+3.38*f*(1-f),p.from[1]+f*(p.to[1]-p.from[1])],a,t,qualityDetail);
+      continue;
+    }
     let path = (f) => [
       p.from[0] + (p.to[0] - p.from[0]) * f,
       flight(p.k, p.duration, f, p.origin, p.end),
       p.from[1] + (p.to[1] - p.from[1]) * f,
     ];
     if (p.k === 3) {
-      let prev = path(0);
-      for (let j=1;j<=lightningLinks;j++) {
-        let next=path(j/lightningLinks);
-        if (j!==lightningLinks) {
-          next[1] += sin(j * 3 + t * 77) * 0.214;
-          next[2] += 0.109 * cos(j * 17 + t * 47);
-        }
-        beam(j % 2 ? shine + 0xedefff : shine + c, prev, next, 0.074);
-        prev = next;
-      }
+      const rank=Math.max(1,Math.min(5,1+Math.round((p.origin-2.46)/.102)));
+      const start=p.origin<1?p.origin:builtTowerY+.91*spireHeight(rank);
+      stormBolts.bolt([p.from[0],start,p.from[1]],[p.to[0],p.end,p.to[1]],a,t,qualityDetail);
     } else {
       let v = path(a),
         b = path(Math.max(0, a - 0.115));
@@ -1459,6 +1499,15 @@ function showcase(book, time, aspect, dt) {
   let h = stand
     ? (heights[k] + 0.1 * (l - 1)) * 0.48 + (k === 0 ? 0.237 : 0)
     : (j === 15 ? 1.59 : j === 3 ? .59 : skin ? 1.16 : 1.0) + flyHeight(j) * .6;
+  if(book.chaos){h=2.02;view=2.65;}
+  if(stand&&k===3&&!book.chaos){h=spireHeight(l)*.56;view=2.18;}
+  if(stand&&(k===0||k===5)){h=k===0?falconHeight(l)*.61:eyeHeight(l)*.7;view=2.16;}
+  if(stand&&k===7){h=1.49;view=2.19;}
+  if(stand&&k===6){h=wingHeight(l)*.692;view=2.03;}
+  if(stand&&k===2){h=winterHeight(l)*.61;view=2.17;}
+  if(stand&&k===1){h=muzzle(l)[1]*.565;view=2.07;}
+  if(stand&&k===4){h=.752*kettleHeight(l);view=1.99;}
+  if(stand&&k===8){h=l===1?.87:1.15;view=1.98;}
   let small = innerWidth < 760;
   const pane=book.atlas ? document.querySelector("#atlas-preview-frame")?.getBoundingClientRect() : null;
   const framed=pane?.width>30 && pane.height>80;
@@ -1495,12 +1544,95 @@ function showcase(book, time, aspect, dt) {
     time * 0.116,
   );
   shadow(0, 0.013, 0, 2.21);
-  const facing = spin + 0.187 + (book.atlas ? 0 : 0.219 * sin(time * 0.6));
+  const facing = spin + (book.chaos?.244:.187) + (book.atlas ? 0 : 0.219 * sin(time * 0.6));
   const chosen=validPreviewClips.has(book.previewClip)?book.previewClip:"idle";
-  const motionKey=[tab,k,book.abyss,chosen,book.previewSeq].join(":");
+  const motionKey=[tab,k,l,book.branch,book.chaos,book.abyss,chosen,book.previewSeq].join(":");
   if(motionKey!==atlasMotionKey){atlasMotionKey=motionKey;atlasMotionTime=time;}
   const age=Math.max(0,time-atlasMotionTime), window=oneShotPreview[chosen];
   const selectedMotion={clip:chosen,rate:1,age,phase:window ? Math.min(.9998,(age%(window+.5))/window) : null};
+  if(stand&&k===3&&!book.chaos){
+    const attack=chosen==="attack",cycle=age%3.12,fire=cycle-.78;
+    const charge=attack&&fire<0?cycle/.78:0;
+    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    if(attack&&fire>=0){
+      const chain=[[0,spireHeight(l)+.027,0],[1.42,.57,.52],[1.16,.48,-.97],[-1.32,.52,-.69]]
+      for(let j=1;j<chain.length;j++){
+        const dt=fire-(j-1)*.19,target=chain[j]
+        if(dt>=0&&dt<.32)stormBolts.bolt(chain[j-1],target,dt/.32,time,quality)
+        if(dt>=.064)stormBolts.hit([target[0],target[2]],target[1],(dt-.064)/.94,time,quality)
+      }
+    }
+    return;
+  }
+  if(stand&&(k===0||k===5)){
+    const attack=chosen==="attack",cycle=age%2.91,fire=cycle-.78,duration=.51,star=k===5;
+    const charge=attack&&fire<0?cycle/.78:0,aim=attack?1.18-facing-.16:0;
+    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge,aim});
+    if(attack&&fire>=0){
+      const pos=[1.55,.64],path=f=>[pos[0]*f,flight(k,duration,f,.027+(star?eyeHeight:falconHeight)(l),.28),pos[1]*f]
+      if(fire<duration)(star?starShot:falconShot)(path,fire/duration,time,quality)
+      else (star?starHit:falconHit)(pos,.28,(fire-duration)/.87,quality)
+    }
+    return
+  }
+  if(stand&&k===7){
+    drawTower({k,l,branch:book.branch??1,aura:book.aura??0},0,.027,0,facing,1,"atlas",{time,preview:true})
+    return
+  }
+  if(stand&&k===6){
+    const attack=chosen==="attack",cycle=age%2.86,fire=cycle-.78,duration=.61;
+    const charge=attack&&fire<0?cycle/.78:0;
+    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    if(attack&&fire>=0){
+      if(fire<duration)cutters.bolt([0,wingHeight(l)+.027,0],[1.61,.54,.86],fire/duration,time,quality,l);
+      else cutters.hit([1.61,.86],.54,(fire-duration)/.81,time,quality);
+    }
+    return;
+  }
+  if(stand&&k===2){
+    const attack=chosen==="attack",cycle=age%3.36,fire=cycle-.78,duration=.61;
+    const charge=attack&&fire<0?cycle/.78:0;
+    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    if(attack&&fire>=0){
+      const pos=[1.48,.74];
+      if(fire<duration)iceStorm.bolt(f=>[pos[0]*f,(winterHeight(l)+.027)*(1-f)+.08*f+.62*f*(1-f),pos[1]*f],fire/duration,time,quality);
+      else iceStorm.hit(pos,1.02,(fire-duration)/1.66,time,quality);
+    }
+    return;
+  }
+  if(stand&&k===1){
+    const attack=chosen==="attack",cycle=age%3.36,fire=cycle-.78,duration=.76;
+    const aim=attack?1.2-facing:0,charge=attack&&fire<0?cycle/.78:0;
+    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge,aim});
+    if(attack&&fire>=0){
+      const [d,b]=muzzle(l),x=Math.sin(1.2),z=Math.cos(1.2);
+      if(fire<duration)siege.bolt(f=>[x*(d+(1.72-d)*f),(b+.027)*(1-f)+.078*f+2.59*f*(1-f),z*(d+(1.72-d)*f)],fire/duration,time,quality);
+      else siege.hit([x*1.72,z*1.72],.078,(fire-duration)/1.62,time,quality);
+    }
+    return;
+  }
+  if(stand&&k===4){
+    const attack=chosen==="attack",cycle=age%3.3,fire=cycle-.78,duration=.55;
+    const charge=attack&&fire<0?cycle/.78:0;
+    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    if(attack&&fire>=0){
+      const pos=[1.39,.64];
+      if(fire<duration)brews.bolt(f=>[pos[0]*f,(kettleHeight(l)+.027)*(1-f)+.17*f+4.22*f*(1-f),pos[1]*f],fire/duration,time,quality);
+      else brews.hit(pos,.17,(fire-duration)/1.62,time,quality);
+    }
+    return;
+  }
+  if(book.chaos){
+    const attack=chosen==="attack", {charge,since,heavy}=previewAttack(age);
+    hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality,true,attack?Math.atan2(1.635,.56):undefined);
+    if(attack){
+      const duration=heavy?.32:.22;
+      const pos=[1.635,.56],p={from:[0,0],to:pos,preview:true,origin:2.736,end:.33,chaos:heavy?2:1};
+      if(since<duration)attacks.bolt(p,since/duration,time,quality);
+      else if(since<duration+.58)attacks.burst({pos,y:.33,radius:heavy?1.13:.76,chaos:p.chaos},(since-duration)/.58,quality);
+    }
+    return;
+  }
   joint(0, 0.027, 0, facing, 0, 0, 1, () => {
     if (stand) {
       const o = { k, l, branch: book.branch ?? (l > 2 ? 1 : 0), aura:book.aura };
@@ -1516,9 +1648,8 @@ function showcase(book, time, aspect, dt) {
       if (j === 16) sphinxAura(time);
       return;
     }
-    if(skin || (book.atlas && tab===2 && bossStage.status(j)!=="failed"))return;
-    if (j === 16) sphinx(time, 0, time % 7 > 6 ? (time % 7) - 6 : 0);
-    else actor("book", j, 0, 0.026 + flyHeight(j), 0, facing, 1,
+    if(skin || tab===2)return;
+    actor("book", j, 0, 0.026 + flyHeight(j), 0, facing, 1,
       book.atlas ? (chosen==="spawn"?"idle":chosen) : flyHeight(j) ? "fly" : tab === 1 ? "idle" : moment > 6 ? "cast" : "idle",1,book.atlas?selectedMotion.phase:null);
   });
   let c = stand ? towers[k][6] : skin ? 0xb874ff : auraColors[j];
@@ -1547,7 +1678,7 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => arrows.delete(e.code));
 addEventListener("blur", () => arrows.clear());
-import { relief, viewBox } from "./cartography.mjs";
+import { relief, mapViewBox } from "./cartography.mjs";
 let lastRadar = 0;
 export function radar(s) {
   const t = performance.now() / 1000;
@@ -1557,7 +1688,7 @@ export function radar(s) {
   const circle = ([x, z], r, c) =>
     '<circle cx="' + x + '" cy="' + z + '" r="' + r + '" fill="' + c + '"/>';
   map.innerHTML =
-    `<svg viewBox="${viewBox}">${relief(s.map)}` +
+    `<svg viewBox="${mapViewBox(s.map)}">${relief(s.map)}` +
     ((s.map === "demo" || s.map === "south-study") ? fields[s.map].roads : fields[s.map].paths)
       .map(
         (a, i) =>
@@ -1647,7 +1778,7 @@ export function setup(state, select) {
       test(
         ...o.pos,
         0.26,
-        (heights[o.k] + 0.1 * (o.l - 1)) * 0.91,
+        (o.chaos ? 4.17 : heights[o.k] + 0.1 * (o.l - 1)) * 0.91,
         0.9,
         Number(id),
       );
@@ -1660,7 +1791,7 @@ export function setup(state, select) {
     if(a.book?.atlas){atlasWheel=T.MathUtils.clamp(atlasWheel*Math.exp(-e.deltaY*.00085),.75,1.85);return;}
     if (a.s && !a.atlasOpen) {
       let before = zoom;
-      zoom = T.MathUtils.clamp(zoom * Math.exp(-e.deltaY * 0.001), 0.76, 6.2);
+      zoom = T.MathUtils.clamp(zoom * Math.exp(-e.deltaY * 0.001), isHeartFamily(mapName)?1:.76, 6.2);
       let q = 1 - before / zoom;
       focus[0] += ((e.clientX / innerWidth) * 2 - 1) * cam.right * q;
       focus[1] +=
@@ -1682,7 +1813,7 @@ export function setup(state, select) {
         spin = drag[4] + dx * 0.012;
         tilt = T.MathUtils.clamp(drag[5] + dy * 0.005, 0.035, 1.15);
       } else if (drag[6] === 2)
-        angle = T.MathUtils.clamp(drag[7] + dy * 0.005, 0.43, 1.32);
+        angle = isHeartFamily(mapName)?T.MathUtils.clamp(drag[7]+dy*.0014,.72,.84):T.MathUtils.clamp(drag[7] + dy * 0.005, 0.43, 1.32);
       else
         focus = [
           drag[2] - (dx * cam.right * 2) / innerWidth,
@@ -1836,18 +1967,19 @@ export function setup(state, select) {
     if (finishing && !cinema) cinema = { from: [...focus], angle, zoom };
     if (!atlasOpen && finishing) {
       document.documentElement.classList.remove("panorama");
-      if(s.mode!=="curse"){
+      if(s.mode!=="curse" || s.phase==="lost"){
         const last = s.fallenWardens?.at(-1);
         const slain = last?.at === s.elapsed && s.phase === "won";
         const a = Math.min(1, f / (slain ? 0.63 : 1.75)),
           e = a * a * (3 - 2 * a);
-        const shake =
-          s.phase === "won" ? 0 : 0.2 * Math.max(0, 1 - Math.abs(f - 2.4) * 0.85);
+        const strike=f-THRONE_BREAK;
+        const shake = s.phase==="lost" && !reduceMotion.matches && juiceSettings().shake && strike>=0
+          ? .125*Math.exp(-strike*6.4) : 0;
         focus = (slain ? last.pos : fields[s.map].core).map(
           (x, j) =>
             cinema.from[j] * (1 - e) + (x - j) * e + shake * sin(f * 61 + j * 3),
         );
-        angle = cinema.angle * (1 - e) + 0.73 * e;
+        if(!isHeartFamily(mapName))angle = cinema.angle * (1 - e) + 0.73 * e;
         zoom =
           cinema.zoom * (1 - e) +
           (slain ? 4.16 : s.phase === "won" ? 3.2 + 0.35 * f : 4.22) * e;
@@ -1862,7 +1994,7 @@ export function setup(state, select) {
       soft &&
       view === prevView &&
       ms - viewTime < (book ? 99 : activeFinale || s.phase === "fight" ||
-        (s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length) ? 16 : 100) &&
+        (s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length) ? 16 : isHeartFamily(s.map)&&!s.paused&&!s.sync&&weatherAt(s).rain>.008 ? 33 : 100) &&
       !drag
     ) {
       if (s) radar(s, t);
@@ -1908,6 +2040,7 @@ export function setup(state, select) {
       }
       showMapStatus();
       try {
+        if(isHeartFamily(s.map)&&(!towerGeometryReady||!currentHeartVista(s.map).mount()))return;
         begin(atlas);
         landscape(base, quality, () => { prevView = ""; });
         end();
@@ -1924,9 +2057,24 @@ export function setup(state, select) {
     }
     if(s && bakeFailed){showMapStatus(true);return;}
     if (syncSouthThrone(base, s)) prevView = "";
-    if (s && !book && plotArt.update(s, plots)) prevStatic = undefined;
-    merchantStage.update(book ? null : s);
-    const skyKey = daylight(book ? null : presentation, scene, sun, back, hemi, mist);
+    if(s&&!book){
+      // Heart's empty-slot markers are a tiny dynamic batch, not terrain.
+      // A purchase/sale should not invalidate the software static depth/color
+      // map just to erase a ring. Existing maps retain their cached pedestals.
+      const changed=plotArt.update(s,plots,isHeartFamily(s.map)?actors:base);
+      if(changed&&!isHeartFamily(s.map))prevStatic=undefined;
+      plotArt.show(true);
+    }else plotArt.show(false);
+    const heartState=!book&&s?{ogre:fields[s.map].ogre,phase:s.phase,countdown:s.countdown,merchant:activeMerchant(s),elapsed:s.elapsed,visit:s.merchant,state:s}:null;
+    vista.tick(!book&&s?.map==="heart",t,isNewHeart(s?.map)?null:heartState,quality,focus,soft);
+    familyVista.tick(!book&&isNewHeart(s?.map),t,isNewHeart(s?.map)?heartState:null,quality,focus,soft);
+    merchantStage.update(book||isHeartFamily(s?.map)?null:s);
+    let skyKey = daylight(book ? null : presentation, scene, sun, back, hemi, mist);
+    if(!book&&isHeartFamily(s?.map)){
+      const current=currentHeartVista(s.map);
+      skyKey += "/"+current.lightSky(presentation,sun,back,hemi,scene)+"/"+current.weather(presentation,quality,soft);
+    }
+    setHeartActorLighting(!book&&isHeartFamily(s?.map),lightState.value);
     if (!book && s?.map === "moonfall") {
       // Stronger, lower key light. Re-evaluate from the sky state each frame.
       sun.intensity *= 1.46;
@@ -1947,19 +2095,29 @@ export function setup(state, select) {
     base.visible = !book;
     hideWardens();
     openStage(actors, t, dt, quality, book ? 7 : zoom);
+    hearts.begin();
+    attacks.begin();brews.begin();siege.begin();iceStorm.begin();stormBolts.begin();cutters.begin();signals.begin();
     openTowerStage(actors);
     bossStage.begin(actors, dt);
     structures(book ? null : s);
     begin(moving);
     abyssStage.begin(book?null:s,t,quality);
-    if (book) { curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); if(juiceInMatch)renderCombatJuice(s,clock,localPlayer,projectGround); showcase(book, t, aspect, dt); }
+    if (book) { spellStage.reset(); curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); if(juiceInMatch)renderCombatJuice(s,clock,localPlayer,projectGround); showcase(book, t, aspect, dt); }
     else {
-      cam.top = Math.max(19.35, 27.9 / aspect) / zoom;
+      const gateMap=isHeartFamily(s.map);
+      const variantBounds=isNewHeart(s.map)?fields[s.map].bounds:null;
+      cam.top = (variantBounds ? Math.max((variantBounds[1]+2)*sin(angle)+2.1,(variantBounds[0]+2)/aspect) : gateMap ? Math.max(16.85,28.15/aspect) : Math.max(19.35, 27.9 / aspect)) / zoom;
+      if(gateMap){
+        const dx=Math.max(0,(variantBounds?variantBounds[0]+2:30.85)-cam.top*aspect),dz=Math.max(0,(variantBounds?(variantBounds[1]+2)*sin(angle)+2.1:19.95)-cam.top)/sin(angle);
+        const middle=-1.28/Math.tan(.777);
+        focus[0]=T.MathUtils.clamp(focus[0],-dx,dx);
+        focus[1]=T.MathUtils.clamp(focus[1],middle-dz,middle+dz);
+      }
       cam.bottom = -cam.top;
       cam.left = -(cam.right = cam.top * aspect);
       listenAt(focus, cam.right, cam.top / sin(angle));
       cam.updateProjectionMatrix();
-      if(s.mode==="curse"){
+      if(s.mode==="curse" && !finishing){
         const [jx,jz]=combatShake(s,t,localPlayer);
         cam.position.set(focus[0]+jx,60*sin(angle),focus[1]+jz+60*cos(angle));
         cam.lookAt(focus[0]+jx,0,focus[1]+jz);
@@ -2014,22 +2172,29 @@ export function setup(state, select) {
       curseLastFrame=ms;
       setCurseDetail(spellDetail);
       beginCurseFx(curseFxPool,curseMode,spellDetail,[focus[0]-cam.right-3,focus[0]+cam.right+3,focus[1]-cam.top/sin(angle)-4,focus[1]+cam.top/sin(angle)+4]);
-      drawCurseEffects(s,t,quality,localPlayer);
-      drawCombatJuiceVfx(s,t,localPlayer,spellDetail);
+      if(s.phase==="lost"){
+        const opts=juiceSettings();
+        spellStage.throne(fields[s.map].core,f,quality,reduceMotion.matches?{...opts,flash:false,particles:"low"}:opts);
+      }else{
+        const spellPass=spellStage.begin(curseMode,quality,curseMode?juiceSettings():null,spellDetail,t);
+        drawCurseEffects(s,t,quality,localPlayer,spellPass);
+      }
+      spellStage.end();
+      if(s.phase!=="lost")drawCombatJuiceVfx(s,t,localPlayer,spellDetail);
       objects(s);
-      combat(s,t,dt,selectedUnit,localPlayer,spellDetail,finishing ? f : s.finale);
+      combat(s,t,dt,selectedUnit,localPlayer,spellDetail,finishing ? f : s.finale,id);
       endCurseFx();
       if(curseMode&&s.phase==="prep")prewarmCurseFx(curseFxPool);
       labelCurseEffects(atlasOpen?null:s,localPlayer,projectGround);
       if(curseMode)renderCombatJuice(s,t,localPlayer,projectGround);
-      if (id >= 0 || hover >= 0) {
+      if (!finishing && (id >= 0 || hover >= 0)) {
         let j = id >= 0 ? id : hover,
           [x, z] = plots[j],
           range = s.built[j]?.slots
             ? combatStats(s, s.built[j]).range
             : s.built[j]?.range;
-        ring(shine + 0xffe396, x, s.built[j] ? 0.053 : 0.316, z, 1.952, 1.952, 1.952, 0, PI / 2);
-        if (id >= 0 && range && !detects(s.built[j]))
+        ring(shine + 0xffe396, x, isHeartFamily(s.map)?.352:s.built[j] ? 0.053 : 0.316, z, 1.952, 1.952, 1.952, 0, PI / 2);
+        if (id >= 0 && range && s.built[j]?.k!==7)
           for (let i = 0; i < 88; i++) {
             let a = (i * TAU) / 88 + t * 0.116;
             box(
@@ -2048,11 +2213,32 @@ export function setup(state, select) {
     end();
     endStage();
     closeTowerStage();
+    attacks.setShadows(quality>=2 && (!soft || !!book));
+    attacks.finish();brews.finish();siege.finish();iceStorm.finish();stormBolts.finish();cutters.finish();signals.finish();
     bossStage.end();
-    paint(view + (soft && !book ? skyKey : ""), book);
-    if(s&&!book&&!firstMapPaint){
+    paint(view + ((soft||isHeartFamily(mapName)) && !book ? skyKey : "")+
+      (isHeartFamily(s?.map)&&!book?cam.position.x+","+cam.position.z:""),book);
+    if(book?.atlas&&book.tab===0)document.querySelector(".atlas-stage[data-preview-wait]")?.removeAttribute("data-preview-wait");
+    if(s&&!book&&!towerProgramsReady&&!towerProgramsPending){
+      towerProgramsPending=true;
+      const epoch=towerWarmEpoch;
+      // Let the first map frame reach the screen; compile outside the draw
+      // callback, then signal map-painted. A slow/unsupported GPU cannot
+      // hold the map loading overlay indefinitely.
+      setTimeout(()=>{
+        if(epoch!==towerWarmEpoch)return;
+        const task=prepareTowerPrograms(r,cam,scene);
+        let timer;
+        Promise.race([task,new Promise(resolve=>{timer=setTimeout(resolve,4500);})]).finally(()=>{
+          clearTimeout(timer);
+          if(epoch===towerWarmEpoch){towerProgramsReady=true;towerProgramsPending=false;}
+        });
+      },0);
+    }
+    if(s&&!book&&!firstMapPaint&&towerProgramsReady){
       firstMapPaint=true;mapStatus.hidden=true;
       r.domElement.dataset.mapReady="true";
+      window.dispatchEvent(new Event("vale-map-painted"));
       prepareActorsAfterMap();
     }
     stats(ms);

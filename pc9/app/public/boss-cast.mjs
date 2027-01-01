@@ -1,9 +1,10 @@
 import { applyDeathMaterial } from "./combat-death-tint.mjs";
-// Optional visual layer for the seven updated bosses. Veyron remains in eclipse.mjs.
+// The seven approved boss models. Veyron remains in eclipse.mjs.
 import * as T from "./three.js";
 import { GLTFLoader } from "./GLTFLoader.js";
 import { clone } from "./SkeletonUtils.js";
 import { illuminate } from "./dusk.mjs";
+import { prepareHeartActorLighting } from "./heart-actor-light.mjs";
 import { abyssRoster, possessedLow } from "./abyss-roster.mjs";
 
 export const bossModelKinds = Object.freeze([9, 10, 11, 12, 13, 14, 16]);
@@ -63,7 +64,7 @@ export function bossAssetPath(kind) {
   return abyssArt.get(kind)?.path ?? (revised.has(kind) ? "./boss-models/boss-" + (kind - 9) + ".glb" : null);
 }
 
-export function createBossStage(load, report = (k, e) => console.warn("GreenTD: old boss model fallback", k, e)) {
+export function createBossStage(load, report = (k, e) => console.error("VOIDWARD approved boss model unavailable", k, e)) {
   const loaded = new Map(), jobs = new Map(), active = new Map(), free = new Map(), failed = new Set();
   const stageLit = (shader) => illuminate(shader);
   let parent, dt = 0, gen = 0;
@@ -74,7 +75,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
     if (!jobs.has(kind)) {
       const pending = Promise.resolve().then(() => load(url)).then((asset) => {
         const clips = new Set(asset.animations.map((a) => a.name));
-        // Malformed or incomplete exports should keep the original model, not leave an invisible enemy.
+        // Malformed exports are explicit asset errors, never substituted with obsolete art.
         if (!asset.scene || !clips.has("idle") || !clips.has("death") || !clips.has("attack"))
           throw new Error("Boss model lacks mandatory animations");
         const materials = new Set();
@@ -86,6 +87,9 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
         for (const material of materials) {
           if (material.isMeshStandardMaterial) material.onBeforeCompile = stageLit;
         }
+        // The fill is scoped by the Heart night cycle; authored palettes,
+        // normal maps, spell emissives, and every other map remain intact.
+        prepareHeartActorLighting(asset.scene,false,true);
         loaded.set(kind, asset);
         return true;
       }).catch((e) => {
@@ -165,6 +169,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
         const fading = (Array.isArray(original) ? original : [original]).map((base) => {
           const m = base.clone();
           m.onBeforeCompile = base.onBeforeCompile;
+          m.customProgramCacheKey = base.customProgramCacheKey;
           m.transparent = true;
           m.depthWrite = false;
           m.forceSinglePass = true;
@@ -188,7 +193,7 @@ export function createBossStage(load, report = (k, e) => console.warn("GreenTD: 
   function draw(key, kind, x, y, z, yaw, scale, motion, opacity = 1, deathTint=null) {
     if (!revised.has(kind)) return false;
     const old = active.get(key);
-    // An old-model body must not pop into a new model if its asset loads mid-death.
+    // Do not create a body when the corresponding live model has never rendered.
     // Never switch away from the live LOD while a body is falling.
     if (motion.clip === "death" && old && isPossessed(old.kind) && isPossessed(kind)) kind=old.kind;
     if (motion.clip === "death" && key !== "book" && (!old || old.kind !== kind)) return false;

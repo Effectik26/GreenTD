@@ -1,5 +1,7 @@
 import { t as tr, getLanguage, localizeStatic } from "./i18n.mjs";
 import { buildAtlas } from "./atlas-registry.mjs";
+import { prepareTowerPreviewAssets, prepareTowerPreview, cancelTowerPreview } from "./imported-towers.mjs";
+import { warmTowerPortraits } from "./amethyst-variants.mjs";
 import { levels } from "./economy.mjs";
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -23,7 +25,7 @@ const motifs = [
 const bookIcon = icon(motifs[11]);
 function manifestIcon(entry, fallback = 0) { return entry.icon ? (String(entry.icon).startsWith("<svg") ? entry.icon : esc(entry.icon)) : icon(motifs[fallback % motifs.length]); }
 function badge(e) {return e.badge ? `<span class="atlas-badge" data-new="${e.badge === "Новое"}">${esc(e.badge)}</span>` : "";}
-function art(e,s) {return e.portrait ? `<img loading="lazy" decoding="async" alt="" src="${esc(e.portrait)}">` : manifestIcon(e,s);}
+function art(e,s,eager=false) {return e.portrait ? `<img loading="${eager||e.preview?.tab===0?"eager":"lazy"}" decoding="async" width="256" height="256" alt="" src="${esc(e.portrait)}">` : manifestIcon(e,s);}
 function textStats(rows) {
  return rows?.length ? `<dl class="atlas-stats">${rows.map((s,i)=>`<div><dt>${esc(s.label)}${s.hint ? `<span class="atlas-help" tabindex="0" aria-label="${esc(s.hint)}">?<span role="tooltip">${esc(s.hint)}</span></span>` : ""}</dt><dd>${esc(s.value)}</dd></div>`).join("")}</dl>` : "";
 }
@@ -47,10 +49,10 @@ const clipNames = [["idle","Ожидание"],["walk","Движение"],["att
 const abyssName=id=>[null,"possessed","brute","lord"][id]??id;
 function paintPreview(entry, variant) {
  if (!entry.preview) return entry.mapPreview ? mapView(entry.mapPreview) : "";
- const choices=entry.variants;
- return `<div class="atlas-stage"><figure id="atlas-preview-frame"><figcaption>Зажмите и потяните для вращения · колесо для приближения</figcaption></figure><div class="atlas-model-controls">
+ const choices=entry.variants, portrait=choices?.[variant]?.portrait??entry.portrait;
+ return `<div class="atlas-stage"${entry.preview.tab===0?" data-preview-wait":""}><figure id="atlas-preview-frame">${entry.preview.tab===0&&portrait?`<img class="atlas-preview-placeholder" src="${esc(portrait)}" aria-hidden="true" alt="">`:""}<figcaption>Зажмите и потяните для вращения · колесо для приближения</figcaption></figure><div class="atlas-model-controls">
   ${choices?.length ? `<label>Модель и улучшение<select data-atlas-variant>${choices.map((v,i)=> `<option value="${i}" ${i===variant ? "selected" : ""}>${esc(v.label)}</option>`).join("")}</select></label>` : ""}
-  <label>Анимация<select data-atlas-clip>${(entry.preview.tab===0 ? [["idle","Ожидание"]] : clipNames).map(([c,n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
+  <label>Анимация<select data-atlas-clip>${(entry.preview.chaos || (entry.preview.tab===0&&[0,1,2,3,4,5,6].includes(entry.preview.j)) ? [["idle","Ожидание"],["attack","Атака"]] : entry.preview.tab===0 ? [["idle","Ожидание"]] : clipNames).map(([c,n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
   <div class="atlas-model-actions"><button type="button" data-atlas-action="replay" aria-label="Повторить анимацию" title="Повторить анимацию">↻</button><button type="button" data-atlas-action="minus" aria-label="Отдалить">−</button><button type="button" data-atlas-action="plus" aria-label="Приблизить">+</button></div>
  </div></div>`;
 }
@@ -107,19 +109,45 @@ export function createAtlasUI() {
  function paintDetail() {
     const value=flat.find(row=>row.key===selected);
     if (!value) {
-      preview=null; root.removeAttribute("data-model");
+      seq++;cancelTowerPreview();preview=null; root.removeAttribute("data-model");
       detail.innerHTML=`<div class="atlas-empty-state"><i>${bookIcon}</i><h2>Летопись VOIDWARD TD</h2><p>Выберите запись слева. Здесь можно рассмотреть башню или врага, изучить карту и проверить, что ждёт на следующей волне.</p></div>`;
       localizeStatic(detail);return;
     }
     const {e,s,k}=value, vv=e.variants?.[variant], render=vv?.preview ?? e.preview;
-    preview=render ? {...render,atlas:true,k:render.j,tab:render.abyss ? 1 : render.tab,abyss:abyssName(render.abyss),zoom:1,previewClip:"idle",previewSeq:++seq} : null;
-    root.toggleAttribute("data-model",!!preview);
+    root.toggleAttribute("data-model",!!render);
     const entryType=e.rarity??e.kind??s.title;
     const description = e.sections?.map(row=>`<section><h3>${row.icon ? `<i aria-hidden="true">${row.icon}</i>` : ""}${esc(row.title)}</h3><p>${esc(row.text)}</p></section>`).join("") ?? "";
-    detail.innerHTML=`<div class="atlas-detail-head"><i>${art(e,k)}</i><div><small>${esc(entryType)} ${badge(e)}</small><h2>${esc(e.name)}</h2></div></div>
+    detail.innerHTML=`<div class="atlas-detail-head"><i>${art(vv?.portrait?vv:e,k,true)}</i><div><small>${esc(entryType)} ${badge(e)}</small><h2>${esc(e.name)}</h2></div></div>
       ${paintPreview(e,variant)}
       <div class="atlas-reading"><div class="atlas-details-body">${e.summary?`<p class="atlas-summary">${esc(e.summary)}</p>`:""}${textStats(vv?.stats ?? e.stats)}${description}</div></div>`;
     localizeStatic(detail);detail.scrollTop=0;
+    setPreview(render);
+ }
+ function setPreview(render,preserve=null){
+    const token=++seq;
+    const next=render ? {...render,atlas:true,k:render.j,tab:render.abyss ? 1 : render.tab,abyss:abyssName(render.abyss),zoom:preserve?.zoom??1,previewClip:preserve?.previewClip??"idle",previewSeq:token} : null;
+    const tower=next?.tab===0;
+    if(!tower)cancelTowerPreview();
+    preview=tower?null:next;
+    if(tower)void prepareTowerPreview(next).then(ok=>{
+      if(ok&&!root.hidden&&next.previewSeq===seq)preview=next;
+    });
+ }
+ // All upgrade options remain mounted. In particular, an aura has 69 rank/
+ // type choices: rebuilding the entire detail panel on each change used to
+ // discard the dropdown, preview pane and already decoded portrait nodes.
+ function changeVariant(){
+    const value=flat.find(row=>row.key===selected),vv=value?.e.variants?.[variant];
+    if(!vv||!value?.e.preview){paintDetail();return;}
+    const heading=$(".atlas-detail-head img"),photo=$(".atlas-preview-placeholder"),stage=$(".atlas-stage");
+    if(vv.portrait&&heading)heading.setAttribute("src",vv.portrait);
+    else if(vv.portrait)$(".atlas-detail-head i").innerHTML=art(vv,value.k,true);
+    if(photo&&vv.portrait)photo.setAttribute("src",vv.portrait);
+    if(vv.preview.tab===0)stage?.setAttribute("data-preview-wait","");
+    const existing=$(".atlas-stats");
+    if(existing){existing.outerHTML=textStats(vv.stats);const stats=$(".atlas-stats");if(stats)localizeStatic(stats);}
+    const saved={zoom:preview?.zoom??1,previewClip:$("[data-atlas-clip]")?.value??"idle"};
+    setPreview(vv.preview,saved);
  }
  const open = ({difficulty:requested="normal",players:count=1,inMatch:running=false,state=null,trigger=null}={}) => {
    if (!root.hidden || document.querySelector("dialog[open]")) return false;
@@ -129,11 +157,12 @@ export function createAtlasUI() {
    $(".atlas-footer").textContent=tr(inMatch ? "Бой продолжается. Esc — вернуться к матчу." : "Esc — закрыть атлас.");
    input.value=""; filter.value=""; sort.value="default"; selected=""; variant=0;
    difficulty.value=Object.hasOwn(levels,requested)?requested:"normal";
-   hardRefresh(); paintDetail();input.focus({preventScroll:true});return true;
+   hardRefresh(); paintDetail();input.focus({preventScroll:true});
+   void prepareTowerPreviewAssets();void warmTowerPortraits();return true;
  };
  const close = ({restore=true}={}) => {
    if (root.hidden) return;
-   preview=null;root.hidden=true;root.removeAttribute("data-model");document.documentElement.classList.remove("atlas-active");document.querySelector("#ui")?.removeAttribute("inert");
+   seq++;cancelTowerPreview();preview=null;root.hidden=true;root.removeAttribute("data-model");document.documentElement.classList.remove("atlas-active");document.querySelector("#ui")?.removeAttribute("inert");
    if(restore)(prevTrigger?.isConnected ? prevTrigger : document.querySelector('[data-a="book"]'))?.focus({preventScroll:true});
    prevTrigger=live=null;
  };
@@ -161,7 +190,7 @@ export function createAtlasUI() {
  sort.addEventListener("change",viewList);
  difficulty.addEventListener("change",hardRefresh);
  root.addEventListener("change",e=>{
-   if(e.target.matches("[data-atlas-variant]")){variant=Number(e.target.value);paintDetail();$("[data-atlas-variant]")?.focus();}
+   if(e.target.matches("[data-atlas-variant]")){variant=Number(e.target.value);changeVariant();}
    if(e.target.matches("[data-atlas-clip]")&&preview){preview.previewClip=e.target.value;preview.previewSeq=++seq;}
  });
  root.addEventListener("keydown",e=>{

@@ -42,8 +42,8 @@ const iconSvg=(id,def)=>{let n=symbolKeys.findIndex(k=>String(id).toLowerCase().
 const gameModeCards=(room,i)=>{
  const curse=room?.mode==="curse";
  return `<section class="curse-mode-pick" aria-label="${tr("Игровой режим")}"><header>${tr("Режим обороны")} ${i ? `<small>${tr("Выбирает ведущий")}</small>`:""}</header><div class="curse-mode-grid">
- <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>${tr("Классический")}</strong><small>${tr("40 волн · обычные правила")}</small></button>
- <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/moonfall.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>${tr("Проклятие Бездны")}</strong><small>${tr("Хардкор · заклинания · ×2 XP")}</small></button></div><p>${tr(curse?"Заклинания, элита, мутации, проклятия и обязательные Врата Бездны. Трон вдвое слабее.":"Стандартная оборона трона: 40 волн, башни и события.")}</p></section>`;
+ <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/heart-solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>${tr("Классический")}</strong><small>${room.lab?"40 волн · тест":getLanguage()==="ru"?"40 волн · обычные правила":"40 waves · standard rules"}</small></button>
+ <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/heart.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>${tr("Проклятие Бездны")}</strong><small>${room.lab?"40 волн · тест":getLanguage()==="ru"?"40 волн · заклинания · ×2 XP":"40 waves · spells · ×2 XP"}</small></button></div><p>${getLanguage()==="ru"?(curse?"Трон вдвое слабее. Заклинания и обязательные Врата Бездны после 10-й, 20-й и 30-й волн.":"Защити трон. После 10-й, 20-й и 30-й волн можно открыть Врата Бездны."):(curse?"Half throne health. Spells and mandatory Abyss Gates after waves 10, 20 and 30.":"Defend the throne. Optional Abyss Gates after waves 10, 20 and 30.")}</p></section>`;
 };
 export const curseFXMode=()=>juiceSettings().quality===0?"off":juiceSettings().quality===1?"reduced":"full";
 const optionList=(options,selected)=>options.map(([value,caption])=>`<option value="${value}" ${String(selected)===String(value)?"selected":""}>${tr(caption)}</option>`).join("");
@@ -130,7 +130,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
    if(ab.id==="intervention"&&(s.hp<=0||s.hp>=s.maxHp))return "Трон не нуждается в лечении";
    if(ab.id==="fury"&&!Object.values(s.built).some(t=>t.power))return "Нет атакующих башен";
   }
-  if(ab.id==="distortion"){
+  if(ab.id==="distortion"&&!s.lab?.noCooldown){
    const f=layouts[s.map],pos=f.views?.[s.gates[seat]]??Object.values(s.built).find(t=>t.i===seat)?.pos??f.paths[s.gates[seat]][0],nearby=Object.values(s.built).filter(t=>within(t.pos,pos,d.radius));
    const cd=p=>p.normal.some(x=>x.id!=="distortion"&&x.readyAt>s.elapsed);
    if(!cd(player())&&!(d.allies&&state().players.some((x,j)=>j!==seat&&cd(x)&&nearby.some(t=>t.i===j)))&&!(d.haste&&nearby.length))return "Нет перезаряжающихся способностей";
@@ -149,8 +149,8 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   if(why){fail(why,slot);return false;}
   // The UI never spends charges or sets a cooldown. A confirmed snapshot must
   // show readyAt/charge changing before we animate successful activation.
-  pend.set(slot,{id:ab.id,readyAt:ab.readyAt,charge:ab.charge,sent:performance.now()});
-  localSlots[slot]?.b.classList.add("pending");
+  if(!s.lab?.noCooldown)pend.set(slot,{id:ab.id,readyAt:ab.readyAt,charge:ab.charge,sent:performance.now()});
+  if(!s.lab?.noCooldown)localSlots[slot]?.b.classList.add("pending");
   send("curseCast",{slot,...data});return true;
  }
  function clearTarget(){selectedSlot=null;mouse=null;targetPos=null;targetGuide.hidden=true;targetOuter.setAttribute("points","");targetInner.setAttribute("points","");for(const m of [...targetRunes,...targetUnits])m.setAttribute("hidden","");bar.querySelectorAll("[data-curse-slot]").forEach(b=>b.classList.remove("aiming"));document.body.classList.remove("curse-aiming");}
@@ -311,7 +311,11 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
  function ownerEconomy(){return eco()?.players?.[seat];}
  function marketOpen(){const m=eco()?.market;return m&&m.until>s.elapsed?m:null;}
  const dealOpen=()=>{const d=eco()?.deal;return d?.status==="pending"?d:null;};
- function openEconomy(tab){if(blocked()||draftPending())return;mode=tab;marketKey="";refreshEconomy(true);}
+ function tradeAudio(){
+  if(economyDlg.open&&mode==="casino")cue("dealer");
+  if(economyDlg.open&&mode==="market")cue("shop");
+ }
+ function openEconomy(tab){if(blocked()||draftPending())return;mode=tab;marketKey="";refreshEconomy(true);tradeAudio();}
  const cta=(txt,attrs)=>`<button type="button" ${attrs}>${txt}</button>`;
  const shopRows=()=>{
   const m=marketOpen();if(!m)return "<p>Чёрный рынок открывается вместе со странствующим торговцем.</p>";
@@ -320,7 +324,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   return `<p>До закрытия: <span data-curse-market-time>${remaining(m.until,s.elapsed)}</span> с · Ваше золото: ${fmt(s.gold[seat])}</p><div class="curse-shop-grid">${m.offers.map(raw=>{
    const o={...raw,price:merchantTalentPrice(s,seat,raw)};
    const tower=o.type==="tower",eligibleTowers=free.filter(([,t])=>o.id!=="magic"||[2,3,4].includes(t.k)),d=tower?get(CURSED_TOWER_BOOSTS,o.id):get(ABYSS_ARTIFACTS,o.id),done=bought.has(o.id);
-   return `<article><i>${iconSvg(o.id)}</i><b>${esc(label(d)||o.id)}</b><p>${esc(desc(d))}</p>${tower?`<label>Выберите башню<select data-curse-tower-for="${esc(o.id)}">${eligibleTowers.map(([id,t])=>`<option value="${id}" ${String(id)===String(lastSelectedTower)?"selected":""}>№${Number(id)+1} · ${esc(tr(towers[t.k]?.[0]))} · ур.${t.l}</option>`).join("")}</select></label>` :o.id==="book"?`<label>Заклинание<select data-curse-book-spell>${(player()?.normal??[]).map(a=>`<option value="${esc(a.id)}">${esc(label(get(SPELLS,a.id)))}</option>`).join("")}</select></label><label>Параметр<select data-curse-book-param>${ABYSS_KNOWLEDGE.map(k=>`<option value="${esc(k.id)}">${esc(tr(k.name))}</option>`).join("")}</select></label>`:""}${cta(done?"✓ Куплено":"Купить · "+fmt(o.price)+" зол.",`data-curse-purchase="${esc(o.id)}" data-curse-type="${esc(o.type)}" ${blocked()||done||s.gold[seat]<o.price||(tower&&!eligibleTowers.length)||(o.id==="book"&&!player()?.normal?.length)||(!tower&&(ownerEconomy()?.artifacts?.length??0)>=CURSE_ECONOMY.artifactLimit)?"disabled":""}`)}</article>`;
+   return `<article><i>${iconSvg(o.id)}</i><b>${esc(label(d)||o.id)}</b><p>${esc(desc(d))}</p>${tower?`<label>Выберите башню<select data-curse-tower-for="${esc(o.id)}">${eligibleTowers.map(([id,t])=>`<option value="${id}" ${String(id)===String(lastSelectedTower)?"selected":""}>№${Number(id)+1} · ${esc(tr(t.chaos?"Сердце Хаоса":towers[t.k]?.[0]))} · ур.${t.l}</option>`).join("")}</select></label>` :o.id==="book"?`<label>Заклинание<select data-curse-book-spell>${(player()?.normal??[]).map(a=>`<option value="${esc(a.id)}">${esc(label(get(SPELLS,a.id)))}</option>`).join("")}</select></label><label>Параметр<select data-curse-book-param>${ABYSS_KNOWLEDGE.map(k=>`<option value="${esc(k.id)}">${esc(tr(k.name))}</option>`).join("")}</select></label>`:""}${cta(done?"✓ Куплено":"Купить · "+fmt(o.price)+" зол.",`data-curse-purchase="${esc(o.id)}" data-curse-type="${esc(o.type)}" ${blocked()||done||s.gold[seat]<o.price||(tower&&!eligibleTowers.length)||(o.id==="book"&&!player()?.normal?.length)||(!tower&&(ownerEconomy()?.artifacts?.length??0)>=CURSE_ECONOMY.artifactLimit)?"disabled":""}`)}</article>`;
   }).join("")}</div>`;
  };
  function casinoRows(){
@@ -358,7 +362,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
  economyDlg.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.hasAttribute("data-curse-close"))return economyDlg.close();
-  if(b.dataset.curseTab){mode=b.dataset.curseTab;marketKey="";refreshEconomy();return;}
+  if(b.dataset.curseTab){mode=b.dataset.curseTab;marketKey="";refreshEconomy();tradeAudio();return;}
   if(blocked())return;
   if(b.dataset.cursePurchase){
    const id=b.dataset.cursePurchase,wave=marketOpen()?.wave;

@@ -1,3 +1,4 @@
+import {heart} from "./chaos.mjs";
 import { isCurseMode, hardcoreEnemyModifiers, hardcoreCombatStats, ELITES } from "./hardcore-enemies.mjs";
 import { spellTowerStats, spellEnemyStats } from "./curse-spell-defs.mjs";
 import { curseEconomyModifiers } from "./curse-economy-config.mjs";
@@ -96,7 +97,7 @@ export function combatStats(s, t) {
   const aura = bonuses(s,c.ally, t.pos),
     mods = itemBonuses(s, t),
     b = s.buffs?.[t.i] || {};
-  const magic = magicTowers.includes(t.k);
+  const magic = t.chaos ? heart.magic : Number(magicTowers.includes(t.k));
   const base =
     1 +
     (aura.might || 0) +
@@ -123,8 +124,8 @@ export function combatStats(s, t) {
   const bossPower=t.bossPowerUntil>s.elapsed?1-t.bossPower:1;
   const bossRate=t.bossSlowUntil>s.elapsed?1-t.bossSlow:1;
   const stats = {
-    phys: ((magic ? 0 : t.power) + (mods.physFlat || 0)) * phy * powerFactor * bossPower,
-    magic: ((magic ? t.power : 0) + (mods.magicFlat || 0)) * arc * powerFactor * bossPower * (1+(bTalent.magic||0)/100),
+    phys: ((1-magic)*t.power + (mods.physFlat || 0)) * phy * powerFactor * bossPower,
+    magic: (magic*t.power + (mods.magicFlat || 0)) * arc * powerFactor * bossPower * (1+(bTalent.magic||0)/100),
     delay: Math.max(L.delay, t.delay / speed) / rate / bossRate,
     range:
       t.range * (t.k===7&&n&&typeof n==="object"&&Object.hasOwn(n,"ranks")?1+(bTalent.auraRange||0)/100:1+(bTalent.range||0)/100) +
@@ -145,16 +146,20 @@ export function combatStats(s, t) {
     poisonTime:3*(1+(bTalent.debuffDuration||0)/100),
     radius: Math.min(
       L.radius,
-      (t.k === 1 ? 2.1 : t.k === 2 ? 1.52 + 0.18 * (t.l - 1) : 0) +
+      (t.chaos ? heart.radius : t.k === 1 ? 2.1 : t.k === 2 ? 1.52 + 0.18 * (t.l - 1) : 0) +
         (mods.radius || 0),
     ),
-    jumps: Math.min(L.chain, (t.k === 3 ? 4 : 1) + (mods.chain || 0)),
+    jumps: t.chaos ? 1 : Math.min(L.chain, (t.k === 3 ? 4 : 1) + (mods.chain || 0)),
     gold: Math.min(L.gold, mods.gold || 0),
     breach: Math.min(0.18, mods.breach || 0),
     lucky: Math.min(L.lucky, mods.lucky || 0),
     poison: Math.min(L.poison, (t.k === 4 ? 0.5 : 0) + (mods.fire || 0)),
     aura,
   };
+  if(t.chaos) {
+    for(const key of ["arpen","mpen"])
+      stats[key]=Math.min(L.pierce,heart.pierce+(1-heart.pierce)*stats[key]);
+  }
   c.attack.set(t, stats);
   return applyHardcore(s,t,stats);
 }

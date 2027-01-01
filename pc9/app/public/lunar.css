@@ -428,3 +428,7 @@ svg.ico{stroke:none;fill:url(#lunar-g);width:26px;height:26px;filter:drop-shadow
 .game #matchProfile .ico{fill:url(#lunar-g);stroke:none}
 .game #matchProfile .close svg{position:absolute;inset:0;stroke:none}
 .game #matchProfile .close:focus-visible{outline:none;filter:drop-shadow(0 0 4px #ffde93)}
+
+/* New authored names fit two lines without shrinking/cropping the matching tower icon. */
+.game #ui .forgeWindow .build .towerName{display:grid;place-items:center;min-height:28px;max-width:100%;padding:0 3px;text-align:center;font:600 14px/1.13 man;color:#eee0bf;overflow-wrap:anywhere;}
+.game #ui .forgeWindow .build img{width:74px;height:74px;flex:none;}

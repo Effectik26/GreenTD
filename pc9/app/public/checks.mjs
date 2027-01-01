@@ -1,9 +1,10 @@
+import {MAP_IDS} from "./playtest.mjs";
 import { towers, stats } from "./defense.mjs";
 import { items, rarities, colors, sales } from "./items.mjs";
 import { drops, prizes, price, cooldown, life, boosts } from "./luck.mjs";
 import { troops, chiefs } from "./enemies.mjs";
 import { pattern, preview, count, kindAt } from "./waves.mjs";
-import { fields, levels } from "./data.mjs";
+import { layouts, levels } from "./data.mjs";
 import { auras } from "./auras.mjs";
 import { limits as L } from "./limits.mjs";
 export function validate() {
@@ -105,14 +106,14 @@ export function validate() {
       positive(h) && positive(s) && a >= 0 && a <= 1 && r >= 0 && r <= 1,
       label,
     );
-  for (const [map, f] of Object.entries(fields)) {
+  for (const [map, f] of MAP_IDS.map(id=>[id,layouts[id]])) {
     check(
       f.paths.length >= 1 &&
         f.paths.length <= 4 &&
         f.pads.length === f.paths.length &&
         f.sectors.length === f.paths.length &&
         f.paths.every((path) => path.at(-1).every((x, i) => x === f.core[i])) &&
-        f.pads.every((b) => b.length === 20),
+        f.pads.every((b) => b.length === 16),
       map,
     );
     for (const difficulty of Object.keys(levels))

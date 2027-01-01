@@ -6,31 +6,32 @@ import { RGBELoader } from "./RGBELoader.js";
 const meshes = new Map(),
   jobs = new Map(),
   active = new Map(),
-  free = new Map();
+  free = new Map(), failed = new Set();
 import { illuminate } from "./dusk.mjs";
+import { prepareHeartActorLighting } from "./heart-actor-light.mjs";
 const loader = new GLTFLoader();
 const newNPCKinds = /^([0-8])b?$/;
 const requiredNPCClips = ["idle", "walk", "run", "fly", "attack", "hit", "cast", "stun", "death"];
+// Keep only the approved Amethyst character family. Alternate LOD is the
+// same sculpt, not an earlier actor generation. Casino actors are supplied
+// by the Heart-specific animated scene.
 function loadActorAsset(id) {
-  const legacy = () => loader.loadAsync("./vale" + id + ".glb");
-  if (!newNPCKinds.test(id)) return legacy();
+  if (!newNPCKinds.test(id)) return Promise.reject(new Error("Unsupported actor art " + id));
   return loader.loadAsync("./npc-" + id + ".glb").then((asset) => {
     const names = new Set(asset.animations.map((clip) => clip.name));
     if (!requiredNPCClips.every((clip) => names.has(clip))) throw new Error("Incomplete amethyst NPC rig");
     asset.amethyst = true;
     return asset;
-  }).catch((e) => {
-    console.warn("GreenTD NPC asset fallback", id, e);
-    return legacy();
   });
 }
+const alternateLOD = id => newNPCKinds.test(id) ? id.endsWith("b") ? id.slice(0,-1) : id+"b" : null;
+export const npcAssetStatus = id => meshes.has(String(id)) ? "ready" : failed.has(String(id)) ? "failed" : jobs.has(String(id)) ? "requested" : "unrequested";
 let group,
   clock,
   delta,
   q,
   wide,
-  gen = 0,
-  common;
+  gen = 0;
 function request(id) {
   if (!jobs.has(id))
     jobs.set(
@@ -41,10 +42,6 @@ function request(id) {
           o.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 2.48);
           o.frustumCulled = true;
           o.castShadow = o.receiveShadow = true;
-          // The dealer has baked contact shadows and a dedicated PBR atlas.
-          // Keep the scene lights without the additional additive torch wash.
-          if (id === "fortune") return;
-          if (g.amethyst) {
             // Blender cannot encode vertex-color-driven emission in standard glTF.
             // The exporter emitted a constant white glow over the entire creature.
             o.material.emissive.setHex(0);
@@ -67,27 +64,18 @@ function request(id) {
                 totalEmissiveRadiance += palette * (0.16 * max(violet, cyan));`,
               );
             };
-            // Do not use the same shader cache entry as the legacy actor material.
+            // A distinct key preserves authored sculpt-specific emission.
             o.material.customProgramCacheKey = () => "amethyst-npc-vertex-emission-v1";
-            return;
-          }
-          if (!common) common = o.material;
-          else {
-            for (const m of new Set([
-              o.material.map,
-              o.material.normalMap,
-              o.material.roughnessMap,
-              o.material.emissiveMap,
-            ]))
-              m.dispose();
-            const glow = o.material.emissive;
-            o.material.dispose();
-            o.material = common.clone();
-            o.material.emissive.copy(glow);
-          }
-          o.material.onBeforeCompile = (shader) => illuminate(shader);
         });
+        // Preserve vertex-color sculpt emission and torch pass; add the
+        // Heart-only fill to shared opaque character materials once per asset.
+        prepareHeartActorLighting(g.scene);
         meshes.set(id, g);
+        return true;
+      }).catch(error=>{
+        failed.add(id);
+        console.error("VOIDWARD approved actor asset unavailable",id,error);
+        return false;
       }),
     );
   return jobs.get(id);
@@ -148,14 +136,18 @@ export function actor(
   opacity = 1,
   deathTint = null,
 ) {
-  const id =
-    k === "fortune"
-      ? k
-      : (clip === "death" && active.get(key)?.id) ||
+  let id = (clip === "death" && active.get(key)?.id) ||
         "" + k + (wide < 1.65 || (q === 0 && wide < 3.1) ? "b" : "");
   if (!meshes.has(id)) {
+    if (!newNPCKinds.test(id)) return false;
     request(id);
-    return false;
+    const a = alternateLOD(id);
+    // Use the equivalent modern LOD until the preferred one is decoded.
+    if (a && meshes.has(a)) id=a;
+    else {
+      if(a)request(a);
+      return false;
+    }
   }
   let p = active.get(key);
   let carry, heading;
@@ -180,6 +172,7 @@ export function actor(
         root,
         mix,
         id,
+        amethyst: !!asset.amethyst,
         actions: Object.fromEntries(
           asset.animations.map((a) => [a.name, mix.clipAction(a)]),
         ),
@@ -201,7 +194,7 @@ export function actor(
       mat.transparent = true;
       mat.onBeforeCompile = original.onBeforeCompile;
       mat.customProgramCacheKey = original.customProgramCacheKey;
-      if (newNPCKinds.test(id) && original.customProgramCacheKey() === "amethyst-npc-vertex-emission-v1") {
+      if (p.amethyst) {
         mat.transparent = false;
         mat.alphaHash = true;
       } else mat.forceSinglePass = true;
@@ -234,7 +227,7 @@ export function actor(
   }
   if (phase !== null)
     a.time =
-      (clip === "death" || id === "fortune")
+      (clip === "death")
         ? Math.min(0.99999, phase) * a.getClip().duration
         : phase;
   a.timeScale = rate;
@@ -249,7 +242,12 @@ export function actor(
   p.root.scale.setScalar(scale);
   return true;
 }
-export async function preload(list) {
-  for (const k of list)
-    await Promise.all([request(String(k)), request(k + "b")]);
+export async function preload(list = Array.from({length:9},(_,i)=>i)) {
+  const done=[];
+  for (const k of list) {
+    if (!Number.isInteger(k)||k<0||k>8) continue;
+    const id=String(k), statuses=await Promise.all([request(id),request(id+"b")]);
+    done.push({kind:k,high:statuses[0],low:statuses[1]});
+  }
+  return done;
 }

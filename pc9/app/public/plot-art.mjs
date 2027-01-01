@@ -1,4 +1,5 @@
-import { layouts, strideOf, owner } from "./data.mjs";
+import {isHeartFamily} from "./heart-family-maps.mjs";
+import { layouts, strideOf, owner, isOpen } from "./data.mjs";
 import { batch, begin, end, lanes, bevel, joint, radial, box, drum, ring,
   iron, brass, gem, bar, shine, PI } from "./forge.mjs";
 
@@ -14,8 +15,13 @@ export function createPlotArt(parent) {
   // occupied slots, gates, or the map change. No per-frame matrix writes.
   const art = batch(parent);
   let previousStamp = "", previousPlots;
-  function update(s, plots) {
-    const stamp = s.map + ":" + s.gates.join(",") + ":" + Object.keys(s.built).join(",");
+  function update(s, plots, target=parent) {
+    if(art.parent!==target){
+      art.parent=target;
+      for(const {mesh} of art.items.values())target.add(mesh);
+      previousStamp="";
+    }
+    const stamp = s.map + ":" + s.gates.join(",") + ":" + Object.keys(s.built).join(",") + ":" + (isHeartFamily(s.map) ? Object.keys(s.unlocked).join(",") : "");
     if (plots === previousPlots && stamp === previousStamp) return false;
     previousStamp = stamp;
     previousPlots = plots;
@@ -25,6 +31,10 @@ export function createPlotArt(parent) {
         const [x,z]=p;
     
         let c = lanes[owner(s, i)] ?? 0x926e40;
+        if(isHeartFamily(s.map)){
+          if(owner(s,i)>=0 && isOpen(s,i))ring(shine+c,x,.332,z,1.33,1.33,1.33,0,PI/2);
+          continue;
+        }
         const base = (x, z) => {
           bevel(0x23212a, x, 0.072, z, 1.849, 0.176, 1.849);
           bevel(0x4c4542, x, 0.158, z, 1.748, 0.139, 1.748);
@@ -79,5 +89,5 @@ export function createPlotArt(parent) {
     end();
     return true;
   }
-  return { update };
+  return {update,show(visible){for(const {mesh,n} of art.items.values())mesh.visible=visible&&n>0}};
 }

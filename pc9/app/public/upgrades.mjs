@@ -1,6 +1,8 @@
+import {heartStats} from "./chaos.mjs";
 export const attackRangeFactor = 0.8;
 
 export function upgrade(t, towers, auraRank) {
+  if (t.chaos) return heartStats();
   if (t.k === 7) return { ...auraRank(t), power: 0, delay: 0, income: 0 };
   let [, cost, p, r, c] = towers[t.k],
     f = t.l - 1;

@@ -1,8 +1,10 @@
+import {heart} from "./chaos.mjs";
 import { hardcoreBuildFactor } from "./hardcore-enemies.mjs";
 import { curseConstructionFactor } from "./curse-economy-config.mjs";
 import { title } from "./lunar-art.mjs";
 import { ornaments } from "./lunar-shell.mjs";
-import { amethystTowerPortrait } from "./amethyst-variants.mjs";
+import { amethystTowerPortrait, keepTowerPortraitNodes, restoreTowerPortraitNodes } from "./amethyst-variants.mjs";
+import { names as towerNames } from "./tower-names.mjs";
 import { items, colors, rarities } from "./items.mjs";
 import { luckCrystal } from "./talent-art.mjs";
 import { towerPrice, factor } from "./progression.mjs";
@@ -18,7 +20,7 @@ import {
 } from "./luck.mjs";
 
 import { limits } from "./limits.mjs";
-import { towers, slotOf } from "./data.mjs";
+import { towers, slotOf, layouts } from "./data.mjs";
 import { clean } from "./lobby.mjs";
 import { cue } from "./sound.mjs";
 import { auras, auraRange } from "./auras.mjs";
@@ -70,7 +72,7 @@ export function openGear(mode, room, i, sendAction, id, uid = 0) {
   send = sendAction;
   dialog.classList.toggle("isCasino", mode === "casino");
   tab = mode;
-  if (mode === "casino") greetDealer();
+  if (mode === "casino") { greetDealer();cue("dealer",layouts[room.s.map]?.ogre); }
   last = "";
   seen = room.s.history[i].length;
   if (!dialog.open) dialog.show();
@@ -97,7 +99,7 @@ function bag(s, i) {
   );
   return `<div class="cols"><section><div class="tokenInventory">${permit} Токены строительства · ${s.permits[i]}</div><h3>Сумка · ${inv.length} / ${limits.pack}</h3><div class="stash" data-dest="-1">${stash.map((uid, j) => (j === limits.pack ? "<small>Резерв</small>" : "") + slot(s, uid, j)).join("")}</div>${it ? tile(it) + `<div class="flex">${!inv.includes(selected) ? btn("bag", "Снять") : ""}${btn("sell", "Продать · " + it.sale)}${current.players.map((p, j) => (j !== i ? btn("give", "Передать P" + (j + 1), 'data-to="' + j + '" ' + (p.online ? "" : "disabled")) : "")).join("")}</div>` : "<p>Выберите предмет в сумке или на башне. Предметы выдаёт огр.</p>"}
  <p>Перетащите предмет в ячейку башни либо выберите предмет и щёлкните по ячейке. Занятые ячейки меняются местами. Повторный щелчок отменяет выбор. Две копии одного предмета дают один бонус.</p></section>
- <section><h3>Атакующие башни</h3>${ts.map(([d, t]) => `<div class="rack"><img loading="lazy" alt="" src="${amethystTowerPortrait(t)}"><b>№ ${slotOf(+d, s.map) + 1} · ${towers[t.k][0]} · Ур. ${t.l}</b><div class="pockets">${t.slots.map((uid, j) => slot(s, uid, j, `data-dest="${d}" data-j="${j}"`)).join("")}</div></div>`).join("") || "<p>Постройте атакующую башню.</p>"}</section></div>`;
+ <section><h3>Атакующие башни</h3>${ts.map(([d, t]) => `<div class="rack"><img loading="eager" decoding="async" width="62" height="65" alt="" src="${amethystTowerPortrait(t)}"><b>№ ${slotOf(+d, s.map) + 1} · ${t.chaos?releaseTr(heart.name):releaseTr(towerNames[t.k])+" · "+releaseTr("Ур.")+" "+t.l}</b><div class="pockets">${t.slots.map((uid, j) => slot(s, uid, j, `data-dest="${d}" data-j="${j}"`)).join("")}</div></div>`).join("") || "<p>Постройте атакующую башню.</p>"}</section></div>`;
 }
 function casino(s, i) {
   const n = s.talents?.[i],
@@ -119,7 +121,7 @@ function casino(s, i) {
           : p.type === "loss"
             ? 1
             : 4;
-  return `<div class="cols"><section class="ogre"><img alt="Огр Грум" src="/ogre.svg"><h3>Грум · хранитель удачи</h3><p>«${p?.type === "permit" ? "Печать твоя! Выбирай участок." : p && quote === 4 && p.type !== "loss" ? "Удача сегодня на твоей стороне." : quotes[quote]}»</p>
+  return `<div class="cols"><section class="ogre"><img alt="Огр Грум" src="/ogre-heart.webp"><h3>Грум · хранитель удачи</h3><p>«${p?.type === "permit" ? "Печать твоя! Выбирай участок." : p && quote === 4 && p.type !== "loss" ? "Удача сегодня на твоей стороне." : quotes[quote]}»</p>
  ${reel(r)}
  <div class="payout" style="color:${p ? shade(r) : "#c7dad7"}">${p ? (r.k != null ? tile(items[r.k]) : reward(r)) : r ? "Барабан вращается…" : "Выберите момент для розыгрыша"}</div>
  ${btn("spin", s.freeSpin[i] ? "Фортуна · бесплатно" : "Разыграть · " + price + " "+luckCrystal(), 'class="main wide"')}
@@ -152,7 +154,7 @@ export function refreshGear(room) {
         ? [
             s.items,
             s.bags[i],
-            Object.entries(s.built).map(([d, t]) => [d, t.uid, t.l, t.slots]),
+            Object.entries(s.built).map(([d, t]) => [d, t.uid, t.l, t.chaos, t.slots]),
             room.players.map((p) => p.online),
           ]
         : tab === "team"
@@ -164,6 +166,7 @@ export function refreshGear(room) {
     animation = seen < h.length;
     seen = h.length;
     const scroll = dialog.querySelector(".vaultBody")?.scrollTop||0;
+    const portraitNodes=keepTowerPortraitNodes(dialog);
     dialog.innerHTML =
       `${ornaments}<button class="lunarClose" data-op="close" aria-label="Закрыть"><svg><use href="#lunar-close"/></svg></button>
       <div class="vaultBody">${title(tab==="bag"?"Сумка героя":options[tab],"bag")}<small class="purple" id="crys"></small><div class="flex tabs">${Object.entries(
@@ -205,6 +208,7 @@ export function refreshGear(room) {
     if (opened && dialog.querySelector("details.odds"))
       dialog.querySelector("details.odds").open = true;
     dialog.querySelector(".vaultBody").scrollTop = last ? scroll : 0;
+    restoreTowerPortraitNodes(dialog,portraitNodes);
     last = key;
   }
   dialog.querySelector("#crys").textContent =
@@ -268,7 +272,7 @@ dialog.onclick = (e) => {
     selected = 0;
   } else if (op in options) {
     tab = op;
-    if (op === "casino") greetDealer();
+    if (op === "casino") { greetDealer();cue("dealer",layouts[current.s.map]?.ogre); }
     last = "";
   } else if (uid !== undefined) {
     if (selected && dest !== undefined && selected !== +uid) move(selected, el);
@@ -281,7 +285,7 @@ export function chooseAura(s, i, id, send) {
   d.id = "choose";
   document.body.append(d);
   const cost=a=>{const b=towerPrice(s.talents[i],a.cost);return s.mode==="curse"?Math.ceil(b*hardcoreBuildFactor(s)*curseConstructionFactor(s,i)):b};
-  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < cost(a) ? "disabled" : ""}><em style="color:#${a.color.toString(16)}">${a.icon}</em><strong>${a.name} · ${cost(a)}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${auraRange(a, 1, 0, s.special.detectionRadius)}</button>`).join("")}</div>`;
+  d.innerHTML = `<button class="close">×</button><h2>Башня поддержки</h2><p>Все союзные башни или враги внутри круга. Из одинаковых аур действует сильнейшая.</p><div class="catalog">${auras.map((a) => `<button class="${a.key === "detect" ? "revealAura" : ""}" data-aura="${a.id}" ${s.gold[i] < cost(a) ? "disabled" : ""}><img class="auraPortrait" src="${amethystTowerPortrait({k:7,aura:a.id})}" width="64" height="64" alt=""><strong>${a.name} · ${cost(a)}</strong><br>${a.text}${a.key === "detect" ? " на волнах 7, 21, 34, 38" : " · " + a.base + "%"}<br>Радиус ${auraRange(a, 1, 0, s.special.detectionRadius)}</button>`).join("")}</div>`;
   d.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;

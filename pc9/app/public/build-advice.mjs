@@ -1,9 +1,10 @@
 import { amethystTowerPortrait } from "./amethyst-variants.mjs";
-export function evolution(k){
+export function evolution(k,showChaos=true){
  const steps=[{k,l:1},{k,l:5,branch:1},{k,l:5,branch:2}];
+ if(k===3&&showChaos)steps.push({k,l:5,chaos:true});
  if(k===7)steps.push({k,l:5,aura:8});
  return '<div class="evolution">'+steps.map((t,i)=>
-   `<figure><img src="${amethystTowerPortrait(t)}" alt=""><figcaption>${["I","V · A","V · Б","V · Око"][i]}</figcaption></figure>`
+   `<figure><img src="${amethystTowerPortrait(t)}" alt=""><figcaption>${t.chaos?"✦":["I","V · A","V · Б","V · Око"][i]}</figcaption></figure>`
  ).join("")+'</div>';
 }
 

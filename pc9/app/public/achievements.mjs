@@ -248,8 +248,6 @@ export function claimAchievementRewards(p, ids, cap=Number.MAX_SAFE_INTEGER){
   if(!wanted.has(d.id)||!eligible.has(d.id)||a.claimed.includes(d.id))continue;
   if(d.chain&&Array.from({length:d.rank-1},(_,i)=>d.chain+"-"+(i+1)).some(id=>!a.claimed.includes(id)))continue;
   a.earned.push(...(a.earned.includes(d.id)?[]:[d.id]));a.claimed.push(d.id);a.recent.push(d.id);changed=true;
-  // XP above the new cap can be grandfathered from an old level-60 profile.
-  // Never reduce existing XP, and never award the same claim again.
   p.xp=Math.max(safe(p.xp),Math.min(cap,plus(p.xp,d.reward.xp*XP)));
   p.gems=plus(p.gems,d.reward.gems*GEM);
  }

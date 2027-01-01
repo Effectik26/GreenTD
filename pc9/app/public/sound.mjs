@@ -1,5 +1,11 @@
+import {isChaosCue} from "./chaos-audio.mjs";
+import { THRONE_BREAK, FINALE_END } from "./throne-motion.mjs";
+import {fieldBank} from "./field-bank.mjs";
+import {createFieldAudio,fieldChannel,hurtTrim} from "./field-audio.mjs";
 // Local Vorbis banks for transients. Only the inexpensive source nodes
-// are single-use. Loops, sample buffers and the six mix buses are shared.
+// are single-use. Loops, sample buffers and the mix buses are shared.
+import {createSpellAudio,spellKeys} from "./spell-audio.mjs";
+import {spellBank} from "./spell-bank.mjs";
 import { clips } from "./audio-bank.mjs";
 import { hdClips } from "./combat-hd-bank.mjs";
 import { juiceSettings } from "./combat-juice-settings.mjs";
@@ -7,6 +13,9 @@ export const channels = {
   master: "Общая громкость",
   music: "Музыка",
   combat: "Боевые эффекты",
+  spells: "Заклинания",
+  creatures: "Существа и торговцы",
+  bosses: "Боссы и Врата",
   environment: "Окружение",
   ui: "Интерфейс",
   alert: "Игровые оповещения",
@@ -15,6 +24,9 @@ const defaults = {
   master: 60,
   music: 47,
   combat: 70,
+  spells: 84,
+  creatures: 68,
+  bosses: 84,
   environment: 52,
   ui: 65,
   alert: 82,
@@ -39,6 +51,28 @@ let enabled = localStorage.valeSound !== "off",
   width = 26,
   depth = 22,
   defeat = null;
+const camera={p:[0,0],w:26,d:22};
+let spellLoading,spellAudio,spellBuffer,musicTrim,audioPaused=false;
+let spellTrim,fieldLoading,fieldAudio,fieldMatch;
+function loadField(){
+ if(!ctx)return;
+ if(!fieldLoading)fieldLoading=load("battle-stereo").then(b=>{
+   if(b)fieldAudio=createFieldAudio(ctx,b,buses,camera,spellTrim);
+   return fieldAudio;
+ }).catch(e=>console.warn("VOIDWARD field sound",e)).finally(()=>{if(!fieldAudio)fieldLoading=null;});
+ return fieldLoading;
+}
+function stopField(){fieldAudio?.stop();}
+function loadSpells(){
+  if(!ctx)return;
+  if(!spellLoading)spellLoading=load("spell-hd").then(b=>{
+    if(!b)return;
+    spellAudio=createSpellAudio(ctx,b,buses.spells,camera);
+    spellBuffer=b;
+    return spellAudio;
+  }).catch(e=>console.warn("VOIDWARD spell sound",e));
+  return spellLoading;
+}
 const buses = {},
   cache = new Map(),
   loops = new Map(),
@@ -62,12 +96,14 @@ export function toggleSound() {
   enabled = !enabled;
   localStorage.valeSound = enabled ? "on" : "off";
   refresh("master");
+  if (!enabled) crystalRun?.stop(.04);
   if (enabled) {
     wake();
     cue("bell");
   } else {
+    if(defeat)defeat.consumed=true;
     for (const voice of voices) release(voice);
-    silenceCurseSustain(); stopCurseCues();
+    silenceCurseSustain();stopCurseCues();stopField();
     cancelMenuRetry();
   }
 }
@@ -75,6 +111,7 @@ export function listenAt(p, halfWidth, halfDepth) {
   listener = p;
   width = halfWidth;
   depth = halfDepth;
+  camera.p=p;camera.w=halfWidth;camera.d=halfDepth;spellAudio?.update();fieldAudio?.update();
 }
 export function perspective(pos, ally = false) {
   if (!pos) return [1, 0];
@@ -103,6 +140,7 @@ function load(name) {
   }
   return cache.get(name);
 }
+let collapseBuffer, collapseLoading;
 let loading, hdLoading, menuRetry = null, menuFailures = 0;
 function cancelMenuRetry() {
   if (menuRetry !== null) clearTimeout(menuRetry);
@@ -127,7 +165,7 @@ function wake() {
   if (!enabled || !window.AudioContext || document.hidden) return;
   if (!ctx) {
     try {
-      ctx = new AudioContext({ latencyHint: "interactive", sampleRate: 32000 });
+      ctx = new AudioContext({ latencyHint: "interactive", sampleRate: 48000 });
     } catch (error) {
       // Some Windows audio devices do not accept a requested context rate.
       // Let Chromium choose the native device rate in that case.
@@ -146,11 +184,13 @@ function wake() {
     limiter.attack.value = 0.004;
     limiter.release.value = 0.19;
     limiter.connect(ctx.destination);
+    musicTrim=ctx.createGain();spellTrim=ctx.createGain();
     for (const k in levels) {
       const node = (buses[k] = ctx.createGain());
       node.gain.value = gain(k);
-      node.connect(k === "master" ? limiter : buses.master);
+      node.connect(k === "master" ? limiter : k==="music"?musicTrim:k==="spells"?spellTrim:buses.master);
     }
+    musicTrim.connect(buses.master);spellTrim.connect(buses.master);
   }
   if (ctx.state !== "running" && ctx.state !== "closed") {
     ctx.resume().then(() => {
@@ -166,6 +206,14 @@ function wake() {
     });
   // Decode the small stereo recording bank once, not during an attack.
   // The original bank remains the fallback if the new file cannot load.
+  loadSpells();loadField();
+  if ((scene !== "hall" || defeat) && !collapseLoading) {
+    collapseLoading=load("throne-fall").then(buffer=>{
+      if(!buffer)collapseLoading=null;
+      collapseBuffer=buffer;
+      scheduleDefeat();
+    });
+  }
   if (!hdLoading)
     hdLoading = load("combat-hd").then((b) => { hdBank = b; return b; });
   syncLoops();
@@ -183,9 +231,11 @@ for (const event of ["keydown", "pointerdown"])
   );
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    crystalRun?.stop(.04);
     cancelMenuRetry();
+    if(defeat)defeat.consumed=true;
     for (const v of voices) release(v);
-    silenceCurseSustain(); stopCurseCues();
+    silenceCurseSustain();stopCurseCues();stopField();
     ctx?.suspend().catch(() => {});
   } else wake();
 });
@@ -218,17 +268,63 @@ function route(buffer, channel, pan = 0) {
   };
   return v;
 }
+// One stereo recording with independent, non-looping intro, solo and co-op phrases.
+// Keep the shared AudioContext, mixer, visibility policy and user volume controls.
+let crystalBuffer, crystalRun;
+export function playCrystal(section) {
+  crystalRun?.stop(.06);
+  if(!enabled || document.hidden || !levels.music || !levels.master)return;
+  const offsets=[0,6.5,16.75,27];
+  const start=offsets[section], length=offsets[section+1]-start;
+  const token={time:performance.now(),stop};
+  crystalRun=token;
+  function stop(fade=.28){
+    if(crystalRun!==token)return;
+    crystalRun=null;
+    if(token.voice)release(token.voice,fade);
+    if(enabled&&!document.hidden)syncLoops();
+  }
+  try {
+    wake();
+    if(!ctx){stop();return}
+    crystalBuffer??=fetch("/crystal.flac").then(response=>{
+      if(!response.ok)throw Error(response.status);
+      return response.arrayBuffer();
+    }).then(data=>ctx.decodeAudioData(data)).catch(e=>{
+      crystalBuffer=null;
+      console.warn("VOIDWARD crystal theme",e);
+      return null;
+    });
+    crystalBuffer.then(buffer=>{
+      if(crystalRun!==token)return;
+      const lag=(performance.now()-token.time)/1000;
+      if(!buffer || document.hidden || !enabled || lag>1.75){stop();return}
+      const v=token.voice=route(buffer,"music");
+      const at=ctx.currentTime+.024;
+      v.start=at;
+      v.gain.gain.setValueAtTime(0,at);
+      v.gain.gain.linearRampToValueAtTime(.95,at+(section ? .22 : .04));
+      v.gain.gain.setValueAtTime(.95,at+length-.8);
+      v.gain.gain.linearRampToValueAtTime(0,at+length);
+      const detach=v.src.onended;
+      v.src.onended=()=>{token.voice=null;detach();stop()};
+      v.src.start(at,start,length);
+    }).catch(error=>{console.warn("VOIDWARD crystal playback",error);stop()});
+  }catch(error){console.warn("VOIDWARD crystal unavailable",error);stop()}
+  return stop;
+}
+
 function syncLoops() {
   if (!ctx) return;
-  const wanted = defeat ? [] : scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
-  if (!defeat && scene !== "hall" && curseMix.size) {
+  const wanted = (defeat || crystalRun) ? [] : scene === "hall" ? ["hall", "theme"] : scene ? [scene] : [];
+  if (!defeat && !crystalRun && scene !== "hall" && curseMix.size) {
     if(curseMusicClock===null)curseMusicClock=ctx.currentTime;
     wanted.push(...curseMix.keys());
   }
   for (const [key, v] of loops)
     if (!wanted.includes(key)) {
       loops.delete(key);
-      if (v && !v.finished) release(v, defeat ? .32 : key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
+      if (v && !v.finished) release(v, crystalRun ? .18 : defeat ? .32 : key === "theme" || key.startsWith("curse-") ? 0.8 : 2.35);
     }
   for (const key of wanted) {
     if (loops.has(key)) {
@@ -281,7 +377,7 @@ export function environment(key) {
   scene = key;
   if (key === "hall") {
     curseMusic="";curseMix=new Map();curseMusicClock=null;
-    silenceCurseSustain();stopCurseCues();
+    silenceCurseSustain();stopCurseCues();stopField();
     pending.clear();
     for (const v of voices) release(v, 0.06);
   }
@@ -295,7 +391,7 @@ export function menuMusic(inHall) {
 const rules = {
   shot: ["combat", 2, 0.27, 0.145, 2],
   hit: ["combat", 1, 0.15, 0.18, 2],
-  hurt: ["combat", 1, 0.085, 0.76, 1],
+  hurt: ["combat", 1, 0.085 * hurtTrim, 0.76, 1],
   death: ["combat", 2, 0.17, 0.45, 2],
   crit: ["combat", 4, 0.39, 0.19, 2],
   rock: ["combat", 1, 0.18, 0.23, 1],
@@ -318,8 +414,6 @@ const rules = {
   blood: ["alert", 8, 0.62, 2, 1],
   moon: ["alert", 8, 0.7, 2, 1],
   won: ["alert", 10, 0.8, 3, 1],
-  lost: ["alert", 10, 0.74, 3, 1],
-  collapse: ["alert", 8, 0.55, 2, 1],
   level: ["alert", 8, 0.66, 1, 1],
   jackpot: ["alert", 7, 0.66, 0.8, 1],
   treasure: ["alert", 6, 0.56, 0.6, 1],
@@ -345,31 +439,26 @@ function flush() {
   if (!enabled || document.hidden) return;
   for (const event of batch) startVoice(event);
 }
-// The defeat sequence uses only the shipped sound bank. Its time base is the
-// AudioContext, not the render loop or replicated snapshots. The stone fall
-// begins at the cinematic collapse, then the defeat sting plays once.
-const defeatCues=Object.freeze([{key:"collapse",at:2.25,gain:.61},{key:"lost",at:5.18,gain:.50}]);
+// One authored stereo waveform covers the whole five-second cinematic.
+// A delayed decode seeks into the build-up. Never replay the impact after it passed.
+const recentLosses=new Set();
 function scheduleDefeat(){
- if(!defeat||defeat.scheduled||!enabled||document.hidden||!ctx||ctx.state!=="running"||!bank)return;
- defeat.scheduled=true;
- const age=Math.max(0,(performance.now()-defeat.start)/1000);
- if(!levels.alert||!levels.master)return;
- for(const event of defeatCues){
-  // Late reconnect/window restore skips sounds already begun rather than
-  // replaying snippets or spawning a stack of catch-up cues.
-  if(age>event.at+.16)continue;
-  const [offset,duration]=clips[event.key][0],when=ctx.currentTime+Math.max(0,event.at-age);
-  const v=route(bank,"alert");
-  Object.assign(v,{key:event.key,group:"defeat",weight:100,start:when,finale:true});
+  if(!defeat || defeat.consumed || audioPaused || !enabled || document.hidden ||
+     ctx?.state!=="running" || !collapseBuffer) return;
+  defeat.consumed=true;
+  const age=Math.max(0,(performance.now()-defeat.start)/1000);
+  if(age>=THRONE_BREAK || !levels.alert || !levels.master) return;
+  const now=ctx.currentTime, duration=Math.min(FINALE_END,collapseBuffer.duration)-age;
+  if(duration<=0)return;
+  const v=route(collapseBuffer,"alert");
+  Object.assign(v,{key:"throne-fall",group:"defeat",weight:100,start:now,finale:true});
+  v.src.loop=false;
   v.src.playbackRate.value=1;
-  v.gain.gain.value=0;
-  v.gain.gain.setValueAtTime(0,when);
-  v.gain.gain.linearRampToValueAtTime(event.gain,when+.015);
-  v.gain.gain.setValueAtTime(event.gain,when+duration-.055);
-  v.gain.gain.linearRampToValueAtTime(0,when+duration);
+  const gain=v.gain.gain;
+  gain.setValueAtTime(0,now);
+  gain.linearRampToValueAtTime(.56,now+.012);
   voices.add(v);
-  v.src.start(when,offset,duration);
- }
+  v.src.start(now,age,duration);
 }
 function clearDefeat(){
  if(!defeat)return;
@@ -377,16 +466,30 @@ function clearDefeat(){
  if(ctx)for(const v of [...voices])if(v.finale)release(v,.06);
 }
 export function setMatchAudioState(s,matchId){
+ if(matchId!==fieldMatch){stopField();fieldMatch=matchId;}
+ const pausing=!!(s?.paused||s?.sync);
+ if(pausing&&!audioPaused){fieldAudio?.stop(true);spellAudio?.stop(true);silenceCurseSustain();}
+ audioPaused=pausing;
  if(s?.phase!=="lost"){
   if(defeat){clearDefeat();syncLoops();}
   return;
  }
- if(defeat?.id===matchId){scheduleDefeat();return;}
+ if(defeat && defeat.id===matchId){
+   if(!defeat.consumed && !pausing)defeat.start=Math.min(defeat.start,performance.now()-1000*(s.finale||0));
+   scheduleDefeat();return;
+ }
  clearDefeat();
- defeat={id:matchId,start:performance.now()-1000*Math.max(0,s.finale||0),scheduled:false};
+ // A reconnect may pass through a lobby or a stale running frame.
+ const age=Math.max(0,s.finale||0);
+ const duplicate=matchId!=null && recentLosses.has(matchId);
+ if(matchId!=null){
+   recentLosses.add(matchId);
+   if(recentLosses.size>16)recentLosses.delete(recentLosses.values().next().value);
+ }
+ defeat={id:matchId,start:performance.now()-1000*age,consumed:duplicate||age>=THRONE_BREAK||!enabled||document.hidden};
  pending.clear();
  if(ctx)for(const v of [...voices])release(v,.07);
- silenceCurseSustain();stopCurseCues();
+ silenceCurseSustain();stopCurseCues();stopField();
  syncLoops();
  if(enabled)wake();
  scheduleDefeat();
@@ -394,10 +497,23 @@ export function setMatchAudioState(s,matchId){
 const menuCues = new Set(["hover", "choose", "bell", "talent"]);
 const ordinary = ["ui", 4, 0.46, 0.14, 2];
 export function cue(key, pos, ally = false, strength = 1) {
+  if(key==="collapse" || key==="lost")return;
   if(key==="talent-destroyer"||key==="talent-time"||key==="talent-guardian")return cueCurse(key,{pos,ally,urgent:key==="talent-guardian",impact:true,notice:key==="talent-guardian"});
   if (defeat && !menuCues.has(key)) return;
   if (scene === "hall" && !menuCues.has(key)) return;
-  if (!enabled || document.hidden || !levels.master || !clips[key]) return;
+  if (!enabled || document.hidden || !levels.master) return;
+  if (Object.hasOwn(fieldBank,key)||isChaosCue(key)) {
+    if (audioPaused || !levels[fieldChannel(key)] || (ally && !juiceSettings().allies)) return false;
+    if (!ctx) wake();
+    if (fieldAudio) return ctx.state==="running" && fieldAudio.cue(key,pos,ally,strength);
+    if(isChaosCue(key))return false;
+    // The previous bank is a fallback while decoding, never layered on a new cue.
+    if (/^(warn|skill|phase)/.test(key))return cueBossAbility(+key.at(-1),key.startsWith("warn")?"warning":key.startsWith("skill")?"cast":"phase");
+    if (key==="gate")key="abyssOpen";
+    if (key==="mine"||key.startsWith("aura"))key="build";
+    if (key.startsWith("hurt"))key="hurt";
+  }
+  if (!clips[key]) return;
   if (!ctx) wake();
   if (!ctx || ctx.state !== "running") return;
   if (!bank) {
@@ -477,7 +593,7 @@ function startVoice({ key, group, channel, weight, distance, amount, pan, limit,
 }
 
 export function cueAbyssOpen() {
-  cue("abyssOpen");
+  cue("gate");
 }
 
 // Brief original warning/cast motifs, distinct by family and routed through
@@ -485,8 +601,8 @@ export function cueAbyssOpen() {
 const bossMotifs=[ [98,.5], [65,.54], [136,1.7], [180,1.49], [105,1.34], [124,.75], [83,.63], [221,1.34] ];
 let lastBossAudio=-Infinity;
 export function cueBossAbility(boss, stage) {
- const channel=stage==="cast"?"combat":"alert";
- if(!enabled||document.hidden||!levels.master||!levels[channel]||scene==="hall")return;
+ const channel="bosses";
+ if(defeat||!enabled||document.hidden||!levels.master||!levels[channel]||scene==="hall")return;
  if(!ctx)wake();
  if(!ctx||ctx.state!=="running"||ctx.currentTime-lastBossAudio<.15)return;
  lastBossAudio=ctx.currentTime;
@@ -610,6 +726,8 @@ function noiseBuffer(){
   return curseNoise;
 }
 function stopCurseCues() {
+  spellAudio?.stop();
+  if(musicTrim){musicTrim.gain.cancelScheduledValues(ctx.currentTime);musicTrim.gain.setTargetAtTime(1,ctx.currentTime,.09);}
   if(ctx)for(const voice of curseVoices){
     const t=ctx.currentTime;voice.master.gain.setTargetAtTime(.0001,t,.012);
     for(const node of voice.extra??[])node.gain.setTargetAtTime(.0001,t,.012);
@@ -623,14 +741,35 @@ export function resetCurseAudio() {
 }
 // Frequency/rhythm are created in the existing shared mixer. Every stage has
 // its own envelope; readiness carries the spell's motif, not one generic beep.
-export function cueCurse(key,{pos,ally=false,urgent=false,impact=false,phase,spell,notice=false,strength=1}={}) {
+const fieldAliases={"strike-heal":"regen","strike-shield":"wardblock","strike-immune":"resist",
+ "strike-physical":"hit0","strike-ice":"hit2","strike-fire":"hit1","strike-electric":"hit3",
+ "strike-poison":"hit4","strike-magic":"hit5","strike-abyss":"hit5","strike-critical":"crit",mutation:"mutate"};
+export function cueCurse(key,{pos,ally=false,urgent=false,impact=false,phase,spell,notice=false,strength=1,owner=0,at=0,age=0,speed=1,legendary=false}={}) {
   const opts=juiceSettings();
+  const fieldKey=fieldAliases[key];
+  if(fieldAudio&&fieldKey)return cue(fieldKey,pos,ally,strength);
   const motif=(key==="ready" && CURSE_MOTIFS[spell]) || CURSE_MOTIFS[key];
   if(defeat||!motif||!enabled||document.hidden||!levels.master||scene==="hall")return false;
-  const isNotice=notice||key==="ready"||key.startsWith("streak")||(urgent&&CURSE_ULTS.has(key));
+  const magic=spellKeys.has(key);
+  if(magic){
+    if(!levels.spells||audioPaused||(ally&&!opts.allies))return false;
+    if(!ctx)wake();
+    if(!ctx||ctx.state!=="running")return false;
+    if(spellAudio){
+      const ok=spellAudio.cue(key,{phase,pos,ally,owner,at,age,speed,legendary});
+      if(ok&&CURSE_ULTS.has(key)&&opts.music&&levels.music){
+        const t=ctx.currentTime;
+        musicTrim.gain.cancelAndHoldAtTime(t);
+        musicTrim.gain.linearRampToValueAtTime(.72,t+.04);
+        musicTrim.gain.setTargetAtTime(1,t+.47,.31);
+      }
+      return ok;
+    }
+  }
+  const isNotice=notice||key==="ready"||key.startsWith("streak");
   if((key==="ready"&&!opts.ready)||(isNotice&&!opts.noticeVolume))return false;
   if(ally && !opts.allies && !urgent)return false;
-  const channel=urgent?"alert":key==="draft"||key==="ready"||key==="rarity"||key==="legendary"||key==="casino"?"ui":"combat";
+  const channel=magic?"spells":urgent?"alert":key==="draft"||key==="ready"||key==="rarity"||key==="legendary"||key==="casino"?"ui":"combat";
   if(!levels[channel])return false;
   if(!ctx)wake();
   if(!ctx||ctx.state!=="running")return false;
@@ -759,7 +898,7 @@ function silenceCurseSustain() {
   sustainVoices.clear();
 }
 export function setCurseSustain(rows=[]) {
-  if(defeat||!rows.length||!enabled||document.hidden||scene==="hall"||!levels.master||!levels.combat){silenceCurseSustain();return;}
+  if(defeat||!rows.length||!enabled||document.hidden||scene==="hall"||!levels.master||!levels.spells){silenceCurseSustain();return;}
   if(!ctx)wake();if(!ctx||ctx.state!=="running")return;
   const candidates=new Map();
   for(const row of rows){
@@ -772,17 +911,19 @@ export function setCurseSustain(rows=[]) {
   const wanted=new Map([...candidates].sort((a,b)=>b[1].weight-a[1].weight).slice(0,3));
   for(const [family,v] of sustainVoices)if(!wanted.has(family)){sustainVoices.delete(family);stopSustain(v);}
   for(const [family,row] of wanted){
-    const target=.14*row.distance;
+    const target=(spellBuffer?.092:.14)*row.distance;
     const previous=sustainVoices.get(family);
     if(previous){
       if(Math.abs(previous.target-target)>.006){previous.target=target;previous.gain.gain.setTargetAtTime(target,ctx.currentTime,.12);}
       previous.panNode?.pan.setTargetAtTime(row.pan,ctx.currentTime,.12);
       continue;
     }
-    const v=route(sustainBuffer(family),"combat",row.pan || .00001);
+    const v=route(spellBuffer||sustainBuffer(family),"spells",row.pan || .00001);
+    const [begin,duration]=spellBank["bed-"+family];
+    if(spellBuffer){v.src.loopStart=begin;v.src.loopEnd=begin+duration;}
     v.src.loop=true;v.target=target;
     v.gain.gain.setValueAtTime(0,ctx.currentTime);
     v.gain.gain.linearRampToValueAtTime(target,ctx.currentTime+.25);
-    sustainVoices.set(family,v);v.src.start();
+    sustainVoices.set(family,v);v.src.start(0,spellBuffer?begin:0);
   }
 }

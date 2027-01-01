@@ -1,0 +1,3446 @@
+[
+  {
+    "path": "ABYSS.md",
+    "size": 4076,
+    "sha256": "16b5f05864bc6571bcf6337f8a5c1fea126bf3ff6013025c96bfbdf791d01b68",
+    "origin": "source"
+  },
+  {
+    "path": "AUDIO_LICENSES.md",
+    "size": 12191,
+    "sha256": "34cd08acb449df84de0ac413d427d85a05db9c57690e812eaa86193fadc30478",
+    "origin": "source"
+  },
+  {
+    "path": "CURSE_AUDIO.md",
+    "size": 2788,
+    "sha256": "f014df22667a5f1b44099e00fa2e1defa1db8b0586e3ba068c44f9499393d516",
+    "origin": "source"
+  },
+  {
+    "path": "FFMPEG_DISTRIBUTION.md",
+    "size": 1778,
+    "sha256": "da9f96923320f6f64f9c175091e700be3d6bc6742357f5defcfeaabd4d5511db",
+    "origin": "source"
+  },
+  {
+    "path": "GRAPHICS.md",
+    "size": 11180,
+    "sha256": "fc8aa2b033b47ec1232279277a895130984cee4c0a88b82d4e92c2e6caf4690d",
+    "origin": "source"
+  },
+  {
+    "path": "MERCHANT.md",
+    "size": 2945,
+    "sha256": "8df63fed5333a780c08437e59c9063c9e6ba4dbcfeb7d881bc94e2e570727a48",
+    "origin": "source"
+  },
+  {
+    "path": "NOTO-FONT-LICENSES.txt",
+    "size": 20628,
+    "sha256": "ef09cb99424a92bfe0cc38bc2a8f5f247c79ba5047e3b16fe993c529e9a9c3de",
+    "origin": "source"
+  },
+  {
+    "path": "STEAM.md",
+    "size": 684,
+    "sha256": "e3445c9dc32245b4d199770f46cc974470b4b0a6123899029f16e60387dab387",
+    "origin": "source"
+  },
+  {
+    "path": "TALENT_ART.md",
+    "size": 1298,
+    "sha256": "bd9acf06884002413424303c094795897f23422b51434151b3512058d02c301e",
+    "origin": "source"
+  },
+  {
+    "path": "THREE-LICENSE.txt",
+    "size": 1102,
+    "sha256": "f57eb9202058667d12aebd854fe8a86d6feaeab51078180df5615bfdbd5cff05",
+    "origin": "source"
+  },
+  {
+    "path": "abyss.mjs",
+    "size": 4817,
+    "sha256": "0fba4ec453b5078de877377644da25b6f17c3ea342e3e8b64c74fa7ed416d508",
+    "origin": "source"
+  },
+  {
+    "path": "authority.mjs",
+    "size": 21501,
+    "sha256": "3d4f1d6e664a9b552f0fab1de45e0fa9fb436c64395685b4b93bc3f3b0593f3c",
+    "origin": "source"
+  },
+  {
+    "path": "boss-engine.mjs",
+    "size": 6708,
+    "sha256": "6ee7f321b93116ff8a68ccaa152f0112629f1f310becb3360b40362c7b4ad7aa",
+    "origin": "source"
+  },
+  {
+    "path": "career.mjs",
+    "size": 4806,
+    "sha256": "0caa2dc246a0d0651bb034ce517df65b880eb257fb60e4a95af6e7b83436dce7",
+    "origin": "source"
+  },
+  {
+    "path": "client.mjs",
+    "size": 12976,
+    "sha256": "d5e0263867db8ad3b910382a1f3fb7b208a453f626d3de4a32794537952054e1",
+    "origin": "source"
+  },
+  {
+    "path": "cormorant-garamond-LICENSE.txt",
+    "size": 4597,
+    "sha256": "d62dec50aacf341ca79b40f1b4142b3d21321c3b12217e7f63c21e0ee11422bf",
+    "origin": "source"
+  },
+  {
+    "path": "crest.png",
+    "size": 22994,
+    "sha256": "e53374b6da68e6a33e742945c598ea0216fa49ea072548956a58c8e0d79ffe56",
+    "origin": "source"
+  },
+  {
+    "path": "curse-economy.mjs",
+    "size": 10059,
+    "sha256": "a435c8e657b31e3ca77ff226e9be05f40e81204163612163c9a3c1d25cad6b86",
+    "origin": "source"
+  },
+  {
+    "path": "curse-spells.mjs",
+    "size": 23348,
+    "sha256": "6773e73255b6546905c7a735d3d481df49d16e6167c753fe52a47c65f3c9fdd2",
+    "origin": "source"
+  },
+  {
+    "path": "game.mjs",
+    "size": 28215,
+    "sha256": "d0fa00afca9f1d8d5f59ac54884dbd76345dbf3f444dad1b86be1e960413e65e",
+    "origin": "source"
+  },
+  {
+    "path": "lab.mjs",
+    "size": 9878,
+    "sha256": "6eddb60728d09a60c421e6c3f80260c26baa87297a30c37d51279c09b51a754a",
+    "origin": "source"
+  },
+  {
+    "path": "main.cjs",
+    "size": 16026,
+    "sha256": "91be28748336b85905d45578cafd020470c42f69462d8d409d071c6db48f0926",
+    "origin": "source"
+  },
+  {
+    "path": "manrope-LICENSE.txt",
+    "size": 4479,
+    "sha256": "206d1ed3dcbba4de31869b7349e07751b72cae7e2c4739f02982d705dcf1a1f3",
+    "origin": "source"
+  },
+  {
+    "path": "merchant.mjs",
+    "size": 5562,
+    "sha256": "d421c37d6baf0c9108911a65f969198a650934648f1bae28abd3ce380985dea1",
+    "origin": "source"
+  },
+  {
+    "path": "package.json",
+    "size": 225,
+    "sha256": "4893148377cf75ea837a845fcd3ac7d24b22e0d3615cf0be7698234fc073a5b6",
+    "origin": "source"
+  },
+  {
+    "path": "preload.cjs",
+    "size": 498,
+    "sha256": "8f83407856c284aee5c11eb675342c13ffc19dae9cbae827decb9a4a67347fd9",
+    "origin": "source"
+  },
+  {
+    "path": "profile-store.mjs",
+    "size": 5640,
+    "sha256": "a4bff5d5a9417b6f6dffff56f8d45cb75a1e0a2006925571050c67433d863536",
+    "origin": "source"
+  },
+  {
+    "path": "public/BufferGeometryUtils.js",
+    "size": 33146,
+    "sha256": "ccbc195c50162bb66c213084ecba4d3f6ccc9f9c790e5127fb66f951835058a6",
+    "origin": "source"
+  },
+  {
+    "path": "public/GLTFLoader.js",
+    "size": 114998,
+    "sha256": "082b0a954d3372c9d699d82c3431a68a33026e40239cea4e15bcb794bfe528cd",
+    "origin": "source"
+  },
+  {
+    "path": "public/RGBELoader.js",
+    "size": 11832,
+    "sha256": "10748a42824fd4f7204812d61160de106ec97e65e9d4623c5b95a3dd86d21cd7",
+    "origin": "source"
+  },
+  {
+    "path": "public/SkeletonUtils.js",
+    "size": 9249,
+    "sha256": "a1db7945206bd8e9590264f79ea3c0981f78c9ff0739dccdefdc0b0676a05d43",
+    "origin": "source"
+  },
+  {
+    "path": "public/abyss-config.mjs",
+    "size": 1058,
+    "sha256": "23af017da10d0c59ac2d66fc084a50d58c9cc353f41ee9cc8b0b314539a68b83",
+    "origin": "source"
+  },
+  {
+    "path": "public/abyss-models/brute.glb",
+    "size": 761564,
+    "sha256": "ef9b1191732cefad5632b4a1c2090522e1345fb0e5283d501ac80750ebcf8f1e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/abyss-models/lord.glb",
+    "size": 3446596,
+    "sha256": "fa2038f78fa80e2af4b6e375c170c092d3fe65df020ee4dc9b7f70df85160dcf",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/abyss-models/possessed-low.glb",
+    "size": 692836,
+    "sha256": "0e6e98279a5e507b03898e2dc2b162eddd319aa11ab60db7c72119525e180040",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/abyss-models/possessed.glb",
+    "size": 1596544,
+    "sha256": "7df12994023c63d6b810a330a488eba66f7f3c151cc6cc3cacc0c59b647c8273",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/abyss-roster.mjs",
+    "size": 1135,
+    "sha256": "173ac51e8808d7b77eec13197ecfefab704d5363548e3509043dc9ee95add0f5",
+    "origin": "source"
+  },
+  {
+    "path": "public/abyss-stats.mjs",
+    "size": 410,
+    "sha256": "2a8cf125f4f71d1733b638edb02fd5c51b1cfa8d7f6939dbf543665b2fed336d",
+    "origin": "source"
+  },
+  {
+    "path": "public/abyss-ui.mjs",
+    "size": 16502,
+    "sha256": "6a14823cdab50b771739f7a4b7694d5bd9a296e988ee8fa4cb3d3ec80ca42adc",
+    "origin": "source"
+  },
+  {
+    "path": "public/abyss-visuals.mjs",
+    "size": 5854,
+    "sha256": "dbc7af0530e2d71d2821aa0a1d82a64f4bdfc154f3bcfcc626f6f7000c300d7b",
+    "origin": "source"
+  },
+  {
+    "path": "public/abyss.css",
+    "size": 7083,
+    "sha256": "5a1b70594624d369b742653cba0c28b7b34f8eb9ecdf125e15b28958a3ad438f",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/abyss.webp",
+    "size": 15564,
+    "sha256": "279dfe9c48102f80ab6f86b5629959b8bfd0f18181c2a8d5eabe349ea4a02f57",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/boss.webp",
+    "size": 14640,
+    "sha256": "c9739f10adf9d1292945a3bf4d507da35c47dc212743f4378595628bef1401d9",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/casino.webp",
+    "size": 15430,
+    "sha256": "9fa5df6458e03fd6aed8b0adb84e32ca9191b5dd5a246045ef392e9ac95ddd3b",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/challenge.webp",
+    "size": 17170,
+    "sha256": "a8f5a26e047c31907423a54af5f3c9f334cbd7b6dbdc874f82f8b9814505f9a8",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/classic.webp",
+    "size": 15404,
+    "sha256": "5283f208effa4b3f22e098063e1fa33339a4ea8f6bc502f24e7e22ca1d58ce66",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/combat.webp",
+    "size": 14986,
+    "sha256": "2454bd9467272ac51d52f357cffddddc49be0044bc04e9cf674c2b9f433f1c9d",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/construction.webp",
+    "size": 14878,
+    "sha256": "746748555d10b2f27f26bdbaccbc634cb2ac68f674dfafc33d4ce84cd95978d8",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/coop.webp",
+    "size": 16554,
+    "sha256": "f297361320a3080c0a62c36673cb03e3cbfc5c8082544c8ea9a7f6815dd4695a",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/curse.webp",
+    "size": 15054,
+    "sha256": "30a154268f2e86ab1bd2c91a11210a78fcb37b32d5e0b61bb25688419fbce8f7",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/economy.webp",
+    "size": 16100,
+    "sha256": "78b25efe1e6a98660a35bce960b3c503486a5c926729cf33ed66b423907e99ab",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/progress.webp",
+    "size": 17006,
+    "sha256": "d476583b192160de54dceffadd1ac10f78d13d3c038523b3eceb2e3aa97f3c4c",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-icons/spell.webp",
+    "size": 15976,
+    "sha256": "a4acfdfba7bc0d708e328e867067c7b099234dd9e7c3f7cc7440226752f014ae",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievement-redesign.css",
+    "size": 19317,
+    "sha256": "8cb72f230b8688667707e3626ebe4df2dcf110174d55916f09597508dfc718d5",
+    "origin": "source"
+  },
+  {
+    "path": "public/achievements.mjs",
+    "size": 19058,
+    "sha256": "8cc447f7ecc7ff4143236520d5ac26409a70c641947b9b12464037d52f0ae227",
+    "origin": "source"
+  },
+  {
+    "path": "public/aerial_grass_rock-Diffuse.webp",
+    "size": 148934,
+    "sha256": "98ef7ddab10edf7c8bc369e56fa034ae811dbd5fc72b2ad4f3a9ecc8ed9aa93f",
+    "origin": "source"
+  },
+  {
+    "path": "public/aerial_grass_rock-arm.webp",
+    "size": 106204,
+    "sha256": "2ed7c49ae7874ba8f03da72c75c105ebd825e511173ade1b5da65fe218a0df12",
+    "origin": "source"
+  },
+  {
+    "path": "public/aerial_grass_rock-nor_gl.webp",
+    "size": 166694,
+    "sha256": "7534bdae75c2d47236e8bc8dafe825c986971debcb25bb2827eb2f7af7c74e3e",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-0-0.webp",
+    "size": 13926,
+    "sha256": "84186213b74363d95d0bd9f737e0ea46ef5b3ff2a0c7ed70397338b5baa0b48a",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-0-1.webp",
+    "size": 15324,
+    "sha256": "5acedcdba8ce3590a769c3e22772d9d09fe7f67dcbc7b2815cdf25a62d76b936",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-0-2.webp",
+    "size": 17444,
+    "sha256": "03f690a2661623d77d8449b0737e7a1a4f90e87fc63e8c66f7659426b0831b8b",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-0-3.webp",
+    "size": 20430,
+    "sha256": "ed25644cd46341c954a065c590afa7673297334f39a38735630a27bdf7f1fb72",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-0-4.webp",
+    "size": 20214,
+    "sha256": "77b039523a858dd8fc1bdbaf845cdc25d80687dac689320ec5dc6f288ab003d9",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-0-5.webp",
+    "size": 16152,
+    "sha256": "73b13dadb3420e87d2b3667df2ecd74b781e32deb2f3c6d8b3986d2613bf279e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-0-6.webp",
+    "size": 18908,
+    "sha256": "fb671070f0c876f0b4a794dce6e39362cdcaf6e6ac5cc2491be1281f1fb52e0f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-0-7.webp",
+    "size": 20808,
+    "sha256": "69ea0b3c158a364558f7f0afb43f3b61ede00acbea8d428e32809332256e4ae4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-0.webp",
+    "size": 11610,
+    "sha256": "219b4c604a94819431cd4fa17a9930dbd78ed0cdf58d3dfe6e8a2e19ba871355",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-1.webp",
+    "size": 12786,
+    "sha256": "92a5f4335ec706546c90daf824f0d943415483e7018ac5d232e7934999f8291c",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-2.webp",
+    "size": 15882,
+    "sha256": "1c25bfcb8a126cf02fb8d75f57d1bd6b9defddf2fb4b890d5113b3e0fcd6f892",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-3.webp",
+    "size": 17694,
+    "sha256": "03838671f44698f14a6f694d9da4d43e6095209b82c688d2eb9086edd5cff248",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-4.webp",
+    "size": 19826,
+    "sha256": "4c7a56274e5f004635e503546d19416fef66f5816d43665a630bc1be24bd30e4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-5.webp",
+    "size": 15882,
+    "sha256": "924995a628468ba8143e047b732706a0fc5c2d96fb935393f08b8bee06502d9f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-6.webp",
+    "size": 17684,
+    "sha256": "4430091459197320f46e95818ac12a201cd79455027b022979e7e2fe65812948",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-1-7.webp",
+    "size": 19966,
+    "sha256": "d603c99fff857ae5f71ca9b3517335689f5371ff77292a2af9afc1fcbd4c31a2",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-0.webp",
+    "size": 11962,
+    "sha256": "cdeab06835db308276479e6933bc5988d79fc054770f13fb3b3e4a2a54769fbf",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-1.webp",
+    "size": 15680,
+    "sha256": "acac140ac9cfc03311117f307b3bb31db2e8ba03c2d1e75e1d9fa16a5a49335d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-2.webp",
+    "size": 17076,
+    "sha256": "69e177a3dea7140e83ff7719fabc59d90b0731ea7f940b359ceee13afc67cb7d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-3.webp",
+    "size": 19416,
+    "sha256": "84b5ca380d7c910c5d13a655ddcf1a236be234088127f2ca466cac1d09280f97",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-4.webp",
+    "size": 21006,
+    "sha256": "5195b8381affc8f238bb8e927aaf81c407fb9a54e96eb6125700a0ca78b26675",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-5.webp",
+    "size": 16926,
+    "sha256": "8575410334c29e5097aad80f4de28cb027c4b014f8e706a78c7e02042fe8a57f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-6.webp",
+    "size": 19574,
+    "sha256": "1241e53860573a7e4619d1e6c613dc12be7f5d019e6beaa343d4a8fd58b722e1",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-2-7.webp",
+    "size": 20858,
+    "sha256": "119524c107ea8d6966699e1589964e327f1daa3be7c94b2655e3775d97f87436",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-0.webp",
+    "size": 11416,
+    "sha256": "cfa0f248a8d239162c330bc382f7ed04bd8877a774cac8c3eb0d5a4dccc6b0b0",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-1.webp",
+    "size": 13508,
+    "sha256": "433e817d0faf8c7ff3e303758558058355f8f7eb78e1859e620147f09bbffd03",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-2.webp",
+    "size": 15150,
+    "sha256": "37eacfe74c877ab19e0b9f50c3666153b305c700caa1fd9142cc599c14899021",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-3.webp",
+    "size": 18906,
+    "sha256": "bb90f2501c023463d85fb2407b66dc41335782e0de532862fc354962bb4ac019",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-4.webp",
+    "size": 21182,
+    "sha256": "3ebd9d19676144990db0a858700c3960cc83f6e2b38f4d931c27906b46f42d81",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-5.webp",
+    "size": 15362,
+    "sha256": "4add7e609876b1555b453ec16a55d4a9775263415c3ff0fbad8732084f11487f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-6.webp",
+    "size": 19066,
+    "sha256": "9ccedda7577d52eb7878054010721a96f2457867b3a0b00cd2789d3fe46f9341",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-3-7.webp",
+    "size": 21426,
+    "sha256": "625138d9fc221e09d3fe1ebff25c93eb5a22cb76b33637296c57e66f8c91ac34",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-0.webp",
+    "size": 13116,
+    "sha256": "9358561179c8e0bbe5b64629c10a0eeadbc23c132c1782b0c5f4cd073abe0481",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-1.webp",
+    "size": 15418,
+    "sha256": "a1fcf1f0233b58c8bdc7471bdc0312f0cd678364740270b9c25849a036af5f86",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-2.webp",
+    "size": 18844,
+    "sha256": "ebd1cd03671c61fe61f14b4a3d518c3e2b377e9df8311c9fbb788e59d7d5036e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-3.webp",
+    "size": 20930,
+    "sha256": "0775850494d76b7a3907f0df111e583fccff9733fd1bd417bfbae693bcf661de",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-4.webp",
+    "size": 22784,
+    "sha256": "7b71dcc19550da3c66494422203bd37b616946b06e9614e3adddee74b2a1c4e0",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-5.webp",
+    "size": 19100,
+    "sha256": "e42d5c039753c13968b74965b12496ab236c3442b7ffcaad50494289d0a0ac36",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-6.webp",
+    "size": 20910,
+    "sha256": "0c79687235921d93c252b9f084994840802542163c5aefc59cdca630fe868918",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-4-7.webp",
+    "size": 22924,
+    "sha256": "799bed8ad9841c961ffe2044912e27cc5e44fed9fa97e7e6a2caae9277d5af48",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-0.webp",
+    "size": 10046,
+    "sha256": "d889665275c544ebac16e367994d62c4df6a5bf9b0c88744712de8d58072dc65",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-1.webp",
+    "size": 11650,
+    "sha256": "1551f2120040c2f0bfff155d38bf5cd56a25f8e69897ae88dbc8fbb1a81b5e26",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-2.webp",
+    "size": 12940,
+    "sha256": "cdc29295a735a38ac1c550a5d5f76ed502bfe6d4a597bb8d7e900b431107d7af",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-3.webp",
+    "size": 14976,
+    "sha256": "c2d243bc9e33b77ead42d7347a3675e91c4479bed324c29c7ff577a7dc5f77e5",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-4.webp",
+    "size": 15362,
+    "sha256": "8f36b447269cf2fbc0e917864b218938fb0e956c8f0ef9a7ed9c2fe6c75b26e3",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-5.webp",
+    "size": 12312,
+    "sha256": "81dd437fade0705e6c856d955190dc744b81a439d49e3ed49ee6e826221b127d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-6.webp",
+    "size": 13688,
+    "sha256": "7f57b8977283c9b09b8a227cdaa5e13c0049fb06813541e96dbff58c2229e586",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-5-7.webp",
+    "size": 15288,
+    "sha256": "05e0888a49b1eb9d9b7c053c80c5b2e099cbe9b13f4167e958eb0f91d5832265",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-0.webp",
+    "size": 10646,
+    "sha256": "be14fd8bbc6eb7c1ce404f5df72dc23378a7d9795938ea64668f5285e653e22b",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-1.webp",
+    "size": 13110,
+    "sha256": "1583c6428ac63c19edf8a7454fe1b8f95e4f628e6dd1b6e492f372ebfe4b5fbc",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-2.webp",
+    "size": 15044,
+    "sha256": "19f456c76fb29c4906285996d5972e15aaae99d74443b901b56c52dd4dd6a6a7",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-3.webp",
+    "size": 17814,
+    "sha256": "f2e1711d44c44bf19fd89e38b110b4fa964ddb10bceda8660e35531a6728fb67",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-4.webp",
+    "size": 19686,
+    "sha256": "395117096cae3d78f15b555a841af177fb2daa826d063823664b2d2f3bd2c7a5",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-5.webp",
+    "size": 15172,
+    "sha256": "e6f061c87cf2d73cf13e210c0ab75ca4258603aab63a999624b7e3a11f649648",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-6.webp",
+    "size": 17874,
+    "sha256": "395f45c05b7bf1b410f6db85f0daae000586fdfe771c7045987286fc79014948",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-6-7.webp",
+    "size": 19814,
+    "sha256": "5104462d506076295761d888bb1a128989dcd75397e536415afe5914ebf1aa2e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-0.webp",
+    "size": 13250,
+    "sha256": "11d8c5d5e196bec03777c6ed9c5c3bd4235d4464689bd6e8eb008f8b7f935d8e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-1.webp",
+    "size": 14998,
+    "sha256": "3fee0a93647781c52d5df9e3d2866111d730cb783eadeabbcb96106cf4ead614",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-10.webp",
+    "size": 16782,
+    "sha256": "000e170e311a1823b1b867e7e3f3ed6fbc3473f2edf71dac286f0fab7b46c659",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-11.webp",
+    "size": 18050,
+    "sha256": "7a5ac76c4e58d225c3a6164b05f445901c475d5b4ae689a24e1eadf52708cd38",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-12.webp",
+    "size": 19536,
+    "sha256": "3de29287893376325f439be3a8b2a45efdc4b865490c8b1287d269ac0d3671fb",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-2.webp",
+    "size": 16636,
+    "sha256": "a5222833f8ba0e14be5c82b2e35db3017bf3ea655d52648b58f4820f13e5eb24",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-3.webp",
+    "size": 18002,
+    "sha256": "ae51c5f235e34f44d25215af3b3a52ff5350c6384e5c45b2e7acd12f4d59c7b8",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-4.webp",
+    "size": 19550,
+    "sha256": "09dfad31c17ace89706f06fc056dba614f13556b5ce618b28540c7c63a2a4871",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-5.webp",
+    "size": 17038,
+    "sha256": "37748a4cbb16dc8518e08a84fb0c20309e89870027f804967c69565eed2bf61f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-6.webp",
+    "size": 18220,
+    "sha256": "fd60fa7cabc31d5d7581687e34188f758fb5f604dc0284b7d5c805daad095851",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-7.webp",
+    "size": 19580,
+    "sha256": "73036a26f9885446ec0fd145495dbe7ddd8b30c0aaec0c036f85f25d59406455",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-8.webp",
+    "size": 13576,
+    "sha256": "4ae68290df62dff6d38a58f3df38c128aeab9f7a0e7752bab6c899d826635df5",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-7-9.webp",
+    "size": 14786,
+    "sha256": "53aff075589813b1f5c4a949b9a36d148e1c91c877eacc892cef0bcdd7e63240",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/amethyst-portrait-8-0.webp",
+    "size": 19044,
+    "sha256": "87553a054792bffe332e58b53c8c69af483e6890919d050c59612f151f8485e3",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-8-1.webp",
+    "size": 18362,
+    "sha256": "842bc01319fecdea4b305c9a514a98ee122d0e7289defbe57b352461fa29f383",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-8-2.webp",
+    "size": 18504,
+    "sha256": "884b48a7c9af9f416de3c2bc2ee16e2389d330024537f5021a23178228c8b98f",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-8-3.webp",
+    "size": 19590,
+    "sha256": "e3cd54ab4d9276aa475eb370b5167d241e5f335acdf8b060264f5537f37b13b8",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-8-4.webp",
+    "size": 19982,
+    "sha256": "6e62f8f1aa324145cea5d3bc0a7de94ab48707c7fc67f4eccd4f66db34112b4e",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-8-5.webp",
+    "size": 18294,
+    "sha256": "8a38bedeae20baeb4c32061252aad204fddb3a79733e7c8ba45259c33a5ddf08",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-8-6.webp",
+    "size": 19628,
+    "sha256": "25d30f603ee23e89249ad04ca9c6c7bad2e8b04f23c5c40b61454851a8eca4fd",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-portrait-8-7.webp",
+    "size": 20030,
+    "sha256": "239dbcfb002ea414ade97649cb2e50938a050e733dd4e650e1a085a5c7bf9814",
+    "origin": "source"
+  },
+  {
+    "path": "public/amethyst-variants.mjs",
+    "size": 3144,
+    "sha256": "cadf72235a7057941572e88dcc522432b4942d6f99896010fcc67b639005a8ab",
+    "origin": "source"
+  },
+  {
+    "path": "public/app.mjs",
+    "size": 45669,
+    "sha256": "a299c05556692548c3c31d593b8e20099b46508f1b2589c1677a847c9894a1c4",
+    "origin": "source"
+  },
+  {
+    "path": "public/atlas-registry.mjs",
+    "size": 27889,
+    "sha256": "f8b822e37e4139982bff782f3298586437f998355f0705d03cda3d93172ff810",
+    "origin": "source"
+  },
+  {
+    "path": "public/atlas-ui.mjs",
+    "size": 17857,
+    "sha256": "ea919fc5053d3ed1b862d7b5ea4644ec6f27094115bd71356e51bbd10561cfcd",
+    "origin": "source"
+  },
+  {
+    "path": "public/atlas.css",
+    "size": 10831,
+    "sha256": "efb280f628f9569807c23b469683151f5560881293e708f56caf761bae388e3b",
+    "origin": "source"
+  },
+  {
+    "path": "public/audio-bank.mjs",
+    "size": 6048,
+    "sha256": "1f4f6131bf9687ca89b8a214fca72c98cf7a9f1d1dbe03a216650b51b53ccb11",
+    "origin": "source"
+  },
+  {
+    "path": "public/auras.mjs",
+    "size": 2063,
+    "sha256": "501c3053bc111b94f8ff85f4382b13d8e75085b3d6933fa638e2e97642537947",
+    "origin": "source"
+  },
+  {
+    "path": "public/aurum.mjs",
+    "size": 9129,
+    "sha256": "ec37a124134e2ea833a3408f52c909b7c2b630de84cd668fefe846a42a09016d",
+    "origin": "source"
+  },
+  {
+    "path": "public/battle-announcements.mjs",
+    "size": 2220,
+    "sha256": "54be3a1bdf8a7098c4ff0093cc3560f2945205d92b427109b5d9d588340db108",
+    "origin": "source"
+  },
+  {
+    "path": "public/battle-audio.mjs",
+    "size": 5497,
+    "sha256": "9cd17ac9ee80f44360ff984c68702c5c1287ae52c31bbe7ac831ecc688b5ecaa",
+    "origin": "source"
+  },
+  {
+    "path": "public/battle-stereo.ogg",
+    "size": 5932664,
+    "sha256": "c09f365fb4bf821d0c90299505ba2c0366b9acc55163418e752f456f106f7880",
+    "origin": "source"
+  },
+  {
+    "path": "public/biome.mjs",
+    "size": 9517,
+    "sha256": "dc96676d9dca1bb4c533684f9b1fa06e560b3502f4b016c06c6a3a21fd16cd1a",
+    "origin": "source"
+  },
+  {
+    "path": "public/blood.css",
+    "size": 8228,
+    "sha256": "1d58248398592cebc3d83d7870e66589f598c462989f9ea43addff2d9e885b5c",
+    "origin": "source"
+  },
+  {
+    "path": "public/blood.ogg",
+    "size": 477020,
+    "sha256": "1f6b57630843b7e2417bafc4d3a3b212d7e5f4b7fb9384e83afcf591660bd275",
+    "origin": "source"
+  },
+  {
+    "path": "public/boot.mjs",
+    "size": 1017,
+    "sha256": "d7ac9b4413798b6ec40b60213b535e0df7f2b24d80f30730be8f2ce4b08344b9",
+    "origin": "source"
+  },
+  {
+    "path": "public/boss-abilities.mjs",
+    "size": 2539,
+    "sha256": "bbe3c7f621c76644fa0e815d428a13a54e729d53791a978eddee82b4b5a51eb5",
+    "origin": "source"
+  },
+  {
+    "path": "public/boss-cast.mjs",
+    "size": 10947,
+    "sha256": "f7ae5d43edb367e56d7b94f1e51ffd4edfdb93bc01338b88ac1222a5bf586331",
+    "origin": "source"
+  },
+  {
+    "path": "public/boss-effects.css",
+    "size": 1577,
+    "sha256": "81a4f3e3761ec0c9dc9ff46294bf0c2115b31076d645c6545e58ffa78d614add",
+    "origin": "source"
+  },
+  {
+    "path": "public/boss-effects.mjs",
+    "size": 9124,
+    "sha256": "3ab8243eae8ab49eccb31afdb0c017002984735465702b5c003cb94c6f2feb91",
+    "origin": "source"
+  },
+  {
+    "path": "public/boss-models/boss-0.glb",
+    "size": 5246860,
+    "sha256": "ac8662cede6a894bb2210b26e4cc0becb418e9a574a30cb99b68e3e0c9c69201",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/boss-models/boss-1.glb",
+    "size": 4651352,
+    "sha256": "5caa646717d8f0816fa7d67c6581cd383a14c0ba4ea662fa078670aa6b87859c",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/boss-models/boss-2.glb",
+    "size": 3759004,
+    "sha256": "cfd02b6519f5da592deaca8d7db1875bad74069c87b0c36509a2f6122f837eeb",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/boss-models/boss-3.glb",
+    "size": 5373032,
+    "sha256": "533d470222d0b74f316b24af32af84f55e3ee4fca5e29dc456f54c227e2249ce",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/boss-models/boss-4.glb",
+    "size": 5389536,
+    "sha256": "7e0f173cf907030a182d4ffa1487a26de81c3e560ee625463f9b366e695ecaae",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/boss-models/boss-5.glb",
+    "size": 2207160,
+    "sha256": "e3d750a3d9423c8aa93abebb5f151f0df54e2c5a968feaed51403bb8bb68080d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/boss-models/boss-7.glb",
+    "size": 5942676,
+    "sha256": "71c30366ada838e1d64f7f173a42f2a5f37209d574221362ebfeb23d79c52874",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/bosses.mjs",
+    "size": 1488,
+    "sha256": "63d64be1ccc23806aa55eec5d85bd3a60d590555a31cdfe682fc849ce688d11c",
+    "origin": "source"
+  },
+  {
+    "path": "public/build-advice.mjs",
+    "size": 2878,
+    "sha256": "987d62d56d4188947a78b1f0082860d9eba50def07739e6771892bc9de3e38d8",
+    "origin": "source"
+  },
+  {
+    "path": "public/cartography.mjs",
+    "size": 2897,
+    "sha256": "cf16b906b06b85697f3bae98e2cebc00e596d767654fcc531a95cf4cf0b84a11",
+    "origin": "source"
+  },
+  {
+    "path": "public/casino.mjs",
+    "size": 20679,
+    "sha256": "a8d25a206fe3d7da2d20f1b6e2f947f19d5b0ee377a86a483ef9e3e7807b2785",
+    "origin": "source"
+  },
+  {
+    "path": "public/cast.mjs",
+    "size": 8560,
+    "sha256": "494b9cf344ee15d68570ae8f35c516f5465bdec34a7ac36fd61f1ab518ebe46c",
+    "origin": "source"
+  },
+  {
+    "path": "public/cauldron.mjs",
+    "size": 15688,
+    "sha256": "d4aac9e87e007c459275db6be38be843844c4e598b7f7c2a69bd390541e995c9",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos-audio.mjs",
+    "size": 1357,
+    "sha256": "93d7e1125f050eae2adc62fd521a3a9579a57f9df47dd1839035ebc833dae861",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos-citadel.glb",
+    "size": 5340028,
+    "sha256": "f750c7cf02caa1bf6b26a9d194602430f220e656172c86b21aa6993c4ffe9a3f",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos-field.glb",
+    "size": 1812080,
+    "sha256": "f98655599f2bfed98c64f284490274ae7b9647a0ca15cc9179f527e9fe7707ab",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos-fx.mjs",
+    "size": 6914,
+    "sha256": "50db2c4c480f4aa75195946446aa9a50740a77052d1d3ffc5869ca7a9ee377dc",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos-model.mjs",
+    "size": 6623,
+    "sha256": "b738327b5050e5e07120099d321c33291b4990a8e8b3a6572055491dc8d300eb",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos-ui.mjs",
+    "size": 2109,
+    "sha256": "5542efac62733550f17fa927100726f006c1c95809992b582c4742fd16a579b4",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos.mjs",
+    "size": 1063,
+    "sha256": "a4eb669aa4abefe2619139b4899a67babc82395e04bdf3df104304b48ac6dec7",
+    "origin": "source"
+  },
+  {
+    "path": "public/chaos.webp",
+    "size": 31356,
+    "sha256": "0771b2c77b0c278b09fcd589851f4057a1865f66e8b712d213569925ce43fd3b",
+    "origin": "source"
+  },
+  {
+    "path": "public/checks.mjs",
+    "size": 4292,
+    "sha256": "e3f99b2323efafc54ac5b74a4aed262ac29074ebe0a8bc8dd4ecd0dd82f23cb1",
+    "origin": "source"
+  },
+  {
+    "path": "public/citadel.mjs",
+    "size": 13560,
+    "sha256": "99c661e623e87d16f80f8a4e135e0ee58569ad06e30d952b7cf1dbb98ad1e4b9",
+    "origin": "source"
+  },
+  {
+    "path": "public/cobblestone_floor_08-Diffuse.webp",
+    "size": 144514,
+    "sha256": "56e970e4f28c4b5048a31b0387db0a0860e9ffd2fe66a0832c686975c9506297",
+    "origin": "source"
+  },
+  {
+    "path": "public/cobblestone_floor_08-arm.webp",
+    "size": 91314,
+    "sha256": "4447078bffb52bc3a3711b887bcf3372634540cc3cefe382b7ca161b51782374",
+    "origin": "source"
+  },
+  {
+    "path": "public/cobblestone_floor_08-nor_gl.webp",
+    "size": 168404,
+    "sha256": "7b326cf7dcfc714f451ceb36fcac36846e0cd4da33d786dda19799c4a62a61b0",
+    "origin": "source"
+  },
+  {
+    "path": "public/combat-death-tint.mjs",
+    "size": 928,
+    "sha256": "59ff9e7fe22246b8b1fe308a53e3105a39b65e0d8efe428d611bc6f2c65129fc",
+    "origin": "source"
+  },
+  {
+    "path": "public/combat-events.mjs",
+    "size": 7419,
+    "sha256": "1df2ddee916a44940808e00ee6068d33a02b4cad8057c646122032773d7f6f62",
+    "origin": "source"
+  },
+  {
+    "path": "public/combat-hd-bank.mjs",
+    "size": 453,
+    "sha256": "54ae3c25e7c08ab86285e9297cc87e17ce25b37f35f05b4e63aab0843a65b6da",
+    "origin": "source"
+  },
+  {
+    "path": "public/combat-hd.ogg",
+    "size": 228903,
+    "sha256": "da5347ba52ec009a5d4c7b1f0fa22b338a6a6c0b6ea15d6ea5c1ab1b43280bd9",
+    "origin": "source"
+  },
+  {
+    "path": "public/combat-juice-settings.mjs",
+    "size": 2006,
+    "sha256": "e37df477dadfcccce01e3bd64d08daa9f737d1635e6e5f2b40c3f7650ac55c63",
+    "origin": "source"
+  },
+  {
+    "path": "public/combat-juice-ui.mjs",
+    "size": 13380,
+    "sha256": "6ae8a2fbf14a22ba4fc0992ad85980b461c6d9c305e2c57f2272a17b066f4ae5",
+    "origin": "source"
+  },
+  {
+    "path": "public/combat-juice-vfx.mjs",
+    "size": 20116,
+    "sha256": "c50d52b4a83f7e63aaf1a88f61ed3c24c6c721aa2eef64a670f8b700773292f4",
+    "origin": "source"
+  },
+  {
+    "path": "public/connection-ui.mjs",
+    "size": 2786,
+    "sha256": "e347f9dd3a5bcbd30f3db5c8d77b3060c49366faa05f6be47b1c5bb6bac4fc34",
+    "origin": "source"
+  },
+  {
+    "path": "public/cormorant-garamond-cyrillic-700-normal.woff2",
+    "size": 12536,
+    "sha256": "a767c1a110fa77514eda50ac2f962e92f99db4b8760c2bea2a6c04cbdf9b02aa",
+    "origin": "source"
+  },
+  {
+    "path": "public/cormorant-garamond-latin-700-normal.woff2",
+    "size": 22340,
+    "sha256": "21a0fc1c5c22708cf4aa0c147fd32982e25bf9e21efec0ca31a4495ba41753eb",
+    "origin": "source"
+  },
+  {
+    "path": "public/creatures.mjs",
+    "size": 998,
+    "sha256": "f7c0c5f5f792f361f75d60973e31073c7d12dcbcb0cc41d1f70f1bd20097e2d9",
+    "origin": "source"
+  },
+  {
+    "path": "public/crystal.flac",
+    "size": 1346089,
+    "sha256": "1234952a21a7520249dfdccf537efda67416dcc6ed4e6db9b07b3f2a3ba0fc5b",
+    "origin": "source"
+  },
+  {
+    "path": "public/crystal.mjs",
+    "size": 28327,
+    "sha256": "d184affb34a8b85f8f404b322f4f346529adc43631dd140eabfed5d3e17fac57",
+    "origin": "source"
+  },
+  {
+    "path": "public/crystals.mjs",
+    "size": 129,
+    "sha256": "10814f3da9f0700521a33de8a6994f06830f31868c8afa45bc58243a3697ebbe",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-alarm.ogg",
+    "size": 30646,
+    "sha256": "420540cb02f083a06922c2fe6a62c1bba738ba40ea3c638bd0ede9759ebe10dc",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-calm.ogg",
+    "size": 228592,
+    "sha256": "2f5c4453255bf52437933738c0c51150bd24804fd1652beb228585901ae5f639",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-career.mjs",
+    "size": 9512,
+    "sha256": "1994c145474de36af77e8f428f767df5a50c122b833273b9cff780f98897ff8f",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-config.mjs",
+    "size": 740,
+    "sha256": "0738f5ef751a2638af95458ff160c24690be550d0498db75ca4bbaaff71a3bd5",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-economy-config.mjs",
+    "size": 7559,
+    "sha256": "aaecc335bbfc2246d7442dcc61c01b48b83a9ee9252f2c387c6257feea2bbe75",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-effects.mjs",
+    "size": 28883,
+    "sha256": "e6ce532f52e592f03c1339559df1ee2ab13ffb5c25ee22da2f953aeff8b419e0",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-finale-pulse.ogg",
+    "size": 270943,
+    "sha256": "812dc196c1c9939e2e0fe6cb83ba86b96343f2ace73fe0ca3eb6b1e4537621d2",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-finale.ogg",
+    "size": 226893,
+    "sha256": "dc09118887b694eb1dea41f7dd2a4ce104b05b37c4bf221d0b7bdecd073fa1c3",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-fx-clock.mjs",
+    "size": 1943,
+    "sha256": "87a9ec9412905aece995e258436c0c7078980b820ffa08fad1548baea59df200",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-fx-pool.mjs",
+    "size": 6786,
+    "sha256": "f3095e9527235d742dd21489caf211ba45df49c12d5931a94a82c625219c4ec2",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-juice-audio.mjs",
+    "size": 9493,
+    "sha256": "526006fdc9ffed48b4f09002da515d1392a537a0dff14ef5b7334dea28f4647d",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-profile-ui.mjs",
+    "size": 3941,
+    "sha256": "c28dcc6f71f7a7f244b44fd5f42e0143c95db496bf8c6f6605e8c420c4301543",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-pulse.ogg",
+    "size": 200061,
+    "sha256": "f9d527cb9e3a004e2f2f437ab35a76e41075c46c162828248d7be5c76dc09ab9",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-armageddon.webp",
+    "size": 28762,
+    "sha256": "8c0f92d6b63becd51ab45a76662f4665bf08ec0a987d35367227eec6852e4da8",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-art.mjs",
+    "size": 504,
+    "sha256": "9e9a9de9b91edad907b28bf021721de0e70233df3696d65e1baeda36beb0c34f",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-ash.webp",
+    "size": 21478,
+    "sha256": "f61c7ecbf579721c2cc6a13357c716f258cdceac8a1c3a3cc94c12c216dc1bac",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-chain.webp",
+    "size": 16640,
+    "sha256": "85e09e1afa63e6b87c2eb35dbf6e9b4885109a5767291d1ecc5b3b483eb966e0",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-cleanse.webp",
+    "size": 19622,
+    "sha256": "ea53a3229158ed18f8cfcb18da1f456812b6a38f1d7f0febab56f8173f9fd3ed",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-death.webp",
+    "size": 19112,
+    "sha256": "2fb41541df8c98f3dc743e0c342014b7dff6c4120de37067d5f76637a7af4b88",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-defs.mjs",
+    "size": 18177,
+    "sha256": "f14d89a389aad4a20dbf5eb8394ae3badfee7b6a861df197c6839049f01ea16f",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-distortion.webp",
+    "size": 19664,
+    "sha256": "35f8c933aaf1e69554fe82be69ae67620b3177eb4049d150cf66a54c5ec28d91",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-freeze.webp",
+    "size": 22640,
+    "sha256": "0f744ef287a5884042b38106c13d7df4c360c504b111ce20e3faf3f034e27355",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-fury.webp",
+    "size": 27718,
+    "sha256": "11bfdb8abbf202252f4e682dbd2831990b447a81e2c385fb107d1f39e62ea4bd",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-greed.webp",
+    "size": 19632,
+    "sha256": "22fcf091aaa970ef93da191c7c34336ac9487cd16986e1c8f8465ab721d771c6",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-hole.webp",
+    "size": 18514,
+    "sha256": "aae90c0ca3eec57fb854e91fea6fea2f3c4c8c7485c01c78069217cc58099277",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-intervention.webp",
+    "size": 23322,
+    "sha256": "08096877fe9ececce995bdf2f21a5f04613417f4a68314aa3e7c5300565c99a8",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-loop.webp",
+    "size": 23128,
+    "sha256": "93973ce86f509e438f9976e5bd5a0390df03d41b3e47a64cb6710ebd8be3eecb",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-meteor.webp",
+    "size": 20728,
+    "sha256": "324f707b151adb9a661ce35fe82900f7f26cb828b655366072d13fab58eb0a24",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-overload.webp",
+    "size": 19768,
+    "sha256": "ab1fb05ddb86d374c07a6d392de93f6bd853db1be5c7d2281a3f9ccccc672794",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-permafrost.webp",
+    "size": 28182,
+    "sha256": "54077da96d44b8f6861782d43d2e3240295d9fa94be3d1dadf13ee1637a70874",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-rift.webp",
+    "size": 17730,
+    "sha256": "8ad0c50a02c04f4987f5c8265d895d3508ff459a2ed09574d7bc70a835e1a8c9",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-seal.webp",
+    "size": 24806,
+    "sha256": "5e943e562904fa9048c54bc4f777994f4eb084e07014987d4e41ea76390e2bc1",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-spell-ward.webp",
+    "size": 20592,
+    "sha256": "088c2fda173cc4450d1baad2907548d21465d2ecdb35bce6b7979b88176b88b8",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-theme.ogg",
+    "size": 272986,
+    "sha256": "7fbd3e4c646fb357c2402235da80912e15f53faad14b9a5289d06efcbe7afe7f",
+    "origin": "source"
+  },
+  {
+    "path": "public/curse-victory.ogg",
+    "size": 49937,
+    "sha256": "4056983b42e810dd5cb56e2ceac0acaa3d603a9f2dadc2f10c2ad28ff6bcd9ce",
+    "origin": "source"
+  },
+  {
+    "path": "public/data.mjs",
+    "size": 8677,
+    "sha256": "30a24c77bd29f9303ae2372beb75430cf70bf6562d3b0234a2b8c501297a0849",
+    "origin": "source"
+  },
+  {
+    "path": "public/day.ogg",
+    "size": 474470,
+    "sha256": "1b7c7ce924df01beeaf4a1cd8422944873cd48d7131d8ada86147623687d57ef",
+    "origin": "source"
+  },
+  {
+    "path": "public/dealer-motion.mjs",
+    "size": 1292,
+    "sha256": "1efc23921b7e33c3c45c8d5f9853d4b31c19e8132b5634b2cddd1379c266da42",
+    "origin": "source"
+  },
+  {
+    "path": "public/defense.mjs",
+    "size": 980,
+    "sha256": "effe03bd5b880e11dfbb9924c6982902801ed4d294291e22cf8ca30833c11864",
+    "origin": "source"
+  },
+  {
+    "path": "public/demo-curves.mjs",
+    "size": 4584,
+    "sha256": "cd90c74d4fd4eecf8b752e411344ea19f6756f8b73432c5ba5942fbc8ee36657",
+    "origin": "source"
+  },
+  {
+    "path": "public/demo-landscape.mjs",
+    "size": 7127,
+    "sha256": "f5a22cc9a0f5d74572b70a64107b076e6a245934a327707a4f081f128a3fc5ec",
+    "origin": "source"
+  },
+  {
+    "path": "public/desktop.css",
+    "size": 1591,
+    "sha256": "8300ad812c7bb34ef649717cdebf2534801e1c486a6dcaf81ecd90420b84a08d",
+    "origin": "source"
+  },
+  {
+    "path": "public/desktop.mjs",
+    "size": 2856,
+    "sha256": "f71b2bbfafff8ecda644f3b6f2f87b007683c057898dcb5d84d32ca3f04c7b1c",
+    "origin": "source"
+  },
+  {
+    "path": "public/dusk.mjs",
+    "size": 5280,
+    "sha256": "a61365d1716942c019ee6152cecc896c8e8c7031edd8e92a4eecb55ece14a578",
+    "origin": "source"
+  },
+  {
+    "path": "public/eclipse.mjs",
+    "size": 18027,
+    "sha256": "f3f9da9e30acaf5048ce8968299a24514e4ef783ec1149fea52793cecea95b00",
+    "origin": "source"
+  },
+  {
+    "path": "public/economy.mjs",
+    "size": 950,
+    "sha256": "c59020e47a36489ad44e5f6760a2ab028c024ce2d7f739162a58e60f38729887",
+    "origin": "source"
+  },
+  {
+    "path": "public/enemies.mjs",
+    "size": 1619,
+    "sha256": "272a9c72fd3ee9328a31b9a69038ff65ad7a9409cf497728eecca32bfbd8d2f3",
+    "origin": "source"
+  },
+  {
+    "path": "public/falcon.mjs",
+    "size": 12348,
+    "sha256": "3d4a2e902b03853ae54b99a4fdbcaf3b77fc7090c9d8953194f99c19f1c3a926",
+    "origin": "source"
+  },
+  {
+    "path": "public/field-audio.mjs",
+    "size": 6671,
+    "sha256": "3acfd3c4537942162bfcc915820a7113705fd84e955e704ff24eaafd8a0e8a30",
+    "origin": "source"
+  },
+  {
+    "path": "public/field-bank.mjs",
+    "size": 4261,
+    "sha256": "8a10a40b293f0dfbab7730aa8ccdb4c8eeeace1652a7f5c81c08b6e1b4e329e4",
+    "origin": "source"
+  },
+  {
+    "path": "public/field-variants.mjs",
+    "size": 243,
+    "sha256": "671b70e7d3ba7cb7a4f13606a315729f5f196b7a86efa9716b1019e8801f8c64",
+    "origin": "source"
+  },
+  {
+    "path": "public/finale-clock.mjs",
+    "size": 1249,
+    "sha256": "98e5153b0b93592739f895d90d215706fc930ff57e9accd9b6e17e3340498d9f",
+    "origin": "source"
+  },
+  {
+    "path": "public/forest_ground_04-Diffuse.webp",
+    "size": 202122,
+    "sha256": "8082cb908621d67f3b2749f6b8e2beaf2870d6ffec718fd86fd484d8f4b36dff",
+    "origin": "source"
+  },
+  {
+    "path": "public/forest_ground_04-arm.webp",
+    "size": 102866,
+    "sha256": "b959404d4a3fa579337240bb3cfa5fc8d4e053cf91f24aafbb197d9abaa3ebce",
+    "origin": "source"
+  },
+  {
+    "path": "public/forest_ground_04-nor_gl.webp",
+    "size": 237582,
+    "sha256": "1e9e9eac3267f99ba2cc6ffa02a5b5fd20d09c15f9acb6349d8b1628ca728013",
+    "origin": "source"
+  },
+  {
+    "path": "public/forge.mjs",
+    "size": 11164,
+    "sha256": "101784a357af7346e31e46c7405917cc369354b39d1ce0a110f475710c525fc2",
+    "origin": "source"
+  },
+  {
+    "path": "public/foundry.mjs",
+    "size": 11699,
+    "sha256": "41a9611469b70e2857dfb7cedc5def8800cd0b751914444d1b157a9fa9a3faee",
+    "origin": "source"
+  },
+  {
+    "path": "public/front.css",
+    "size": 9086,
+    "sha256": "1f80c6cc1ea1d5eddf810113bf01f1827c5e1ba65f3a510422ca3015cfd9e6c5",
+    "origin": "source"
+  },
+  {
+    "path": "public/front.mjs",
+    "size": 7348,
+    "sha256": "1d049255b8bd4dcf24c27fff184829dd38c5d6aa8838bfa4217398d07f8e467e",
+    "origin": "source"
+  },
+  {
+    "path": "public/gear-ui.mjs",
+    "size": 17009,
+    "sha256": "be0fa64c91c72988e6b8a32d7b65755c48a1d49afbb7046b8cd20638e2fac644",
+    "origin": "source"
+  },
+  {
+    "path": "public/gold-vein.mjs",
+    "size": 4610,
+    "sha256": "56b46940b4885991a7e9b949aee2e91639b507ba86faed86cd5b08fea7c80939",
+    "origin": "source"
+  },
+  {
+    "path": "public/hall.ogg",
+    "size": 4931,
+    "sha256": "a0ffa854b310883723a0f258ddd435a6b7d54255c294e874a14fbb801227fb9b",
+    "origin": "source"
+  },
+  {
+    "path": "public/hardcore-atlas.mjs",
+    "size": 8191,
+    "sha256": "728e2fed405f65f1d6477de37d8e26ffa7734afc1a1e8fa229e1a086ff60c759",
+    "origin": "source"
+  },
+  {
+    "path": "public/hardcore-enemies.mjs",
+    "size": 19360,
+    "sha256": "d1ad22aaa56999a88153197fc7216e2b89cf4a65978362feaa1afe69041bba3c",
+    "origin": "source"
+  },
+  {
+    "path": "public/hardcore-ui.mjs",
+    "size": 44947,
+    "sha256": "fad725c18a1d2f74dbab211cdc8ae57d79700bce4d83a56ed695b8154fae4558",
+    "origin": "source"
+  },
+  {
+    "path": "public/hardcore.css",
+    "size": 25417,
+    "sha256": "f20dfd7e1719c200f283337a93dc3470287a779962c748fa15e2f4b3917c17da",
+    "origin": "source"
+  },
+  {
+    "path": "public/haven.png",
+    "size": 3029715,
+    "sha256": "593b51372c8995b397c17fdf9faf9a6ff5240aee08f310a6170d2eea1700913e",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-actor-light.mjs",
+    "size": 3372,
+    "sha256": "0d5bf052e4fc76ddcde83bb18dd2e53a3c3eb0bd6cf15a0a1c5a08a501bd6b53",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-casino-v9.mjs",
+    "size": 2343,
+    "sha256": "01276a14564f7f2b3ea0476a1b2eb129b4b0cbccaa7f2a6c1620254571343c44",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-core-v9.mjs",
+    "size": 3139,
+    "sha256": "3b5357add7781acc0a1d41bbc86e1ded68c507fdea4bd1f92361cbaec37bad98",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-cycles.webp",
+    "size": 3476964,
+    "sha256": "99eebafc3e0c5effd77de8f704547449430865b026ee2e2c19e6ef0a6abf5b46",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-duo.webp",
+    "size": 267490,
+    "sha256": "e996c77c0935cd4153fbde31654af28e5144b774a28e8b9c4e811091c605b5a6",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-family-duo.mjs",
+    "size": 3020,
+    "sha256": "c478c41ecd310ed39c65514382f15057e57e7d7cc4e7de6c3c8fd003789442e8",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-family-kit.glb",
+    "size": 3774820,
+    "sha256": "980c72a67f50c5ecf745162b5a27d5103aa5730281da21815c7af3a30835d35d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-family-maps.mjs",
+    "size": 728,
+    "sha256": "83cf40810defffb18a3c07059eb486d81ae9328cae80e5f8e07cea2e2b2f516c",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-family-projection.mjs",
+    "size": 24574,
+    "sha256": "155971e60d80f3f089899b20cfa5d3c4171d5c77d00e196608b68e95bef269fa",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-family-solo.mjs",
+    "size": 2707,
+    "sha256": "0efdb6282a5c79612623c1e6b575279a7656a659d4da71e9c3d49ee9de455d4d",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-family-stage.mjs",
+    "size": 27529,
+    "sha256": "ac1efad2c2d02d7957fcf58e8f5ff491dfe421e014b7242725f064762ce84ffd",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-family-trio.mjs",
+    "size": 19818,
+    "sha256": "6be5366eab5012ca7531ebea84675b8857f501a950abc6cda7b1779fd6d3ee61",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-foliage.webp",
+    "size": 4334292,
+    "sha256": "6affb3e2ab9c0650d197a72d6e1285132db84535a9d572348e97cc20151b2646",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-glade.webp",
+    "size": 222524,
+    "sha256": "70628180f30166759fe1d0dc9164de75facdf773a5a5c54cdb3f238f1428ed28",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-jewel.png",
+    "size": 588530,
+    "sha256": "ffb295347d1b3308cbe28f4352b037e97ecba6c98c2fac565b5db827564c4a6a",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-lane-clean.webp",
+    "size": 408022,
+    "sha256": "b795eac8af27919a559b367211ee94cd2227926cd495a5346b7b21eba0adb781",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-lobby-map.mjs",
+    "size": 25468,
+    "sha256": "e37c33677c6160e521147f7091954a588df87e320a58825c959bf71c3c669a13",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-lobby.css",
+    "size": 10830,
+    "sha256": "328c61ebcb5d5c4aa9b3603ccc6c6c0d5cc95c1bfc3f4fc3b66c9ed559ea3757",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-map.mjs",
+    "size": 118297,
+    "sha256": "9aa712380b712eec8c20f2f0004e0ba1c5725b226fa0b0fd63ffd265cc432ce1",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-market-clean.webp",
+    "size": 249526,
+    "sha256": "822f598ee881cbb57df3daeedd62571d5e6259065253d2984e2d8e9121287a01",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-merchant-v9.mjs",
+    "size": 13579,
+    "sha256": "1071e0da964a78c63e75f96d9d90c2e690c4a967c481b1284ee704eaa03d4bce",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-repair.json",
+    "size": 263479,
+    "sha256": "2f419e6e050c24e2f4f8a90c6e5269f4e7f511eee8ad5f55297ad2084e282991",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-solo.webp",
+    "size": 252284,
+    "sha256": "180fabeb826f0dacbbfb1f34e01ed000b25a214ac64b9759c62b72514e9a8b76",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-stage.mjs",
+    "size": 48360,
+    "sha256": "566c95e2c0e6cbdcfe2ad1d64c9e7a7e106af6884bfd6be9296a8d79b82e4ffb",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-throne-clean.webp",
+    "size": 259622,
+    "sha256": "1d56dc74534bd4dcaa852f5cda22147d3d0ae4f55d18a2700640b8f2969cb0cf",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-tips.bin",
+    "size": 13258328,
+    "sha256": "2f484eadda85cc3b631a65d3b93fb66a2f8c1b720df186799acd84cb8fb05831",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-torch-grid.png",
+    "size": 15711,
+    "sha256": "2d827e300fd866fd55f8983041a9314f560ca061ff32e37dbafb232aefd88a2f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-torch-height.png",
+    "size": 30552,
+    "sha256": "b1a97f98b3c5db02a2301ab2b57c26c2d3d46147bc85717a1782e1e675745748",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-trio.webp",
+    "size": 271528,
+    "sha256": "6bede7093b5b2699b305543057fc808cbb8b36abc2563e1436941f61996764f4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-duo-clean.webp",
+    "size": 2630688,
+    "sha256": "44e228c6f6fc4e74a5a1639ac1de14ac030a06c6e619560bafcf4838563c278e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-duo-meta.mjs",
+    "size": 8417,
+    "sha256": "c1d4b0dee26b71899768af300de214370dfdfa495f7be916a4023972bc4850f1",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-v13-duo-wind.bin",
+    "size": 21560760,
+    "sha256": "3921538c5d18e6f1dfeea1cdc5a828bc67f31d1fcf67ca4006b90c68d4b1ac40",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-duo.bin",
+    "size": 38597644,
+    "sha256": "0f108c1149cc3c66385991f9cd9ffbd2ecfe56c7c4cc351ed74985e344628022",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-duo.webp",
+    "size": 3109234,
+    "sha256": "69390bcbc00d863f8065ab26f0fb0f70ea4bcb6701fbff3631bf83a3c0fa0cc6",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-solo-clean.webp",
+    "size": 1921288,
+    "sha256": "efd33626f3ab14706763b6308b8fc95211196288ff513ae71da56c42c1df550e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-solo-meta.mjs",
+    "size": 6287,
+    "sha256": "8fb3c9866b19dc82c798e0daa3be99d5e9939a2509a2b719503cb1bf7270f5ed",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-v13-solo-wind.bin",
+    "size": 17799072,
+    "sha256": "de15540f0d4339739a7838b31ccf73019b9ff7af0406c5fc093abb3dc4920999",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-solo.bin",
+    "size": 31594172,
+    "sha256": "8f29f5813a8d89ce02df5f4abe22ba10ccd97ea1e7c7630b6e9b87f14a9c751f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-solo.webp",
+    "size": 2400186,
+    "sha256": "3f4213c1bef971b41c0b5cc94122de42b22c4329a4f14ccf15fd50ba0ddb6c96",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-trio-clean.webp",
+    "size": 3790960,
+    "sha256": "05e57fd3ae677b6d6b5012952a0f21db947615b4aadc45f3fa79f8f67220af64",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-trio-meta.mjs",
+    "size": 10606,
+    "sha256": "314e9dbd1e2bd5c7f33595345aa6fdb3214526f0ace607035649eeb10e8da6eb",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-v13-trio-wind.bin",
+    "size": 29484564,
+    "sha256": "b9516ce0dab0b160bcdd4c6f88aaadc9b9abaf249c2218271204a6bd27a5b94f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-trio.bin",
+    "size": 52055744,
+    "sha256": "abc30461498150813cc29b9665b3b4eba81cdfe1c517b9d37d1991cf7a93286d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-v13-trio.webp",
+    "size": 4546422,
+    "sha256": "af3335f90027a48913cdb5bc199ed836bded64fc6e0c35f0cd04f42d69d917a7",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart-weather.mjs",
+    "size": 10788,
+    "sha256": "5aba60697c5e6f2af08b7978cb9fa7af473941c5052453678d6d096169f1613b",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-wildlife.mjs",
+    "size": 19828,
+    "sha256": "0013ad53639d13e309c1e7edfaf919bdfc4bed6801e9f6b38aeb6d4b2dc8f74d",
+    "origin": "source"
+  },
+  {
+    "path": "public/heart-wind.bin",
+    "size": 19432860,
+    "sha256": "5f9c124d9e98db50dd62e4355c51256c771297d8063e1cf2d17ff6901ae76aff",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart.bin",
+    "size": 74485836,
+    "sha256": "316db8b42eea06d4218b3292cee7f9278044ea62ba18d89a23ff934faabd8af5",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heart.webp",
+    "size": 369824,
+    "sha256": "a11222b70cddec546fdd45e15c320df2bc76023e2f6f028edccf6ff73ead4fc5",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/heraldry.mjs",
+    "size": 5156,
+    "sha256": "12e672849be97152bebb2a5d73444f3c40ca604fb7ddd2b837863e9dba7af1ae",
+    "origin": "source"
+  },
+  {
+    "path": "public/i18n-content-en.mjs",
+    "size": 63413,
+    "sha256": "f326c0460d71e5ce787bf6ccb95321eec04ebf6cf9113344e318c60fa03b9ded",
+    "origin": "source"
+  },
+  {
+    "path": "public/i18n.mjs",
+    "size": 76616,
+    "sha256": "e199e9aab4c721fcb03f20820024108910c5a0d8500d2380e3f87ddd4b55161b",
+    "origin": "source"
+  },
+  {
+    "path": "public/imported-towers.mjs",
+    "size": 13614,
+    "sha256": "47ff630890a892fadb72f0909fd947b5571ecf11e4be842fee03a9731164303a",
+    "origin": "source"
+  },
+  {
+    "path": "public/index.html",
+    "size": 10057,
+    "sha256": "673bd602762700c18534630f5ca48fb5792845e781c7eecc0211418364940dad",
+    "origin": "source"
+  },
+  {
+    "path": "public/items.mjs",
+    "size": 3878,
+    "sha256": "c754e7a15a2e84f03d2b3538069c6fa710a7f7515d15e0f20f22a513d33240dd",
+    "origin": "source"
+  },
+  {
+    "path": "public/lab-ui.mjs",
+    "size": 16925,
+    "sha256": "960bba4215f7323b54d87daa44d9bf18291355ae6e5112afa3b883512b41a0ad",
+    "origin": "source"
+  },
+  {
+    "path": "public/lab.css",
+    "size": 5633,
+    "sha256": "a9a3d2968129b5fe6488de898deb8cc5b3a1ed8840788ffb8a6a200ef72972f5",
+    "origin": "source"
+  },
+  {
+    "path": "public/lamps.mjs",
+    "size": 16796,
+    "sha256": "72828fb745767890a6550a095ac4f94abab938ce40a8607e72feea64e092356b",
+    "origin": "source"
+  },
+  {
+    "path": "public/library.mjs",
+    "size": 6776,
+    "sha256": "1781e8044d6dc77749b36a5c6602bc363ccdd3f4d4996a31fd73ce5f324af063",
+    "origin": "source"
+  },
+  {
+    "path": "public/light.hdr",
+    "size": 1092974,
+    "sha256": "e60470d3a0f219585df1d74c393b472361c5400a7ff8d071ebe6eca29b7fe2b0",
+    "origin": "source"
+  },
+  {
+    "path": "public/lighting.mjs",
+    "size": 2332,
+    "sha256": "152213932534ff12a7e3dc673f75c9ddb7323485cb8578b18b4335983c8cfc7d",
+    "origin": "source"
+  },
+  {
+    "path": "public/limits.mjs",
+    "size": 371,
+    "sha256": "43f546305a5c038e77af489746920fe1101dbb95695f326c9ec55f23c29e150f",
+    "origin": "source"
+  },
+  {
+    "path": "public/lobby.mjs",
+    "size": 2834,
+    "sha256": "b55fbd6ec1aefa1144bf11656469ed5dc65b58bf6f3224072e7f2906f07dff38",
+    "origin": "source"
+  },
+  {
+    "path": "public/locale-arabic.woff2",
+    "size": 64084,
+    "sha256": "c4cd8b29b9efe0d5303cbf4626c2428ec75238b287a096b6acf5a7e0ab1c89fa",
+    "origin": "source"
+  },
+  {
+    "path": "public/locale-hindi.woff2",
+    "size": 56064,
+    "sha256": "54ca63742535c36935173b1de9a888fdee9ed293711a41521ba28a3d50843fcd",
+    "origin": "source"
+  },
+  {
+    "path": "public/locale-ja.woff2",
+    "size": 200164,
+    "sha256": "34ada63166f784941d502bcc26432429cab05a9b3c94406f74144b80b9b78f18",
+    "origin": "source"
+  },
+  {
+    "path": "public/locale-ko.woff2",
+    "size": 199452,
+    "sha256": "50a3caaef41b8d8cd0f32ff9c3d328e482f6877ee0b5e78474948908437bfcf7",
+    "origin": "source"
+  },
+  {
+    "path": "public/locale-latin-ext.woff2",
+    "size": 46076,
+    "sha256": "5a9ec6615398ea09300a6935b8eb9bb6577f9ab55170cc30cb244cab69966418",
+    "origin": "source"
+  },
+  {
+    "path": "public/locale-thai.woff2",
+    "size": 14408,
+    "sha256": "73f130010b52a452507536de1dd3fb7c3163e300c14a4356a4f4bae4d7125a29",
+    "origin": "source"
+  },
+  {
+    "path": "public/locale-zh.woff2",
+    "size": 199512,
+    "sha256": "c5d4839dd2ff0c1a9b7d9d70e2ecbb7eb7c06effab6a766da23a1a1016a68ea2",
+    "origin": "source"
+  },
+  {
+    "path": "public/localization-fonts.css",
+    "size": 4642,
+    "sha256": "6b8051c28ee11d1703b43c55c87402e83f104fff182543bbe8e17ada317cbec4",
+    "origin": "source"
+  },
+  {
+    "path": "public/luck.css",
+    "size": 8367,
+    "sha256": "a9875526b6e642c2c41bcbf881aedbb0e05d97bc69846ac3a7c2ce1044c464eb",
+    "origin": "source"
+  },
+  {
+    "path": "public/luck.mjs",
+    "size": 3094,
+    "sha256": "9bd8de2ae2e6bb3f597481614c4d6d15bb7af3af52633d721cb5216e05adc2b4",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar-art.mjs",
+    "size": 4274,
+    "sha256": "b0ec5277d3587bd44f7ce46872ead1290f12f998059ad33bf6f3005f3dd1271a",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar-garden.mjs",
+    "size": 25246,
+    "sha256": "43b4ef13f33d569a8b1937d51b010b6049f97073ce93217eb1b372b7889f85ed",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar-hud.mjs",
+    "size": 1266,
+    "sha256": "08e8720fede05d9c77bbebabe2c5ca414e453807eea3873ed1d1fd732d6e087d",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar-knight.webp",
+    "size": 407390,
+    "sha256": "4c82b25462bbdb7e6ef85f47bcbc4f95db58fe503e5abd2f06161f7f75ce27b9",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar-profile.mjs",
+    "size": 4056,
+    "sha256": "c1f2d8d3f4db790a49229d6224d68d4f5d7a9a68ba83c3a3a4e032af8dcd501e",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar-runes.webp",
+    "size": 524036,
+    "sha256": "67a6a3b693490e2df50f249b13d37787b7a5d8b37cae23173e11349644958a1d",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar-shell.mjs",
+    "size": 7221,
+    "sha256": "12d172ac104059a7c1245b1d54b9374aac8fca8bb59ec2b8aa16d8fa64ab146c",
+    "origin": "source"
+  },
+  {
+    "path": "public/lunar.css",
+    "size": 32849,
+    "sha256": "fa7806282ba0c0bb45046c7063262fa582b1b90158ae2ceb16f4b431b033c3d5",
+    "origin": "source"
+  },
+  {
+    "path": "public/manrope-cyrillic-700-normal.woff2",
+    "size": 7808,
+    "sha256": "f5a8425525f9ddef4d47d98379517c79c1056ccc0ac2fa0cdfeef1bbaeec8a4c",
+    "origin": "source"
+  },
+  {
+    "path": "public/manrope-latin-700-normal.woff2",
+    "size": 14456,
+    "sha256": "37385e2895792faf23d0554ef420b2cd06dd043cb455bf63462e292bcd2eac54",
+    "origin": "source"
+  },
+  {
+    "path": "public/map-catalog.mjs",
+    "size": 2734,
+    "sha256": "a4c363a5ef08b331be106b6254751b3048e1d970edaacc5082a807fb29c62e68",
+    "origin": "source"
+  },
+  {
+    "path": "public/masonry.mjs",
+    "size": 12865,
+    "sha256": "8a4120b643a4577b9198913777c034305fed663cc00cf553d40650b45c326b7c",
+    "origin": "source"
+  },
+  {
+    "path": "public/merchant-config.mjs",
+    "size": 2228,
+    "sha256": "664789e05180e5fd7ddebda27bb627a71ca879578c8452f48c827d427cc47a25",
+    "origin": "source"
+  },
+  {
+    "path": "public/merchant-scene.mjs",
+    "size": 8824,
+    "sha256": "d24971c0314bd54855e382c276927e66d5fccbd45b49563125b35b2ff86d242c",
+    "origin": "source"
+  },
+  {
+    "path": "public/merchant-site.mjs",
+    "size": 440,
+    "sha256": "caa113552a4930bae1b5670ea9b51788c009d2a2f56b71daf267f93951356817",
+    "origin": "source"
+  },
+  {
+    "path": "public/merchant-ui.mjs",
+    "size": 10090,
+    "sha256": "bf03fd3da598f9a592c7ac819527b3c09f3eec01a27a44933151c332da8cfbd1",
+    "origin": "source"
+  },
+  {
+    "path": "public/merchant.css",
+    "size": 7129,
+    "sha256": "7c0be4c65324ebca441889ca3d85af71c86b9158192d0f25e290af878005ed4a",
+    "origin": "source"
+  },
+  {
+    "path": "public/modifiers.mjs",
+    "size": 7226,
+    "sha256": "a0804c55cb0ff7a1a8c5853fbd771f93f619fd774f71253295d6de486f28df34",
+    "origin": "source"
+  },
+  {
+    "path": "public/moonfall.mjs",
+    "size": 2123,
+    "sha256": "bea20f0409adaaabb9261d27f54ece02e77acd24ac32cdb58e83ab18a6770442",
+    "origin": "source"
+  },
+  {
+    "path": "public/mortar.mjs",
+    "size": 18128,
+    "sha256": "a072a92299624b269a0f4c96d7fcd5d5d1fae59d024e923a0bfd076a3bdd810b",
+    "origin": "source"
+  },
+  {
+    "path": "public/mossy_rock-Diffuse.webp",
+    "size": 203350,
+    "sha256": "2ad1894916841488d731615f778a65a9ccb4c96d55c5bc293a9ca00a3b868da6",
+    "origin": "source"
+  },
+  {
+    "path": "public/mossy_rock-arm.webp",
+    "size": 115626,
+    "sha256": "6432f13b4980f2fdf42bf5c1703f1136a0c3277909b8ef1171feba0fcef78c53",
+    "origin": "source"
+  },
+  {
+    "path": "public/mossy_rock-nor_gl.webp",
+    "size": 137040,
+    "sha256": "f13da54e0d8560c85fc0de83edba85daf8d862ed1407d9046f37b54ffcaa9cc1",
+    "origin": "source"
+  },
+  {
+    "path": "public/night.ogg",
+    "size": 479701,
+    "sha256": "294092a77878c4f6ece71e04a23b228073c45a59837801dbbd0d893e2af77966",
+    "origin": "source"
+  },
+  {
+    "path": "public/npc-0.glb",
+    "size": 911108,
+    "sha256": "043da8da6f3fa5b9bdc09440683cc4105d8c37c0b845bebf0c47acadb161675b",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-0b.glb",
+    "size": 412244,
+    "sha256": "22c004734150e6e3472df96cc755383d41519607cd1c795e08a39db09969175b",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-1.glb",
+    "size": 1252764,
+    "sha256": "9adf227da9794a56ad8aaa452983fe36fd9ad6cd7c83f867631e3b23a3f93cac",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-1b.glb",
+    "size": 475464,
+    "sha256": "dfba3ce762b98c62e9201e89b6390b6e0432770d79c24832b6770dff45723e56",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-2.glb",
+    "size": 1456916,
+    "sha256": "532f9b4b83f46cb45b826db5772327641aabbd74c34c0d4f84163638e4b4ced0",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-2b.glb",
+    "size": 501824,
+    "sha256": "6538d9eba605c316ae8c1bd357b393f4002645dc54fa37789b37c2ae0fa8fc77",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-3.glb",
+    "size": 875192,
+    "sha256": "f5bcf2b45286cc885847404e806ff92da989eac52678f74e8e810e7922d170cb",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-3b.glb",
+    "size": 384844,
+    "sha256": "6d28a714687f5c865c1232a2f41925448ad2efc705fd917782f365c168eb52be",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-4.glb",
+    "size": 1001956,
+    "sha256": "75d6716dfd7b853e8d522ebaf150a208e2aa817c6bc728e13112127d327451bc",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-4b.glb",
+    "size": 567112,
+    "sha256": "f87910aaebd6fdd47c291ea7811334c068f93fa62fa0d9880da0b0534c8618ef",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-5.glb",
+    "size": 1239340,
+    "sha256": "121c0191833682f47f36722d2e9996886863f20ba4740ce4eb672c316370b5ee",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-5b.glb",
+    "size": 485552,
+    "sha256": "783eda67b47b78909cf12ba943a993273f29a271eb06d4470f043433aaf67bee",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-6.glb",
+    "size": 1668552,
+    "sha256": "43e068653889fae3b11136ac6fed96ccb2f5b70bd4703505394e5bd730c4ce79",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-6b.glb",
+    "size": 503696,
+    "sha256": "d36ca93e4de9610ac14fd3a8c7f104ff42de6fc58021cd4e2a425200a35b0468",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-7.glb",
+    "size": 1574236,
+    "sha256": "c5756847bf004d5b7a3ec6bd6d8134867c6fd766f839cb28a8da85afc2033b06",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-7b.glb",
+    "size": 426948,
+    "sha256": "9c7b7375e609080573cb74aea78dba4d61aafcc712cac65964ebae30b1fb9cb2",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-8.glb",
+    "size": 884712,
+    "sha256": "f68134e7361eac09c03871902769f129744a76de613200589d7dc3d8d755953c",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/npc-8b.glb",
+    "size": 531112,
+    "sha256": "18616d997ef1e208abfbd967555d5f872d55f40ba8f7faa949595c0f0f363828",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/ogre-heart.webp",
+    "size": 50700,
+    "sha256": "20763a0c06172e13545d8b8bc03e95e3e0ca6c597ed05a7205b5d983d9fe777b",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/overlays.mjs",
+    "size": 14594,
+    "sha256": "72f312e15153f15311314bb0acbceafdd5f4b6d9f37596f3770b343483c3bd5f",
+    "origin": "source"
+  },
+  {
+    "path": "public/panels.mjs",
+    "size": 15663,
+    "sha256": "60d9e1764a28dbf1a7a3f2768e74304a583ccf2781724d866975fcc862b671a9",
+    "origin": "source"
+  },
+  {
+    "path": "public/playtest.css",
+    "size": 550,
+    "sha256": "651a97b11a648b1aedde71b679b8a542ef3b7397812c0836939505b1fc8367ee",
+    "origin": "source"
+  },
+  {
+    "path": "public/playtest.mjs",
+    "size": 716,
+    "sha256": "14aea7792ae699e97cefe7576c844b3bf09f44427f8a267e2ac9cf21a7295430",
+    "origin": "source"
+  },
+  {
+    "path": "public/plot-art.mjs",
+    "size": 3349,
+    "sha256": "6fe73b16fd0c09cd5d63419a304ddb46edb53a9d6531a42769c0629914023e58",
+    "origin": "source"
+  },
+  {
+    "path": "public/profile-ui.mjs",
+    "size": 9941,
+    "sha256": "144378459e716db1469e728e91251f39ce0d367d654e71547403775583bdeced",
+    "origin": "source"
+  },
+  {
+    "path": "public/profile.css",
+    "size": 15340,
+    "sha256": "8c96f2266e6ccffaf1935ded589cdabd0d7ea76ee0a56248a669f56ea328d06a",
+    "origin": "source"
+  },
+  {
+    "path": "public/progression.mjs",
+    "size": 18539,
+    "sha256": "9f24bead26145dabccff47fed2aae2819ac030d06d67d13388be3e33c41c4530",
+    "origin": "source"
+  },
+  {
+    "path": "public/protocol.mjs",
+    "size": 3223,
+    "sha256": "a1397da34c1e79018301bfe3673342f55ed9360176ca7cceb171475a1f74f726",
+    "origin": "source"
+  },
+  {
+    "path": "public/rarity.mjs",
+    "size": 265,
+    "sha256": "3a7b663d86ba61768743788a10514b2e5517b85aa5176c0696598cdd592a3695",
+    "origin": "source"
+  },
+  {
+    "path": "public/realms.mjs",
+    "size": 5425,
+    "sha256": "a5c563d2432cb22fadfb328c1738546c3b21b33787e1a3e16a5d932447d33610",
+    "origin": "source"
+  },
+  {
+    "path": "public/reels.mjs",
+    "size": 3594,
+    "sha256": "3102e612f7506809cca7f243cf202a81ed8cd567f644f16ecc57e7f79589d514",
+    "origin": "source"
+  },
+  {
+    "path": "public/regalia.css",
+    "size": 9102,
+    "sha256": "1758b4363f56238066e66be586547df95bbcbf8fcf6cc7fe54d3877971244257",
+    "origin": "source"
+  },
+  {
+    "path": "public/release-polish.css",
+    "size": 7263,
+    "sha256": "439ba718f9548018a9b9ea1e6d25a52e4d1b1ba0d4595aa61d22c8aa749dcd79",
+    "origin": "source"
+  },
+  {
+    "path": "public/scene.mjs",
+    "size": 85716,
+    "sha256": "05d4b3813ed4adb56bf36fb2507c0f378b3c2bfb292930c8a27563ad9be72bb5",
+    "origin": "source"
+  },
+  {
+    "path": "public/sfx.ogg",
+    "size": 1258267,
+    "sha256": "c1f234d2a8c93629123d920d899462a21ff509a92d765003f10a63ec24926b07",
+    "origin": "source"
+  },
+  {
+    "path": "public/siege.css",
+    "size": 8654,
+    "sha256": "17dc92cb026d0851c8b57d3b5915890aa95ecb063aac917ff2c6beb84034b7aa",
+    "origin": "source"
+  },
+  {
+    "path": "public/sigils.mjs",
+    "size": 1466,
+    "sha256": "c5e91392fe0770b8c8f974568ab02746904d58c0e6db330c8855377effaceaa1",
+    "origin": "source"
+  },
+  {
+    "path": "public/sky-ui.mjs",
+    "size": 4255,
+    "sha256": "8795f0d80b146af5976b0dd8ae1cf409280d44334e877ab0ba019584c7f9b6e4",
+    "origin": "source"
+  },
+  {
+    "path": "public/sky.mjs",
+    "size": 3178,
+    "sha256": "8f9c4c04ddf0ce7c60bf798b922227cc1f9fe5083614e96cbb1a6bc252f1ead9",
+    "origin": "source"
+  },
+  {
+    "path": "public/solar-1-0.webp",
+    "size": 13336,
+    "sha256": "26b3918cda39c52ed8e87e9c4500d7eb60457b736dbadd6e37436eb5cbeaf45f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-1-1.webp",
+    "size": 15100,
+    "sha256": "c54f7d42dc3a4bf13887cfd780db366e2fde8bc8401917f4e82afbaa22b95f54",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-1-2.webp",
+    "size": 17014,
+    "sha256": "80fb93155a312c72e42b41c72f7223df9234b284f30161ff618887ef8b04506d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-1-3.webp",
+    "size": 17946,
+    "sha256": "eb1a74448f452ff2abb00f607d9929e74f5c6fcf8f74f96b9e936b2b602f98f4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-1-4.webp",
+    "size": 19438,
+    "sha256": "27c62f609d23b709b0bdfc9b2c3afebd349850fed84a300f64f8efa57179ab0d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-1-5.webp",
+    "size": 16894,
+    "sha256": "1282f9bf6f6311768582353bb84c53484fd227720148fc920e7b0079c368f567",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-1-6.webp",
+    "size": 18222,
+    "sha256": "e2bc7047b41f70db653a70dc7bc17e666b00072bb39ddc91326e40f135234331",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-1-7.webp",
+    "size": 19702,
+    "sha256": "75b39dfb5dfd59009f4a6fdc84627b9481db06408b85efe612c83b563d1209a6",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-0.webp",
+    "size": 13778,
+    "sha256": "3e310fbc153ba5d200659d67c90694d96c784479da45678baab0b00d58897b8b",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-1.webp",
+    "size": 15436,
+    "sha256": "bf9379a43f384b44433db957bd263e61a01edc6658447110e9cd089170e5378c",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-2.webp",
+    "size": 17008,
+    "sha256": "870510534e9550944d46d0a502670edbcfad8cf56b510320f0f6ecbd4f9624d9",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-3.webp",
+    "size": 18252,
+    "sha256": "bc735b29a393a9ccb7937d7551ef459ffb0b6adee7496ff241e821129bcce47e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-4.webp",
+    "size": 19784,
+    "sha256": "c1c744dbd8f19a2664bda776581d72754989d9b900046b4bc08b82857e0c31a4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-5.webp",
+    "size": 17140,
+    "sha256": "c06ff51899e3fbf9027a4ab2f5e7fa3ff2135919a12ee12a81e12207edb39d6b",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-6.webp",
+    "size": 18108,
+    "sha256": "199740d8a915a6989cfc5ea549efac0e3c39a0af8f2556ea606131a673d8a771",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-2-7.webp",
+    "size": 19634,
+    "sha256": "4b1e3e689879a10964fa3b19f41eb14f2aa60a045605374e6628ecff973c77dd",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-0.webp",
+    "size": 14032,
+    "sha256": "1b0340ed8751e40a3679a7c78db4674800a3e9342cc22b15ec5c4231a8791198",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-1.webp",
+    "size": 15464,
+    "sha256": "de3bbd80d3534a4a70945c2bcbe67dc588132b7e8e00dda3372eb160d6a6f525",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-2.webp",
+    "size": 17302,
+    "sha256": "d34f89e70e65aa31e2f36f51960ed28b68a2d7868ec312439f00d686d8407d6d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-3.webp",
+    "size": 18424,
+    "sha256": "eabeffe09eaa579c10c1d5abc993e826528e2a2f8a2f31c8373539e8df38aeb2",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-4.webp",
+    "size": 19706,
+    "sha256": "7b2020cd149f9d4e26d6c17d3a4d249b2373818e342c12abcc8e45e57756940c",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-5.webp",
+    "size": 17370,
+    "sha256": "1340e51970134dc81544e28a1cc9745e3d096a8470e1d55182ca6cdef9000e96",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-6.webp",
+    "size": 18868,
+    "sha256": "aa3d23e8dc5955d47797375163f7e79e50210e2bca1154a2568ce0ad2909f19a",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-3-7.webp",
+    "size": 19876,
+    "sha256": "3ae99b949ee3e99625b3758564226fcaf99540e25cd20904c3ac98b14c5f677f",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-0.webp",
+    "size": 13572,
+    "sha256": "89ed0481226b84b89a8b6b6a766c8fed7cd22418902fb6e9e7533f451f136b28",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-1.webp",
+    "size": 15210,
+    "sha256": "2fa2a40922c22568e8ad2b728b22878d696c5f7b0bdca7765006597bc8ec585e",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-2.webp",
+    "size": 16728,
+    "sha256": "00d3a2d42e16baad87beadf69d3311df2273b38d375abf0b5f311577deec13f6",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-3.webp",
+    "size": 18136,
+    "sha256": "4f860d2460c1e2271cb91f21212d55be812626b85e0bf6f1f445683f80c44103",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-4.webp",
+    "size": 19530,
+    "sha256": "12f22a1cc660e2e4a9921950540db9a839b15e2bab52f533c761f719e20d3f6d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-5.webp",
+    "size": 16876,
+    "sha256": "13db7c4d06f6c914e8fcf8ce93a3571cd43f43a9c71181e319c149b31b7b94e5",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-6.webp",
+    "size": 18256,
+    "sha256": "89f11fcdc96ecfd77d8eb0f68930aa19c6677c979f39e5b36cb105520627ca96",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-4-7.webp",
+    "size": 19406,
+    "sha256": "c4416f75483367b7b8ff2a2f864b52fe2f73eeafa896094c2d13ece1044a8bf8",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-0.webp",
+    "size": 13622,
+    "sha256": "bd4cb2704b86a0a36e5981800c7872b26f6585abc541cb4607f76439257b8f72",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-1.webp",
+    "size": 15208,
+    "sha256": "7fce36707ab37dc90e507bc7937a0681fc23795c590574f20bf6e60c1a93df4c",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-2.webp",
+    "size": 16952,
+    "sha256": "cfa7e1881dd8adcda993355ef2d43891124210d9089c88a71d7db36ab556c1ea",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-3.webp",
+    "size": 18140,
+    "sha256": "07bb3cbddf13f6b370487de3abc751ea8d262bf36463bd3e852a29e02768eebb",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-4.webp",
+    "size": 19174,
+    "sha256": "1b694754c7bf5dac262538a2c7c6de6f97c68c6a86eb6ec04d8f0574f3ef91f4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-5.webp",
+    "size": 16784,
+    "sha256": "8995516f625a98754f6393b3868d11eac45bbfd3ed3de521d78006335ec91a12",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-6.webp",
+    "size": 18044,
+    "sha256": "22795310c4509fb924a860b48fda0bc057828bf8342477e09d2049f47b385bf4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-5-7.webp",
+    "size": 19396,
+    "sha256": "915686e48bbe80363b35a6beaada319d477e7bf726c4548cf5daded2656a8840",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-0.webp",
+    "size": 14052,
+    "sha256": "b9adfeedb74fad698cbabdc96745e462308c40012f0791dc103a47c75cdda8d6",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-1.webp",
+    "size": 15492,
+    "sha256": "6167910e408be95c787f28590b9bf3542bd4128a7b8791dd0b3312e46d0d5127",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-2.webp",
+    "size": 17212,
+    "sha256": "d74c97460b7b2f93ab0fb87bd3edbc7a682dec53ad1a4d221a4df72cd4f93ee4",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-3.webp",
+    "size": 18266,
+    "sha256": "9a053bdb36b37a72309c3b3563fd1a50c7fa5d6542ad5c56d515868f59a33b83",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-4.webp",
+    "size": 19642,
+    "sha256": "755431aefe834f9e7edbcb640ae9d6727ec77057af6f69e1f0431a170c01e0c1",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-5.webp",
+    "size": 17160,
+    "sha256": "8c6099f7c1a1d505dfee063fc56dd3ff624161b3e19fba7a4d2b6fe609abff39",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-6.webp",
+    "size": 18536,
+    "sha256": "43798f704d4e7bcc12ff6f4eb870791cdf2b0a5b66ef37c4b2ebf37bac635e0d",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-6-7.webp",
+    "size": 19990,
+    "sha256": "0e2b6175ad1b2231ae5e1b82faf8a83adeccdc89ff31619907ab1e924988cf95",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-0.webp",
+    "size": 13498,
+    "sha256": "4b733071ffde618e4fc84a86c6837e2ea4d418a7bc7c6c489a92851d588d2207",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-1.webp",
+    "size": 14428,
+    "sha256": "ed4647d294093b5e2d1f3008e7ee9322b7a6358c05f982f0cc2d890106ca8f75",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-2.webp",
+    "size": 15968,
+    "sha256": "883774c86f4ed43b7c10123eeb491dd0babd50acca1e14bb42f2dec78030c9c2",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-3.webp",
+    "size": 17724,
+    "sha256": "4913be78dda5d94e1c37174044ae1662b7cbe50dbf7ff7ad01991e8673e6bd06",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-4.webp",
+    "size": 19138,
+    "sha256": "8fb317ba23f5214b9292a51c88fffba241d1b65b490626139dbdda41e1a555c9",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-5.webp",
+    "size": 16860,
+    "sha256": "f2cd290a3a8e6b253b6d06a065fc0089e40801d7d1283e1ca57d2dfab0484bca",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-6.webp",
+    "size": 18180,
+    "sha256": "586b9ccde132b281411f90abb15e4d1900b497e150056c0fc123444b0c9ab0f0",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar-7-7.webp",
+    "size": 19748,
+    "sha256": "5cbb2141ac55b3ceacef0ffd5a90d021ce9c3a47afcc1b4f0d4fdbb63dbb1369",
+    "origin": "bundle"
+  },
+  {
+    "path": "public/solar.mjs",
+    "size": 16477,
+    "sha256": "6e03aea62df7e2d4e116c76debc410237032f0a5c8d2f002c91e004ebb9a25a0",
+    "origin": "source"
+  },
+  {
+    "path": "public/sound.mjs",
+    "size": 39822,
+    "sha256": "dfc70a64c4d8fc90f291c6273552516ee8318994df6b88d249637c0a355af36e",
+    "origin": "source"
+  },
+  {
+    "path": "public/south-study.mjs",
+    "size": 5449,
+    "sha256": "e9b8857512db9c61802944f6482573dba21674ec0fcf7701199b0a8bb9f5eda3",
+    "origin": "source"
+  },
+  {
+    "path": "public/south-throne.mjs",
+    "size": 6573,
+    "sha256": "f07e8b13970f95d15ba46027c5be0349558a97291ccdd26ce14e4f51e1a96498",
+    "origin": "source"
+  },
+  {
+    "path": "public/south.png",
+    "size": 2733015,
+    "sha256": "1de683cd8bc22e35e5a0600192636b4875d3fa32bb84826a1a9ce8e0a046b7d9",
+    "origin": "source"
+  },
+  {
+    "path": "public/special.mjs",
+    "size": 2019,
+    "sha256": "ea4917ddc571ae29b89a192abe9b8096d52c8cb36b8f0fc293fbcd5ce864f353",
+    "origin": "source"
+  },
+  {
+    "path": "public/spell-audio.mjs",
+    "size": 5466,
+    "sha256": "62294be7ecd36855c5737642a264c5a50942de88e7bc16837acab8a1eebdf116",
+    "origin": "source"
+  },
+  {
+    "path": "public/spell-bank.mjs",
+    "size": 1260,
+    "sha256": "0b2a413794817654ee56cfc81b8a40f2058cd9d807fc508d2e7805d9dc08dd23",
+    "origin": "source"
+  },
+  {
+    "path": "public/spell-hd.ogg",
+    "size": 3085084,
+    "sha256": "5d937e521e194534361cf21a8fad034d9b59ce6e03d38f52639d87c51ab10179",
+    "origin": "source"
+  },
+  {
+    "path": "public/spell-light.mjs",
+    "size": 12427,
+    "sha256": "4f54ce97af17ba4587970671ae85bff5b80e8b59b49dad3457822d697e45439c",
+    "origin": "source"
+  },
+  {
+    "path": "public/spell-shaders.mjs",
+    "size": 9510,
+    "sha256": "77780ba1878f4411e72aef62b3d6c65daeeddd164159e3396f71d5d06a3ee059",
+    "origin": "source"
+  },
+  {
+    "path": "public/spell-stage.mjs",
+    "size": 3127,
+    "sha256": "5a240876367a9429650437133123e69bc78372a6193d14ae57c81d21cbfc1830",
+    "origin": "source"
+  },
+  {
+    "path": "public/star-eye.mjs",
+    "size": 8829,
+    "sha256": "f544017801f2678d31ac14540678ccc48ec45d81ca2d78fc8baf47d24ba41235",
+    "origin": "source"
+  },
+  {
+    "path": "public/star-shot.mjs",
+    "size": 1710,
+    "sha256": "1d309a510087d257a1c11f1d9fbe7368068226e12ab938bdeb7b11b42b4a5557",
+    "origin": "source"
+  },
+  {
+    "path": "public/steam-ui.css",
+    "size": 3310,
+    "sha256": "2bfc07ac4d6df34946bc63371385877f419f2ae1c8553c55a0634dd59efb16c9",
+    "origin": "source"
+  },
+  {
+    "path": "public/steam-ui.mjs",
+    "size": 6444,
+    "sha256": "19835a1f7eac5f81fdeeea166316d03ede379cc774b8343bc77cef9beb78ef74",
+    "origin": "source"
+  },
+  {
+    "path": "public/style.css",
+    "size": 23642,
+    "sha256": "cbd30f4d95c67ac48894540b77bc68231a0e7a409f493be54d1abf145c64b639",
+    "origin": "source"
+  },
+  {
+    "path": "public/surfaces.mjs",
+    "size": 8521,
+    "sha256": "4728764b1c263f61bd5fac485643c255ddb5c93b245d97f5ae596305e532d4cc",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-art.mjs",
+    "size": 9214,
+    "sha256": "cad325090a0e6ad951466ee184bc51d0fd1a19a62998e019a67376520da05d76",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-backdrops/control.webp",
+    "size": 38720,
+    "sha256": "9ac42a93431a4d5e17a7d9aea2a42696a6e4c90d1f42b0498572514cdbc3c345",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-backdrops/power.webp",
+    "size": 38882,
+    "sha256": "936c2df5b6732e7679492651c31cc0d427f0c59fb59154581c8acb13e8c95536",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-backdrops/resilience.webp",
+    "size": 58316,
+    "sha256": "a59c9650e5d114cdff985a9443797c96f177281c7b20e0fe487b2d86cbead04c",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-combat.mjs",
+    "size": 3330,
+    "sha256": "41ff96cc8cf739b060eb911fc73024aeba3efc227c085ed7a5efd329eb7eb114",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/aura-master.webp",
+    "size": 20230,
+    "sha256": "a9de23057b6554665969926c384e187e875c85eed766c2bfc8e4214a971f06ab",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/break-rhythm.webp",
+    "size": 24272,
+    "sha256": "845c24e1ad74f25dcea0e6966eae0fc28175fbe107fcb9e33b7396eea300a47e",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/chronomancer.webp",
+    "size": 19706,
+    "sha256": "26d2c4a5f7220acf881c02351936fe08901273c61bbd339dd507968ab40bc23d",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/defender.webp",
+    "size": 19432,
+    "sha256": "c63d25f0a83d123cbf69a9ec9854dddbc96051b770f661305f0fec044edfd41d",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/destroyer.webp",
+    "size": 27262,
+    "sha256": "910b621d0c5c4426db1b91797986229f112a796a47316ec950b9bf46594b28cb",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/economist.webp",
+    "size": 21636,
+    "sha256": "59754a9d4bd08a8e4a2ed767f2fd3fb2338f792e4e43c287acfff2609267307f",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/execution.webp",
+    "size": 19592,
+    "sha256": "6387c31b98735df29b2033178dc731ac3369baf46c724cb0ec760a56f1d2a911",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/expansion.webp",
+    "size": 12568,
+    "sha256": "22b95ee73ebb06b2581200f3f7f614cacba86ab716550bcb5094e8766820f5fd",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/guardian.webp",
+    "size": 20734,
+    "sha256": "49c8343d11cff875971b3bb7fe200f385beca87ca62567535fb318502cecac30",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/ice-grip.webp",
+    "size": 20658,
+    "sha256": "88bf0b6f4152b421ffc837af69e93f09ef99112e30fd6ea447339b31377ea838",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/last-hope.webp",
+    "size": 19618,
+    "sha256": "314f7dc8433b5a27b2ec668b64c575a64a468f6eeef25815b721d50f2962a990",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/long-reach.webp",
+    "size": 16588,
+    "sha256": "a06cf56ad081a8b573280ba4d563d5c6a5cd2afc3201ff0cab450568f1f074f9",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/luck.webp",
+    "size": 17924,
+    "sha256": "e1d54edb3dfbb2686cc344276aac2717d155f7dda7019423dca858487fe6a06f",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/mage-fury.webp",
+    "size": 18078,
+    "sha256": "fff50c18d592dd31d58a315a8cf9107e9bcee97ee2a17fd4f5ceff6bd40af7fa",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/magic-might.webp",
+    "size": 21612,
+    "sha256": "a307d8453cb59a0c1b668ca76624e1192d2c1cae3c6fc1094acb9d5dc16e82f5",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/magic-rift.webp",
+    "size": 19204,
+    "sha256": "c91d49d08e6cae68bb1112ed0d39ed34ace4ad8064c9df0eab1254db47176bd0",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/merchant.webp",
+    "size": 17970,
+    "sha256": "10404c89d35446e956f658b5803b8d502253a4fac35fa199eafaad41495bc4f5",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/might.webp",
+    "size": 16090,
+    "sha256": "58ab353dd958bed81e9c353dec9febcf9cb904610f18b0f57aa0b267b39c1329",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/pierce.webp",
+    "size": 18890,
+    "sha256": "6b105de7a3b33136994d71ab817dce514b5fdc91a0fd1cd576024ae44a5f98be",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/precision.webp",
+    "size": 18506,
+    "sha256": "42f47f2763e823518080795cf9b20194d23776dcf5d1b7408b11d6dbebb16f1b",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/quick-strike.webp",
+    "size": 15186,
+    "sha256": "c5f8d22c990dc8e53542bcf2170cd842324952dcee400f59896182bf269f5d0d",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/recovery.webp",
+    "size": 16126,
+    "sha256": "57c12ed2dbb3b11edcb28d92dd5772632f274d6b9c983933b8b32cc8385ef452",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/recycle.webp",
+    "size": 21782,
+    "sha256": "f4a220534c58381863768598641e07a0e57f3df93cad75613d472c3085856319",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/resilience.webp",
+    "size": 20990,
+    "sha256": "e0e24e7007a55909fe06e6c826ded36ad7134f5c047a7feac4d18fedbe6d6cbe",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/shatter.webp",
+    "size": 24260,
+    "sha256": "6b81d7c5ead6983acbf18706be0c7ec82d00941a1014b40d2d224c9e21aaa6f5",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/spatial-magic.webp",
+    "size": 21754,
+    "sha256": "e051432e931eeef91d07764da193f89c9bbacd421eddb632c1a5f33491043cd2",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/suppress.webp",
+    "size": 20434,
+    "sha256": "4f0374beec1bf59ec3020a50380407838cdb802a36955d1d08eb3e0b759e5528",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/time-lord.webp",
+    "size": 30618,
+    "sha256": "1e07fa099b95036028b780213390beae3ed3c8b87edd5036519bddcecce645c8",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/titan-hunter.webp",
+    "size": 22530,
+    "sha256": "781e4df735b9b29436a56f53bc53ffd17b29f099fef09fbe6d85b7b5e9b7612a",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-icons/wealth.webp",
+    "size": 23322,
+    "sha256": "4fc351d33b435c31aa5f6dc8129b4146faf512288cec031bceeaf6946bf2fb1f",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-redesign.css",
+    "size": 17772,
+    "sha256": "472b64c45fdd3403ec51328eba092ea861bedc9ad147c55505ecd312c61b77b8",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-resilience.mjs",
+    "size": 3621,
+    "sha256": "9a0cf2b670595fb6146a3aa4eb590f72a63694f11157dde65d5670099707281a",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-tree-ui.mjs",
+    "size": 33657,
+    "sha256": "1ca2bb8da352157ff7cae450612b348beefc8e2d7803ded4bfaf5d53074745ce",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-tree.css",
+    "size": 21713,
+    "sha256": "cbd2afb82739c98d000d46dc12ffeaa1364f24c65bd2cc8aa8bee4862809fe11",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-tree.mjs",
+    "size": 13426,
+    "sha256": "8019a4e90605bbf81a605e39068cfbb0b70fa884a18a70edd176fcc1b2be9456",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/crystal.webp",
+    "size": 33720,
+    "sha256": "08c6391edcb051396938028128320b659b7fd947f5efa0786163b6ea5688b5fc",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/divider.webp",
+    "size": 14054,
+    "sha256": "9e8d6d514df232943792d345a55128b31b357e31fb9c2ce2c740a0e0a746db00",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/medal-bronze.webp",
+    "size": 33398,
+    "sha256": "7d187f8c9bf281d1e317764e4022a6d47de5afffbf31fe245a0bc83a29cbc53e",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/medal-epic.webp",
+    "size": 36288,
+    "sha256": "3696a9b72a2878dee8909e8ed6506f82c5f9cc3377781ac7360b9ffe2a45e7ab",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/medal-gold.webp",
+    "size": 37140,
+    "sha256": "388aeb352fdf43a238aed4fbf2c82ee5baedc31ae207ce3c6fed9ac0af437429",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/medal-legendary.webp",
+    "size": 47376,
+    "sha256": "10d56370aec3be38409bb5519db10ec97c62eef608ca95e2f7994f35aa4e40c4",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/medal-silver.webp",
+    "size": 33202,
+    "sha256": "3189fec6aaa11843499500142fbe3c0d298d81e7b8e29a8c5a2ed74172971fc3",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-art/sanctuary.webp",
+    "size": 114408,
+    "sha256": "818a625dd3f2362241444f5c6080503847a5631ec7803fe4f88c2fa4c655d3e1",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/button.webp",
+    "size": 13316,
+    "sha256": "1d28ea6b937cb851868d066846424d05047b57196721f382125e162f7e2f5fac",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/divider.webp",
+    "size": 2928,
+    "sha256": "763cf461db5622fbf28cc03b8a8ff3f7198cac04ae8342b0334e2466bda8b293",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/herald-control.webp",
+    "size": 14516,
+    "sha256": "9fd8eaf9c5abceea25e81954d68cdc478891792ca7daac7c060b6913068d0e8d",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/herald-power.webp",
+    "size": 13558,
+    "sha256": "6b890e76cb23ded00b2f1f1d81b1a644e5af1986dd14ebe213eaab760869516a",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/herald-resilience.webp",
+    "size": 8948,
+    "sha256": "5ce337712c497be3f700a2bbe3e0d07ebdadb665916700ceca7b2c6e2b933802",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/node-capstone.webp",
+    "size": 14508,
+    "sha256": "2e286fccb74212dd338b445df369375fbbfed1249b776b7ad8f15ad4b6c5c872",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/node-important.webp",
+    "size": 9258,
+    "sha256": "22bccf271e526a20604acb3305d64b816e81b9584e980c9e4ea67e5cc583ffdb",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/node.webp",
+    "size": 7108,
+    "sha256": "068aa1eb25ab467528e6e83dd8be5969ab869d4c20c44b25f7f0eb8e8b35b652",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/progress.webp",
+    "size": 3842,
+    "sha256": "fea5b5441275638b046e44091c403a55381b4f7bdd0125ac0af34cd7b7eb335f",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/rank.webp",
+    "size": 2254,
+    "sha256": "c719516ff9b24f2536d49e36ef0e43ba26895922334db6c03b38c75d61e85dec",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/tab-active.webp",
+    "size": 12884,
+    "sha256": "590ac79d11dbe733e82fafc898dc8f94c41cff44e808ae9c78bf8a9bd2c11ace",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/tab.webp",
+    "size": 12248,
+    "sha256": "936bead145c0abbafcd360d86755e703f56d6263eac99fb6ce56fec9c3079a46",
+    "origin": "source"
+  },
+  {
+    "path": "public/talent-ui-clean/texture.webp",
+    "size": 79710,
+    "sha256": "b39384c01b9ac45450136542ec27e9e263fee1cf32bb883fb0fe3efd106d2ed9",
+    "origin": "source"
+  },
+  {
+    "path": "public/theme.ogg",
+    "size": 2628299,
+    "sha256": "2cb9fda2688ad481043e79db9ec01e4b5df658ca815b1f774e613c853801f036",
+    "origin": "source"
+  },
+  {
+    "path": "public/three.js",
+    "size": 1369252,
+    "sha256": "da7f8aecb0b1e4a55e820cce5dc5a5a8eb13dc379758f215e8fb07937be7a6a3",
+    "origin": "source"
+  },
+  {
+    "path": "public/throne-fall.ogg",
+    "size": 133911,
+    "sha256": "019fc3b060fc0d947a279a70136ff70b5b91f87e2b199e2aed35462c6f5f2fb2",
+    "origin": "source"
+  },
+  {
+    "path": "public/throne-light.mjs",
+    "size": 3649,
+    "sha256": "c65d8d76efad74e31472cbe50976fe7f446be14aa2aa06df7a24a8f84178bd75",
+    "origin": "source"
+  },
+  {
+    "path": "public/throne-motion.mjs",
+    "size": 1621,
+    "sha256": "eabce18b7b6075c31252554a00c5a7afc84083a83f4fd3a2b06471eb1c093f9d",
+    "origin": "source"
+  },
+  {
+    "path": "public/thunder.mjs",
+    "size": 16481,
+    "sha256": "cccbadc2c3a09e8a984044def89cf50ab7a07949a72c208a159792fa0c231d3c",
+    "origin": "source"
+  },
+  {
+    "path": "public/tower-halo.mjs",
+    "size": 5146,
+    "sha256": "49aadd9b0dac08ab6f2702a5f420b77880facfdebdf35e7058cda7e7a0e433c4",
+    "origin": "source"
+  },
+  {
+    "path": "public/tower-names.mjs",
+    "size": 306,
+    "sha256": "db5cdb99f457feacaaa0860ccca9b3035bf28f7513bd1ed7077772357c7c60f7",
+    "origin": "source"
+  },
+  {
+    "path": "public/tower-presentation.mjs",
+    "size": 9910,
+    "sha256": "ac0858b5ac4783be124387c0259957f101401092c49dc0cc07f896c22f58f31d",
+    "origin": "source"
+  },
+  {
+    "path": "public/tower-readability.mjs",
+    "size": 2525,
+    "sha256": "053176727db62ef3fb6c6428d772aece7b16a730d7311b092fef4de9f66e23bb",
+    "origin": "source"
+  },
+  {
+    "path": "public/tower-surface.mjs",
+    "size": 10978,
+    "sha256": "2f50d974009eda7834cb02be954595217c13c48ae78a14659c4a63077739bc10",
+    "origin": "source"
+  },
+  {
+    "path": "public/towers.mjs",
+    "size": 16553,
+    "sha256": "0acdbb5b77f33d3af6db224b5f67d7f85a51b29dec140bad569b614a155bfcb9",
+    "origin": "source"
+  },
+  {
+    "path": "public/training-ui.mjs",
+    "size": 8108,
+    "sha256": "c28cb5c73075526a848741f64f46d8f6baeb6750aa477d9550ff6d558067cd20",
+    "origin": "source"
+  },
+  {
+    "path": "public/training.css",
+    "size": 2590,
+    "sha256": "3e8ca6885217be5464d997d0e47a7a1418dae5ee026d0ce48b533891b6c98739",
+    "origin": "source"
+  },
+  {
+    "path": "public/tuning.mjs",
+    "size": 433,
+    "sha256": "04157072f8b12a349c90c8fe73079dcdc9abaee846ce3ded981909aadd0f8f8a",
+    "origin": "source"
+  },
+  {
+    "path": "public/uniques.mjs",
+    "size": 658,
+    "sha256": "1b9255d622f4298f4267298e6e667641e8277edda7c38679ff878db69d395ac9",
+    "origin": "source"
+  },
+  {
+    "path": "public/upgrades.mjs",
+    "size": 682,
+    "sha256": "33273ab077d75cc261887d1707021ca77b03a2e1d8a27ff927d6493d94149134",
+    "origin": "source"
+  },
+  {
+    "path": "public/vale.png",
+    "size": 2867055,
+    "sha256": "657c7475bc4bbc46c72af2c13340330cf9586462967fe55554a7597606d1912b",
+    "origin": "source"
+  },
+  {
+    "path": "public/vein-field.glb",
+    "size": 1569492,
+    "sha256": "ef0ff567b408acbf135c0c449f631d9947636b167590c3766bffe6a297b60e20",
+    "origin": "source"
+  },
+  {
+    "path": "public/vein.glb",
+    "size": 5167176,
+    "sha256": "b4c41535b904c598b69a013fd519eb7cadba5425995644394371912d121062ff",
+    "origin": "source"
+  },
+  {
+    "path": "public/veyron.glb",
+    "size": 9719828,
+    "sha256": "97859729af41d13e39efc28f9cafdd2737f93977a2027cdebc63bb408a298d2c",
+    "origin": "source"
+  },
+  {
+    "path": "public/voidward-avatar.webp",
+    "size": 57132,
+    "sha256": "088386190e1a4ee80ab74dba3e00cb55fc7fe20a428e59a2dd20181961594ce9",
+    "origin": "source"
+  },
+  {
+    "path": "public/voidward-frame.webp",
+    "size": 264846,
+    "sha256": "a2dce12329f2a5f7bd99559bcd173b7fa816db375d268c2f63839c3b8a1729be",
+    "origin": "source"
+  },
+  {
+    "path": "public/voidward-logo.webp",
+    "size": 504092,
+    "sha256": "b9ce3ce8f867c34c96b33724de89b9cf0398481cc7dae488b6bd0379635b9d27",
+    "origin": "source"
+  },
+  {
+    "path": "public/voidward-menu.css",
+    "size": 13982,
+    "sha256": "ac0c5749872c6d17132d5932dcb72814171002d0296bff8ede4d5bb5063250a6",
+    "origin": "source"
+  },
+  {
+    "path": "public/voidward-menu.webp",
+    "size": 354256,
+    "sha256": "845a272f8fdd70b1baf891934858eb2b6a23537ad40f0f11f56237f92bbc98d9",
+    "origin": "source"
+  },
+  {
+    "path": "public/voidward-screens.css",
+    "size": 27797,
+    "sha256": "b3b7acaed64e9d00bb0f383ebecf5816dde34462a1ccb46024afaa5fede1441f",
+    "origin": "source"
+  },
+  {
+    "path": "public/ward.mjs",
+    "size": 9018,
+    "sha256": "765bcad2372d5c5cb8ba7a0a614a4cbc810346bccf03fa34ee1b8ec93165ed14",
+    "origin": "source"
+  },
+  {
+    "path": "public/wave-ui.mjs",
+    "size": 4873,
+    "sha256": "8cb37c0d7ec4469dfc3c152dea598e1b4e3d568009eb87119c6bba55ddf7f4aa",
+    "origin": "source"
+  },
+  {
+    "path": "public/waves.mjs",
+    "size": 4206,
+    "sha256": "dfcff2192830f16b055fcddd8330144f5869783a8039ac5c52968631fdad8b0a",
+    "origin": "source"
+  },
+  {
+    "path": "public/wing.mjs",
+    "size": 18443,
+    "sha256": "b620bd9579ea91f4301ddb1d48cea5c6ac6efe449399cf2276c8d0bb2a2a16ae",
+    "origin": "source"
+  },
+  {
+    "path": "public/winter.mjs",
+    "size": 17433,
+    "sha256": "e3f47d325e0cb7d141ca5d1ef5b3e078ad588e934214ff509e499eee85159d7f",
+    "origin": "source"
+  },
+  {
+    "path": "public/world.mjs",
+    "size": 35628,
+    "sha256": "731dbe8d76cc5ce5f096a97a42cc58ae3edf8532b98a4748f708d1dab6946e29",
+    "origin": "source"
+  },
+  {
+    "path": "special.json",
+    "size": 146,
+    "sha256": "24dd988b272f81915bac3bf2957d5db9baf2d191a2bd844ca42f37ba6cd9b9fd",
+    "origin": "source"
+  },
+  {
+    "path": "steam-app.json",
+    "size": 72,
+    "sha256": "7380ba87699188af6bc056c248a0a4636135e2f701e55e414ba6c083502fe12e",
+    "origin": "source"
+  },
+  {
+    "path": "steam-progress.mjs",
+    "size": 3163,
+    "sha256": "025e2347a554716ea29f464294d364233633044d739c8a9c5ffb5d7591182c1e",
+    "origin": "source"
+  },
+  {
+    "path": "steam-service.mjs",
+    "size": 10281,
+    "sha256": "c31042d549f11348d0d88e6e8c2b40fbbcba9d3109cb6686d1f6794505245012",
+    "origin": "source"
+  },
+  {
+    "path": "steam-transport.mjs",
+    "size": 4923,
+    "sha256": "41624017d6e73c9d7495b4e8c4225f9d2df72db562254a461654b38a87a88f30",
+    "origin": "source"
+  },
+  {
+    "path": "training.mjs",
+    "size": 1860,
+    "sha256": "8d9bf85e0e909c5b87e1e28373a45623cc5abb825688b160e89a20fac378b64f",
+    "origin": "source"
+  },
+  {
+    "path": "transport.mjs",
+    "size": 9040,
+    "sha256": "e8cd3ffb5c7231898d324cbe4bb5b2acdf436faab0857edd4245ce284e41cbbf",
+    "origin": "source"
+  },
+  {
+    "path": "treasury.mjs",
+    "size": 9766,
+    "sha256": "a1a800cd0ba507d81036dfe5d426a9be6ad8141c74cb7e631f4362caf4021255",
+    "origin": "source"
+  },
+  {
+    "path": "weather.mjs",
+    "size": 2092,
+    "sha256": "d4f4b634f35bc2a4b2dc114fd22ed4f0902f22e0c08cc7f6b671539f7f36a6a8",
+    "origin": "source"
+  }
+]

@@ -426,3 +426,26 @@ button.slot[draggable="true"] {
   border-color: #6effed;
   box-shadow: inset 0 0 19px #5af6fb26;
 }
+
+#towerCard .eclipseCard {
+  clear:both; margin:9px 0; padding:9px 11px;
+  background:linear-gradient(115deg,#321637,#181222 72%); color:#ecd5fc;
+  border:1px solid #aa7161; box-shadow:inset 0 0 16px #130d27;
+  font-size:12px; line-height:1.45;
+}
+#towerCard .eclipseCard img {float:left;margin:0 8px 6px 0;border:1px solid #ba8966;border-radius:50%}
+#towerCard .eclipseCard b, .chaosHint {color:#ffcd8d;font-size:14px}
+#towerCard .eclipseCard small {display:block;color:#d7bede;line-height:1.35;font-size:11px}
+#towerCard .eclipseCard div {display:flex;clear:both;justify-content:space-between;gap:6px}
+#towerCard .eclipseCard strong {color:#ff9893;font-variant-numeric:tabular-nums}
+#towerCard .eclipseCard .met {color:#87e3bf}
+#towerCard .eclipseCard button {background:linear-gradient(#873868,#3f1b54);color:#ffe2b8;border-color:#e5a263}
+#towerCard .eclipseCard button:disabled {opacity:.58}
+#towerCard .eclipseCard button:hover:enabled {filter:brightness(1.35)}
+#towerCard .eclipseCard>span {display:block}
+#towerCard .chargeRail i {height:4px;flex:1;background:#4b3463;margin-top:5px}
+#towerCard .chargeRail .lit {background:#ffb071;box-shadow:0 0 7px #ff4e83}
+
+/* Current tower portrait for all nine support choices, not legacy glyphs. */
+.catalog .auraPortrait{float:left;width:64px;height:64px;object-fit:contain;margin:0 9px 2px 0;border:1px solid #ac874666;border-radius:4px;background:#14111b;}
+@media(max-width:680px){.catalog .auraPortrait{width:47px;height:47px;margin-right:6px}}

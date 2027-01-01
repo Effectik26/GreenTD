@@ -10,7 +10,7 @@ const bridge=()=>typeof window.vale?.steam==="function"?window.vale.steam:null;
 export function steamInviteReceived(id){invite=String(id??"");}
 export function steamMenuHTML(n){
  const maps=orderedMapEntries().filter(([,m])=>m.paths.length>=n);
- if(!maps.some(([id])=>id===prefs.map))prefs.map=maps[0]?.[0]??"pass";
+ if(!maps.some(([id])=>id===prefs.map))prefs.map=maps[0]?.[0]??"heart";
  const options=(pairs,v)=>pairs.map(([k,label])=>`<option value="${escape(k)}" ${k===v?"selected":""}>${escape(label)}</option>`).join("");
  return `<section class="steam-panel" aria-label="Steam">
  <div class="steam-head"><strong>Steam · ${tr("Совместная игра","Multiplayer")}</strong><span data-steam-status>${tr("Проверяем Steam…","Checking Steam…")}</span></div>

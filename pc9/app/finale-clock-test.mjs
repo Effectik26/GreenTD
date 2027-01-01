@@ -1,3 +1,4 @@
+import {fallPose,THRONE_BREAK} from "./public/throne-motion.mjs";
 import assert from "node:assert/strict";
 import { createFinaleClock, finaleDuration, finalePresentation } from "./public/finale-clock.mjs";
 
@@ -10,10 +11,8 @@ for(const mode of ["classic","curse"]){
  for(let i=0;i<6;i++){
   const age=c.frame(s,1000+i*1000/60),view=finalePresentation(s,age);
   f.push(view.finale);
-  // Actual formulas in world.mjs altar(): masonry settles while the
-  // blast expands. The view passed to ambience uses this same local age.
-  fall.push(Math.min(1,Math.max(0,(view.finale-2.15)/.83))**2);
-  shock.push((view.finale-2.18)*10);
+  fall.push(fallPose(view.finale).drop);
+  shock.push((view.finale-THRONE_BREAK)*10);
   assert.equal(s.finale,2.2);assert.equal(view.phase,s.phase);
  }
  assert.equal(new Set(f).size,6);

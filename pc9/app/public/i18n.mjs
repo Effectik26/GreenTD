@@ -270,6 +270,8 @@ Esc — закрыть атлас.|Esc — close atlas.
 Крит. попадания|Critical hits
 Нанесено урона|Damage dealt
 Заклинания|Spells
+Существа и торговцы|Creatures and merchants
+Боссы и Врата|Bosses and Gates
 Элитные NPC|Elite enemies
 Кооп матчи|Co-op matches
 Рекорды классических карт|Classic map records
@@ -488,6 +490,19 @@ C — строительство　·　F — шахта|C — build · F — mi
 Pause — пауза　·　M — звук　·　F9 — интерфейс|Pause — pause · M — sound · F9 — interface
 G — золото　·　R — казино|G — gold · R — casino
 V — разведка　·　Enter — чат|V — scout · Enter — chat
+Сердце Хаоса|Heart of Chaos
+Башня Хаоса|Chaos Tower
+Коллапс|Collapse
+Сингулярность|Singularity
+Пробудить|Awaken
+Заряд|Charge
+Пройдено волн|Waves cleared
+Уже построена|Already built
+Хаос · Молния {rank} · после волны {wave}|Chaos · Lightning {rank} · after wave {wave}
+Сначала бьёт босса, затем самого живучего врага. После двух «Лучей Бездны» выпускает «Сингулярность» с двойным уроном по области.|Prioritizes bosses, then the enemy with the most health. Two Abyss Rays are followed by a Singularity dealing double area damage.
+Одна на игрока. Кристаллы фарта при продаже не возвращаются.|One per player. Selling does not refund Luck Crystals.
+Выберите свою Молнию и нажмите «Пробудить». Обе ветки подходят. Снаряжение сохранится.|Select your Lightning tower and press Awaken. Either path works. Equipped items stay in place.
+Луч Бездны наносит соседям 60% урона. Сингулярность поражает все видимые цели в круге на полную силу.|Abyss Ray deals 60% damage to nearby enemies. Singularity hits every visible enemy in the circle at full strength.
 До зачистки|Until cleared
 До конца проклятия|Until curse ends
 Цикл|Cycle

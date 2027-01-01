@@ -1,11 +1,11 @@
 import { t as tr } from "./i18n.mjs";
-import { mapName } from "./map-catalog.mjs";
+import { mapName, orderedMapEntries } from "./map-catalog.mjs";
 import {achievementRows} from "./achievements.mjs";
 import {renderTreeProfile,createTreeView,handleTreeAction,refreshAchievementSelection} from "./talent-tree-ui.mjs";
 import {
   XP,
   GEM,
-  MAX,
+  MAX, TREE_MAX_POINTS,
   talents, chapters,
   ranks,
   lock,
@@ -70,7 +70,7 @@ const names = (ids) => ids.map((i) => tr(talents[i].name)).join(", ") || "—";
 export function records(p) {
   return `<table><thead><tr><th>${tr("Карта")}</th>${Object.values(levels)
     .map((d) => "<th>" + tr(d.name) + "</th>")
-    .join("")}</tr></thead><tbody>${Object.entries(layouts)
+    .join("")}</tr></thead><tbody>${orderedMapEntries()
     .map(
       ([k, f]) =>
         `<tr><td title="${mapName(k)}">${mapName(k)} · ${f.paths.length}P</td>${Object.keys(
@@ -97,15 +97,16 @@ export function profileAction(target,p){
 export function profileSelection(root,p){return refreshAchievementSelection(root,p,newProfileView);}
 export function profileTab(tab="talents"){newProfileView.tab=tab;}
 export function summaryBlock(room, p, i) {
+  if(room.lab||room.s?.lab)return `<div class="report19"><h3>Тестовый матч · ${mapName(room.s.map)}</h3><p>Прогресс и награды за тест не записаны. Для нового теста нажми F8. Чтобы вернуться к обычным правилам, выйди из комнаты.</p></div>`;
   const s = room.s,
     receipt = p.last?.id === room.matchId ? p.last : null,
     c = receipt?.c || tally(),
     a = receipt?.a || award(c, s.difficulty, s.talents[i],s.mode);
   const b = gauge(receipt?.before ?? p.xp),
     g = gauge(p.xp);
-  return `<div class="report19">${engraving()}<div class="honour">${insignia(g.rank,p.talentTree ? Object.values(p.talentTree.ranks).reduce((sum,v)=>sum+v,0)===30 : p.learned===talents.length)}<div><small>${mapName(s.map)}　·　${tr(levels[s.difficulty].name)}</small><h2>${tr(s.phase === "won" ? "Победа" : "Цитадель пала")}</h2><span>${time(s.elapsed)}　·　${tr("Пройдено волн")} ${c.waves}　·　NPC ${c.normal + c.elite}　·　${tr("Боссов")} ${c.boss}</span></div></div>
+  return `<div class="report19">${engraving()}<div class="honour">${insignia(g.rank,p.talentTree ? Object.values(p.talentTree.ranks).reduce((sum,v)=>sum+v,0)===TREE_MAX_POINTS : p.learned===talents.length)}<div><small>${mapName(s.map)}　·　${tr(levels[s.difficulty].name)}</small><h2>${tr(s.phase === "won" ? "Победа" : "Цитадель пала")}</h2><span>${time(s.elapsed)}　·　${tr("Пройдено волн")} ${c.waves}　·　NPC ${c.normal + c.elite}　·　${tr("Боссов")} ${c.boss}</span></div></div>
  <div class="payout19"><div>${pair("Базовый опыт", a.base + " XP")}${pair("Сложность", "×" + a.rate)}${pair("Таланты", "+" + a.extra + "%")}${a.modeRate ? pair("Проклятие Бездны","×"+a.modeRate) : ""}${a.abyssXp ? pair("Врата бездны", "+" + fmt(a.abyssXp) + " XP") : ""}${a.merchantXp ? pair("Записки скитальца", "+" + fmt(a.merchantXp) + " XP") : ""}</div>
- <div>${pair("Заработано опыта", "+" + fmt(a.xp / XP) + " XP")}${pair("Кристаллы уникальности", "+" + fmt(a.gems / GEM) + " " + uniqueCrystal())}${pair("Очки талантов", "+" + (g.points - b.points))}</div></div>
+ <div>${pair("Заработано опыта", "+" + fmt((receipt ? p.xp-receipt.before : 0) / XP) + " XP")}${pair("Кристаллы уникальности", "+" + fmt(a.gems / GEM) + " " + uniqueCrystal())}${pair("Очки талантов", "+" + (g.points - b.points))}</div></div>
  ${pair(tr("Уровень") + " " + b.level + " → " + g.level, '<span id="ascending"></span>')}${bar(b.percent)}
  ${pair("Получены достижения", (receipt?.newAchievements||[]).map(id=>achievementRows(p).find(r=>r.id===id)?.name).filter(Boolean).map(tr).join(", ")||names(receipt?.newQuests||[]))}${pair("Свободные очки талантов", Math.max(0,g.points-Object.values(p.talentTree?.ranks??{}).reduce((n,v)=>n+v,0)))}
  ${s.mode==="curse" ? pair("Достижения Бездны",curseEarnedText(receipt?.newCurse ?? [])) : ""}

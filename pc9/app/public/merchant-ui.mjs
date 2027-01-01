@@ -1,3 +1,5 @@
+import {merchantSite} from "./merchant-site.mjs";
+import { cue } from "./sound.mjs";
 import { items, colors, rarities } from "./items.mjs";
 import { icon as itemIcon } from "./sigils.mjs";
 import { merchantConfig } from "./merchant-config.mjs";
@@ -74,7 +76,7 @@ export function createMerchantUI(send) {
   };
   const show = () => {
     if (!visit || dialog.open || document.querySelector("dialog[open]")) return false;
-    dialog.showModal();
+    dialog.showModal();cue("shop",merchantSite(frame.s.map));
     dialog.querySelector("h2").focus({preventScroll:true});
     announcement.hidden = true;
     return true;

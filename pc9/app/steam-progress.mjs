@@ -10,14 +10,8 @@ const steamId = value => {
   return value64>=76561197960265728n && value64<=76561202255233023n ? id : null;
 };
 export const achievementApiName = id => "VTD_" + id.toUpperCase().replace(/[^A-Z0-9]/g, "_");
-// Valve initially grants new apps 100 achievements. Keep all 121 in the game;
-// export the 90 tiered chains and 10 distinct Curse achievements only.
-export const steamAchievementDefinitions = Object.freeze(
-  achievementDefinitions.filter(d => d.chain || (d.curseId && d.curseId !== "first"))
-    .map(d => Object.freeze({id:d.id, apiName:achievementApiName(d.id)}))
-);
-if (steamAchievementDefinitions.length !== 100 || new Set(steamAchievementDefinitions.map(d=>d.apiName)).size !== 100)
-  throw new Error("Steam achievement launch mapping must have 100 unique names");
+// Local profile only. No Steam stats in this playtest.
+export const steamAchievementDefinitions = Object.freeze([]);
 
 export function steamAccountDirectory(base, appId, authenticatedId) {
   const id = steamId(authenticatedId);

@@ -42,7 +42,15 @@ for entry in source.rglob('*'):
 # A player-facing quick start replaces obsolete changelog fragments from 0.21.
 text=(Path('release22')/'PLAYER-README.txt').read_text(encoding='utf-8').replace('{version}',version)
 (target/'README.txt').write_text(text,encoding='utf-8-sig',newline='\r\n')
-shutil.copy2(Path('release22')/'SETUP-STEAM-DEV.ps1',target/'SETUP-STEAM-DEV.ps1')
+public_release=os.getenv('VOIDWARD_PUBLIC_RELEASE')=='1'
+if public_release:
+ source=Path('release22')/'ffmpeg-dist'
+ expected={'VOIDWARD-TD-FFmpeg-Source-v45.7.0.zip','THIRD-PARTY-NOTICES.txt','licenses/ffmpeg/COPYING.LGPLv2.1','licenses/ffmpeg/CREDITS.chromium','licenses/ffmpeg/LICENSE.md','licenses/ffmpeg/BUILD-SOURCE.md'}
+ assert {p.relative_to(source).as_posix() for p in source.rglob('*') if p.is_file()}==expected,'Incomplete corresponding source distribution'
+ assert hashlib.sha256((target/'ffmpeg.dll').read_bytes()).hexdigest()=='4dd4b5d353bd7e9e52b3f8fb14e5e3b3bf3671f24b5f1481cd2c784e4dc300c9','Incorrect shipped FFmpeg binary'
+ shutil.copytree(source,target,dirs_exist_ok=True)
+else:
+ shutil.copy2(Path('release22')/'SETUP-STEAM-DEV.ps1',target/'SETUP-STEAM-DEV.ps1')
 dest=target/'resources/app'
 def ignore(folder,names):
  root=Path('app').resolve()

@@ -20,11 +20,11 @@ function roll(key, day, blood, pick) {
 }
 
 export function refreshSky(s, pick = randomInt) {
-  const blood = s.phase === "fight" && s.abyss?.status !== "active" && bossWave(s.w);
+  const blood = s.lab?.sky ? s.lab.sky==="blood" : s.phase === "fight" && s.abyss?.status !== "active" && bossWave(s.w);
   const span = s.sky.day + s.sky.night;
-  const forced=hardcoreForcedNight(s)&&!blood;
-  const day = !forced&&s.elapsed % span < s.sky.day;
-  const key = blood ? -s.w : forced ? 1000000+s.curse.curse.start : 2 * Math.floor(s.elapsed / span) + (day ? 0 : 1);
+  const forced=!s.lab?.sky&&hardcoreForcedNight(s)&&!blood;
+  const day = s.lab?.sky ? s.lab.sky==="day" : !forced&&s.elapsed % span < s.sky.day;
+  const key = s.lab?.sky ? ({blood:-400,day:8001,night:8002})[s.lab.sky] : blood ? -s.w : forced ? 1000000+s.curse.curse.start : 2 * Math.floor(s.elapsed / span) + (day ? 0 : 1);
   const prev = s.weather ?? { speed: 1, health: 1 };
   if (prev.key === key) return;
 

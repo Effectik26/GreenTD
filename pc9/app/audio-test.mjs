@@ -66,7 +66,7 @@ command(s, 0, { op: "wave" });
 tick(s);
 const spawn = snap();
 for (let i = 0; i < 2; i++) {
-  assert.deepEqual(sounds(night, spawn, i), ["blood", "boss6"]);
+  assert.deepEqual(sounds(night, spawn, i), i===0?["blood", "boss6","ally-boss6"]:["blood","ally-boss6","boss6"]);
   assert.deepEqual(sounds(spawn, spawn, i), []);
   assert.deepEqual(sounds(null, spawn, i), []);
 }

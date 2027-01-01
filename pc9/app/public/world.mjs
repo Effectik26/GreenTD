@@ -1,3 +1,5 @@
+import {isHeartFamily} from "./heart-family-maps.mjs";
+import { THRONE_BREAK,fallPose,fragment,seed as chipSeed,smooth,clamp01 } from "./throne-motion.mjs";
 import { merchantClearing } from "./merchant-scene.mjs";
 import { paintThroneRoad, buildSouthThrone, southThroneClear, southThroneRoad } from "./south-throne.mjs";
 import { installDemo, nearRoad } from "./demo-landscape.mjs";
@@ -21,7 +23,6 @@ import { ward, living } from "./ward.mjs";
 import { garden, moonLight } from "./lunar-garden.mjs";
 let trees = [],
   fine = true;
-import { ogre } from "./ogre.mjs";
 import * as T from "./three.js";
 import { waterSurface, flowTime } from "./surfaces.mjs";
 import {
@@ -71,6 +72,7 @@ import {
   heart,
   leaf,
   glow,
+  smoke,
   lathe,
   shadow,
 } from "./forge.mjs";
@@ -97,7 +99,7 @@ export function selectField(s, variant) {
   isPass = match.map === "pass";
 
   decoPlots = field.pads.flat();
-  plots = match.remix ? field.pads.flatMap(row=>Array.from({length:capacity},(_,i)=>row[i]??null)) : decoPlots;
+  plots = (match.remix||isHeartFamily(s.map)) ? field.pads.flatMap(row=>Array.from({length:capacity},(_,i)=>row[i]??null)) : decoPlots;
   blocks = !field.walls.length ? [] : s.gates.map((g) => wallPosition(s.map, g));
   debrisSites = field.props;
   homes = isPass
@@ -620,11 +622,11 @@ function torches(t) {
   }
 }
 
-export function fortress() {
+export function fortress() {if(isHeartFamily(match.id))return;
   joint(corePos[0], 0, corePos[1], 0, 0, 0, 1, () => forged(() => altar(0)));
 }
 function altar(f) {
-  const fall = Math.min(1, Math.max(0, (f - 2.15) / 0.83)) ** 2;
+  const {fall,drop,charge,crush,time}=fallPose(f);
   for (let j = 0; j < 4; j++)
     bevel(
       [ink, stone, brass, iron][j],
@@ -635,13 +637,13 @@ function altar(f) {
       0.212,
       4.36 - 0.37 * j,
     );
-  joint(0, -fall * 0.93, 0, 0, 0.3 * fall, -0.22 * fall, 1, () => {
+  joint(0, -drop, 0, fall*.18, 0.27 * fall, -0.19 * fall, 1, () => {
     reliquary(match.id === "moonfall" ? "solo" : match.map, fine);
     drum(stone, 0, 0.882, 0, 2.83, 0.769, 2.83);
     windows(14, 1.38, 0.96, 0.386);
     bevel(gold, 0, 1.266, 0, 3.17, 0.168, 3.17);
     drum(ink, 0, 1.394, 0, 2.956, 0.154, 2.956);
-    drum(shine + 0x00b1cc, 0, 1.485, 0, 2.157, 0.07, 2.157);
+    if(time<0)drum(shine + 0x00b1cc, 0, 1.485, 0, 2.157, 0.07, 2.157);
     radial(
       6,
       1.264,
@@ -655,84 +657,65 @@ function altar(f) {
     );
   });
   for (let d of [-1, 1]) {
-    const q = Math.min(1, Math.max(0, (f - 1.55 - d * 0.21) / 1.25)) ** 2;
-    joint(d * 1.61, 0.37 * q, -0.89, 0, -0.3 * q, -d * 1.42 * q, 0.83, () => {
+    const q = clamp01((time+.31-d*.14)/1.05)**2;
+    joint(d * (1.61+.31*q), 0.46 * q, -.89-.49*q, d*.14*q, -.34*q, -d*1.52*q, .83, () => {
       coreTurret(match.id === "moonfall" ? "solo" : match.map, fine);
     });
   }
-  if (f < 0.7) return;
-  if (f < 2.36) {
-    for (let j = 0; j < 6; j++) {
-      const a = (j * PI) / 3 + 0.1;
-      for (let n = 0; n < Math.min(7, (f - 0.7) * 5 - j * 0.3); n++) {
-        const point = (k) => [
-          0.628 * sin(a + sin(k * 3 + j) * 0.21),
-          3.76 - 0.29 * k,
-          0.628 * cos(a + sin(k * 3 + j) * 0.21),
-        ];
-        bar(shine + 0xff8b42, point(n), point(n + 1), 0.05);
-      }
+  if (f < .34) return;
+  if(time < 0){
+    const y=2.84+.55*charge-.62*crush;
+    for(let i=0;i<8;i++){
+      const a=i*PI/4+.12;
+      const point=j=>{
+        const r=.21+.52*Math.sin(j*PI/9), angle=a+.29*(chipSeed(i*12+j)-.5);
+        return [r*sin(angle),y+1.13-.251*j,r*cos(angle)];
+      };
+      for(let j=0;j<9*charge-i*.17;j++)
+        bar(shine+(i%3?0xc896ff:0x8beaff),point(j),point(j+1),.034+.025*charge);
     }
-    glow(0xff6811, 0, 2.4, 0, (f - 0.7) * 3);
+    glow(0x9647ff,0,y,0,charge*4.1);
+    return;
   }
-  const time = f - 2.18;
-  if (time <= 0) return;
-  if (time < 0.92) {
-    const radius = time * 10;
-    glow(0xffca63, 0, 2.4, 0, 14 * sin((time * PI) / 0.92));
-    ring(shine + 0xffc571, 0, 0.59, 0, radius, radius, radius, 0, PI / 2);
+  const blast=1-smooth(time/.59);
+  if(blast>0){
+    glow(0xbacfff,0,2.51,0,7.6*blast);
+    const r=.12+6.18*(1-(1-time/.59)**3);
+    ring(shine+0x9656fd,0,.26,0,r,r,r,0,PI/2);
   }
-  for (let k = 0; k < 94; k++) {
-    const age = Math.max(0, time - (k % 9) * 0.04),
-      a = k * 2.399,
-      magic = k % 3 === 0;
-    const v = 2.14 + ((k * 137) % 23) * 0.275;
-    const land = (v + Math.sqrt(v * v + 62)) / 14;
-    const t = Math.min(age, land);
-    const d = (0.42 + (k % 11) * 0.32) * t + 0.31;
-    const y = Math.max(0.18, 2.36 + v * t - 7 * t * t);
-    const b = 0.13 + 0.054 * (k % 7),
-      x = sin(a) * d,
-      z = cos(a) * d;
-    if (magic) {
-      gem(
-        shine + (k % 2 ? 0x60ffac : 0xff9139),
-        x,
-        y,
-        z,
-        b * 0.62,
-        b,
-        b * 0.61,
-        a + 5 * t,
-        6 * t,
-      );
-    } else
-      rock(
-        [stone, iron, brass, ink][k % 4],
-        x,
-        y,
-        z,
-        b * 1.4,
-        b,
-        b * 0.94,
-        a + 5 * t,
-        6 * t,
-      );
+  for(let i=0;i<(fine?78:38);i++){
+    const piece=fragment(i,time);
+    if(!piece)continue;
+    const {x,y,z,floor,size:b,spin,angle:a}=piece;
+    const rx=a+spin*5.1, ry=i+spin*6.25;
+    if(i%4===0){
+      gem((time<.94+chipSeed(i)?shine:0)+(i%8?0x7e39da:0x4bbbc9),x,y,z,b*.74,b*1.56,b*.69,rx,ry);
+    }else if(i%3===1){
+      bevel(i%2?brass:ink,x,y,z,b*1.59,b*.83,b*1.18,rx,ry);
+    }else{
+      rock([stone,iron,ink][i%3],x,y,z,b*1.58,b,b*1.23,rx,ry);
+    }
+    if(i%2===0&&floor<.34)shadow(x,.079,z,b*2.7,b*1.96);
   }
-  for (let j = 0; j < 20; j++) {
-    const a = j * 2.4,
-      t = time - (j % 5) * 0.22;
-    if (t <= 0 || t > 2) continue;
-    const r = sin((t * PI) / 2) * (0.61 + (j % 4) * 0.26);
-    orb(
-      j % 2 ? 0x655e62 : 0x484450,
-      sin(a) * (1 + t * 0.68),
-      1.47 + t * 1.7,
-      cos(a) * (1 + t * 0.68),
-      r,
-      r * 1.1,
-      r,
-    );
+  // The collar breaks into a heap. Pieces settle onto the dais instead
+  // of disappearing inside its top disc when the tilted shell sinks.
+  const heap=smooth((time-.35)/.6);
+  if(heap>0){
+    for(let j=0;j<36;j++){
+      const a=j*2.4,d=1.62*Math.sqrt((j+.5)/36),b=(.33+chipSeed(j+17)*.47)*heap;
+      const y=.707+b*.27+.39*(1-d/1.62)*heap;
+      const X=d*cos(a),Z=d*sin(a);
+      shadow(X,.724,Z,b*1.68,b*1.28);
+      rock([ink,stone,iron,0x373148][j%4],X,y,Z,b*1.34,b*.83,b,a,a*.4);
+      if(j%4===0)gem((time<1.45+.75*chipSeed(j)?shine:0)+0x8348d7,X,y+b*.31,Z,b*.35,b*.86,b*.36,a,a*.24);
+    }
+  }
+  // Dust uses the existing translucent material on all hardware.
+  for(let j=0;j<(fine?19:9);j++){
+    const life=(time-.28*chipSeed(j))/(1.52+chipSeed(j+12));
+    if(life<=0||life>=1)continue;
+    const a=j*2.4, r=1.28+Math.sqrt(life)*(1.92+chipSeed(j)*2.3);
+    smoke(r*sin(a),.36+life*(.88+chipSeed(j)*1.94),r*cos(a),Math.sin(life*PI)*(1.8+chipSeed(j)*1.7),life,f);
   }
 }
 function gateAngle(j) {
@@ -779,7 +762,7 @@ function gate(j) {
     gem(c + shine, 0, 2.38, 0.193, 0.456, 0.774, 0.428);
   });
 }
-export function landscape(group, quality, refresh) {
+export function landscape(group, quality, refresh) {if(isHeartFamily(match.id)){fine=quality>0;return;}
   quarry();
   seed = fields[match.map].seed ?? 7321;
   trees = [];
@@ -787,7 +770,7 @@ export function landscape(group, quality, refresh) {
     fine = quality > 0;
     garden(group, field, quality, refresh);
     gate(0);
-    houseOfFortune(...field.ogre, fine, "solo");
+    
     return;
   }
   const stones = [];
@@ -874,14 +857,15 @@ export function landscape(group, quality, refresh) {
   for (let j = 0; j < paths.length; j++) gate(j);
 
   forged(() => ward(match, homes, edge, river, fine, stone));
-  houseOfFortune(...field.ogre, fine, match.map);
+  
   watch(match.map, fine);
   group.add(waterSurface(isPass, groundMap, fields[match.map]));
   if (match.demo)
     installDemo(group, terrain, stones, clear, land, quality, refresh);
 }
 export function ambience(t, integrity, impact, s) {
-  ogre(s, t, ...fields[s.map].ogre);
+  if(isHeartFamily(s.map))return;
+  
   const f = s.phase === "lost" ? s.finale : 0;
   const crystal =
     integrity === 0
@@ -941,8 +925,8 @@ export function ambience(t, integrity, impact, s) {
   joint(corePos[0], 0, corePos[1], 0, 0, 0, 1, () => {
     if (s.phase === "lost") forged(() => altar(f));
     if (f < 1.86) sanctum(t, radiance, impact);
-    if (f < 2.25) {
-      const fade = Math.min(1, (2.25 - f) * 1.69);
+    if (f < THRONE_BREAK) {
+      const fade = Math.min(1, (THRONE_BREAK - f) * 1.69);
       radial(
         10,
         1.68,
@@ -985,18 +969,16 @@ export function ambience(t, integrity, impact, s) {
         });
       }
     }
-    if (f >= 2.28) return;
+    if (f >= THRONE_BREAK) return;
+    const {charge,crush}=fallPose(f);
+    const y=2.844+sin(t*1.9)*.124*(1-charge)-.275*impact+.55*charge-.62*crush;
+    const k=1+.14*charge-.48*crush;
     heart(
-      shine + (f > 1.54 ? 0xff6122 : crystal),
+      shine + (f > 1.96 ? 0xe3c4ff : f > .73 ? 0x9148ff : crystal),
       0.13 * impact * sin(71 * t),
-      2.844 + sin(t * 1.9) * 0.124 - 0.275 * impact,
-      0,
-      1.385,
-      2.74,
-      1.385,
-      t * 0.61,
+      y, 0, 1.385*k, 2.74*k, 1.385*k, t*.61+charge*1.87,
     );
-    ring(shine + 0xffdd67, 0, 2.89, 0, 2.19, 2.19, 2.19, t * 0.66, 0.7);
+    ring(shine + 0xffdd67, 0, 2.89+(y-2.89)*charge, 0, 2.19*k, 2.19*k, 2.19*k, t*.66+charge*2.1, .7);
     if (integrity > 0 || impact > 0)
       glow(radiance, 0, 2.58, 0.4, 3.65 + integrity + impact);
     for (let j = 0; j < 22; j++)
@@ -1076,6 +1058,17 @@ export function objects(s) {
 
     const i = owner(s, id);
     if (i < 0 || isOpen(s, id)) continue;
+    // Heart already has a sculpted platform in its authored terrain.
+    // Lift the seal above its surface and give closed pads a warm rim
+    // so paid and free pads are distinguishable at overview scale.
+    if (isHeartFamily(s.map)) {
+      drum(0x28252b, x, .348, z, 1.34, .075, 1.34);
+      ring(shine + 0xdba260, x, .394, z, 1.34, 1.34, 1.34, 0, PI / 2);
+      ring(shine + 0xffc17a, x, .435, z-.12, .47, .47, .47, 0, PI / 2);
+      box(0xc79452, x, .46, z+.12, .65, .105, .43);
+      box(ink, x, .52, z+.10, .090, .030, .19);
+      continue;
+    }
     drum(0x283030, x, 0.303, z, 1.55, 0.09, 1.55);
     ring(0x986532, x, 0.36, z, 1.24, 1.24, 1.24, 0, PI / 2);
     ring(shine + 0xffc17a, x, 0.395, z - 0.098, 0.365, 0.37, 0.365, 0, PI / 2);

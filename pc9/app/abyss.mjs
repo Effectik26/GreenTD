@@ -32,7 +32,7 @@ export function endAbyss(s, reason) {
   s.abyss={wave,level,proposer,eligible,votes,status:"result",deadline:s.elapsed,remaining:0,
     result:{success,reason,leaked:a.leaked??0,gold:a.gold??Array(s.n).fill(0),crystals,xp:xp*(cursed(s)?CURSE_RULES.profileXp:1)}};
 }
-function activate(s) {
+export function activate(s) {
   const a=s.abyss, tier=tierAt(a.level);
   a.status="active";a.deadline=null;
   a.remaining=tier.count*a.eligible.length;

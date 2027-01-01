@@ -5,6 +5,7 @@ let greeting = -Infinity;
 export function greetDealer() {
   greeting = performance.now();
 }
+export const greetingPhase=(now=performance.now())=>(now-greeting)/900;
 
 export function dealerPose(s, now = performance.now()) {
   const clock = s.elapsed + (s.finale || 0);
@@ -34,6 +35,6 @@ export function dealerPose(s, now = performance.now()) {
     }
   }
   if (pose) return pose;
-  const phase = (now - greeting) / 900;
+  const phase = greetingPhase(now);
   return phase < 1 ? { clip: "greet", phase } : { clip: "idle", phase: null };
 }

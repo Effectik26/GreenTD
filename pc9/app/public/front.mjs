@@ -1,6 +1,6 @@
 import {steamMenuHTML} from "./steam-ui.mjs";
 import { brand, menuFrame, choice } from "./heraldry.mjs";
-import { t, languagePicker } from "./i18n.mjs";
+import { t, languagePicker, getLanguage } from "./i18n.mjs";
 import { volume, soundOn, channels } from "./sound.mjs";
 import { qualityPicker } from "./scene.mjs";
 import { gauge, GEM } from "./progression.mjs";
@@ -85,5 +85,5 @@ export function front(page, nick, n, account) {
  <span class="pilot"><b dir="auto" data-no-i18n>${nick}</b><small>${t("Ур.")} ${g.level}</small><span class="xpRail"><i style="width:${g.percent}%"></i></span></span>
  <span class="jewelCount" title="${t("Кристаллы уникальности")}">${uniqueCrystal()}${Math.floor(account.gems / GEM)}</span>
  ${points ? `<em title="${t("Свободные очки талантов")}">+${points}</em>` : ""}</button>
- ${locale()}<footer class="rc-menu-footer"><span class="voidward-version"><i></i> ${t("Версия")} 0.24.0 · RC 15</span></footer></main>`;
+ ${locale()}<footer class="rc-menu-footer"><span class="voidward-version"><i></i> HEART QA　·　${getLanguage()==="ru"?"18 / 10 ВОЛН":"18 / 10 WAVES"}　·　1–4</span></footer></main>`;
 }

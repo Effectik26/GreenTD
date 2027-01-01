@@ -1,3 +1,4 @@
+import { validPlayMode, allowedMap, waveCap, MAX_LEVEL } from "./playtest.mjs";
 import { merchantMaxXp } from "./merchant-config.mjs";
 import { abyssMaxXp } from "./abyss-config.mjs";
 import { CURSE_MODE, curseCareer, validCurseCareer, applyCurseCareer } from "./curse-career.mjs";
@@ -7,7 +8,7 @@ import {achievementCareerTally,normalizeAchievementCareer,migrateAchievements,ap
 export {TREE_MAX_POINTS,treePoints} from "./talent-tree.mjs";
 
 // Profile balance. XP in thousandths, permanent crystals in ten-thousandths.
-export const MAX = 50,
+export const MAX = MAX_LEVEL,
   LEGACY_MAX = 60,
   STEP = 3,
   XP = 1000,
@@ -111,7 +112,7 @@ export function perks(n,mode="classic"){
   // Numeric and old fixture loadouts still resolve the exact approved legacy
   // prefix. New real profiles have an independently validated rank map.
   if(!Object.hasOwn(n,"ranks")&&!Object.hasOwn(n,"achievements"))return bonuses[legacyRank(n.learned,n.xp)]||bonuses[0];
-  const out={...treeBonuses(canonicalRanks(n.ranks,gauge(n.xp).points),mode)};
+  const out={...treeBonuses(n.labRanks??canonicalRanks(n.ranks,gauge(n.xp).points),mode,!!n.labRanks)};
   const permanent=achievementLoadout(n.achievements);permanent.legacyLearned=legacyRank(permanent.legacyLearned,n.xp);
   for(const [k,v] of Object.entries(permanentBonusMods(permanent)))out[k]=(out[k]||0)+v;
   // A legacy percentage bonus does not grant additional copies of capstones.
@@ -135,7 +136,7 @@ export function gauge(xp) {
   return {level,need,have,percent:need?100*have/need:100,points:treePoints(level),rank:ranks.findLastIndex(([l])=>level>=l)};
 }
 export function loadout(input) {
-  // Keep old v2 XP exactly (including levels above the new displayed cap).
+  // Preserve legacy XP above the displayed level-50 cap.
   const xp=Number.isSafeInteger(input?.xp)&&input.xp>=0?Math.min(legacyCap,input.xp):0;
   const src=input?.talentTree?.ranks??input?.ranks;
   if(!input||(!Object.hasOwn(input,"ranks")&&!Object.hasOwn(input,"talentTree")&&!Object.hasOwn(input,"achievements")))
@@ -283,10 +284,10 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
   const cursed = mode === CURSE_MODE;
   n=canonicalReceiptTalent(n);
   if (
-    (mode !== "classic" && !cursed) ||
+    !validPlayMode(mode) || !allowedMap(map) ||
     typeof id !== "string" ||
     !/^[a-f0-9-]{36}$/i.test(id) ||
-    !Object.hasOwn(difficultyRate, d) ||
+    !Object.keys(difficultyRate).includes(d) ||
     !c ||
     n === null ||
     !Number.isInteger(c.seq) ||
@@ -312,13 +313,13 @@ export function applyReceipt(p, { id, map, d, n, c, mode = "classic", party, cur
     Object.keys(prev).some(
       (k) => !Number.isSafeInteger(c[k]) || c[k] < prev[k] || c[k] > (k==="damageDealt"?1e10:1e7),
     ) ||
-    c.cleanWaveStreak>40 || c.coopMatches>1 || c.coopWins>1 || c.coopWins>c.wins || c.abyssClears>3 || c.curseEliteBonusKills>c.normal ||
+    c.cleanWaveStreak>waveCap(mode) || c.coopMatches>1 || c.coopWins>1 || c.coopWins>c.wins || c.abyssClears>3 || c.curseEliteBonusKills>c.normal ||
     c.abyssXp > abyssMaxXp ||
     c.merchantXp > merchantMaxXp ||
     c.waves > c.reach ||
-    c.reach > 40 ||
+    c.reach > waveCap(mode) ||
     c.perfect > c.wins || c.wins + c.losses > 1 ||
-    (c.wins && (c.reach !== 40 || !c.waves))
+    (c.wins && (c.reach !== waveCap(mode) || !c.waves))
   )
     return;
   const previousCurse = first ? curseCareer() : p.last.curse;

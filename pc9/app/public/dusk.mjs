@@ -10,6 +10,7 @@ const ease = (x) => {
 export const lightState = { value: new T.Vector3() },
   wind = { value: 0 };
 export function cycle(s) {
+  if(s.lab?.sky)return [0,Number(s.lab.sky!=="day"),Number(s.lab.sky==="blood")];
   const { pos, c, day, left, name } = skyTime(s);
   // Each twilight straddles its mechanical boundary. The normal clock continues under the eclipse.
   const half = c.blend * 0.5;

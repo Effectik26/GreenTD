@@ -1,9 +1,10 @@
+import { t as ptTranslate } from "./i18n.mjs";
 import { abyssAppearance } from "./abyss-roster.mjs";
 import { skyCards, arrivals } from "./battle-announcements.mjs";
 import { bosses } from "./creatures.mjs";
 import { MIDAS } from "./special.mjs";
 import { colors, clean } from "./lobby.mjs";
-import { layouts as fields, owner, isOpen, landPrice, initialPlots, slotOf } from "./data.mjs";
+import { layouts as fields, owner, isOpen, landPrice, initialPlots, slotOf, position } from "./data.mjs";
 import { reel, turn, announceText, shade, permit } from "./reels.mjs";
 import { specialNotice } from "./special.mjs";
 import { prizes } from "./luck.mjs";
@@ -21,7 +22,7 @@ const strips = element(layer, "strips"),
   battle = element(layer, "battle-notices"),
   banner = element(layer, "triumph");
 banner.innerHTML =
-  "<small>СОРОК ВОЛН　 /　 ТРОН УСТОЯЛ</small><strong>ПОБЕДА</strong>";
+  "<small></small><strong>"+ptTranslate("Победа")+"</strong>";
 battle.setAttribute("aria-live","polite");
 banner.hidden = true;
 const pool = Array.from({ length: 32 }, () => element(layer, "skyLabel"));
@@ -219,19 +220,12 @@ export function feed(r, i, send) {
         const type = prizes[roll.pid].type;
         if (roll.player === i || big)
           cue(
-            type === "jackpot"
-              ? "jackpot"
-              : big
-                ? "treasure"
-                : type === "permit"
-                  ? "stamp"
-                  : type === "loss"
-                    ? "miss"
-                    : "loot",
+            type==="jackpot"||big ? "jackpot" : type==="loss" ? "miss" : "loot",
           );
       }
     }
   first = false;
+  if (s.phase === "won") banner.firstElementChild.textContent = `HEART V14 TEST　 /　 ${s.w} / ${s.w}`;
   banner.hidden =
     s.phase !== "won" ||
     s.finale >= 5 ||
@@ -348,7 +342,7 @@ export function renderOverlays(s, project, hover) {
     place(tip, ally.pos, 3.48);
   } else if (hover >= 0 && owner(s, hover) === mine && !isOpen(s, hover)) {
     tip.textContent = "Открыть · " + landPrice(s, mine) + " зол. или 1 токен";
-    place(tip, fields[s.map].pads.flat()[hover], 0.84);
+    place(tip, position(s, hover), 0.84);
   }
 }
 export function lockedCard(s, i, id) {

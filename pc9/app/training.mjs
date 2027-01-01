@@ -1,6 +1,6 @@
 // Local tutorial only. Ordinary classic/Curse matches never acquire this state.
 // With prep time frozen, a newcomer may read or experiment at their own pace.
-export const trainingMap = Object.freeze({ id:"training", base:"solo", difficulty:"easy", waves:2 });
+export const trainingMap = Object.freeze({ id:"training", base:"heart-solo", difficulty:"easy", waves:2 });
 export function initTraining(s){
  s.training={id:trainingMap.id,stage:"intro",total:trainingMap.waves};
  s.gold[0]=500;

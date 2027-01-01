@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
+const [map='heart-solo',mode='classic',difficulty='normal']=process.argv.slice(2);
+async function wait(fn,timeout,label){const until=Date.now()+timeout;let last;do{try{const x=await fn();if(x)return x}catch(e){last=e}await delay(500)}while(Date.now()<until);throw Error('Timed out '+label,{cause:last})}
+const url=await wait(async()=>{let r=await fetch('http://127.0.0.1:9337/json/list',{signal:AbortSignal.timeout(2500)});return(await r.json()).find(t=>t.type==='page'&&t.url.startsWith('vale://game/'))?.webSocketDebuggerUrl},90000,'native window');
+const ws=new WebSocket(url);await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});let seq=0;const pending=new Map(),errors=[];
+ws.addEventListener('message',({data})=>{const m=JSON.parse(data);if(m.id)pending.get(m.id)?.(m);if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails?.exception?.description??m.params.exceptionDetails?.text);if(m.method==='Runtime.consoleAPICalled'&&m.params.type==='error'){const err=m.params.args.map(a=>a.value??a.description).join(' ');if(/WebGL|GLTFLoader|shader|Failed to load|TypeError/i.test(err))errors.push(err)}});
+function post(method,params={}){return new Promise((resolve,reject)=>{const id=++seq,t=setTimeout(()=>{pending.delete(id);reject(Error(method+' unresponsive'))},120000);pending.set(id,m=>{clearTimeout(t);pending.delete(id);m.error?reject(Error(m.error.message)):resolve(m.result)});ws.send(JSON.stringify({id,method,params}))})}
+async function js(expression){const r=await post('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result.value}
+async function click(selector){await wait(()=>js(`!!document.querySelector(${JSON.stringify(selector)})`),90000,selector);await js(`document.querySelector(${JSON.stringify(selector)}).click()`)}
+async function select(selector,value){await wait(()=>js(`!!document.querySelector(${JSON.stringify(selector)})`),90000,selector);await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return e.value})()`)}
+try{
+ await post('Runtime.enable');await wait(()=>js("!!document.querySelector('.gateway.solo')"),120000,'main menu');
+ assert.equal(await js('document.title'),'VOIDWARD TD · Heart Family V14 Test');
+ await wait(()=>js("!document.querySelector('#crystal-loading') || document.querySelector('#crystal-loading').hidden"),90000,'intro finished');
+ if(map==='heart-solo'){
+  await click('[data-a="book"]');await wait(()=>js("!!document.querySelector('[data-atlas-entry=\"towers:tower-0\"]')"),90000,'tower atlas');
+  const ids=await js("Array.from(document.querySelectorAll('[data-atlas-entry^=\"towers:tower-\"]'),e=>e.dataset.atlasEntry)");assert.equal(new Set(ids).size,10,'nine towers plus Chaos');
+  for(const id of ids){let t=Date.now();await click(`[data-atlas-entry="${id}"]`);await wait(()=>js("!!document.querySelector('#worldAtlas .atlas-detail img')?.naturalWidth"),90000,'Atlas icon '+id);console.log('ATLAS',id,'icon ready ms',Date.now()-t)}
+  await click('#worldAtlas .atlas-close');
+ }
+ await click('.gateway.solo');await wait(()=>js("!!document.querySelector('#field')"),90000,'solo lobby');
+ assert.deepEqual(await js("Array.from(document.querySelectorAll('#field option'),o=>o.value)"),['heart-solo','heart-duo','heart-trio','heart']);
+ assert.deepEqual(await js("Array.from(document.querySelectorAll('#difficulty option'),o=>o.value)"),['easy','normal','hard','siege']);
+ await select('#field',map);await wait(()=>js(`document.querySelector('#field')?.value===${JSON.stringify(map)}`),60000,'map selection');
+ await select('#difficulty',difficulty);await click(`[data-curse-mode="${mode}"]`);await wait(()=>js(`document.querySelector('[data-curse-mode="${mode}"]')?.getAttribute('aria-pressed')==='true'`),60000,'mode selected');
+ await wait(()=>js("!document.querySelector('[data-a=start]')?.disabled"),90000,'start enabled');
+ let t=Date.now();await click('[data-a=start]');if(mode==='curse'){await click('.curse-draft-card');await click('[data-curse-confirm]')}
+ await wait(()=>js("!!document.querySelector('canvas[data-map-ready=true]')"),600000,'real map first paint '+map);console.log('MAP',map,mode,difficulty,'first-paint ms',Date.now()-t);
+ await wait(()=>js("document.querySelector('.waveTag')?.textContent?.includes('/40')"),90000,'40-wave HUD');
+ await wait(()=>js("!document.querySelector('#map-render-status') || document.querySelector('#map-render-status').hidden"),90000,'no map loading error');
+ await click('[data-a=all]');await delay(3000);
+ const shot=await post('Page.captureScreenshot',{format:'png'});assert.ok(shot.data.length>50000);await fs.mkdir('qa/map-results',{recursive:true});await fs.writeFile(`qa/map-results/native-${map}.png`,Buffer.from(shot.data,'base64'));
+ if(await js("!!document.querySelector('[data-a=wave]')"))await click('[data-a=wave]');
+ await wait(()=>js("!!document.querySelector('#leftCount') || /[2-9]\\/40/.test(document.querySelector('.waveTag')?.textContent||'')"),120000,'first active wave');
+ assert.deepEqual(errors,[]);console.log('PASS native',map,mode,difficulty);
+}finally{ws.close()}
