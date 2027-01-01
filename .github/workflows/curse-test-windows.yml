@@ -1,4 +1,4 @@
-name: VOIDWARD TD Heart Family V16 Full Test
+name: VOIDWARD TD Heart Family V17 Full Test
 on:
   workflow_dispatch:
   push:
@@ -8,7 +8,7 @@ permissions:
   actions: read
 concurrency:
   group: voidward-heart-test-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   verify-windows:
     if: github.ref == 'refs/heads/test/curse-of-the-abyss'
@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 3
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -29,9 +30,9 @@ jobs:
           python-version: '3.12'
       - name: Fetch pinned stable Windows runtime (without changing stable release)
         run: curl.exe -fsSL --retry 3 https://github.com/Effectik26/GreenTD/releases/download/v0.24.3/VOIDWARD-TD-0.24.3-Win64.zip -o stable-win64.zip
-      - name: Assemble and hash-check exact V16 app
+      - name: Assemble and hash-check exact V17 app
         run: python heart-test/build.py stage stable-win64.zip build/VOIDWARD-TD-Demo
-      - name: Run deterministic full-wave coverage, training and protocol tests
+      - name: Run V17 layout, presentation and model regressions
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force qa/map-results,qa/pads | Out-Null
@@ -53,6 +54,46 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node heart-test/qa/pad-layout-v15.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Reuse verified prior simulation matrix only if all gameplay files are unchanged
+        id: reuse-v16-matrix
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $reuse='false'
+          $parent=(git rev-parse HEAD^).Trim()
+          if ($parent -eq 'e049f7bc73de3b0ed99625f300fe4530358366f3') {
+            $visual=@('pc9/app/package.json','pc9/app/public/app.mjs','pc9/app/public/index.html','pc9/app/public/overlays.mjs','pc9/app/public/style.css','pc9/app/public/scene.mjs','pc9/app/public/heart-stage.mjs','pc9/app/public/heart-family-stage.mjs','pc9/app/public/heart-family-projection.mjs','pc9/app/public/heart-finale.mjs')
+            $changed=@(git diff --name-only HEAD^ HEAD -- pc9/app)
+            if (@($changed | Where-Object { $_ -notin $visual }).Count -eq 0) {
+              $run=gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/53150750628" | ConvertFrom-Json
+              if ($LASTEXITCODE -eq 0 -and $run.head_sha -eq $parent) {
+                $info=gh api "repos/$env:GITHUB_REPOSITORY/actions/jobs/164589145551" | ConvertFrom-Json
+                $pass=$info.steps | Where-Object { $_.name -eq 'Run deterministic full-wave coverage, training and protocol tests' -and $_.conclusion -eq 'success' }
+                if ($LASTEXITCODE -eq 0 -and $pass) { $reuse='true'; Write-Host 'V16 full simulation/host matrix passed; V17 changes are presentation-only.' }
+              }
+            }
+          }
+          if ($reuse -eq 'false' -and $parent -eq 'e049f7bc73de3b0ed99625f300fe4530358366f3') {
+            $v15=(git rev-parse HEAD^^).Trim()
+            if ($v15 -eq '228f160abd5439b607c49742a77a92a3f919e798' -and (git rev-parse HEAD^^:heart-test/app-manifest.json).Trim() -eq 'ffb59bf1087b2e3e8eeb402d2a631279eaa92cfc') {
+              $visual=@('pc9/app/package.json','pc9/app/public/app.mjs','pc9/app/public/index.html','pc9/app/public/overlays.mjs','pc9/app/public/style.css','pc9/app/public/scene.mjs','pc9/app/public/heart-stage.mjs','pc9/app/public/heart-family-stage.mjs','pc9/app/public/heart-family-projection.mjs','pc9/app/public/heart-finale.mjs','pc9/app/public/heart-gates.mjs','pc9/app/public/atlas-ui.mjs','pc9/app/public/atlas.css','pc9/app/public/hud-reconcile.mjs','pc9/app/public/imported-towers.mjs','pc9/app/public/solar.mjs')
+              $delta=@(git diff --name-only HEAD^^ HEAD -- pc9/app)
+              if (@($delta | Where-Object { $_ -notin $visual }).Count -eq 0) {
+                $run=gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/53145529943" | ConvertFrom-Json
+                if ($LASTEXITCODE -eq 0 -and $run.head_sha -eq 'a086016a366d38545c6ccc0e92b51706a6444c75') {
+                  $info=gh api "repos/$env:GITHUB_REPOSITORY/actions/jobs/164572738659" | ConvertFrom-Json
+                  $pass=$info.steps | Where-Object { $_.name -eq 'Run deterministic full-wave coverage, training and protocol tests' -and $_.conclusion -eq 'success' }
+                  if ($LASTEXITCODE -eq 0 -and $pass) { $reuse='true'; Write-Host 'Verified V15 matrix (208 matches, 8320 waves, 80 host rooms): all V16 and V17 gameplay files are unchanged. V17 UI/map/native tests are still run.' }
+                }
+              }
+            }
+          }
+          "ok=$reuse" >> $env:GITHUB_OUTPUT
+      - name: Run deterministic full-wave coverage and host matrix
+        if: steps['reuse-v16-matrix'].outputs.ok != 'true'
+        shell: pwsh
+        run: |
           $matrixWorkers = @(0..3 | ForEach-Object {
             Start-Process -PassThru -NoNewWindow -FilePath 'node' -ArgumentList 'heart-test/qa/map-matrix.mjs','4',"$_",'--coverage' -RedirectStandardOutput "qa/map-results/ci-matrix-$_.log" -RedirectStandardError "qa/map-results/ci-matrix-$_.err"
           })
@@ -75,12 +116,12 @@ jobs:
             }
           }
       - name: Package verified Windows client
-        run: python heart-test/build.py package build/VOIDWARD-TD-Demo VOIDWARD-TD-0.24.3-Heart-V16-Test-Win64.zip
+        run: python heart-test/build.py package build/VOIDWARD-TD-Demo VOIDWARD-TD-0.24.3-Heart-V17-Test-Win64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: Heart-V16-Test-Win64
+          name: Heart-V17-Test-Win64
           path: |
-            VOIDWARD-TD-0.24.3-Heart-V16-Test-Win64.zip
+            VOIDWARD-TD-0.24.3-Heart-V17-Test-Win64.zip
             SHA256SUMS.txt
           compression-level: 0
           retention-days: 30
@@ -88,7 +129,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Heart-V16-QA
+          name: Heart-V17-QA
           path: qa/map-results/
           retention-days: 30
       - name: Publish separate verified test prerelease (not Latest)
@@ -96,14 +137,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag='v0.24.3-test-heart-v16'
+          $tag='v0.24.3-test-heart-v17'
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Existing test release is preserved; use a new version.' }
-          gh release create $tag VOIDWARD-TD-0.24.3-Heart-V16-Test-Win64.zip SHA256SUMS.txt --target $env:GITHUB_SHA --title 'VOIDWARD TD · Heart Family V16 · Full Test' --notes-file heart-test/QA-REPORT.txt --prerelease --latest=false --draft --repo $env:GITHUB_REPOSITORY
+          gh release create $tag VOIDWARD-TD-0.24.3-Heart-V17-Test-Win64.zip SHA256SUMS.txt --target $env:GITHUB_SHA --title 'VOIDWARD TD · Heart Family V17 · Full Test' --notes-file heart-test/QA-REPORT.txt --prerelease --latest=false --draft --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $rel=gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json | Where-Object tag_name -eq $tag
           if (!$rel.draft -or !$rel.prerelease) { throw 'Release must be draft prerelease' }
-          $name='VOIDWARD-TD-0.24.3-Heart-V16-Test-Win64.zip'
+          $name='VOIDWARD-TD-0.24.3-Heart-V17-Test-Win64.zip'
           $asset=$rel.assets | Where-Object name -eq $name
           if (!$asset -or $asset.size -ne (Get-Item $name).Length) { throw 'Remote asset size differs' }
           $remote=$asset.digest

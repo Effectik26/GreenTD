@@ -12,7 +12,7 @@ async function click(selector){await wait(()=>js(`!!document.querySelector(${JSO
 async function select(selector,value){await wait(()=>js(`!!document.querySelector(${JSON.stringify(selector)})`),90000,selector);await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return e.value})()`)}
 try{
  await post('Runtime.enable');await wait(()=>js("!!document.querySelector('.gateway.solo')"),120000,'main menu');
- assert.equal(await js('document.title'),'VOIDWARD TD · Heart Family V16 Test');
+ assert.equal(await js('document.title'),'VOIDWARD TD · Heart Family V17 Test');
  await wait(()=>js("!document.querySelector('#crystal-loading') || document.querySelector('#crystal-loading').hidden"),90000,'intro finished');
  if(map==='heart-solo'){
   await click('[data-a="book"]');await wait(()=>js("!!document.querySelector('[data-atlas-entry=\"towers:tower-0\"]')"),90000,'tower atlas');
@@ -55,7 +55,7 @@ try{
  await delay(2850);
  const fall=await post('Page.captureScreenshot',{format:'png'});assert.ok(fall.data.length>50000);
  await fs.writeFile(`qa/map-results/native-loss-${map}.png`,Buffer.from(fall.data,'base64'));
- await wait(()=>js("!!document.querySelector('.panel.summary')"),120000,'loss result');
+ await wait(()=>js("!!document.querySelector('.panel.summary')&&getComputedStyle(document.querySelector('.panel.summary')).visibility==='visible'"),120000,'loss result');
  await delay(500);
  assert.deepEqual(errors,[]);console.log('PASS native',map,mode,difficulty,'wave and defeat finale');
 }finally{ws.close()}

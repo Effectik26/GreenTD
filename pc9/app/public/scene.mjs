@@ -12,7 +12,7 @@ import {minePaid} from "./gold-vein.mjs";
 import { chaosStage, loadCitadel } from "./chaos-model.mjs";
 import { chaosEffects, previewAttack } from "./chaos-fx.mjs";
 import { THRONE_BREAK } from "./throne-motion.mjs";
-import { heartCollapse } from "./heart-finale.mjs";
+import { heartCollapse,abyssBearing } from "./heart-finale.mjs";
 import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
   drawCombatJuiceVfx,drawCombatUnitHit,drawCombatShotFX,combatShake,combatLightPulse } from "./combat-juice-vfx.mjs";
 import { renderCombatJuice,resetCombatJuice } from "./combat-juice-ui.mjs";
@@ -2043,14 +2043,17 @@ export function setup(state, select) {
         const strike=f-THRONE_BREAK;
         const shake = s.phase==="lost" && !reduceMotion.matches && juiceSettings().shake && strike>=0
           ? .125*Math.exp(-strike*6.4) : 0;
-        focus = (slain ? last.pos : fields[s.map].core).map(
+        const fallingHeart=s.phase==="lost"&&isHeartFamily(s.map);
+        const bearing=fallingHeart?abyssBearing(fields[s.map].bridgeAngles):0;
+        const target=fallingHeart?[Math.cos(bearing)*1.15,Math.sin(bearing)*.72-.20]:slain?last.pos:fields[s.map].core;
+        focus = target.map(
           (x, j) =>
             cinema.from[j] * (1 - e) + (x - j) * e + shake * sin(f * 61 + j * 3),
         );
         if(!isHeartFamily(mapName))angle = cinema.angle * (1 - e) + 0.73 * e;
         zoom =
           cinema.zoom * (1 - e) +
-          (slain ? 4.16 : s.phase === "won" ? 3.2 + 0.35 * f : 4.22) * e;
+          (slain ? 4.16 : s.phase === "won" ? 3.2 + 0.35 * f : fallingHeart?2.63:4.22) * e;
       }
     }
     let aspect = innerWidth / innerHeight,
@@ -2289,6 +2292,7 @@ export function setup(state, select) {
     bossStage.end();
     paint(view + ((soft||isHeartFamily(mapName)) && !book ? skyKey : "")+
       (isHeartFamily(s?.map)&&!book?cam.position.x+","+cam.position.z:""),book);
+    if(finishing&&!book&&f>=finaleDuration)document.body.removeAttribute("data-finale-playing");
     if(book?.atlas&&atlasModelReady&&!gl.isContextLost()&&document.querySelector("#worldAtlas[data-preview-pending]"))
       document.dispatchEvent(new CustomEvent("vale-atlas-painted",{detail:{requestId:book.requestId,previewSeq:book.previewSeq}}));
     if(s&&!book&&!towerProgramsReady&&!towerProgramsPending){

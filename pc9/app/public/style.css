@@ -1364,3 +1364,6 @@ dialog .host {
     max-height: 210px;
   }
 }
+
+/* The real rendered finale must not be covered by an early host result. */
+body[data-finale-playing] #ui .panel.summary{visibility:hidden;pointer-events:none}

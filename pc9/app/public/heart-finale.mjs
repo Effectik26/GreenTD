@@ -4,7 +4,16 @@
 import * as T from "./three.js";
 import {heartStress} from "./heart-core-v9.mjs";
 import {THRONE_BREAK,seed,smooth,clamp01} from "./throne-motion.mjs";
-const TAU=Math.PI*2;
+export const emptyCollapseMask=new T.DataTexture(new Uint8Array([0,0,0,255]),1,1);emptyCollapseMask.needsUpdate=true;
+function rockShard(crystal=false){
+ const g=crystal?new T.OctahedronGeometry(1,0):new T.IcosahedronGeometry(1,1);
+ const p=g.attributes.position;
+ // Same deterministic displacement for identical vertices, including split
+ // UV seams. Irregular textured pieces, not regular geometric primitives.
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=.82+.21*Math.sin(x*12.8+y*8.2+z*14.6)+.13*Math.cos(x*6.1-y*10.7+z*7.2);
+  p.setXYZ(i,x*n+(crystal?.14*y:0),y*n*(crystal?1.24:.83),z*n+(crystal?.12*y:0));}
+ g.computeVertexNormals();g.computeBoundingSphere();return g;
+}
 export const heartCollapse={value:0};
 export function splitThroneFaces(v,idx){
  const keep=[],groups=Array.from({length:6},()=>[]);
@@ -44,12 +53,41 @@ export function createHeartFinale(live,bridges){
  const root=new T.Group();root.name="Heart · falling throne";live.add(root);
  const bearing=abyssBearing(bridges),dir=new T.Vector3(Math.cos(bearing),0,Math.sin(bearing));
  const axis=new T.Vector3(dir.z,0,-dir.x),pieces=[];
+ const mask={value:emptyCollapseMask};
+ let canvas,ctx,ortho=63,vertical=41,centerY=1.28,tilt=.777;
+ function configureAtlas(width,height,y=1.28,angle=.777){
+  ortho=width;vertical=height;centerY=y;tilt=angle;
+  if(typeof document==="undefined")return;
+  canvas=document.createElement("canvas");canvas.width=1536;canvas.height=Math.round(1536*height/width);
+  ctx=canvas.getContext("2d");ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=ctx.strokeStyle="#fff";ctx.lineJoin="round";ctx.lineWidth=5;
+ }
+ function triangle(ax,ay,az,bx,by,bz,cx,cy,cz){
+  if(!ctx)return;
+  const c=Math.cos(tilt),s=Math.sin(tilt),w=canvas.width,h=canvas.height;
+  const X=x=>(.5+x/ortho)*w,Y=(y,z)=>(.5-((y-centerY)*c-z*s)/vertical)*h;
+  ctx.beginPath();ctx.moveTo(X(ax),Y(ay,az));ctx.lineTo(X(bx),Y(by,bz));ctx.lineTo(X(cx),Y(cy,cz));ctx.closePath();ctx.fill();ctx.stroke();
+ }
+ function addFaceMask(v,indices){
+  if(!ctx)return;
+  for(let i=0;i<indices.length;i+=3){const a=indices[i]*6,b=indices[i+1]*6,c=indices[i+2]*6;triangle(v[a],v[a+1],v[a+2],v[b],v[b+1],v[b+2],v[c],v[c+1],v[c+2]);}
+ }
+ function finishMask(){
+  if(!canvas)return;
+  const softened=document.createElement("canvas");softened.width=canvas.width;softened.height=canvas.height;
+  const c=softened.getContext("2d");c.fillStyle="#000";c.fillRect(0,0,softened.width,softened.height);
+  c.filter="blur(2px)";c.drawImage(canvas,0,0);
+  const t=new T.CanvasTexture(softened);t.colorSpace=T.NoColorSpace;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;
+  if(mask.value!==emptyCollapseMask)mask.value.dispose();mask.value=t;
+  canvas=ctx=null;
+ }
  function split(v,idx,mat){
   const {keep,groups}=splitThroneFaces(v,idx);
   if(!groups.some(g=>g.length))return idx;
   const local=mat.clone();local.uniforms={...mat.uniforms,collapsePiece:{value:1}};
   for(let j=0;j<groups.length;j++){
    if(!groups[j].length)continue;
+   addFaceMask(v,groups[j]);
    const g=geometryOf(v,groups[j]),o=new T.Mesh(g,local);
    const center=g.boundingBox.getCenter(new T.Vector3());o.name="Heart authored throne section "+j;o.frustumCulled=false;
    root.add(o);pieces.push({o,center,j,crystal:false});
@@ -57,18 +95,30 @@ export function createHeartFinale(live,bridges){
   return keep;
  }
  function attachCrystal(o){
-  o.updateMatrixWorld(true);const center=new T.Box3().setFromObject(o).getCenter(new T.Vector3());
+  o.updateMatrixWorld(true);
+  if(ctx){const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();o.traverse(m=>{
+   if(!m.isMesh||!m.geometry?.attributes.position)return;
+   const pos=m.geometry.attributes.position,idx=m.geometry.index,n=idx?.count??pos.count;
+   const at=(v,i)=>v.fromBufferAttribute(pos,idx?idx.getX(i):i).applyMatrix4(m.matrixWorld);
+   for(let i=0;i<n;i+=3){at(a,i);at(b,i+1);at(c,i+2);triangle(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);}
+  });}
+  const center=new T.Box3().setFromObject(o).getCenter(new T.Vector3());
   // Keep the source crystal at its exact authored coordinates. For the
   // original map this also keeps its projected UV anchored to source.
   if(o?.material?.uniforms?.collapsePiece)o.material.uniforms.collapsePiece.value=1;
   pieces.push({o,center,j:7,crystal:true,base:o.position.clone(),baseRot:o.rotation.clone(),baseScale:o.scale.clone()});
  }
- const debris=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x534459,roughness:.9,metalness:.14}),48);
+ const debris=new T.InstancedMesh(rockShard(false),new T.MeshStandardMaterial({color:0xa89a8e,roughness:.91,metalness:.09,emissive:0x301929,emissiveIntensity:.13}),48);
  debris.name="Ceremonial stone wreckage";debris.frustumCulled=false;debris.count=0;root.add(debris);
- const chips=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({color:0xba5fff,emissive:0x821ad2,emissiveIntensity:.8,roughness:.27,metalness:.42}),36);
+ const chips=new T.InstancedMesh(rockShard(true),new T.MeshStandardMaterial({color:0xc59be1,emissive:0x7023a0,emissiveIntensity:.37,roughness:.35,metalness:.27}),36);
  chips.name="Broken Heart crystal shards";chips.frustumCulled=false;chips.count=0;root.add(chips);
- const droplets=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xd24aef}),100);
+ const droplets=new T.InstancedMesh(new T.SphereGeometry(1,7,5),new T.MeshStandardMaterial({color:0xd36fe9,emissive:0x9b28bb,emissiveIntensity:.8,roughness:.23,metalness:.14}),100);
  droplets.name="Arcane liquid splash";droplets.frustumCulled=false;droplets.count=0;root.add(droplets);
+ const shades=[0x957a68,0x7e6a65,0x4d4850,0xb39b80,0x746852],gemShades=[0xaf70c5,0x9a63c8,0xc69fe5,0xd99be0,0x7553bc],shade=new T.Color();
+ for(let i=0;i<48;i++)debris.setColorAt(i,shade.setHex(shades[i%shades.length]));
+ for(let i=0;i<36;i++)chips.setColorAt(i,shade.setHex(gemShades[i%gemShades.length]));
+ debris.instanceColor.needsUpdate=chips.instanceColor.needsUpdate=true;
+ function textures(rock){if(rock){debris.material.map=rock;debris.material.needsUpdate=true;}}
  const waveG=new T.RingGeometry(.82,1,64);waveG.rotateX(-Math.PI/2);
  const waves=Array.from({length:3},()=>{const m=new T.Mesh(waveG,new T.MeshBasicMaterial({color:0xd58cff,side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));m.visible=false;m.position.set(dir.x*5.75,-2.91,dir.z*5.75);root.add(m);return m;});
  const obj=new T.Object3D(),quat=new T.Quaternion(),temp=new T.Vector3(),vec=new T.Vector3();
@@ -115,9 +165,9 @@ export function createHeartFinale(live,bridges){
     const s=Math.min(t,land),X=Math.sin(a)*r0+vx*s,Z=-.42+Math.cos(a)*r0+vz*s;
     const inPit=Math.hypot(X,Z)>4.18,after=Math.max(0,t-land);
     const Y=t<land?height+vy*t-.5*gravity*t*t:inPit?.48-5.7*after-3.4*after*after:.48+.24*Math.sin(Math.min(Math.PI,after*12))*Math.exp(-after*3);
-    const size=(crystal?.11:.14)+.21*seed(i+42);
+    const size=(crystal?.052:.065)+.105*seed(i+42)+((i%9===0&&!crystal)?.09:0);
     obj.position.set(X,Y,Z);obj.rotation.set(i+t*5.8,a+t*3.1,i*.2+t*4.2);
-    obj.scale.setScalar(t<=0||Y< -3.5?0:size);obj.scale.y*=crystal?1.7:1.0;obj.updateMatrix();batch.setMatrixAt(i,obj.matrix);
+    const k=t<=0||Y< -3.5?0:size;obj.scale.set(k*(.68+.6*seed(i+2)),k*(crystal?1.6+1.2*seed(i+11):.48+.54*seed(i+9)),k*(.54+.67*seed(i+6)));obj.updateMatrix();batch.setMatrixAt(i,obj.matrix);
    }
    batch.instanceMatrix.needsUpdate=true;
   }
@@ -137,5 +187,5 @@ export function createHeartFinale(live,bridges){
   root.userData.finale={age:f,sections:pieces.filter(p=>!p.crystal).length,visibleSections:pieces.filter(p=>!p.crystal&&p.o.visible).length,fall:splash,droplets:droplets.count};
   return true;
  }
- return {root,split,attachCrystal,update,reset};
+ return {root,split,attachCrystal,update,reset,configureAtlas,finishMask,mask,textures};
 }

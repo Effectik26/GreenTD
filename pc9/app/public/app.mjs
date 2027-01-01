@@ -429,7 +429,7 @@ function connect() {
   if (initial.message) note(initial.message);
 }
 const labUI=createLabUI(send);
-let menuState;
+let menuState,finaleUiKey=null;
 function draw() {
   labUI.update(room,me?.i,connected);
   const view = s ? "match" : room ? "lobby" : page || "home";
@@ -442,8 +442,15 @@ function draw() {
   // Avoid writing the same title class on repeated profile/lobby repaints.
   if (s || document.body.className !== "title") document.body.className = s ? "game" : "title";
   if (!s) { updateTraining(null,ui); fieldSettings.close();if(matchProfile.open)matchProfile.close(); updateAbyssUI(null); merchantUI.update(null); hardcoreUI.update(null,room,me?.i,connected); }
-  if (["lost","won"].includes(s?.phase) && s.finale >= 5)
-    atlasUI.close({restore:false});
+  const finaleKey=["lost","won"].includes(s?.phase)?room?.matchId+"/"+room?.round+"/"+s.phase:null;
+  if(finaleKey!==finaleUiKey){
+    finaleUiKey=finaleKey;
+    document.body.toggleAttribute("data-finale-playing",!!finaleKey);
+    // A real local finale should finish before results conceal the animation,
+    // but never strand the player on a context-loss or a slow device.
+    if(finaleKey)setTimeout(()=>{if(finaleUiKey===finaleKey)document.body.removeAttribute("data-finale-playing")},12000);
+  }
+  if(finaleKey&&atlasUI.isOpen())atlasUI.close({restore:false});
 
   let i = me?.i;
   if (!s) {
@@ -482,7 +489,7 @@ function draw() {
     const previousFamilyLobby=captureFamilyLobby(ui);
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · HEART V16 TEST")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й, 20-й и 30-й волн.":"Abyss Gates open after waves 10, 20 and 30."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · HEART V17 TEST")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й, 20-й и 30-й волн.":"Abyss Gates open after waves 10, 20 and 30."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(

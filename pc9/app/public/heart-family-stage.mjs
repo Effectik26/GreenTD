@@ -266,7 +266,7 @@ function build(spec,kit,tex,projectionData){
  if(gem)projection.decoratePortable(gem,3,tex[8]);
  let crystal=gem;
  if(!crystal){crystal=mesh(new T.OctahedronGeometry(1.04),crystalMat,0,3.62,-.58);crystal.scale.y=1.57;}
- live.add(crystal);finale.attachCrystal(crystal);const crystalY=crystal.position.y,crystalYaw=crystal.rotation.y;prepareHeartActorLighting(crystal,false,true,.60);
+ live.add(crystal);finale.attachCrystal(crystal);finale.finishMask();finale.textures(tex[3]);const crystalY=crystal.position.y,crystalYaw=crystal.rotation.y;prepareHeartActorLighting(crystal,false,true,.60);
  const fractured=new Set();crystal.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||fractured.has(m))continue;fractured.add(m);const old=m.onBeforeCompile,key=m.customProgramCacheKey();
    m.onBeforeCompile=function(s,r){old.call(this,s,r);s.uniforms.hfCoreStress=heartStress;s.fragmentShader="uniform float hfCoreStress;\n"+s.fragmentShader.replace("#include <opaque_fragment>",`

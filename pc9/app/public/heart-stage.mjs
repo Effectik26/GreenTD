@@ -103,7 +103,7 @@ const vert=`
 const frag=`
  varying vec2 st;varying vec3 p;varying vec3 pigment;varying vec3 vOriginal;
  uniform sampler2D plate;uniform sampler2D fallbackPlate;uniform sampler2D jewelBase;uniform sampler2D rock;uniform sampler2D ground;uniform sampler2D pavement;
- uniform float heartCollapse;uniform float collapsePiece;
+ uniform float heartCollapse;uniform float collapsePiece;uniform sampler2D collapseMask;
  uniform sampler2D laneCrop;uniform sampler2D pools;uniform sampler2D marketCrop;uniform sampler2D gladeCrop;uniform sampler2D throneCrop;uniform sampler2D torchGrid;uniform sampler2D torchHeight;
  uniform vec4 torchData[70];uniform vec3 cycle;uniform vec3 skyDirection;uniform float clock;uniform float mode;
  uniform float detail;uniform vec4 atmosphere;uniform float weatherClock;uniform float heartStress;
@@ -218,7 +218,28 @@ const frag=`
    float m=(1.-smoothstep(1.42,2.95,abs(p.x)))*smoothstep(7.22,7.50,abs(p.z))*(1.-smoothstep(20.48,21.56,abs(p.z)))*(1.-smoothstep(1.3,2.6,p.y));
    if(m>0.)baked=mix(baked,texture2D(laneCrop,clamp(uvLane,0.,1.)).rgb,m);
   }
-  if(heartCollapse>.01&&collapsePiece<.5&&mode<2.5){float w=(1.-smoothstep(2.7,3.9,abs(p.x)))*(1.-smoothstep(2.5,4.0,abs(p.z+.5)))*(1.-smoothstep(.9,1.5,p.y))*smoothstep(-.3,.1,p.y);baked=mix(baked,pigment*.76,heartCollapse*w);}
+  if(heartCollapse>.005&&collapsePiece<.5&&(mode<2.5||(mode>4.5&&mode<5.5))){
+   float w=smoothstep(.035,.88,texture2D(collapseMask,clamp(st,0.,1.)).r);
+   if(w>.001){
+    float rad=length(p.xz);
+    float inner=smoothstep(3.85,4.65,rad)*(1.-smoothstep(7.5,8.9,rad));
+    float top=smoothstep(.38,.86,abs(n.y))*smoothstep(-.20,.22,p.y)*(1.-inner);
+    vec3 roughStone=trip(rock,p,n,.50);
+    vec3 slab=trip(pavement,p,n,.22);
+    // World-aligned textured stone only inside the original occlusion
+    // silhouette. The dark violet chasm retains warm reflected light and
+    // vertical ribs, while the plinth has broad weathered warm flagstones.
+    float ribs=pow(.5+.5*sin(atan(p.z,p.x)*39.+.16*sin(p.y*2.)),9.);
+    vec3 cliff=roughStone*vec3(.48,.15,.43)+pigment*vec3(.10,.045,.08);
+    cliff+=vec3(.22,.004,.17)*(.50+.50*(1.-smoothstep(-1.1,3.5,p.y)));
+    cliff*=1.-.32*ribs*(1.-abs(n.y));
+    vec3 warmStone=roughStone*vec3(.62,.48,.39)+pigment*.10;
+    vec3 floorTex=mix(roughStone,slab,.47)*vec3(.67,.54,.43)+pigment*.085;
+    vec3 uncovered=mix(mix(warmStone,cliff,inner),floorTex,top);
+    if(mode>4.5)uncovered=pigment*.80;
+    baked=mix(baked,uncovered,heartCollapse*w);
+   }
+  }
   vec3 rgb=baked;
   float nearView=1.-smoothstep(22.,47.,length(cameraPosition-p));
   if(mode<2.5){
@@ -548,11 +569,12 @@ export function heartScene(base,actors){
   for(const tex of [rock,ground,pavement])tex.wrapS=tex.wrapT=T.RepeatWrapping;
   for(const tex of [torchGrid,torchHeight]){tex.colorSpace=T.NoColorSpace;tex.generateMipmaps=false;tex.minFilter=tex.magFilter=T.NearestFilter;tex.anisotropy=1;}
   torchHeight.minFilter=torchHeight.magFilter=T.LinearFilter;
+  finale.configureAtlas(63,41);finale.textures(rock);
   const torchData=torches.map(([x,z,y,r,g,b,e])=>new T.Vector4(x,y,-z,e));
   const field=document.createElement("canvas");field.width=field.height=256;
   pools=new T.CanvasTexture(field);pools.colorSpace=T.SRGBColorSpace;bakePools(field,0);
   const material=(mode,map)=>new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,
-   uniforms:{plate:{value:map},fallbackPlate:{value:foliage},jewelBase:{value:jewelBase},rock:{value:rock},ground:{value:ground},pavement:{value:pavement},pools:{value:pools},marketCrop:{value:marketCrop},gladeCrop:{value:gladeCrop},throneCrop:{value:throneCrop},laneCrop:{value:laneCrop},torchGrid:{value:torchGrid},torchHeight:{value:torchHeight},torchData:{value:torchData},cycle:lightState,skyDirection:skyDirection,clock:time,mode:{value:mode},detail:liveQuality,atmosphere,weatherClock,heartStress,marketProgress,heartCollapse,collapsePiece:{value:0}},
+   uniforms:{plate:{value:map},fallbackPlate:{value:foliage},jewelBase:{value:jewelBase},rock:{value:rock},ground:{value:ground},pavement:{value:pavement},pools:{value:pools},marketCrop:{value:marketCrop},gladeCrop:{value:gladeCrop},throneCrop:{value:throneCrop},laneCrop:{value:laneCrop},torchGrid:{value:torchGrid},torchHeight:{value:torchHeight},torchData:{value:torchData},cycle:lightState,skyDirection:skyDirection,clock:time,mode:{value:mode},detail:liveQuality,atmosphere,weatherClock,heartStress,marketProgress,heartCollapse,collapseMask:finale.mask,collapsePiece:{value:0}},
    vertexShader:vert,fragmentShader:frag,defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],windPivot:[0,0,0],windRoot:[0,0,0]}});
   let offset=0;
   while(offset<buf.byteLength){
@@ -603,6 +625,7 @@ export function heartScene(base,actors){
       lowIndex=new T.BufferAttribute(new Uint32Array(reduced),1);
     }}else terrain.add(o);
   }
+  finale.finishMask();
   // Spruce tips made from hundreds of thousands of separate narrow
   // leaf facets anchored to true original leader positions.
   {

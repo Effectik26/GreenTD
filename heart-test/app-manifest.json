@@ -146,7 +146,7 @@
   {
     "path": "package.json",
     "size": 225,
-    "sha256": "333f65e98e0c87c4db783bdf8a77d8ecff83cca527e6bb03e0c1c2eb86da41b6",
+    "sha256": "d5505fb7aecb50790d9450ee9fd1c8c59f5d90595b7e006a5888e113d9f8f4c1",
     "origin": "source"
   },
   {
@@ -817,8 +817,8 @@
   },
   {
     "path": "public/app.mjs",
-    "size": 46524,
-    "sha256": "dd8789c7d60bc37e138560209cc337d4e3a354da0ba500563bca853dcda24e02",
+    "size": 47016,
+    "sha256": "a84aa2e629930ac12a47b729b56f0f81180c74734bee53f712e863e1b68acd31",
     "origin": "source"
   },
   {
@@ -1615,8 +1615,8 @@
   },
   {
     "path": "public/heart-family-projection.mjs",
-    "size": 27868,
-    "sha256": "eaa4af9c59fa55dfd555ab4a5724f561cdd16ae1ceb4ed7067bd8cdde669108c",
+    "size": 29041,
+    "sha256": "31b22a0fbd7fc9857592dbb0536cb1bface1499d41e0746172f1df39636883e8",
     "origin": "source"
   },
   {
@@ -1627,8 +1627,8 @@
   },
   {
     "path": "public/heart-family-stage.mjs",
-    "size": 27742,
-    "sha256": "95927e3c061c530a557af452c7fa9ba9583f1f39d7209e7fa55efeb789f525f5",
+    "size": 27786,
+    "sha256": "da9fddd04444eb12542c05f460ae48147a80463b5a502371cff4a337f2555202",
     "origin": "source"
   },
   {
@@ -1639,8 +1639,8 @@
   },
   {
     "path": "public/heart-finale.mjs",
-    "size": 8783,
-    "sha256": "b5b6fa6272d5afa12107d6fcaedcd18e02d9eefa3ff66b350e8187dc2051277e",
+    "size": 12266,
+    "sha256": "fffb6fe2d48bd0d923ff3abee9d1e023eb4526430b9c53463bdb5ded7a757a23",
     "origin": "source"
   },
   {
@@ -1717,8 +1717,8 @@
   },
   {
     "path": "public/heart-stage.mjs",
-    "size": 49028,
-    "sha256": "31d234c363fabf8de10cf43292559b8a160e40f22af34288a39b2d9843b5725b",
+    "size": 50126,
+    "sha256": "c120cdcd39037408d96330c814e7e3c31427841b56a29b9490265ec101451f0d",
     "origin": "source"
   },
   {
@@ -1904,7 +1904,7 @@
   {
     "path": "public/index.html",
     "size": 10057,
-    "sha256": "4ec32e466e739bc6f676e77b4c5c90ccb836afeb03dfbb455862551172eb335d",
+    "sha256": "d42ff9128e8295e5de61ae6a66d8330241c28f0e0262c1f78dbe88468ef02844",
     "origin": "source"
   },
   {
@@ -2282,7 +2282,7 @@
   {
     "path": "public/overlays.mjs",
     "size": 14594,
-    "sha256": "b8a33773ff795e9561bfcf3840706c71c7d2f9085492bc59d67d696034bf1c5a",
+    "sha256": "d56f9c6002d4ed680d83f5c51ac1992d50fc29861b3d427482692bcb3b28e76f",
     "origin": "source"
   },
   {
@@ -2365,8 +2365,8 @@
   },
   {
     "path": "public/scene.mjs",
-    "size": 89521,
-    "sha256": "c3aef6975cef5ebf5b657e71f847ef587523927bc024ce50402818a6e19ce2a4",
+    "size": 89882,
+    "sha256": "db54b02664bcff0bab8a1c7a70c3c3bca5cf0716724b6e7debda003916344b2c",
     "origin": "source"
   },
   {
@@ -2833,8 +2833,8 @@
   },
   {
     "path": "public/style.css",
-    "size": 23642,
-    "sha256": "cbd30f4d95c67ac48894540b77bc68231a0e7a409f493be54d1abf145c64b639",
+    "size": 22437,
+    "sha256": "2317406a64442786daef302f269fd20d6a22cac122d5ec482dba8c530ce044d0",
     "origin": "source"
   },
   {

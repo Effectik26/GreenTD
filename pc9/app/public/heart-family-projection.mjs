@@ -4,7 +4,7 @@
 import * as T from "./three.js";
 import {lightState} from "./dusk.mjs";
 import {atmosphere,weatherClock,cloudGLSL} from "./heart-weather.mjs";
-import {heartCollapse} from "./heart-finale.mjs";
+import {heartCollapse,emptyCollapseMask} from "./heart-finale.mjs";
 import {heartStress} from "./heart-core-v9.mjs";
 const cache=new Map(),GRID=128,BX=31.5,BZ=25;
 const qa=(...v)=>{if(globalThis.__qaCapture)console.log("HFQA",...v);};
@@ -56,7 +56,7 @@ const frag=`
  varying vec2 st;varying vec3 p,pigment,vOriginal;
  uniform sampler2D plate,softwarePlate,rock,ground,pavement,torchGrid,torchHeight;
  uniform vec4 torchData[96];uniform vec3 cycle,skyDirection;
- uniform float clock,mode,detail,weatherClock,heartStress,softwareBlend,heartCollapse,collapsePiece;
+ uniform float clock,mode,detail,weatherClock,heartStress,softwareBlend,heartCollapse,collapsePiece;uniform sampler2D collapseMask;
  uniform vec4 atmosphere;
  ${cloudGLSL}
  vec3 trip(sampler2D tex,vec3 q,vec3 n,float s){
@@ -125,7 +125,28 @@ const frag=`
   // Original Heart uses the full atlas to retain distant leaf density
   // when coherent SW foliage LOD is active. Native always uses clean.
   if(mode<2.5&&softwareBlend>.001)baked=mix(baked,texture2D(softwarePlate,clamp(st,0.,1.),.10).rgb,softwareBlend);
-  if(heartCollapse>.01&&collapsePiece<.5&&mode<2.5){float w=(1.-smoothstep(2.7,3.9,abs(p.x)))*(1.-smoothstep(2.5,4.0,abs(p.z+.5)))*(1.-smoothstep(.9,1.5,p.y))*smoothstep(-.3,.1,p.y);baked=mix(baked,pigment*.76,heartCollapse*w);}
+  if(heartCollapse>.005&&collapsePiece<.5&&(mode<2.5||(mode>4.5&&mode<5.5))){
+   float w=smoothstep(.035,.88,texture2D(collapseMask,clamp(st,0.,1.)).r);
+   if(w>.001){
+    float rad=length(p.xz);
+    float inner=smoothstep(3.85,4.65,rad)*(1.-smoothstep(7.5,8.9,rad));
+    float top=smoothstep(.38,.86,abs(n.y))*smoothstep(-.20,.22,p.y)*(1.-inner);
+    vec3 roughStone=trip(rock,p,n,.50);
+    vec3 slab=trip(pavement,p,n,.22);
+    // World-aligned textured stone only inside the original occlusion
+    // silhouette. The dark violet chasm retains warm reflected light and
+    // vertical ribs, while the plinth has broad weathered warm flagstones.
+    float ribs=pow(.5+.5*sin(atan(p.z,p.x)*39.+.16*sin(p.y*2.)),9.);
+    vec3 cliff=roughStone*vec3(.48,.15,.43)+pigment*vec3(.10,.045,.08);
+    cliff+=vec3(.22,.004,.17)*(.50+.50*(1.-smoothstep(-1.1,3.5,p.y)));
+    cliff*=1.-.32*ribs*(1.-abs(n.y));
+    vec3 warmStone=roughStone*vec3(.62,.48,.39)+pigment*.10;
+    vec3 floorTex=mix(roughStone,slab,.47)*vec3(.67,.54,.43)+pigment*.085;
+    vec3 uncovered=mix(mix(warmStone,cliff,inner),floorTex,top);
+    if(mode>4.5)uncovered=pigment*.80;
+    baked=mix(baked,uncovered,heartCollapse*w);
+   }
+  }
   vec3 rgb=baked;
   if(mode<2.5){
    vec3 tex=trip(rock,p,n,.47);
@@ -297,6 +318,7 @@ function makeMeadow(site,mat){
 }
 export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null,finale=null){
  const [meta,buf,windBuf,full,clean]=data;qa("build",spec?.id);
+ finale?.configureAtlas(meta.ortho,meta.ortho*meta.height/meta.width,meta.centerY??1.28,meta.tilt??.777);
  if(!(meta.width>0&&meta.height>0&&meta.ortho>0))throw Error("Invalid Cycles atlas camera");
  const parts=[],magic=new DataView(buf).getUint32(0,true),delta=magic===0x34314648,compact=delta||magic===0x33314648;
  let off=compact?4:0;
@@ -364,7 +386,7 @@ export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null
   const m=new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,uniforms:{
    plate:{value:k===4?full:clean},softwarePlate:{value:full},softwareBlend,rock:{value:tex[3]},ground:{value:tex[0]},pavement:{value:tex[2]},
    torchGrid:{value:torchGrid},torchHeight:{value:height},torchData:{value:torchData},
-   cycle:lightState,skyDirection,clock,mode:{value:k},detail,atmosphere,weatherClock,heartStress,heartCollapse,collapsePiece:{value:0},
+   cycle:lightState,skyDirection,clock,mode:{value:k},detail,atmosphere,weatherClock,heartStress,heartCollapse,collapseMask:finale?.mask??{value:emptyCollapseMask},collapsePiece:{value:0},
    ortho:{value:meta.ortho},centerY:{value:meta.centerY??1.28},tilt:{value:meta.tilt??.777},ratio:{value:meta.height/meta.width}
   },vertexShader:vert,fragmentShader:frag,defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],windPivot:[0,0,0],windRoot:[0,0,0],padAtlasOffset:[0,0]}});
   if(k===0){tris+=copySockets({v,idx,n},m);if(finale)g.setIndex(new T.BufferAttribute(finale.split(v,idx,m),1));}
