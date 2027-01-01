@@ -85,7 +85,7 @@ export function game(
     map = defaultMap(n),
     difficulty = "normal",
     mode = "classic",
-    training = false, lab = false,
+    training = false,
     talents = [],
     gates = Array.from({ length: n }, (_, i) => i),
   } = {},
@@ -218,7 +218,7 @@ export function command(s, i, m, fromPlayer = false) {
     if (s.abyss?.status === "vote" || (cursed(s)&&(spellDraftPending(s)||s.curse.checkpoint||curseDealPending(s)))) return false;
     if (s.abyss) delete s.abyss;
     // A host may shorten the delay, but all clients get the entire warning.
-    if (fromPlayer && !s.lab?.hold && preparingBoss(s)) {
+    if (fromPlayer && preparingBoss(s)) {
       s.countdown = Math.min(s.countdown, s.sky.warning);
       return true;
     }
@@ -454,7 +454,6 @@ export function tick(s, dt = 0.05) {
     checkAbyssClock(s);
     if(cursed(s)&&(spellDraftPending(s)||curseCheckpoint(s)||curseDealPending(s)))return;
     if (s.abyss?.status === "vote") return;
-    if(s.lab?.hold)return;
     s.countdown = Math.max(0, s.countdown - dt);
     // Unclaimed offers never delay the next regular wave. A decided vote or
     // concluded fight gets at least a short result snapshot even if proposed late.
@@ -732,7 +731,7 @@ export function tick(s, dt = 0.05) {
         effect(s, s.walls[wall] ? 11 : 12, wallPosition(s.map, s.gates[wall]));
       }
     } else {
-      if(!s.lab?.freeze)u.d += Math.min(advance, traffic?.get(u) ?? Infinity);
+      u.d += Math.min(advance, traffic?.get(u) ?? Infinity);
       delete u.attack;
     }
     u.slow = Math.max(0, u.slow - dt);
@@ -751,7 +750,7 @@ export function tick(s, dt = 0.05) {
         return false;
       }
       if(cursed(s)&&u.k===9&&!u.abyss&&!u.summon)recordCurseTeam(s,"escapedBosses");
-      const leak=s.lab?.immortal?0:applyThroneTalentDamage(s,breachDamage(u)*(cursed(s)?hardcoreBreachFactor(s,u):1),field.core);
+      const leak=applyThroneTalentDamage(s,breachDamage(u)*(cursed(s)?hardcoreBreachFactor(s,u):1),field.core);
       s.damageByLane[u.i] = +(s.damageByLane[u.i]+leak).toFixed(6);
       return false;
     }
@@ -779,8 +778,8 @@ export function tick(s, dt = 0.05) {
   else if (!s.units.length && !s.left) {
     s.shots = [];
 
-    s.phase = w >= (s.lab?40:waveCap(s.mode)) ? "won" : "prep";
-    s.countdown = w >= (s.lab?40:waveCap(s.mode)) ? 0 : durations.between;
+    s.phase = w >= (waveCap(s.mode)) ? "won" : "prep";
+    s.countdown = w >= (waveCap(s.mode)) ? 0 : durations.between;
     trainingCleared(s);
     for (let i = 0; i < s.n; i++)
       income(
@@ -797,7 +796,7 @@ export function tick(s, dt = 0.05) {
       if(cursed(s)){
         if(s.w%5===0){
           s.curse.checkpoint={wave:s.w,phase:"draft"};
-          if(!s.lab?.skipDraft)openSpellDraft(s,s.w);
+          openSpellDraft(s,s.w);
         }else prepareMutations(s,s.w+1);
       }else{
         offerAbyss(s);

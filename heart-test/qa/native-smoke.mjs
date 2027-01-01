@@ -12,12 +12,12 @@ async function click(selector){await wait(()=>js(`!!document.querySelector(${JSO
 async function select(selector,value){await wait(()=>js(`!!document.querySelector(${JSON.stringify(selector)})`),90000,selector);await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return e.value})()`)}
 try{
  await post('Runtime.enable');await wait(()=>js("!!document.querySelector('.gateway.solo')"),120000,'main menu');
- assert.equal(await js('document.title'),'VOIDWARD TD · Heart Family V17 Test');
+ assert.equal(await js('document.title'),'VOIDWARD TD · 0.25.0');
  await wait(()=>js("!document.querySelector('#crystal-loading') || document.querySelector('#crystal-loading').hidden"),90000,'intro finished');
  if(map==='heart-solo'){
   await click('[data-a="book"]');await wait(()=>js("!!document.querySelector('[data-atlas-entry=\"towers:tower-0\"]')"),90000,'tower atlas');
   const ids=await js("Array.from(document.querySelectorAll('[data-atlas-entry^=\"towers:tower-\"]'),e=>e.dataset.atlasEntry)");assert.equal(new Set(ids).size,10,'nine towers plus Chaos');
-  for(const id of ids){let t=Date.now();await click(`[data-atlas-entry="${id}"]`);await wait(()=>js("!!document.querySelector('#worldAtlas .atlas-detail img')?.naturalWidth"),90000,'Atlas icon '+id);console.log('ATLAS',id,'icon ready ms',Date.now()-t)}
+  for(const id of ids){let t=Date.now();await click(`[data-atlas-entry="${id}"]`);await wait(()=>js("!!document.querySelector('#worldAtlas .atlas-detail img')?.naturalWidth"),90000,'Atlas icon '+id);await wait(()=>js("!!document.querySelector('#worldAtlas').dataset.previewPainted && document.querySelector('#worldAtlas').dataset.previewPainted===document.querySelector('.atlas-stage')?.dataset.previewRequest"),120000,"paint "+id);console.log('ATLAS',id,'icon ready ms',Date.now()-t)}
   const rapid=await js(`(async()=>{
     const root=document.querySelector('#worldAtlas');let count=0,leaks=0;
     const check=()=>{if(root.hasAttribute('data-preview-pending')&&getComputedStyle(root).backgroundColor==='rgba(0, 0, 0, 0)')leaks++};
@@ -33,45 +33,17 @@ try{
  assert.deepEqual(await js("Array.from(document.querySelectorAll('#difficulty option'),o=>o.value)"),['easy','normal','hard','siege']);
  await select('#field',map);await wait(()=>js(`document.querySelector('#field')?.value===${JSON.stringify(map)}`),60000,'map selection');
  await select('#difficulty',difficulty);await click(`[data-curse-mode="${mode}"]`);await wait(()=>js(`document.querySelector('[data-curse-mode="${mode}"]')?.getAttribute('aria-pressed')==='true'`),60000,'mode selected');
- // Enter the authorized local test mode before start so the preparation
- // timer is held and software-rendered screenshot/UI delays cannot lose the
- // match before the controlled first wave or defeat.
- await click('#lab-open');await wait(()=>js("!!document.querySelector('#a-pin')"),90000,'lobby lab login');
- await js("document.querySelector('#a-pin').value='5291'");
- await click('#lab-panel [data-do=login]');
- await wait(()=>js("!!document.querySelector('#lab-panel [data-do=lock]')"),90000,'lobby lab authenticated');
- await click('#lab-panel [data-do=close]');
  await wait(()=>js("!document.querySelector('[data-a=start]')?.disabled"),90000,'start enabled');
  let t=Date.now();await click('[data-a=start]');
- // A lobby lab match starts with its test preset spell choices, but support
- // the ordinary draft if this profile needs it.
- if(mode==='curse'&&await js("!!document.querySelector('.curse-draft-card')")){await click('.curse-draft-card');await click('[data-curse-confirm]')}
+ if(mode==='curse'){await wait(()=>js("!!document.querySelector('.curse-draft-card') || !!document.querySelector('.waveTag')"),240000,'draft or HUD');if(await js("!!document.querySelector('.curse-draft-card')")){await click('.curse-draft-card');await click('[data-curse-confirm]')}}
  await wait(()=>js("!!document.querySelector('canvas[data-map-ready=true]')"),600000,'real map first paint '+map);console.log('MAP',map,mode,difficulty,'first-paint ms',Date.now()-t);
  await wait(()=>js("document.querySelector('.waveTag')?.textContent?.includes('/40')"),90000,'40-wave HUD');
  const count=map==='heart'?16:24,open=map==='heart'?8:12;
  await wait(async()=>{const hud=await js("document.querySelector('.landStats')?.textContent??''");return hud.split(' ').join('').includes(`${open}/${count}`)?hud:false},90000,'new pad count in HUD');
  console.log('PAD HUD',map,await js("document.querySelector('.landStats')?.textContent??''"));
  await wait(()=>js("!document.querySelector('#map-render-status') || document.querySelector('#map-render-status').hidden"),90000,'no map loading error');
- // Hold and protect the test match during native UI interactions.
- await click('#lab-open');
- if(await js("!!document.querySelector('#a-pin')")){
-  await js("document.querySelector('#a-pin').value='5291'");await click('#lab-panel [data-do=login]');
- }
- await click('#lab-panel [data-do=tab][data-v=battle]');
- await wait(()=>js("!!document.querySelector('#lab-panel [data-do=toggle][data-v=immortal]')"),90000,'immortal control');
- if(await js("document.querySelector('#lab-panel [data-do=toggle][data-v=immortal]').getAttribute('aria-pressed')!=='true'")){
-  await click('#lab-panel [data-do=toggle][data-v=immortal]');
-  await wait(()=>js("document.querySelector('#lab-panel [data-do=toggle][data-v=immortal]')?.getAttribute('aria-pressed')==='true'"),90000,'immortal enabled');
- }
- await click('#lab-panel [data-do=close]');
- await click('[data-a=all]');
- await click('[data-a=wave]');
+ await js("document.querySelector('[data-a=wave]')?.click()");
  await wait(()=>js("!!document.querySelector('#leftCount') || /[2-9]\\/40/.test(document.querySelector('.waveTag')?.textContent||'')"),120000,'first active wave');
  console.log('PASS first active native wave',map);
- await click('#lab-open');await click('#lab-panel [data-do=tab][data-v=battle]');
- await click('#lab-panel [data-do=lose]');await click('#lab-panel [data-do=lose]');
- await wait(()=>js("!document.querySelector('#lab-panel')?.open"),90000,'loss closes test panel');
- await wait(()=>js("!!document.querySelector('.panel.summary')&&getComputedStyle(document.querySelector('.panel.summary')).visibility==='visible'"),120000,'loss result after finale');
- await delay(500);
-  assert.deepEqual(errors,[]);console.log('PASS native',map,mode,difficulty,'wave and defeat finale');
+  assert.deepEqual(errors,[]);console.log('PASS native',map,mode,difficulty,'wave');
 }finally{ws.close()}

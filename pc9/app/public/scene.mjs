@@ -26,7 +26,6 @@ import { merchantSite, activeMerchant, createMerchantStage } from "./merchant-sc
 import { abyssAppearance, abyssRoster, possessedLow } from "./abyss-roster.mjs";
 import { createAbyssVisualStage } from "./abyss-visuals.mjs";
 import { createPlotArt } from "./plot-art.mjs";let builtTowerY=.014,builtTowerShadowY=.029;
-import { syncSouthThrone } from "./south-throne.mjs";
 import { createFinaleClock, finaleDuration, finalePresentation } from "./finale-clock.mjs";
 import { guardianActive, displayThroneHp, RESILIENCE_RULES } from "./talent-resilience.mjs";
 import { openTowerStage, closeTowerStage, resetTowerStage, readyTower, drawTower, artRevision, prepareTowerGeometry, prepareTowerPrograms, towerGeometryReady } from "./imported-towers.mjs";
@@ -110,14 +109,11 @@ import {
   end,
 } from "./forge.mjs";
 import {
-  fortress,
   selectField,
-  landscape,
   plots,
   objects,
-  ambience,
 } from "./world.mjs";
-import { foot, tower, heights } from "./towers.mjs";
+import { tower, heights } from "./towers.mjs";
 import { bossId, kind, size, flyHeight, auraColors } from "./creatures.mjs";
 import { listenAt, cue, cueAbyssOpen } from "./sound.mjs";
 const scene = new T.Scene(),
@@ -244,14 +240,8 @@ function structures(s) {
   if (lastFootprint === stamp) return;
   lastFootprint = stamp;
   begin(masonry);
-  if (s.phase !== "lost") fortress();
   for (const o of rows) {
     if (o.k===3 || o.chaos) loadCitadel("field");
-    if (o.chaos || readyTower(o)) continue;
-    const build = () =>
-      joint(o.pos[0], builtTowerY, o.pos[1], 0, 0, 0, 0.91, () => foot(o, detail));
-    if (o.disabledUntil > s.elapsed) dim(build);
-    else build();
   }
   end();
 }
@@ -1692,7 +1682,6 @@ function showcase(book, time, aspect, dt) {
     if (stand) {
       const o = { k, l, branch: book.branch ?? (l > 2 ? 1 : 0), aura:book.aura };
       modelReady=drawTower(o, 0, .027, 0, facing, 1, "atlas", {time, detail:true, preview:true});
-      if(!modelReady&&!book.atlas)tower(o,time,true);
       return;
     }
     const moment = time % 8;
@@ -2113,7 +2102,6 @@ export function setup(state, select) {
       try {
         if(isHeartFamily(s.map)&&(!towerGeometryReady||!currentHeartVista(s.map).mount()))return;
         begin(atlas);
-        landscape(base, quality, () => { prevView = ""; });
         end();
         baked = true;
         mapBakeCount++;
@@ -2127,7 +2115,6 @@ export function setup(state, select) {
       }
     }
     if(s && bakeFailed&&!book){showMapStatus(true);return;}
-    if (syncSouthThrone(base, s)) prevView = "";
     if(s&&!book){
       // Heart's empty-slot markers are a tiny dynamic batch, not terrain.
       // A purchase/sale should not invalidate the software static depth/color
@@ -2201,7 +2188,7 @@ export function setup(state, select) {
         cam.lookAt(focus[0], 0, focus[1]);
       }
       radar(s, t);
-      ambience(t, s.hp / s.maxHp, coreFeedback(s, t), presentation);
+      coreFeedback(s,t);
       abyssStage.gates(t,quality);
       for (const drop of s.pickups)
         if (drop) {

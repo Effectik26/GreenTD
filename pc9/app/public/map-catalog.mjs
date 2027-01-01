@@ -4,24 +4,19 @@ import { MAP_IDS } from "./playtest.mjs";
 import { t } from "./i18n.mjs";
 import { layouts } from "./data.mjs";
 const playable=Object.fromEntries(MAP_IDS.map(id=>[id,layouts[id]]));
-for(const [id,map] of Object.entries(layouts)) if(!MAP_IDS.includes(id))Object.defineProperty(playable,id,{value:map});
-export const catalog = Object.freeze(playable),
-  demo = layouts.demo;
-export const layoutOf = (id) => (id === "demo" ? "pass" : id);
-export const available = (id, n, lab=false) =>
+export const catalog = Object.freeze(playable);
+export const layoutOf = id => id;
+export const available = (id, n) =>
   MAP_IDS.includes(id) &&
   Object.hasOwn(catalog, id) &&
   Number.isInteger(n) && n > 0 && catalog[id].paths.length >= n;
 
 // Presentation metadata is separate from the frozen world and network IDs.
 const names = Object.freeze({
-  heart:"Сердце Бездны",solo:"Каменный тракт", duo:"Двойная застава", trio:"Три перевала",
-  pass:"Южные врата", demo:"Сумеречная переправа",
-  "south-study":"Аметистовый рубеж", moonfall:"Лунный водопад"
+  heart:"Сердце Бездны"
 });
 const descriptions = Object.freeze({
-  heart:"Четыре дороги, 64 площадки и трон над разломом. Торговец на западе, казино на востоке.",pass:"Четыре бастиона защищают общий мост к трону. На маршрутах стоят баррикады.",
-  demo:"Четыре извилистые дороги сходятся у единственного моста. Без баррикад."
+  heart:"Четыре дороги, 64 площадки и трон над разломом. Торговец на западе, казино на востоке."
 });
 export const mapName = id => isNewHeart(id)?(getLanguage()==="en"?catalog[id].nameEn:catalog[id].name):id==="heart"&&getLanguage()==="en"?"Heart of the Abyss":t(names[id]);
 export const mapDescription = id => isNewHeart(id)?(getLanguage()==="en"?catalog[id].descriptionEn:catalog[id].description):getLanguage()==="en" ?
@@ -34,4 +29,4 @@ export const playerLabel = (id) => {
 export const mapLabel = (id) => mapName(id) + " · " + playerLabel(id);
 
 // Sort only the displayed catalog. Preserve authoritative map IDs and ordering.
-export const orderedMapEntries = (lab=false) => Object.entries(catalog).sort((a,b) => Number(isHeartFamily(b[0]))-Number(isHeartFamily(a[0]))||a[1].paths.length-b[1].paths.length);
+export const orderedMapEntries = () => Object.entries(catalog).sort((a,b) => Number(isHeartFamily(b[0]))-Number(isHeartFamily(a[0]))||a[1].paths.length-b[1].paths.length);

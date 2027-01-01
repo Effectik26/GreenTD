@@ -68,7 +68,7 @@ export function loadCitadel(key="field"){
         return scene;
       });
     pending.set(key,task);
-    task.catch(e=>console.error("Citadel",key,e));
+    task.catch(e=>{if(key==="citadel")pending.delete(key);console.error("Citadel",key,e)});
   }
   return pending.get(key);
 }

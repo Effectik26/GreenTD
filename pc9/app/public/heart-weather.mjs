@@ -38,14 +38,14 @@ export function createWeatherClock(){
 }
 export function weatherAt(s){
  const {c,pos,number,day}=skyTime(s);
- const night=s.lab?.sky==="night"||s.lab?.sky==="blood"||(s.mode==="curse"&&s.weather?.forcedNight);
+ const night=(s.mode==="curse"&&s.weather?.forcedNight);
  const elapsed=Math.max(0,s.elapsed||0);
  const dawn=night||!day?0:(1-ease((pos/c.day-.026)/.16));
  // One occasional shower, initially during the second part of the first day.
  // All peers see the same timing, even on reconnect. Rain eases in and out.
  const start=c.day*(.34+.12*random(number+2)),duration=Math.min(48,c.day*.25),
   sample=pos-start, fade=Math.min(7,duration*.22);
- const permitted=!night&&day&&number%3!==0&&!s.lab?.sky;
+ const permitted=!night&&day&&number%3!==0;
  const rain=permitted?ease(sample/fade)*(1-ease((sample-duration+fade)/fade)):0;
  const wet=permitted?ease(sample/(fade*1.7))*(1-ease((sample-duration+5)/Math.min(42,c.day*.18))):0;
  const starStart=c.day+c.night*(.24+.30*random(number+21));

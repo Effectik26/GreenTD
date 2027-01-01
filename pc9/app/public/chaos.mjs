@@ -14,6 +14,6 @@ export function ownsHeart(s,i){
 export function canAscend(s,t,i){
   const r=recipe(s);
   return !s.training && t?.i===i && t.k===3 && !t.chaos && t.l>=r.rank &&
-    (s.lab?.gallery===true||cleared(s)>=r.cleared) && !ownsHeart(s,i) && s.gold[i]>=r.gold && s.crystals[i]>=r.shards;
+    (cleared(s)>=r.cleared) && !ownsHeart(s,i) && s.gold[i]>=r.gold && s.crystals[i]>=r.shards;
 }
 export const heartStats=()=>({cost:0, power:heart.power, range:heart.range, delay:heart.delay, boost:0, income:0});

@@ -51,7 +51,7 @@ export function updateDial(ui, s) {
   let seconds = Math.ceil(left - 1e-6);
   const blood = name === "blood";
   const value =
-    s.lab?.sky ? "F8" : blood ? tr("До зачистки") : s.mode==="curse"&&s.weather?.forcedNight?tr("До конца проклятия"):clock(seconds);
+    blood ? tr("До зачистки") : s.mode==="curse"&&s.weather?.forcedNight?tr("До конца проклятия"):clock(seconds);
   const time = el.querySelector("time");
   if (time.textContent !== value) time.textContent = value;
   const hint = tr("Цикл")+" "+state.number+" · "+tr("Матч")+" "+clock(Math.floor(s.elapsed));

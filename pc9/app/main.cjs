@@ -14,11 +14,11 @@ const { Worker } = require("node:worker_threads");
 
 const origin = "vale://game";
 const entry = origin + "/index.html";
-const title = "VOIDWARD TD Playtest · HEART QA";
+const title = "VOIDWARD TD · 0.25.0";
 // Steam partner builds contain the explicitly reviewed, pinned native addon
 // in this fixed directory. A standalone LAN build never loads an addon or
 // silently uses Spacewar 480. No API keys or login credentials are needed.
-let steamModule=null,steam=null,steamStarting=false,connectionOpening=false,steamReason="Steam Playtest offline · LAN / VPN",launchInvite=null;
+let steamModule=null,steam=null,steamStarting=false,connectionOpening=false,steamReason="Steam offline · LAN / VPN",launchInvite=null;
 let steamAppId=null,steamAchievementsEnabled=false,steamProgress=null,steamProgressTimer=null;
 try{
  const config=JSON.parse(require("node:fs").readFileSync(path.join(__dirname,"steam-app.json"),"utf8"));
@@ -33,12 +33,12 @@ try{
 const arg=process.argv.findIndex(x=>x==="+connect_lobby");
 if(arg>=0&&/^[1-9]\d{15,19}$/.test(process.argv[arg+1]??""))launchInvite=process.argv[arg+1];
 
-app.setName("VOIDWARD TD Heart QA");
-const ptPath=path.join(app.getPath("appData"),"VOIDWARD-TD-Heart-QA");
+app.setName("VOIDWARD TD");
+const ptPath=path.join(app.getPath("appData"),"ValeTD-CurseTest");
 require("node:fs").mkdirSync(ptPath,{recursive:true});
 app.setPath("userData",ptPath);
 app.setPath("sessionData",ptPath);
-app.setAppUserModelId("VOIDWARD.TD.Heart.QA");
+app.setAppUserModelId("VOIDWARD.TD");
 app.commandLine.appendSwitch("disable-background-networking");
 app.commandLine.appendSwitch("disable-component-update");
 app.commandLine.appendSwitch("disable-sync");
@@ -225,7 +225,7 @@ app
     if(steamModule&&steamAppId){
       try{
        const api=steamModule.init(steamAppId);
-       if(api.utils?.getAppId?.()!==steamAppId)throw Error("Steam Playtest AppID mismatch");
+       if(api.utils?.getAppId?.()!==steamAppId)throw Error("Steam AppID mismatch");
        if(!api.apps?.isSubscribed?.())throw Error("Текущий аккаунт Steam не имеет доступа к приложению.");
        const {SteamService}=require("./steam-service.mjs");
        steam=new SteamService({api,SteamCallback:steamModule.SteamCallback,shutdown:steamModule.shutdown},{

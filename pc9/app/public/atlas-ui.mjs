@@ -1,6 +1,6 @@
 import { t as tr, getLanguage, localizeStatic } from "./i18n.mjs";
 import { buildAtlas } from "./atlas-registry.mjs";
-import { prepareTowerPreview, cancelTowerPreview } from "./imported-towers.mjs";
+import { previewCached,prepareTowerPreviewAssets,prepareTowerPreview, cancelTowerPreview } from "./imported-towers.mjs";
 import { warmTowerPortraits } from "./amethyst-variants.mjs";
 import { levels } from "./economy.mjs";
 
@@ -134,6 +134,7 @@ export function createAtlasUI({onClose}={}) {
     root.setAttribute("data-preview-pending","");delete root.dataset.previewPainted;
     const tower=next.tab===0;
     preview=null;
+    if(tower&&previewCached(next)){preview=next;return;}
     // The selected portrait and stats update instantly; only the final
     // stable selection starts costly geometry or actor rendering.
     previewTimer=setTimeout(async()=>{
@@ -149,7 +150,7 @@ export function createAtlasUI({onClose}={}) {
         const msg=stage?.querySelector(".atlas-preview-loading span");
         if(msg){msg.textContent=tr("Не удалось загрузить модель. Нажмите на карточку ещё раз.");msg.parentElement.dataset.failed="true";}
       }
-    },tower?100:65);
+    },tower?38:25);
  }
  // Only a rendered frame for this exact request may reveal the WebGL canvas.
  // In particular, preparation of geometry is not a paint acknowledgement.
@@ -199,7 +200,7 @@ export function createAtlasUI({onClose}={}) {
    input.value=""; filter.value=""; sort.value="default"; selected=""; variant=0;
    difficulty.value=Object.hasOwn(levels,requested)?requested:"normal";
    hardRefresh(); paintDetail();input.focus({preventScroll:true});
-   void warmTowerPortraits();return true;
+   void warmTowerPortraits();void prepareTowerPreviewAssets();return true;
  };
  const close = ({restore=true}={}) => {
    if (root.hidden) return;

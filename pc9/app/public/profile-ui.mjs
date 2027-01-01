@@ -97,7 +97,6 @@ export function profileAction(target,p){
 export function profileSelection(root,p){return refreshAchievementSelection(root,p,newProfileView);}
 export function profileTab(tab="talents"){newProfileView.tab=tab;}
 export function summaryBlock(room, p, i) {
-  if(room.lab||room.s?.lab)return `<div class="report19"><h3>Тестовый матч · ${mapName(room.s.map)}</h3><p>Прогресс и награды за тест не записаны. Для нового теста нажми F8. Чтобы вернуться к обычным правилам, выйди из комнаты.</p></div>`;
   const s = room.s,
     receipt = p.last?.id === room.matchId ? p.last : null,
     c = receipt?.c || tally(),

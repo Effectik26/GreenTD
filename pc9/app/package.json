@@ -1,8 +1,8 @@
 {
-  "name": "voidward-td-heart-test",
-  "productName": "VOIDWARD TD Heart Test",
-  "version": "0.24.3-test.heart.17",
-  "description": "VOIDWARD TD · Heart Family V17 · Full Test",
+  "name": "voidward-td",
+  "productName": "VOIDWARD TD",
+  "version": "0.25.0",
+  "description": "VOIDWARD TD · Heart of the Abyss",
   "main": "main.cjs",
   "private": true
 }

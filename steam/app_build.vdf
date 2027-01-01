@@ -1,0 +1,22 @@
+"AppBuild"
+{
+ "AppID" "APP_ID"
+ "Desc" "VOIDWARD TD 0.25.0 Windows x64"
+ "Preview" "1"
+ "BuildOutput" "../steam-output"
+ "ContentRoot" "../build/VOIDWARD-TD"
+ "Depots"
+ {
+  "DEPOT_ID"
+  {
+   "FileMapping"
+   {
+    "LocalPath" "*"
+    "DepotPath" "."
+    "Recursive" "1"
+   }
+   "FileExclusion" "Play.cmd"
+   "FileExclusion" "steam_appid.txt"
+  }
+ }
+}

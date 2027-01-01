@@ -24,8 +24,8 @@ function skyLight(s,sun,back,hemi,scene){
  // the real directional light used by actors/towers. No gameplay timer
  // or weather modifier has been changed.
  const {c,pos}=skyTime(s);
- const f=s.lab?.sky==="day"?.50:T.MathUtils.clamp(pos/c.day,0,1);
- const m=s.lab?.sky==="night"||s.lab?.sky==="blood"?.50:T.MathUtils.clamp((pos-c.day)/c.night,0,1);
+ const f=T.MathUtils.clamp(pos/c.day,0,1);
+ const m=T.MathUtils.clamp((pos-c.day)/c.night,0,1);
  arc(sunDir,f,false);arc(moonDir,m,true);
  const n=Math.max(lightState.value.y,lightState.value.z*.62);
  const w=weatherAt(s),cover=w.rain;

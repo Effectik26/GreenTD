@@ -11,7 +11,6 @@ import { createHardcoreUI } from "./hardcore-ui.mjs";
 import { hardcoreBuildFactor, hardcoreBuildBlocked, CURSES } from "./hardcore-enemies.mjs";
 import { curseConstructionFactor } from "./curse-economy-config.mjs";
 import { groundAt, projectGround, enemyAt, prepareWardenArt } from "./scene.mjs";
-import {createLabUI} from "./lab-ui.mjs";
 import { shell,updateCompact,fit,forge,inspect,sites,controls } from "./lunar-shell.mjs";
 import { attachProfile } from "./lunar-profile.mjs";
 import { panelSounds } from "./lunar-hud.mjs";
@@ -190,7 +189,7 @@ function note(t) {
   timeout = setTimeout(() => (toast.textContent = ""), 3500);
 }
 function send(op, data = {}) {
-  if (s?.paused && !["chat", "pause","lab"].includes(op))
+  if (s?.paused && !["chat", "pause"].includes(op))
     return note("Матч на паузе");
   if (!connected && !["create", "join"].includes(op)) {
     note("Соединяемся с ведущим…");
@@ -311,7 +310,6 @@ function connect() {
       case "expired":
         leave(e.message);
         break;
-      case "labReply": labUI.reply(e);break;
       case "notice":
         note(e.message);
         break;
@@ -428,10 +426,8 @@ function connect() {
   worker.postMessage({ type: "init" });
   if (initial.message) note(initial.message);
 }
-const labUI=createLabUI(send);
 let menuState,finaleUiKey=null;
 function draw() {
-  labUI.update(room,me?.i,connected);
   const view = s ? "match" : room ? "lobby" : page || "home";
   if (menuState !== view) {
     if (menuState === "match") document.getElementById("quests")?.remove();
@@ -489,7 +485,7 @@ function draw() {
     const previousFamilyLobby=captureFamilyLobby(ui);
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · HEART V17 TEST")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й, 20-й и 30-й волн.":"Abyss Gates open after waves 10, 20 and 30."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · 0.25.0")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й, 20-й и 30-й волн.":"Abyss Gates open after waves 10, 20 and 30."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(

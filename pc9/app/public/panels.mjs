@@ -41,15 +41,15 @@ export function settings(room, i) {
   const { map, difficulty } = room;
   const n = room.players?.filter(p => p.online !== false).length || 1;
   const choice = (id, label, items, current) =>
-    `<label>${tr(label)}<select id="${id}" ${i ? "disabled" : ""}>${(id === "field" ? orderedMapEntries(room.lab) : Object.entries(room.lab?{...items,siege:levels.siege}:items))
+    `<label>${tr(label)}<select id="${id}" ${i ? "disabled" : ""}>${(id === "field" ? orderedMapEntries() : Object.entries(items))
       .map(
         ([k, v]) =>
-          `<option value="${k}" ${id === "field" && (!available(k,room.n||n,room.lab)||(room.lan&&!available(k,2,room.lab))) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,
+          `<option value="${k}" ${id === "field" && (!available(k,room.n||n)||(room.lan&&!available(k,2))) ? "disabled" : ""} ${k === current ? "selected" : ""}>${id === "field" ? mapLabel(k) : tr(v.name)}</option>`,
       )
       .join("")}</select></label>`;
   const d = levels[difficulty], hc=room.mode==="curse";
   const desc = mapDescription(map);
-  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><p class="map-capacity-note">${playerLabel(map)} · ${catalog[map].paths.length} ${catalog[map].paths.length === 1 ? tr("маршрут") : tr("маршрута")} · ${tr("свободные линии не активируются")}</p><div class="balance">${tr("Здоровье")} ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length})*(hc?CURSE_RULES.enemyHealth:1))}　${tr("Скорость")} ×${num(d.speed*(hc?CURSE_RULES.enemySpeed:1))}　${tr("Золото")} ${d.gold}　${tr("Трон")} ${Math.max(1,Math.floor(throneHP(n)*(hc?CURSE_RULES.throneHealth:1)))} HP<br>${tr("Опыт")} ×${num((room.lab?0:difficultyRate[difficulty])*(hc?CURSE_RULES.profileXp:1))} · ${tr("Кристаллы уникальности")} ×${num((room.lab?0:difficultyRate[difficulty]))}${hc?" · "+tr("Кристаллы фарта")+" ×"+CURSE_RULES.luckCrystals:""}</div></div>`;
+  return `<div class="scenario"><div>${choice("field", "Карта", catalog, map)}${choice("difficulty", "Сложность", levels, difficulty)}</div><p>${desc}</p><p class="map-capacity-note">${playerLabel(map)} · ${catalog[map].paths.length} ${catalog[map].paths.length === 1 ? tr("маршрут") : tr("маршрута")} · ${tr("свободные линии не активируются")}</p><div class="balance">${tr("Здоровье")} ×${num(enemyHealthFactor({...room, laneSize: catalog[map].paths.length})*(hc?CURSE_RULES.enemyHealth:1))}　${tr("Скорость")} ×${num(d.speed*(hc?CURSE_RULES.enemySpeed:1))}　${tr("Золото")} ${d.gold}　${tr("Трон")} ${Math.max(1,Math.floor(throneHP(n)*(hc?CURSE_RULES.throneHealth:1)))} HP<br>${tr("Опыт")} ×${num((difficultyRate[difficulty])*(hc?CURSE_RULES.profileXp:1))} · ${tr("Кристаллы уникальности")} ×${num((difficultyRate[difficulty]))}${hc?" · "+tr("Кристаллы фарта")+" ×"+CURSE_RULES.luckCrystals:""}</div></div>`;
 }
 export function towerCard(s, t, i) {
   const z = t.power && combatStats(s, t),

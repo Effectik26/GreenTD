@@ -1,4 +1,3 @@
-import {enableLab,labAction,labTick} from "./lab.mjs";
 import { defaultMap } from "./public/playtest.mjs";
 import {validMode} from "./public/curse-config.mjs";
 import { merchantOpen } from "./merchant.mjs";
@@ -21,11 +20,11 @@ function levelOf(r, i) {
   const p = r.players[i],
     xp =
       p.profile.xp +
-      (r.s && !r.lab && !r.training ? award(r.s.career[i], r.difficulty, r.s.talents[i], r.mode).xp : 0);
+      (r.s && !r.training ? award(r.s.career[i], r.difficulty, r.s.talents[i], r.mode).xp : 0);
   return Math.max(p.profile.xp,Math.min(cap, xp));
 }
 function bank(r) {
-  if (r.s && !r.lab && !r.training) r.players.forEach((p, i) => {
+  if (r.s && !r.training) r.players.forEach((p, i) => {
     const earned=levelOf(r,i);
     if(p.nextProfile){p.profile=p.nextProfile;delete p.nextProfile;}
     p.profile.xp=Math.max(p.profile.xp,earned);
@@ -74,7 +73,6 @@ export async function authority(n,{steamTransport=null}={}) {
       talents: r.training ? [0] : r.players.map((q) => q.profile.ranks!=null ? structuredClone(q.profile) : q.profile.learned),
       gates: r.players.map((q) => q.gate),
     });
-    if(r.lab)enableLab(r.s);
     r.s.sync = true;
     for (const q of r.players) {
       q.ack = false;
@@ -146,7 +144,6 @@ export async function authority(n,{steamTransport=null}={}) {
       map: r.map,
       difficulty: r.difficulty,
       mode:r.mode,
-      ...(r.lab?{lab:true}:{}),
       ...(r.training?{training:true}:{}),
       matchId: r.id,
       step: r.step,
@@ -172,10 +169,10 @@ export async function authority(n,{steamTransport=null}={}) {
       flush(ws);
     }
   }
-  function validSettings(map, level, occupied = 1, lab=false) {
+  function validSettings(map, level, occupied = 1) {
     return (
       typeof map === "string" &&
-      available(map, occupied, lab) &&
+      available(map, occupied) &&
       typeof level === "string" &&
       Object.hasOwn(levels, level)
     );
@@ -324,30 +321,6 @@ export async function authority(n,{steamTransport=null}={}) {
         return;
       }
       if (m.op === "received") return acknowledge(m.seq);
-      if (m.op === "lab") {
-        const reply=(ok,message)=>send(ws,{op:"labReply",ok,message,opId:m.opId,matchId:r.id});
-        if(!ws.local||i!==0||p.ws!==ws||r.training)return reply(false,"Доступ только у ведущего вне обучения.");
-        if((m.matchId??null)!==(r.id??null))return reply(false,"Матч сменился. Откройте панель заново.");
-        if(m.action==="login"){
-          if(m.pin!=="5291")return reply(false,"Неверный пароль");
-          ws.admin=true;r.lab=true;
-          if(r.s&&!r.s.lab)enableLab(r.s);
-          snapshot(r);return reply(true,"Админка открыта");
-        }
-        if(!ws.admin||!r.lab)return reply(false,"Введите пароль");
-        if(m.action==="lock"){ws.admin=false;return reply(true,"Панель заблокирована");}
-        if(!r.s||r.s.sync)return reply(false,"Дождитесь старта матча");
-        if(!Number.isSafeInteger(m.opId)||m.opId<=r.s.serials[0])return reply(false,"Устаревшее действие");
-        if(m.action==="restart"){
-          if(!r.players.every(q=>q.ws)||!validMode(m.mode))return reply(false,"Дождитесь подключения всех игроков.");
-          r.mode=m.mode;startRound(r);
-        }else{
-          const result=labAction(r.s,m);
-          if(result!==true)return reply(false,result||"Недоступно в текущем состоянии");
-          r.s.serials[0]=m.opId;
-        }
-        snapshot(r);return reply(true,"Готово");
-      }
       if (m.op === "profileLoadout") {
         const next=loadout(m.profile);
         if(r.s){
@@ -380,7 +353,7 @@ export async function authority(n,{steamTransport=null}={}) {
       if (m.op === "settings") {
         if (i !== 0 || r.s || r.training)
           return error("Сменить настройки может хост в лобби");
-        if (!validSettings(m.map, m.difficulty, n,r.lab))
+        if (!validSettings(m.map, m.difficulty, n))
           return error("Выберите карту для всего отряда и доступную сложность");
         if (r.map !== m.map || r.difficulty !== m.difficulty) {
           compact(r);
@@ -531,12 +504,6 @@ export async function authority(n,{steamTransport=null}={}) {
       r.empty = 0;
       if (r.refresh) snapshot(r);
       if (r.s?.sync || r.s?.paused) continue;
-      if(r.s?.lab&&["prep","fight"].includes(r.s.phase)){
-        const steps=labTick(r.s,tick);
-        r.step+=steps;
-        if((r.flip=!r.flip)||r.s.phase==="won"||r.s.phase==="lost")snapshot(r);
-        continue;
-      }
       if (r.s?.phase === "prep") {
         const before = Math.ceil(r.s.countdown - 1e-6),
           sky = r.s.weather, abyssStatus = r.s.abyss?.status, clock = abyssClock(r.s),

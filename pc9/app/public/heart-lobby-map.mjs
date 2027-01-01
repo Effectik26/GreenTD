@@ -22,8 +22,8 @@ const theme=f=>themes[f.theme]??themes.amethyst;
 const gateLabel=(f,g)=>getLanguage()==="ru"?f.sectors[g]:(f.sectorsEn?.[g]??(t(f.sectors[g])===f.sectors[g]?choose(f.sectors[g],"Sector "+(g+1)):t(f.sectors[g])));
 const playerCount=r=>Number.isInteger(r.n)&&r.n>0?r.n:Math.max(1,r.players?.length||1);
 export const isFamilyLobbyMap=id=>familyIds.includes(id);
-const allowed=(r,id)=>available(id,playerCount(r),r.lab)&&(!r.lan||available(id,2,r.lab));
-const atlasSignature=(r,i)=>JSON.stringify([r.map,r.n,r.lan,!!r.lab,i,getLanguage(),r.players.map(p=>[p.gate,p.name])]);
+const allowed=(r,id)=>available(id,playerCount(r))&&(!r.lan||available(id,2));
+const atlasSignature=(r,i)=>JSON.stringify([r.map,r.n,r.lan,i,getLanguage(),r.players.map(p=>[p.gate,p.name])]);
 
 function compress(path,step=.23){
  const out=[path[0]];let last=path[0];

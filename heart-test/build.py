@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the exact Heart V14 client from checked-in source and pinned Windows runtime."""
+"""Assemble the exact 0.25.0 client from checked-in source and pinned Windows runtime."""
 from pathlib import Path, PurePosixPath
 import argparse, hashlib, json, shutil, zipfile, subprocess
 
@@ -52,25 +52,23 @@ def stage(base,root):
             if not name.startswith('VOIDWARD-TD/') or i.is_dir():continue
             rel=name[len('VOIDWARD-TD/'):]
             if rel.startswith('resources/app/') or rel in {'README.txt','Play.cmd'}:continue
-            if rel=='VOIDWARD-TD.exe':rel='VOIDWARD-TD-Playtest.exe'
             target=root/rel;target.parent.mkdir(parents=True,exist_ok=True)
             with z.open(i) as src,target.open('xb') as dst:shutil.copyfileobj(src,dst)
-    assert (root/'VOIDWARD-TD-Playtest.exe').is_file() and (root/'VOIDWARD-TD-FFmpeg-Source-v45.7.0.zip').is_file()
+    assert (root/'VOIDWARD-TD.exe').is_file() and (root/'VOIDWARD-TD-FFmpeg-Source-v45.7.0.zip').is_file()
     materialize(root/'resources'/'app')
     (root/'README.txt').write_bytes((HERE/'README.txt').read_bytes())
-    (root/'Play.cmd').write_bytes(b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0VOIDWARD-TD-Playtest.exe"\r\n')
-    shutil.copyfile(HERE/'QA-REPORT.txt',root/'QA-REPORT.txt')
+    (root/'Play.cmd').write_bytes(b'@echo off\r\ncd /d "%~dp0"\r\nstart "" "%~dp0VOIDWARD-TD.exe"\r\n')
     print('Windows standalone stage ready')
 
 def package(root,out):
     files=sorted(p for p in root.rglob('*') if p.is_file());assert not out.exists(),out
     with zipfile.ZipFile(out,'x',zipfile.ZIP_DEFLATED,compresslevel=6,allowZip64=True) as z:
-        for f in files:z.write(f,'VOIDWARD-TD-Demo/'+f.relative_to(root).as_posix())
+        for f in files:z.write(f,'VOIDWARD-TD/'+f.relative_to(root).as_posix())
     with zipfile.ZipFile(out) as z:
         assert z.testzip() is None
         assert len(z.infolist())==len(files)
         for f in files:
-            with z.open('VOIDWARD-TD-Demo/'+f.relative_to(root).as_posix()) as stream:assert hashlib.file_digest(stream,'sha256').hexdigest()==sha(f),f
+            with z.open('VOIDWARD-TD/'+f.relative_to(root).as_posix()) as stream:assert hashlib.file_digest(stream,'sha256').hexdigest()==sha(f),f
     digest=sha(out);out.with_name('SHA256SUMS.txt').write_text(f'{digest}  {out.name}\n',encoding='utf-8');print(out.name,out.stat().st_size,digest)
 
 if __name__=='__main__':

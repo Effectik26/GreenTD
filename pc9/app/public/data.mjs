@@ -1,8 +1,4 @@
 import { newHeartMaps, isNewHeart, isHeartFamily } from "./heart-family-maps.mjs";
-import { study } from "./south-study.mjs";
-import { solo, duo, trio } from "./realms.mjs";
-import { west, summit, bankPads, ridgePads } from "./demo-curves.mjs";
-let mirror = (l) => l.map(([x, z]) => [-x, z]);
 export { towers, stats } from "./defense.mjs";
 export const monsters = [
   "Гоблин",
@@ -24,10 +20,10 @@ function arcLengths(path) {
     ends.push(ends[j - 1] + distance(path[j - 1], path[j]));
   return ends;
 }
-export function point(i, d, map = "pass") {
+export function point(i, d, map = "heart") {
   const p = layouts[map].paths[i];
-  if (map === "demo" || map === "south-study" || map === "moonfall" || isHeartFamily(map)) {
-    const ends = (isNewHeart(map)?variantArcs[map]:map==="heart"?heartArcs:map === "demo" ? demoArcs : map === 'moonfall' ? moonArcs : studyArcs)[i];
+  if (isHeartFamily(map)) {
+    const ends = (isNewHeart(map)?variantArcs[map]:heartArcs)[i];
     if (d >= ends.at(-1)) return null;
     let lo = 0,
       hi = p.length - 1;
@@ -67,159 +63,16 @@ export const position = (s, id) =>
 export const isOpen = (s, id) => slotOf(id, s.map) < initialPlots(s.map) || !!s.unlocked[id];
 export const landPrice = (s, i) =>
   Math.round((80 + 35 * s.expanded[i] + 4 * s.expanded[i] ** 2) / 5) * 5;
-// Four files converge on one bridge. Marching offsets keep the origin visible.
-const fort = [0, 12.3],
-  side = [[-24, -1.5], [-1.27, -1.5], [-1.27, 9.5], fort],
-  upper = [
-    [-9, -19],
-    [-9, -10],
-    [-0.43, -10],
-    [-0.43, -1.5],
-    [-0.43, 9.5],
-    fort,
-  ];
-const gatePads = [
-  [-5, 0.7],
-  [-20, 0.7],
-  [-12.5, -3.8],
-  [-7.5, -3.8],
-  [-15, 0.7],
-  [-10, 0.7],
-  [-17.5, -3.8],
-  [-22.5, -3.8],
-  [-2.99, 9],
-  [-12.5, 0.7],
-  [-2.94, 0.7],
-  [-7.5, 0.7],
-  [-10, -3.8],
-  [-15, -3.8],
-  [-20, -3.8],
-  [-17.5, 0.7],
-  [-22.5, 0.7],
-  [-5, -3.8],
-  [-4.42, 11.45],
-  [-12.5, 3.12],
-];
-const summitPads = [
-  [-6.77, -12.4],
-  [-11.3, -17.5],
-  [-6.75, -15.4],
-  [-11.3, -12.5],
-  [-6.75, -7.5],
-  [-2.64, -6.28],
-  [-9, -7.5],
-  [-4.19, -12.35],
-  [-11.3, -15],
-  [-2.64, -3.8],
-  [-2.6, -8.45],
-  [-4.83, -6.1],
-  [-11.3, -7.5],
-  [-6.75, -17.9],
-  [-11.3, -9.98],
-  [-1.7, -12.35],
-  [-13.65, -13.8],
-  [-13.65, -11.3],
-  [-13.65, -16.3],
-  [-4.3, -15.1],
-];
-
-const flankProps = [
-  [-18, -2.45],
-  [-13, -0.58],
-  [-8.5, -2.5],
-  [-3.6, -0.55],
-  [-1.93, 2.48],
-  [-9.95, -15.6],
-  [-4.4, -9.05],
-  [-1.34, -5.57],
-];
-export const fields = {
-  solo,
-  duo,
-  trio,
-  pass: {
-    name: "Южные врата — 4 игрока (Squad)",
-    ogre: [0, -16.1],
-    core: fort,
-    paths: [side, mirror(side), upper, mirror(upper)],
-    roads: [
-      [side[0], [24, -1.5]],
-      [
-        [-9, -19],
-        [-9, -10],
-        [9, -10],
-        [9, -19],
-      ],
-      [[0, -10], [0, -1.5], fort],
-    ],
-    pads: [gatePads, mirror(gatePads), summitPads, mirror(summitPads)],
-    sectors: [
-      "Западный бастион",
-      "Восточный бастион",
-      "Ледяной перевал",
-      "Янтарный перевал",
-    ],
-    views: [
-      [-12, -1.4],
-      [12, -1.4],
-      [-6.5, -10.6],
-      [6.5, -10.6],
-    ],
-    walls: [13, 13, 13, 13],
-    props: [...flankProps, ...mirror(flankProps)],
-  },
-};
-// Keep the campaign catalogue separate from the experimental layout.
-// All four approaches meet tangentially on the north apron of the bridge.
-const junction = [0, 2.6];
-function approach(line) {
-  const [x,z] = line.at(-1);
-  return [...line, ...Array.from({length: 16}, (_, j) => {
-    const t = (j+1)/16;
-    return t === 1 ? junction : [x*(1-t)*(1-t)*(1+2*t), z+(junction[1]-z)*t];
-  })];
-}
-const roads = [west, mirror(west), summit, mirror(summit)].map(approach);
-const causeway = [junction, [0,9.5], [...fort]];
-const demo = {
-  ...structuredClone(fields.pass),
-  name: "Демо — 4 игрока",
-  paths: roads.map((line) => [...line, ...causeway.slice(1)]),
-  roads: [...roads, causeway],
-  widths: [1, 1, 0.97, 0.97, 1.78],
-  pads: [bankPads, mirror(bankPads), ridgePads, mirror(ridgePads)],
-  walls: [],
-  props: [],
-};
-const demoArcs = demo.paths.map(arcLengths);
-const southStudy = {
-  ...structuredClone(fields.pass),
-  name: "Южные врата · новый маршрут",
-  walls: [], // Open approaches on this study only; classic South Gates keeps its barricades.
-  description: "Четыре извилистых тракта, центральное казино и старый мост. 15 площадок в каждом секторе.",
-  paths: study.roads.slice(0,4).map(p=>[...p,...study.roads[4].slice(1)]),
-  roads: study.roads, pads: study.pads, ogre: study.ogre,
-  views: [[-17,-1.5],[17,-1.5],[-10,-11.2],[10,-11.2]],
-  camera: [0,-1.5,.96,.91,27,23],
-  props: study.props,
-};
-const studyArcs = southStudy.paths.map(arcLengths);
-import { moonfall } from "./moonfall.mjs";
-const moonArcs = moonfall.paths.map(arcLengths);
 import {heart} from "./heart-map.mjs";const heartArcs=heart.paths.map(arcLengths);
 const variantArcs=Object.fromEntries(Object.entries(newHeartMaps).map(([id,f])=>[id,f.paths.map(arcLengths)]));
-export const layouts = { ...fields, heart, ...newHeartMaps, demo, "south-study":southStudy, moonfall };
-export const isSquad = (map) => isHeartFamily(map) || map === "pass" || map === "demo" || map === "south-study";
+export const layouts = { heart, ...newHeartMaps };
+export const isSquad = isHeartFamily;
 for (const f of Object.values(layouts)) {
   f.core ??= [0, 0];
   f.lengths = f.paths.map((path) =>
     path.slice(1).reduce((d, b, j) => d + distance(path[j], b), 0),
   );
 }
-for (const f of [fields.pass, demo, southStudy])
-  f.joinAt = f.paths.map((path) =>
-    path.slice(1, -2).reduce((a, b, j) => a + distance(path[j], b), 0),
-  );
 heart.joinAt=heart.lengths.map(d=>d-5);
 for(const f of Object.values(newHeartMaps))f.joinAt=f.lengths.map(d=>d-4.17);
 export const onCauseway = (s, u) =>

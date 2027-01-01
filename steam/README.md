@@ -1,0 +1,4 @@
+# VOIDWARD TD 0.25.0 — SteamPipe
+Use only the verified Windows artifact from the release job. Extract VOIDWARD-TD under build/ and replace APP_ID and DEPOT_ID in a private copy beside this template. Set the Windows x64 launch option to VOIDWARD-TD.exe with no arguments. Preview is on. No live branch is selected. Run SteamCMD with +run_app_build and the absolute VDF path from an authenticated Steamworks build account. Check the manifest and legal notices before uploading to a private branch with Preview disabled.
+
+Test a clean install and an upgrade from 0.24.3, offline play, profile retention, Steam overlay, display scaling, Steam Input and multiplayer on two PCs. Preserve the legacy profile folder. Do not enable Steam Cloud until the profile data and conflict handling are validated. No native Steamworks adapter or credentials are included. LAN multiplayer requires matching versions. Review redistribution rights and sign binaries before store distribution.

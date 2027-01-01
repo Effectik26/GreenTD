@@ -354,7 +354,7 @@ export function createHeartFamilyScene(base,actors){
   tick(on,t,s,quality=2,focus=[0,0],soft=false){if(!active)return;active.live.visible=!!on;if(on&&s)active.tick(t,s,quality,focus,soft);},
   weather(s,quality,soft){return active?.weather.update(s,!!s&&active.live.visible,quality,soft)??"";},
   lightSky(s,sun,back,hemi,scene){
-   const {c,pos}=skyTime(s),f=s.lab?.sky==="day"?.5:clamp(pos/c.day,0,1),m=s.lab?.sky==="night"||s.lab?.sky==="blood"?.5:clamp((pos-c.day)/c.night,0,1);
+   const {c,pos}=skyTime(s),f=clamp(pos/c.day,0,1),m=clamp((pos-c.day)/c.night,0,1);
    arc(sunDir,f);arc(moonDir,m,true);
    const n=Math.max(lightState.value.y,lightState.value.z*.62),cover=weatherAt(s).rain;
    if(n>.35&&lightState.value.z<.25){sun.color.lerp(C(0xa7c6ff),n*.55);hemi.color.lerp(C(0x749bdc),n*.35);}

@@ -112,7 +112,7 @@ export function perks(n,mode="classic"){
   // Numeric and old fixture loadouts still resolve the exact approved legacy
   // prefix. New real profiles have an independently validated rank map.
   if(!Object.hasOwn(n,"ranks")&&!Object.hasOwn(n,"achievements"))return bonuses[legacyRank(n.learned,n.xp)]||bonuses[0];
-  const out={...treeBonuses(n.labRanks??canonicalRanks(n.ranks,gauge(n.xp).points),mode,!!n.labRanks)};
+  const out={...treeBonuses(canonicalRanks(n.ranks,gauge(n.xp).points),mode)};
   const permanent=achievementLoadout(n.achievements);permanent.legacyLearned=legacyRank(permanent.legacyLearned,n.xp);
   for(const [k,v] of Object.entries(permanentBonusMods(permanent)))out[k]=(out[k]||0)+v;
   // A legacy percentage bonus does not grant additional copies of capstones.

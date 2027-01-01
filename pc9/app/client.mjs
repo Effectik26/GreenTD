@@ -154,7 +154,6 @@ function incoming(data) {
     probe();
     return;
   }
-  if(m.op==="labReply"){emit("labReply",{message:m.message,ok:m.ok,opId:m.opId,matchId:m.matchId});return;}
   if (m.op === "error") {
     if (!session) return fail(m.message);
     if (session && !seq) {
@@ -200,7 +199,7 @@ function incoming(data) {
   awaitingAck = !!m.s && !m.players[session.i].ack;
   send({ op: "received", seq });
   const c = m.s?.career?.[session.i];
-  if (!m.lab && !m.s?.lab && !m.training && !m.s?.training && c?.seq && lastReceipt !== m.matchId + "." + c.seq) {
+  if (!m.training && !m.s?.training && c?.seq && lastReceipt !== m.matchId + "." + c.seq) {
     lastReceipt = m.matchId + "." + c.seq;
     emit("progress", {
       receipt: {
@@ -358,7 +357,6 @@ parentPort.on("message", (m) => {
     if(session && socket?.readyState===1 && (!latestFrame?.s||(["lost","won"].includes(latestFrame.s.phase)&&latestFrame.s.finale>=5)))
       send({op:"profileLoadout",profile:m.profile,wire:wireVersion,matchId});
   } else if (m.type === "action") {
-    if(m.action.op==="lab"&&(!server||session?.i!==0))return;
     if (["create", "join"].includes(m.action.op)) return void begin(m.action);
     if (
       !socket ||

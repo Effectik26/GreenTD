@@ -42,8 +42,8 @@ const iconSvg=(id,def)=>{let n=symbolKeys.findIndex(k=>String(id).toLowerCase().
 const gameModeCards=(room,i)=>{
  const curse=room?.mode==="curse";
  return `<section class="curse-mode-pick" aria-label="${tr("Игровой режим")}"><header>${tr("Режим обороны")} ${i ? `<small>${tr("Выбирает ведущий")}</small>`:""}</header><div class="curse-mode-grid">
- <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/heart-solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>${tr("Классический")}</strong><small>${room.lab?"40 волн · тест":getLanguage()==="ru"?"40 волн · обычные правила":"40 waves · standard rules"}</small></button>
- <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/heart.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>${tr("Проклятие Бездны")}</strong><small>${room.lab?"40 волн · тест":getLanguage()==="ru"?"40 волн · заклинания · ×2 XP":"40 waves · spells · ×2 XP"}</small></button></div><p>${getLanguage()==="ru"?(curse?"Трон вдвое слабее. Заклинания и обязательные Врата Бездны после 10-й, 20-й и 30-й волн.":"Защити трон. После 10-й, 20-й и 30-й волн можно открыть Врата Бездны."):(curse?"Half throne health. Spells and mandatory Abyss Gates after waves 10, 20 and 30.":"Defend the throne. Optional Abyss Gates after waves 10, 20 and 30.")}</p></section>`;
+ <button type="button" data-curse-mode="classic" aria-pressed="${!curse}" ${i?"disabled":""} style="--mode-image:url('/heart-solo.webp');--accent:#82e6c3"><i>${iconSvg("ward")}</i><strong>${tr("Классический")}</strong><small>${getLanguage()==="ru"?"40 волн · обычные правила":"40 waves · standard rules"}</small></button>
+ <button type="button" data-curse-mode="curse" aria-pressed="${curse}" ${i?"disabled":""} style="--mode-image:url('/heart.webp');--accent:#d28dff"><i>${iconSvg("hole")}</i><strong>${tr("Проклятие Бездны")}</strong><small>${getLanguage()==="ru"?"40 волн · заклинания · ×2 XP":"40 waves · spells · ×2 XP"}</small></button></div><p>${getLanguage()==="ru"?(curse?"Трон вдвое слабее. Заклинания и обязательные Врата Бездны после 10-й, 20-й и 30-й волн.":"Защити трон. После 10-й, 20-й и 30-й волн можно открыть Врата Бездны."):(curse?"Half throne health. Spells and mandatory Abyss Gates after waves 10, 20 and 30.":"Defend the throne. Optional Abyss Gates after waves 10, 20 and 30.")}</p></section>`;
 };
 export const curseFXMode=()=>juiceSettings().quality===0?"off":juiceSettings().quality===1?"reduced":"full";
 const optionList=(options,selected)=>options.map(([value,caption])=>`<option value="${value}" ${String(selected)===String(value)?"selected":""}>${tr(caption)}</option>`).join("");
@@ -130,7 +130,7 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
    if(ab.id==="intervention"&&(s.hp<=0||s.hp>=s.maxHp))return "Трон не нуждается в лечении";
    if(ab.id==="fury"&&!Object.values(s.built).some(t=>t.power))return "Нет атакующих башен";
   }
-  if(ab.id==="distortion"&&!s.lab?.noCooldown){
+  if(ab.id==="distortion"){
    const f=layouts[s.map],pos=f.views?.[s.gates[seat]]??Object.values(s.built).find(t=>t.i===seat)?.pos??f.paths[s.gates[seat]][0],nearby=Object.values(s.built).filter(t=>within(t.pos,pos,d.radius));
    const cd=p=>p.normal.some(x=>x.id!=="distortion"&&x.readyAt>s.elapsed);
    if(!cd(player())&&!(d.allies&&state().players.some((x,j)=>j!==seat&&cd(x)&&nearby.some(t=>t.i===j)))&&!(d.haste&&nearby.length))return "Нет перезаряжающихся способностей";
@@ -149,8 +149,8 @@ export function createHardcoreUI({send,note,groundAt,projectGround,enemyAt,close
   if(why){fail(why,slot);return false;}
   // The UI never spends charges or sets a cooldown. A confirmed snapshot must
   // show readyAt/charge changing before we animate successful activation.
-  if(!s.lab?.noCooldown)pend.set(slot,{id:ab.id,readyAt:ab.readyAt,charge:ab.charge,sent:performance.now()});
-  if(!s.lab?.noCooldown)localSlots[slot]?.b.classList.add("pending");
+  pend.set(slot,{id:ab.id,readyAt:ab.readyAt,charge:ab.charge,sent:performance.now()});
+  localSlots[slot]?.b.classList.add("pending");
   send("curseCast",{slot,...data});return true;
  }
  function clearTarget(){selectedSlot=null;mouse=null;targetPos=null;targetGuide.hidden=true;targetOuter.setAttribute("points","");targetInner.setAttribute("points","");for(const m of [...targetRunes,...targetUnits])m.setAttribute("hidden","");bar.querySelectorAll("[data-curse-slot]").forEach(b=>b.classList.remove("aiming"));document.body.classList.remove("curse-aiming");}

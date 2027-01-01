@@ -236,7 +236,7 @@ function cast(s,i,m){
    pos=fields(s).views?.[s.gates[i]]??Object.values(s.built).find(t=>t.i===i)?.pos??fields(s).paths[s.gates[i]][0];
    const nearbyTowers=towersAt(s,pos,d.radius);
    const hasCooldown=record=>record.normal.some(x=>x.id!=='distortion'&&x.readyAt>s.elapsed);
-   if(!s.lab?.noCooldown&&!hasCooldown(p)&&!(d.allies&&h.players.some((x,j)=>j!==i&&hasCooldown(x)&&nearbyTowers.some(t=>t.i===j)))&&!(d.haste&&nearbyTowers.length))return false;
+   if(!hasCooldown(p)&&!(d.allies&&h.players.some((x,j)=>j!==i&&hasCooldown(x)&&nearbyTowers.some(t=>t.i===j)))&&!(d.haste&&nearbyTowers.length))return false;
   }
  }
  if(q.id==='ward'&&(h.throneLockUntil>s.elapsed||s.hp<=0))return false;

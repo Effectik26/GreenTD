@@ -102,7 +102,7 @@ function casinoItem(it,merchant){
   sections:[text("Где получить",!it.unique&&merchant.enabled?"Грум или временная лавка торговца.":"Грум."),text("Использование","Купленный предмет лежит в сумке. Одинаковые предметы на одной башне не дают повторный бонус.")]});
 }
 export function buildAtlas(difficulty="normal",players=1,live={}){
- const waves=Array.from({length:live.lab?40:waveCap(live.mode)},(_,i)=>i+1);
+ const waves=Array.from({length:waveCap(live.mode)},(_,i)=>i+1);
  const d=Object.hasOwn(levels,difficulty)?difficulty:"normal", n=Math.max(1,Math.min(4,Number(players)||1));
  const s={mode:live.mode,difficulty:d,n,laneSize:live.laneSize??n,special:live.special??specialDefaults,weather:null};
  const sky=live.sky??skyDefaults, merchant=merchantConfig;
@@ -169,7 +169,7 @@ export function buildAtlas(difficulty="normal",players=1,live={}){
   row("stacking","Пределы эффектов","Правила","Ограничения действуют даже при нескольких источниках.",{stats:[stat("Замедление врага",p(limits.slow)),stat("Замедление босса",p(limits.bossSlow)),stat("Суммарный бонус золота за добивание",p(limits.gold))]}),
  ];
  const profileRows=[
-  row("profile","Профиль и звания","Прогресс","Опыт, уровни и кристаллы уникальности сохраняются между матчами.",{stats:[stat("Максимум",MAX+" уровней"),stat("До уровня 2",cost(1)+" XP"),stat("Текущая сложность",levels[d].name),stat("Множитель",live.lab?0:difficultyRate[d]),...ranks.filter(([l])=>l<=MAX).map(([l,t])=>stat("Уровень "+l,t))],sections:[text("Награды",Object.entries(rewards).map(([k,v])=>({normal:"Враг",elite:"Элита",boss:"Босс",waves:"Волна",milestones:"Каждые "+milestone+" волн",wins:"Победа"}[k]??k)+": "+fmt(v[0])+" XP / "+fmt(v[1])+" кр.").join(" · "))]}),
+  row("profile","Профиль и звания","Прогресс","Опыт, уровни и кристаллы уникальности сохраняются между матчами.",{stats:[stat("Максимум",MAX+" уровней"),stat("До уровня 2",cost(1)+" XP"),stat("Текущая сложность",levels[d].name),stat("Множитель",difficultyRate[d]),...ranks.filter(([l])=>l<=MAX).map(([l,t])=>stat("Уровень "+l,t))],sections:[text("Награды",Object.entries(rewards).map(([k,v])=>({normal:"Враг",elite:"Элита",boss:"Босс",waves:"Волна",milestones:"Каждые "+milestone+" волн",wins:"Победа"}[k]??k)+": "+fmt(v[0])+" XP / "+fmt(v[1])+" кр.").join(" · "))]}),
 
  ];
  const talentRows=[

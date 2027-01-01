@@ -73,14 +73,14 @@ function get(name) {
  if(!jobs.has(name))jobs.set(name,loader.loadAsync("./"+name+".glb").then(g=>{
   g.scene.traverse(m=>{ if(!m.isMesh)return; m.castShadow=false; m.receiveShadow=true; m.geometry.computeBoundingSphere(); });
   assets.set(name,g.scene);artRevision++;
- }).catch(error=>{console.warn("GreenTD: модель башни не загрузилась",name,error);return null;}));
+ }).catch(error=>{if(name==="vein")jobs.delete(name);console.warn("GreenTD: модель башни не загрузилась",name,error);return null;}));
  return null;
 }
 let previewAssetWarm;
 export function prepareTowerPreviewAssets(){
  if(!previewAssetWarm){
   get("vein");
-  previewAssetWarm=Promise.all([jobs.get("vein"),loadCitadel("citadel").catch(()=>null)]);
+  previewAssetWarm=Promise.all([jobs.get("vein"),loadCitadel("citadel").catch(()=>null)]).finally(()=>{previewAssetWarm=null;});
  }
  return previewAssetWarm;
 }
@@ -90,6 +90,7 @@ export function prepareTowerPreviewAssets(){
 const previewNames=["falcon","mortar","winter","spire","brew","eye","wing","solar-preview/0","vein"];
 const pendingPreview=new Map();let requestedPreview;
 export function cancelTowerPreview(){requestedPreview=null;}
+export function previewCached(t){if(t.chaos)return false;const k=t.k??t.j,v=amethystTowerVariant({...t,k}),name=k===7?"solar-preview/"+(t.aura??0):previewNames[k],shown=active.get("tower/atlas");return warmRoots.has(warmKey(name,v))||(shown?.userData.name===name&&shown?.userData.towerVariant===v);}
 export function prepareTowerPreview(t){
  if(t.chaos){requestedPreview="chaos";return loadCitadel("citadel").then(()=>true,()=>false);}
  const k=t.k??t.j,variant=amethystTowerVariant({...t,k});
@@ -113,9 +114,7 @@ export function prepareTowerPreview(t){
      resolve(true);
     }catch(error){console.warn("VOIDWARD tower preview",name,variant,error);resolve(false);}
    };
-   // Two frames let the newly selected title and matching portrait appear
-   // before the CPU builds a previously unseen high-detail model.
-   if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>requestAnimationFrame(()=>typeof requestIdleCallback==="function"?requestIdleCallback(()=>void start(),{timeout:220}):setTimeout(()=>void start(),0)));else setTimeout(()=>void start(),0);
+   if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>setTimeout(start,0));else setTimeout(start,0);
  });
  pendingPreview.set(key,work);void work.finally(()=>pendingPreview.delete(key));
  return work;

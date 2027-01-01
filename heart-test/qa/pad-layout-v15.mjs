@@ -8,7 +8,7 @@ const T=await load('three.js');
 const {createProjection}=await load('heart-family-projection.mjs');
 const {layouts,strideOf,initialPlots,position,owner,isOpen}=await load('data.mjs');
 const {wireVersion}=await load('protocol.mjs');
-assert.equal(wireVersion,197);
+assert.equal(wireVersion,198);
 const results=[];
 const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function routeDist(p,route){let min=Infinity;for(let j=1;j<route.length;j++){const a=route[j-1],b=route[j],dx=b[0]-a[0],dz=b[1]-a[1],den=dx*dx+dz*dz;if(!den)continue;const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/den));min=Math.min(min,d(p,[a[0]+t*dx,a[1]+t*dz]));}return min}

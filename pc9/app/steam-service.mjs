@@ -22,7 +22,7 @@ export function decodeLobby(lobby,requireOpen=true){
   const m=JSON.parse(lobby.getData("vtd")??"null");
   const id=sid(lobby.id),nativeOwner=requireOpen?null:sid(lobby.getOwner()),owner=sid(m?.owner),count=Number(lobby.getMemberCount()),limit=Number(lobby.getMemberLimit()??(requireOpen?m?.slots:0));
   if(!m||m.game!==GAME_KEY||m.schema!==STEAM_SCHEMA||m.wire!==wireVersion||!id||!owner||(nativeOwner&&nativeOwner!==owner)||(!requireOpen&&nativeOwner!==owner)||
-     ![2,3,4].includes(m.slots)||!available(m.map,m.slots,m.lab===true)||!(Object.keys(levels).includes(m.difficulty)||m.lab===true&&m.difficulty==="siege")||!validPlayMode(m.mode)||
+     ![2,3,4].includes(m.slots)||!available(m.map,m.slots)||!(Object.keys(levels).includes(m.difficulty))||!validPlayMode(m.mode)||
      !Object.hasOwn(VISIBILITY,m.visibility)||!Number.isSafeInteger(count)||count<1||count>4||
      !Number.isSafeInteger(limit)||limit<2||limit>4||m.slots>limit||!["opening","open","playing","closed"].includes(m.state))return null;
   if(requireOpen&&(m.state!=="open"||count>=m.slots||!/^[A-F0-9]{5}$/.test(m.code)))return null;
@@ -133,7 +133,7 @@ export class SteamService {
   try{
    const slots=Math.min(this.route.n,f.n??this.route.n);
    // Never advertise more seats than the lobby capacity.
-   this.setMeta({state:f.s?"playing":"open",code:f.code,map:f.map,mode:f.mode,difficulty:f.difficulty,slots,lab:!!f.lab});
+   this.setMeta({state:f.s?"playing":"open",code:f.code,map:f.map,mode:f.mode,difficulty:f.difficulty,slots});
   }catch{this.leave();this.onClosed("Не удалось обновить Steam-лобби.");}
  }
  leave(){
