@@ -35,15 +35,28 @@ try{
  await select('#difficulty',difficulty);await click(`[data-curse-mode="${mode}"]`);await wait(()=>js(`document.querySelector('[data-curse-mode="${mode}"]')?.getAttribute('aria-pressed')==='true'`),60000,'mode selected');
  await wait(()=>js("!document.querySelector('[data-a=start]')?.disabled"),90000,'start enabled');
  let t=Date.now();await click('[data-a=start]');
- if(mode==='curse'){await wait(()=>js("!!document.querySelector('.curse-draft-card') || !!document.querySelector('.waveTag')"),240000,'draft or HUD');if(await js("!!document.querySelector('.curse-draft-card')")){await click('.curse-draft-card');await click('[data-curse-confirm]')}}
  await wait(()=>js("!!document.querySelector('canvas[data-map-ready=true]')"),600000,'real map first paint '+map);console.log('MAP',map,mode,difficulty,'first-paint ms',Date.now()-t);
  await wait(()=>js("document.querySelector('.waveTag')?.textContent?.includes('/40')"),90000,'40-wave HUD');
  const count=map==='heart'?16:24,open=map==='heart'?8:12;
  await wait(async()=>{const hud=await js("document.querySelector('.landStats')?.textContent??''");return hud.split(' ').join('').includes(`${open}/${count}`)?hud:false},90000,'new pad count in HUD');
  console.log('PAD HUD',map,await js("document.querySelector('.landStats')?.textContent??''"));
  await wait(()=>js("!document.querySelector('#map-render-status') || document.querySelector('#map-render-status').hidden"),90000,'no map loading error');
- await js("document.querySelector('[data-a=wave]')?.click()");
- await wait(()=>js("!!document.querySelector('#leftCount') || /[2-9]\\/40/.test(document.querySelector('.waveTag')?.textContent||'')"),120000,'first active wave');
+ await post("Page.bringToFront");
+ let last="";
+ await wait(async()=>{
+  const result=await js(`(()=>{
+   const q=s=>document.querySelector(s);
+   if(q("#leftCount"))return "active";
+   const draft=q("dialog[open] [data-curse-card]:enabled"),wave=q("[data-a=wave]:enabled");
+   const state=[q("#clock")?.textContent,q(".stopped")?.textContent,q("dialog[open]")?.id,q(".waveTag")?.textContent,q(".curse-draft-message")?.textContent,q(".panel.summary")?.innerText?.slice(0,60)];
+   if(document.body.classList.contains("paused"))q("[data-a=pause]")?.click();
+   else if(draft){draft.click();q("dialog[open] [data-curse-confirm]:enabled")?.click()}
+   else if(wave)wave.click();
+   return JSON.stringify(state)
+  })()`);
+  if(result!==last){console.log("Wave state",map,result);last=result}
+  return result==="active";
+ },150000,"first active wave");
  console.log('PASS first active native wave',map);
   assert.deepEqual(errors,[]);console.log('PASS native',map,mode,difficulty,'wave');
 }finally{ws.close()}

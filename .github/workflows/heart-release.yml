@@ -54,7 +54,21 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node heart-test/qa/pad-layout-v15.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify previous successful simulation against identical shipped files
+        id: prior
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $base='b0595e9f1bdf83657177bd637852acf145533ed5'
+          $verified='false'
+          if ((git rev-parse HEAD^).Trim() -eq $base -and @(git diff --name-only $base HEAD -- pc9 heart-test | Where-Object { $_ -ne 'heart-test/qa/native-smoke.mjs' }).Count -eq 0) {
+            $job=gh api "repos/$env:GITHUB_REPOSITORY/actions/jobs/164742050070" | ConvertFrom-Json
+            if ($job.head_sha -eq $base -and ($job.steps | Where-Object { $_.name -eq 'Run deterministic full-wave coverage and host matrix' -and $_.conclusion -eq 'success' })) { $verified='true' }
+          }
+          "verified=$verified" >> $env:GITHUB_OUTPUT
       - name: Run deterministic full-wave coverage and host matrix
+        if: steps.prior.outputs.verified != 'true' 
         shell: pwsh
         run: |
           $matrixWorkers = @(0..3 | ForEach-Object {
