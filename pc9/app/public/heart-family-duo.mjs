@@ -31,7 +31,9 @@ const wp=[
  [-16.82,-8.81],[-15.52,-6.28],[-16.01,-1.34],[-16.72,2.38],
  [-18.87,6.70],[-12.62,8.74],[-9.36,11.59],[-9.47,5.73],
  [-14.37,7.22],[-21.14,-9.54],[-5.95,8.41],[-15.99,12.95],
- [-18.32,-2.94],[-12.49,3.48],[-11.42,-2.25],[-11.21,13.52]
+ [-18.32,-2.94],[-12.49,3.48],[-11.42,-2.25],[-11.21,13.52],
+ // Eight additional, mirrored terrain-checked original sockets.
+ [-11.5,6.75],[-22.5,-5.5],[-12.5,-4.75],[-8.75,1.5],[-7.0,11.0],[-14.25,-10.25],[-15.25,15.25],[-10.0,-4.25]
 ];
 const ep=wp.map(([x,z])=>[-x,z]);
 const paths=[west,east];
@@ -39,9 +41,9 @@ const heartDuo={
  id:"heart-duo",
  name:"Изумрудные бастионы",
  nameEn:"Emerald Bastions",
- description:"Две равные извилистые дороги сквозь горные бастионы, два моста над Бездной, 32 площадки. Торговец и казино в северной роще.",
- descriptionEn:"Two balanced serpentine roads through mountain bastions, two bridges over the Abyss and 32 build sites. Merchant and casino in the northern grove.",
- paths,roads:paths,widths:[1,1],pads:[wp,ep],starter:8,core:[0,0],
+ description:"Две равные извилистые дороги сквозь горные бастионы, два моста над Бездной, 48 площадок, из них 24 открыты. Торговец и казино в северной роще.",
+ descriptionEn:"Two balanced serpentine roads through mountain bastions, two bridges over the Abyss and 48 build sites, 24 initially open. Merchant and casino in the northern grove.",
+ paths,roads:paths,widths:[1,1],pads:[wp,ep],starter:12,bakedPads:16,core:[0,0],
  walls:[],homes:[],props:[],
  sectors:["Западный изумрудный бастион","Восточный изумрудный бастион"],
  merchant:[-4.5,-15],ogre:[4.5,-15],

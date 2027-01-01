@@ -96,19 +96,105 @@ export function openStage(parent, t, dt, quality, zoom) {
   wide = zoom;
   gen++;
 }
+// Reuse the expensive cloned skeleton + bound animation tracks between
+// waves. Warm a few actors off the render callback, prioritising the next
+// wave's kinds. The bounded free pool excludes live actors.
+const POOL_PER_LOD = 24, POOL_TOTAL = 144;
+const warmJobs = new Map();
+const yieldTask = () => new Promise(resolve => setTimeout(resolve, 0));
+let created = 0, cold = 0;
+function makeActor(id) {
+  const asset = meshes.get(id), root = clone(asset.scene),
+    mix = new T.AnimationMixer(root);
+  root.traverse(m => {
+    if (!m.isSkinnedMesh) return;
+    m.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 2.48);
+    // A bone texture is otherwise first allocated synchronously at draw.
+    if (!m.skeleton.boneTexture) m.skeleton.computeBoneTexture();
+  });
+  created++;
+  return { root, mix, id, amethyst: !!asset.amethyst,
+    actions: Object.fromEntries(asset.animations.map(a => [a.name, mix.clipAction(a)])) };
+}
+function disposeActor(p) {
+  p.mix.uncacheRoot(p.root);
+  p.root.traverse(m => m.skeleton?.dispose());
+  p.fade?.forEach(f => f.mat.dispose());
+}
+function binFor(id) {
+  const bin = free.get(id) || [];
+  // Insertion order is recency: warm and active types retain priority.
+  free.delete(id); free.set(id, bin);
+  return bin;
+}
+function totalFree() {
+  let n = 0;
+  for (const bin of free.values()) n += bin.length;
+  return n;
+}
+function roomFor(id) {
+  if (totalFree() < POOL_TOTAL) return true;
+  for (const [other, bin] of free)
+    if (other !== id && bin.length > 2) {
+      disposeActor(bin.shift()); return true;
+    }
+  return false;
+}
 function release(key, p) {
   active.delete(key);
   p.root.removeFromParent();
-  const bin = free.get(p.id) || [];
-  free.set(p.id, bin);
-  if (bin.length < 10) {
-    p.mix.stopAllAction();
-    p.anim = null;
-    p.facing = null;
-    bin.push(p);
-  } else {
-    p.root.traverse((m) => m.skeleton?.dispose());
-    p.fade?.forEach((f) => f.mat.dispose());
+  p.mix.stopAllAction();
+  p.anim = null; p.facing = null;
+  if (p.fade) for (const {o, original} of p.fade) {
+    o.material = original; o.castShadow = true;
+  }
+  const bin = binFor(p.id);
+  if (bin.length < POOL_PER_LOD && roomFor(p.id)) bin.push(p);
+  else disposeActor(p);
+}
+async function warmId(id, minimum) {
+  let job = warmJobs.get(id);
+  if (job) { job.minimum = Math.max(job.minimum, minimum); return job.promise; }
+  job = {minimum};
+  warmJobs.set(id, job);
+  job.promise = (async () => {
+    if (!await request(id)) return;
+    const bin = binFor(id);
+    while (bin.length < job.minimum) {
+      // Yield before every clone. No clone batch inside an animation frame.
+      await yieldTask();
+      if (bin.length >= job.minimum || !roomFor(id)) break;
+      bin.push(makeActor(id));
+    }
+  })().finally(() => warmJobs.delete(id));
+  return job.promise;
+}
+export async function warmNPCInstances(kinds, minimum=2) {
+  minimum = Math.min(POOL_PER_LOD, Math.max(1, minimum|0));
+  for (const k of kinds) {
+    if (!Number.isInteger(k) || k<0 || k>8) continue;
+    // Sequential LODs avoid several expensive clones in a single task.
+    await warmId(String(k), minimum);
+    await warmId(k+"b", minimum);
+  }
+}
+export function npcPoolStats() {
+  return {created,cold,free:totalFree(),active:active.size,
+    byId:Object.fromEntries([...free].map(([id,bin])=>[id,bin.length]))};
+}
+export function resetNPCStage() {
+  for (const [key,p] of active) release(key,p);
+}
+const compiled = new WeakMap();
+export async function prepareNPCPrograms(renderer,camera,scene,kinds) {
+  let done=compiled.get(renderer);
+  if(!done)compiled.set(renderer,done=new Set());
+  for (const k of kinds) for (const id of [String(k), k+"b"]) {
+    if (done.has(id) || !meshes.has(id)) continue;
+    done.add(id);
+    try { await renderer.compileAsync(meshes.get(id).scene,camera,scene); }
+    catch(e) { done.delete(id); console.warn("VOIDWARD NPC shader prewarm",id,e); }
+    await yieldTask();
   }
 }
 export function endStage() {
@@ -136,7 +222,9 @@ export function actor(
   opacity = 1,
   deathTint = null,
 ) {
-  let id = (clip === "death" && active.get(key)?.id) ||
+  // A falling battlefield actor retains its LOD. Atlas uses a shared book
+  // key across selections, so retaining the previous book ID is incorrect.
+  let id = (key !== "book" && clip === "death" && active.get(key)?.id) ||
         "" + k + (wide < 1.65 || (q === 0 && wide < 3.1) ? "b" : "");
   if (!meshes.has(id)) {
     if (!newNPCKinds.test(id)) return false;
@@ -159,25 +247,8 @@ export function actor(
     p = null;
   }
   if (!p) {
-    p = free.get(id)?.pop();
-    if (!p) {
-      const asset = meshes.get(id),
-        root = clone(asset.scene),
-        mix = new T.AnimationMixer(root);
-      root.traverse((m) => {
-        if (m.isSkinnedMesh)
-          m.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 2.48);
-      });
-      p = {
-        root,
-        mix,
-        id,
-        amethyst: !!asset.amethyst,
-        actions: Object.fromEntries(
-          asset.animations.map((a) => [a.name, mix.clipAction(a)]),
-        ),
-      };
-    }
+    p = binFor(id).pop();
+    if (!p) { cold++; p=makeActor(id); }
     p.facing = heading;
     group.add(p.root);
     active.set(key, p);

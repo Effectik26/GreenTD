@@ -1,4 +1,4 @@
-name: VOIDWARD TD Heart Family V14 Full Test
+name: VOIDWARD TD Heart Family V15 Full Test
 on:
   workflow_dispatch:
   push:
@@ -28,12 +28,12 @@ jobs:
           python-version: '3.12'
       - name: Fetch pinned stable Windows runtime (without changing stable release)
         run: curl.exe -fsSL --retry 3 https://github.com/Effectik26/GreenTD/releases/download/v0.24.3/VOIDWARD-TD-0.24.3-Win64.zip -o stable-win64.zip
-      - name: Assemble and hash-check exact V14 app
+      - name: Assemble and hash-check exact V15 app
         run: python heart-test/build.py stage stable-win64.zip build/VOIDWARD-TD-Demo
       - name: Run deterministic full-wave coverage, training and protocol tests
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force qa/map-results | Out-Null
+          New-Item -ItemType Directory -Force qa/map-results,qa/pads | Out-Null
           node heart-test/qa/map-training.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node heart-test/qa/map-progression.mjs
@@ -41,6 +41,8 @@ jobs:
           node heart-test/qa/actor-static-regression.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node heart-test/qa/tower-models.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node heart-test/qa/pad-layout-v15.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $matrixWorkers = @(0..3 | ForEach-Object {
             Start-Process -PassThru -NoNewWindow -FilePath 'node' -ArgumentList 'heart-test/qa/map-matrix.mjs','4',"$_",'--coverage' -RedirectStandardOutput "qa/map-results/ci-matrix-$_.log" -RedirectStandardError "qa/map-results/ci-matrix-$_.err"
@@ -64,12 +66,12 @@ jobs:
             }
           }
       - name: Package verified Windows client
-        run: python heart-test/build.py package build/VOIDWARD-TD-Demo VOIDWARD-TD-0.24.3-Heart-V14-Test-Win64.zip
+        run: python heart-test/build.py package build/VOIDWARD-TD-Demo VOIDWARD-TD-0.24.3-Heart-V15-Test-Win64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: Heart-V14-Test-Win64
+          name: Heart-V15-Test-Win64
           path: |
-            VOIDWARD-TD-0.24.3-Heart-V14-Test-Win64.zip
+            VOIDWARD-TD-0.24.3-Heart-V15-Test-Win64.zip
             SHA256SUMS.txt
           compression-level: 0
           retention-days: 30
@@ -77,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Heart-V14-QA
+          name: Heart-V15-QA
           path: qa/map-results/
           retention-days: 30
       - name: Publish separate verified test prerelease (not Latest)
@@ -85,14 +87,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag='v0.24.3-test-heart-v14'
+          $tag='v0.24.3-test-heart-v15'
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Existing test release is preserved; use a new version.' }
-          gh release create $tag VOIDWARD-TD-0.24.3-Heart-V14-Test-Win64.zip SHA256SUMS.txt --target $env:GITHUB_SHA --title 'VOIDWARD TD · Heart Family V14 · Full Test' --notes-file heart-test/QA-REPORT.txt --prerelease --latest=false --draft --repo $env:GITHUB_REPOSITORY
+          gh release create $tag VOIDWARD-TD-0.24.3-Heart-V15-Test-Win64.zip SHA256SUMS.txt --target $env:GITHUB_SHA --title 'VOIDWARD TD · Heart Family V15 · Full Test' --notes-file heart-test/QA-REPORT.txt --prerelease --latest=false --draft --repo $env:GITHUB_REPOSITORY
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $rel=gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" | ConvertFrom-Json | Where-Object tag_name -eq $tag
           if (!$rel.draft -or !$rel.prerelease) { throw 'Release must be draft prerelease' }
-          $name='VOIDWARD-TD-0.24.3-Heart-V14-Test-Win64.zip'
+          $name='VOIDWARD-TD-0.24.3-Heart-V15-Test-Win64.zip'
           $asset=$rel.assets | Where-Object name -eq $name
           if (!$asset -or $asset.size -ne (Get-Item $name).Length) { throw 'Remote asset size differs' }
           $remote=$asset.digest

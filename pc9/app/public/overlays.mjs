@@ -225,7 +225,7 @@ export function feed(r, i, send) {
       }
     }
   first = false;
-  if (s.phase === "won") banner.firstElementChild.textContent = `HEART V14 TEST　 /　 ${s.w} / ${s.w}`;
+  if (s.phase === "won") banner.firstElementChild.textContent = `HEART V15 TEST　 /　 ${s.w} / ${s.w}`;
   banner.hidden =
     s.phase !== "won" ||
     s.finale >= 5 ||

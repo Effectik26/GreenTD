@@ -143,3 +143,12 @@ html.atlas-active:has(#worldAtlas[data-model]) body.title{
 /* Real tower portrait covers only the preview pane during cold geometry/asset loading. */
 .atlas-preview-placeholder{display:none;}
 .atlas-stage[data-preview-wait] .atlas-preview-placeholder{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:radial-gradient(#34273f,#14111c);pointer-events:none;}
+
+/* Mask the whole scene while a new Atlas selection is preparing or has not yet
+   rendered. The previous model, battlefield and menu may never show through. */
+body:is(.title,.game,.collection) #worldAtlas[data-model][data-preview-pending],
+#worldAtlas[data-model][data-preview-pending]{background:#161721;}
+.atlas-preview-loading{display:none;}
+.atlas-stage[data-preview-wait] .atlas-preview-loading{display:grid;place-items:center;position:absolute;inset:0;overflow:hidden;background:radial-gradient(#34273f,#14111c);}
+.atlas-preview-loading span{z-index:1;align-self:end;margin-bottom:24px;padding:4px 8px;border-radius:3px;background:#161721d9;color:#d5c5a5;font-size:11px;}
+.atlas-stage[data-preview-wait] .atlas-preview-placeholder{background:none;}

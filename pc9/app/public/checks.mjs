@@ -113,7 +113,7 @@ export function validate() {
         f.pads.length === f.paths.length &&
         f.sectors.length === f.paths.length &&
         f.paths.every((path) => path.at(-1).every((x, i) => x === f.core[i])) &&
-        f.pads.every((b) => b.length === 16),
+        f.pads.every((b) => b.length === (map === "heart" ? 16 : 24)),
       map,
     );
     for (const difficulty of Object.keys(levels))

@@ -1,0 +1,46 @@
+[
+  {
+    "map": "heart-solo",
+    "pads": 24,
+    "perSector": 24,
+    "freePerSector": 12,
+    "extraRealSockets": 8,
+    "extraTriangles": 8992,
+    "minPad": 2.4065951051225873,
+    "minRoute": 1.8480871820133877,
+    "maxRoute": 2.8965947087247126
+  },
+  {
+    "map": "heart-duo",
+    "pads": 48,
+    "perSector": 24,
+    "freePerSector": 12,
+    "extraRealSockets": 16,
+    "extraTriangles": 17984,
+    "minPad": 2.2718494668441385,
+    "minRoute": 2.5283452072992327,
+    "maxRoute": 4.804212818987238
+  },
+  {
+    "map": "heart-trio",
+    "pads": 72,
+    "perSector": 24,
+    "freePerSector": 12,
+    "extraRealSockets": 24,
+    "extraTriangles": 26976,
+    "minPad": 2.2638462845343543,
+    "minRoute": 2.2940400116824473,
+    "maxRoute": 5.26612651341572
+  },
+  {
+    "map": "heart",
+    "pads": 64,
+    "perSector": 16,
+    "freePerSector": 8,
+    "extraRealSockets": 0,
+    "extraTriangles": 0,
+    "minPad": null,
+    "minRoute": null,
+    "maxRoute": 0
+  }
+]

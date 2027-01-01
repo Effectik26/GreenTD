@@ -12,12 +12,20 @@ async function click(selector){await wait(()=>js(`!!document.querySelector(${JSO
 async function select(selector,value){await wait(()=>js(`!!document.querySelector(${JSON.stringify(selector)})`),90000,selector);await js(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return e.value})()`)}
 try{
  await post('Runtime.enable');await wait(()=>js("!!document.querySelector('.gateway.solo')"),120000,'main menu');
- assert.equal(await js('document.title'),'VOIDWARD TD · Heart Family V14 Test');
+ assert.equal(await js('document.title'),'VOIDWARD TD · Heart Family V15 Test');
  await wait(()=>js("!document.querySelector('#crystal-loading') || document.querySelector('#crystal-loading').hidden"),90000,'intro finished');
  if(map==='heart-solo'){
   await click('[data-a="book"]');await wait(()=>js("!!document.querySelector('[data-atlas-entry=\"towers:tower-0\"]')"),90000,'tower atlas');
   const ids=await js("Array.from(document.querySelectorAll('[data-atlas-entry^=\"towers:tower-\"]'),e=>e.dataset.atlasEntry)");assert.equal(new Set(ids).size,10,'nine towers plus Chaos');
   for(const id of ids){let t=Date.now();await click(`[data-atlas-entry="${id}"]`);await wait(()=>js("!!document.querySelector('#worldAtlas .atlas-detail img')?.naturalWidth"),90000,'Atlas icon '+id);console.log('ATLAS',id,'icon ready ms',Date.now()-t)}
+  const rapid=await js(`(async()=>{
+    const root=document.querySelector('#worldAtlas');let count=0,leaks=0;
+    const check=()=>{if(root.hasAttribute('data-preview-pending')&&getComputedStyle(root).backgroundColor==='rgba(0, 0, 0, 0)')leaks++};
+    for(let i=0;i<24;i++){const k=i%3===0?'npcs':i%3===1?'bosses':'towers';const section=root.querySelector('[data-atlas-section="'+k+'"]');section?.click();const buttons=[...root.querySelectorAll('[data-atlas-entry]')];if(buttons.length)buttons[i%buttons.length].click();const variant=root.querySelector('[data-atlas-variant]');if(variant?.options.length){variant.value=String(i%variant.options.length);variant.dispatchEvent(new Event('change',{bubbles:true}))}check();count++;await new Promise(r=>setTimeout(r,25));}
+    root.querySelector('[data-atlas-section=towers]').click();root.querySelector('[data-atlas-entry="towers:tower-8"]').click();const v=root.querySelector('[data-atlas-variant]');v.value='7';v.dispatchEvent(new Event('change',{bubbles:true}));check();return {count,leaks}
+  })()`);assert.equal(rapid.count,24);assert.equal(rapid.leaks,0,'Atlas preview leaked through pending panel');
+  await wait(()=>js(`(()=>{const root=document.querySelector('#worldAtlas'),stage=root.querySelector('.atlas-stage');return root.dataset.previewPainted&&root.dataset.previewPainted===stage?.dataset.previewRequest&&!root.hasAttribute('data-preview-pending')&&root.querySelector('[data-atlas-entry="towers:tower-8"]').getAttribute('aria-pressed')==='true'&&root.querySelector('[data-atlas-variant]').value==='7'&&root.querySelector('.atlas-detail-head img').getAttribute('src').endsWith('amethyst-portrait-8-7.webp')})()`),180000,'latest requested Atlas model painted');
+  console.log('PASS native rapid Atlas selection: 24 switches, exact final request painted');
   await click('#worldAtlas .atlas-close');
  }
  await click('.gateway.solo');await wait(()=>js("!!document.querySelector('#field')"),90000,'solo lobby');
@@ -29,6 +37,8 @@ try{
  let t=Date.now();await click('[data-a=start]');if(mode==='curse'){await click('.curse-draft-card');await click('[data-curse-confirm]')}
  await wait(()=>js("!!document.querySelector('canvas[data-map-ready=true]')"),600000,'real map first paint '+map);console.log('MAP',map,mode,difficulty,'first-paint ms',Date.now()-t);
  await wait(()=>js("document.querySelector('.waveTag')?.textContent?.includes('/40')"),90000,'40-wave HUD');
+ const count=map==='heart'?16:24,open=map==='heart'?8:12;
+ await wait(()=>js(`new RegExp('${open}\\s*/\\s*${count}').test(document.querySelector('.landStats')?.textContent??'')`),90000,'new pad count in HUD');
  await wait(()=>js("!document.querySelector('#map-render-status') || document.querySelector('#map-render-status').hidden"),90000,'no map loading error');
  await click('[data-a=all]');await delay(3000);
  const shot=await post('Page.captureScreenshot',{format:'png'});assert.ok(shot.data.length>50000);await fs.mkdir('qa/map-results',{recursive:true});await fs.writeFile(`qa/map-results/native-${map}.png`,Buffer.from(shot.data,'base64'));

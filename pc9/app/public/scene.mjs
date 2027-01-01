@@ -34,7 +34,7 @@ import { bossModelKinds, bossMotion, bossPositionY, bossStage } from "./boss-cas
 import { preparingBoss } from "./sky.mjs";
 import { visual } from "./tuning.mjs";
 import { loadWarden, warden, hideWardens, resetWardens, previewWarden } from "./eclipse.mjs";
-import { finalTiming } from "./waves.mjs";
+import { finalTiming, pattern } from "./waves.mjs";
 import { setHeartActorLighting } from "./heart-actor-light.mjs";
 import { weatherAt } from "./heart-weather.mjs";
 import { daylight, lightState, wind } from "./dusk.mjs";
@@ -46,7 +46,7 @@ import {
   openStage,
   endStage,
   loadSky,
-  preload,
+  warmNPCInstances, prepareNPCPrograms, resetNPCStage,
 } from "./cast.mjs";
 import {alchemyEffects,kettleHeight} from "./cauldron.mjs";
 import { dim } from "./forge.mjs";
@@ -346,16 +346,63 @@ export function prepareWardenArt() {
   }
   return wardenWarm;
 }
+// Prepare upcoming wave clones outside the render loop and retain them
+// between waves. The initial batch and native shader compilation take
+// priority over speculative asset streaming.
+let preparedWaveKey="", upcomingActors=Promise.resolve();
+function upcomingKinds(s){
+  const w=Math.max(1,(s.w||0)+(s.phase==="prep"?1:0));
+  return [...new Set((pattern[w-1]||"").split("").map(Number).filter(k=>k>=0&&k<9))];
+}
+function prepareUpcomingActors(s){
+  if(s.phase!=="prep")return;
+  const kinds=upcomingKinds(s),key=s.map+":"+s.w+":"+kinds.join(",");
+  if(key===preparedWaveKey)return;
+  preparedWaveKey=key;
+  const want=Math.min(24,Math.max(12,Math.ceil((fields[s.map]?.paths.length||1)*8/Math.max(1,kinds.length))));
+  upcomingActors=warmNPCInstances(kinds,want).then(async()=>{
+    if(!soft&&firstMapPaint)await prepareNPCPrograms(r,cam,scene,kinds);
+    // A quick-start after the next intermission still has at least the
+    // first arrivals prepared, even if that intermission is very short.
+    if(preparedWaveKey===key&&lastState?.phase!=="fight"){
+      const lookahead=upcomingKinds({...s,w:(s.w||0)+1}).filter(k=>!kinds.includes(k));
+      await warmNPCInstances(lookahead,4);
+      if(!soft&&firstMapPaint)await prepareNPCPrograms(r,cam,scene,lookahead);
+    }
+  }).catch(e=>console.warn("VOIDWARD wave actor prewarm",e));
+}
+async function waitForPreparation(){
+  // Do not decode unrelated GLBs or allocate their pools while creeps are
+  // fighting. Incoming-wave requests still run independently on demand.
+  while(lastState?.phase==="fight")await new Promise(resolve=>setTimeout(resolve,250));
+  await upcomingActors;
+}
 function prepareActorsAfterMap(){
   if(!matchPreload)matchPreload=new Promise(resolve=>setTimeout(resolve,120))
     .then(async()=>{
-      // Stream only approved NPC LODs and the renewed boss/Abyss family.
-      // The prepared boss of the upcoming wave also requests its own model
-      // directly, so even quick starts never depend on legacy art.
-      await preload();
+      await upcomingActors;
+      if(!soft&&lastState?.phase==="prep")await prepareNPCPrograms(r,cam,scene,upcomingKinds(lastState));
+      // Warm all approved kinds only lightly; full pools are allocated for
+      // upcoming wave composition. Yield between each individual clone.
+      for(let k=0;k<9;k++){
+        await waitForPreparation();
+        await warmNPCInstances([k],2);
+        if(!soft&&k===0)await prepareNPCPrograms(r,cam,scene,[k]);
+      }
       const models=[...bossModelKinds,possessedLow.model,...Object.values(abyssRoster).map(s=>s.model)];
-      for(let i=0;i<models.length;i+=2)await Promise.all(models.slice(i,i+2).map(bossStage.request));
+      for(const k of models){
+        await waitForPreparation();
+        await bossStage.warm(k,1);
+      }
     }).catch(error=>console.warn("VOIDWARD match model prewarm",error));
+}
+const bossPrepared=new Map();
+function prepareBossActor(kind,minimum=1){
+  if((bossPrepared.get(kind)||0)>=minimum)return;
+  bossPrepared.set(kind,minimum);
+  bossStage.warm(kind,minimum).then(()=>{
+    if(!soft)return bossStage.preparePrograms(r,cam,scene,kind);
+  }).catch(e=>console.warn("VOIDWARD boss actor prewarm",e));
 }
 const mapStatus=document.createElement("output");
 mapStatus.id="map-render-status";mapStatus.hidden=true;mapStatus.setAttribute("role","status");
@@ -410,7 +457,8 @@ export function center(i, initial, variant) {
     // Atlas fetches selected art; match prep starts the first approved NPC
     // before terrain completes, with the rest streamed after first paint.
     prepareWardenArt();
-    preload([0]).catch(error=>console.warn("VOIDWARD first-wave art",error));
+    preparedWaveKey="";bossPrepared.clear();
+    prepareUpcomingActors(initial);
     if(isHeartFamily(initial.map)&&!towerGeometryReady)prepareTowerGeometry();
     // SwiftShader cannot asynchronously precompile all 72 tower variants.
     // Geometry still warms below; let new Cycles family maps reach the
@@ -457,6 +505,7 @@ export function center(i, initial, variant) {
     resetWardens();
     resetTowerStage();
     bossStage.reset();
+    resetNPCStage();
     bossBorn.clear();
     lastBoss = 0;
     hover = -1;
@@ -550,9 +599,10 @@ function update(s, time, seat=0, detail=quality) {
         cue("build", wallPosition(s.map, s.gates[i]));
     });
   }
-  if (preparingBoss(s)) bossStage.request(9 + bossId(s.w + 1));
+  prepareUpcomingActors(s);
+  if (preparingBoss(s)) prepareBossActor(9 + bossId(s.w + 1),4);
   if (["offer","vote","active"].includes(s.abyss?.status))
-    for (const skin of [possessedLow, ...Object.values(abyssRoster)]) bossStage.request(skin.model);
+    for (const skin of [possessedLow, ...Object.values(abyssRoster)]) prepareBossActor(skin.model,skin===possessedLow||skin===abyssRoster.possessed?8:2);
   oldUnits = new Map(lastState?.units.map((u) => [u.id, u]));
   let ids = new Set();
   for (let u of s.units) {
@@ -1553,7 +1603,7 @@ function showcase(book, time, aspect, dt) {
   if(stand&&k===3&&!book.chaos){
     const attack=chosen==="attack",cycle=age%3.12,fire=cycle-.78;
     const charge=attack&&fire<0?cycle/.78:0;
-    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    const modelReady=drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
     if(attack&&fire>=0){
       const chain=[[0,spireHeight(l)+.027,0],[1.42,.57,.52],[1.16,.48,-.97],[-1.32,.52,-.69]]
       for(let j=1;j<chain.length;j++){
@@ -1562,94 +1612,97 @@ function showcase(book, time, aspect, dt) {
         if(dt>=.064)stormBolts.hit([target[0],target[2]],target[1],(dt-.064)/.94,time,quality)
       }
     }
-    return;
+    return modelReady;
   }
   if(stand&&(k===0||k===5)){
     const attack=chosen==="attack",cycle=age%2.91,fire=cycle-.78,duration=.51,star=k===5;
     const charge=attack&&fire<0?cycle/.78:0,aim=attack?1.18-facing-.16:0;
-    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge,aim});
+    const modelReady=drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge,aim});
     if(attack&&fire>=0){
       const pos=[1.55,.64],path=f=>[pos[0]*f,flight(k,duration,f,.027+(star?eyeHeight:falconHeight)(l),.28),pos[1]*f]
       if(fire<duration)(star?starShot:falconShot)(path,fire/duration,time,quality)
       else (star?starHit:falconHit)(pos,.28,(fire-duration)/.87,quality)
     }
-    return
+    return modelReady
   }
   if(stand&&k===7){
-    drawTower({k,l,branch:book.branch??1,aura:book.aura??0},0,.027,0,facing,1,"atlas",{time,preview:true})
-    return
+    const modelReady=drawTower({k,l,branch:book.branch??1,aura:book.aura??0},0,.027,0,facing,1,"atlas",{time,preview:true})
+    return modelReady
   }
   if(stand&&k===6){
     const attack=chosen==="attack",cycle=age%2.86,fire=cycle-.78,duration=.61;
     const charge=attack&&fire<0?cycle/.78:0;
-    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    const modelReady=drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
     if(attack&&fire>=0){
       if(fire<duration)cutters.bolt([0,wingHeight(l)+.027,0],[1.61,.54,.86],fire/duration,time,quality,l);
       else cutters.hit([1.61,.86],.54,(fire-duration)/.81,time,quality);
     }
-    return;
+    return modelReady;
   }
   if(stand&&k===2){
     const attack=chosen==="attack",cycle=age%3.36,fire=cycle-.78,duration=.61;
     const charge=attack&&fire<0?cycle/.78:0;
-    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    const modelReady=drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
     if(attack&&fire>=0){
       const pos=[1.48,.74];
       if(fire<duration)iceStorm.bolt(f=>[pos[0]*f,(winterHeight(l)+.027)*(1-f)+.08*f+.62*f*(1-f),pos[1]*f],fire/duration,time,quality);
       else iceStorm.hit(pos,1.02,(fire-duration)/1.66,time,quality);
     }
-    return;
+    return modelReady;
   }
   if(stand&&k===1){
     const attack=chosen==="attack",cycle=age%3.36,fire=cycle-.78,duration=.76;
     const aim=attack?1.2-facing:0,charge=attack&&fire<0?cycle/.78:0;
-    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge,aim});
+    const modelReady=drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge,aim});
     if(attack&&fire>=0){
       const [d,b]=muzzle(l),x=Math.sin(1.2),z=Math.cos(1.2);
       if(fire<duration)siege.bolt(f=>[x*(d+(1.72-d)*f),(b+.027)*(1-f)+.078*f+2.59*f*(1-f),z*(d+(1.72-d)*f)],fire/duration,time,quality);
       else siege.hit([x*1.72,z*1.72],.078,(fire-duration)/1.62,time,quality);
     }
-    return;
+    return modelReady;
   }
   if(stand&&k===4){
     const attack=chosen==="attack",cycle=age%3.3,fire=cycle-.78,duration=.55;
     const charge=attack&&fire<0?cycle/.78:0;
-    drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
+    const modelReady=drawTower({k,l,branch:book.branch??1},0,.027,0,facing,1,"atlas",{time,preview:true,attackAge:attack&&fire>=0?fire:10,charge});
     if(attack&&fire>=0){
       const pos=[1.39,.64];
       if(fire<duration)brews.bolt(f=>[pos[0]*f,(kettleHeight(l)+.027)*(1-f)+.17*f+4.22*f*(1-f),pos[1]*f],fire/duration,time,quality);
       else brews.hit(pos,.17,(fire-duration)/1.62,time,quality);
     }
-    return;
+    return modelReady;
   }
   if(book.chaos){
     const attack=chosen==="attack", {charge,since,heavy}=previewAttack(age);
-    hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality,true,attack?Math.atan2(1.635,.56):undefined);
+    const modelReady=hearts.draw(0,.027,0,facing,1,time,attack?charge:0,attack?since:10,false,quality,true,attack?Math.atan2(1.635,.56):undefined);
     if(attack){
       const duration=heavy?.32:.22;
       const pos=[1.635,.56],p={from:[0,0],to:pos,preview:true,origin:2.736,end:.33,chaos:heavy?2:1};
       if(since<duration)attacks.bolt(p,since/duration,time,quality);
       else if(since<duration+.58)attacks.burst({pos,y:.33,radius:heavy?1.13:.76,chaos:p.chaos},(since-duration)/.58,quality);
     }
-    return;
+    return modelReady;
   }
+  let modelReady=false;
   joint(0, 0.027, 0, facing, 0, 0, 1, () => {
     if (stand) {
       const o = { k, l, branch: book.branch ?? (l > 2 ? 1 : 0), aura:book.aura };
-      if (drawTower(o, 0, .027, 0, facing, 1, "atlas", {time, detail:true, preview:true})) return;
-      return tower(o, time, true);
+      modelReady=drawTower(o, 0, .027, 0, facing, 1, "atlas", {time, detail:true, preview:true});
+      if(!modelReady&&!book.atlas)tower(o,time,true);
+      return;
     }
     const moment = time % 8;
     const preview = book.atlas ? selectedMotion : moment > 6.7
       ? { clip: "cast", rate: 0, phase: (moment - 6.7) / 1.3 }
       : { clip: j === 12 || j === 14 ? "fly" : "idle", rate: 1, phase: null };
-    if(tab===2&&j===15){previewWarden(actors,facing,time,dt,selectedMotion);return;}
+    if(tab===2&&j===15){modelReady=previewWarden(actors,facing,time,dt,selectedMotion);return;}
     if ((tab === 2 || skin) && bossStage.draw("book", j, 0, skin?.y??bossPositionY(j, 0.026 + flyHeight(j)), 0, facing, 1, preview)) {
+      modelReady=true;
       if (j === 16) sphinxAura(time);
       return;
     }
     if(skin || tab===2)return;
-    actor("book", j, 0, 0.026 + flyHeight(j), 0, facing, 1,
+    modelReady=actor("book", j, 0, 0.026 + flyHeight(j), 0, facing, 1,
       book.atlas ? (chosen==="spawn"?"idle":chosen) : flyHeight(j) ? "fly" : tab === 1 ? "idle" : moment > 6 ? "cast" : "idle",1,book.atlas?selectedMotion.phase:null);
   });
   let c = stand ? towers[k][6] : skin ? 0xb874ff : auraColors[j];
@@ -1666,6 +1719,7 @@ function showcase(book, time, aspect, dt) {
       0.035,
     );
   }
+  return modelReady;
 }
 export function navigate(p) {
   focus = p.map(clampView);
@@ -1914,12 +1968,18 @@ export function setup(state, select) {
     const finishing = s?.phase === "lost" || s?.phase === "won";
     const activeFinale = finishing && f < finaleDuration;
     const presentation = finalePresentation(s,f);
-    if(!book?.atlas){atlasWheel=1;atlasMotionKey="";}
+    if(!atlasOpen){atlasWheel=1;atlasMotionKey="";}
     if (document.hidden) {
         return;
     }
     if(s?.mode==="curse")juiceInMatch=true;
     else if(juiceInMatch){resetCombatJuice();resetCombatJuiceVfx();resetCombatJuiceAudio();juiceInMatch=false;}
+    // A pending Atlas selection never renders the battlefield or stale book.
+    // The host/client simulation is independent of this local render loop.
+    if(atlasOpen&&!book){
+      if(!canvas.hidden)canvas.hidden=true;
+      prevView="";lastTime=ms*.001;return;
+    }
     if (!book && !s) {
       // The title is CSS-only. Never toggle the WebGL canvas twice each
       // animation frame: doing so dirties the style tree and compositor even
@@ -1988,7 +2048,7 @@ export function setup(state, select) {
     let aspect = innerWidth / innerHeight,
       t = ms * 0.001,
       view = book
-        ? "album"
+        ? (book.atlas ? "album/"+book.requestId+"/"+book.previewSeq : "album")
         : [innerWidth, innerHeight, ...focus, zoom, angle].join();
     if (
       soft &&
@@ -2102,7 +2162,8 @@ export function setup(state, select) {
     structures(book ? null : s);
     begin(moving);
     abyssStage.begin(book?null:s,t,quality);
-    if (book) { spellStage.reset(); curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); if(juiceInMatch)renderCombatJuice(s,clock,localPlayer,projectGround); showcase(book, t, aspect, dt); }
+    let atlasModelReady=false;
+    if (book) { spellStage.reset(); curseFxPool.group.visible=false; labelBossEffects(null); labelCurseEffects(null); if(juiceInMatch)renderCombatJuice(s,clock,localPlayer,projectGround); atlasModelReady=showcase(book, t, aspect, dt); }
     else {
       const gateMap=isHeartFamily(s.map);
       const variantBounds=isNewHeart(s.map)?fields[s.map].bounds:null;
@@ -2218,7 +2279,8 @@ export function setup(state, select) {
     bossStage.end();
     paint(view + ((soft||isHeartFamily(mapName)) && !book ? skyKey : "")+
       (isHeartFamily(s?.map)&&!book?cam.position.x+","+cam.position.z:""),book);
-    if(book?.atlas&&book.tab===0)document.querySelector(".atlas-stage[data-preview-wait]")?.removeAttribute("data-preview-wait");
+    if(book?.atlas&&atlasModelReady&&document.querySelector("#worldAtlas[data-preview-pending]"))
+      document.dispatchEvent(new CustomEvent("vale-atlas-painted",{detail:{requestId:book.requestId,previewSeq:book.previewSeq}}));
     if(s&&!book&&!towerProgramsReady&&!towerProgramsPending){
       towerProgramsPending=true;
       const epoch=towerWarmEpoch;

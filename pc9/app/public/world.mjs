@@ -27,7 +27,7 @@ import * as T from "./three.js";
 import { waterSurface, flowTime } from "./surfaces.mjs";
 import {
   layouts as fields,
-  capacity,
+  strideOf,
   owner,
   coast,
   channel,
@@ -99,7 +99,7 @@ export function selectField(s, variant) {
   isPass = match.map === "pass";
 
   decoPlots = field.pads.flat();
-  plots = (match.remix||isHeartFamily(s.map)) ? field.pads.flatMap(row=>Array.from({length:capacity},(_,i)=>row[i]??null)) : decoPlots;
+  plots = (match.remix||isHeartFamily(s.map)) ? field.pads.flatMap(row=>Array.from({length:strideOf(s.map)},(_,i)=>row[i]??null)) : decoPlots;
   blocks = !field.walls.length ? [] : s.gates.map((g) => wallPosition(s.map, g));
   debrisSites = field.props;
   homes = isPass

@@ -20,11 +20,11 @@ export function loadProjection(spec){
  cache.set(name,task);task.catch(()=>cache.delete(name));return task;
 }
 const vert=`
- attribute vec3 color,windPivot,windRoot;
+ attribute vec3 color,windPivot,windRoot;attribute vec2 padAtlasOffset;
  varying vec2 st;varying vec3 p,pigment,vOriginal;uniform float clock,mode,detail,ortho,centerY,tilt,ratio;
  void main(){
   vec3 q=position,o=(modelMatrix*vec4(q,1.)).xyz;
-  st=.5+vec2(o.x/ortho,((o.y-centerY)*cos(tilt)-o.z*sin(tilt))/(ortho*ratio));
+  st=.5+vec2((o.x+padAtlasOffset.x)/ortho,((o.y-centerY)*cos(tilt)-(o.z+padAtlasOffset.y)*sin(tilt))/(ortho*ratio));
   pigment=color;vOriginal=q;
   // Portable original Heart assets retain UV in source-local space
   // during travel, deployment and hovering. Lighting stays destination-local.
@@ -319,6 +319,29 @@ export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null
  const torchData=Array.from({length:96},(_,i)=>{const t=torchPoints[i];return t?new T.Vector4(t[0],t[2],t[1],t[3]??19):new T.Vector4(999,999,999,0);});
  const detail={value:2},softwareBlend={value:0},foliage=[],roots=new Map();
  const routeDistance=(x,z)=>{let best=Infinity;for(const path of spec?.roads??spec?.paths??[]){for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,q=T.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/Math.max(1e-8,l),0,1);best=Math.min(best,Math.hypot(x-a[0]-q*dx,z-a[1]-q*dz));}}return best;};
+ // New sockets use precisely the original authored stone/gold mesh and
+ // its Cycles texture coordinates. Destination position is still used for
+ // sky, torch bounce, depth, normals and atmosphere. One batched draw.
+ const extraPads=spec?.bakedPads?spec.pads.flatMap(row=>row.slice(spec.bakedPads)):[];
+ function copySockets(part,material){
+  if(!extraPads.length)return 0;
+  const [sx,sz]=spec.pads[0][0],{v,idx,n}=part;
+  const selected=new Uint8Array(n),map=new Map(),vertices=[],indices=[];
+  for(let i=0;i<n;i++){const a=i*6;selected[i]=Math.hypot(v[a]-sx,v[a+2]-sz)<.98&&v[a+1]>=-.01&&v[a+1]<=.39;}
+  for(let a=0;a<idx.length;a+=3){
+   if(!selected[idx[a]]||!selected[idx[a+1]]||!selected[idx[a+2]])continue;
+   for(let j=0;j<3;j++){const i=idx[a+j];if(!map.has(i)){map.set(i,vertices.length);vertices.push(i);}indices.push(map.get(i));}
+  }
+  if(vertices.length!==600||indices.length!==3372)throw Error("Invalid authored construction socket "+vertices.length+"/"+indices.length);
+  const pos=new Float32Array(vertices.length*extraPads.length*3),color=new Float32Array(pos.length),offset=new Float32Array(vertices.length*extraPads.length*2),all=new Uint32Array(indices.length*extraPads.length);
+  for(let q=0;q<extraPads.length;q++){const [x,z]=extraPads[q],dx=x-sx,dz=z-sz,base=q*vertices.length;
+   for(let j=0;j<vertices.length;j++){const a=vertices[j]*6,b=(base+j)*3,c=(base+j)*2;pos[b]=v[a]+dx;pos[b+1]=v[a+1];pos[b+2]=v[a+2]+dz;color[b]=v[a+3];color[b+1]=v[a+4];color[b+2]=v[a+5];offset[c]=-dx;offset[c+1]=-dz;}
+   for(let j=0;j<indices.length;j++)all[q*indices.length+j]=indices[j]+base;
+  }
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));g.setAttribute("color",new T.BufferAttribute(color,3));g.setAttribute("padAtlasOffset",new T.BufferAttribute(offset,2));g.setIndex(new T.BufferAttribute(all,1));g.computeBoundingSphere();
+  const mesh=new T.Mesh(g,material);mesh.name="Additional authored construction sockets";mesh.userData.padCount=extraPads.length;stat.add(mesh);
+  qa("added authored sockets",extraPads.length,all.length/3);return all.length/3;
+ }
  let tris=0;
  for(const {k,n,c,v,idx} of parts){
   tris+=c/3;
@@ -341,7 +364,8 @@ export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null
    torchGrid:{value:torchGrid},torchHeight:{value:height},torchData:{value:torchData},
    cycle:lightState,skyDirection,clock,mode:{value:k},detail,atmosphere,weatherClock,heartStress,
    ortho:{value:meta.ortho},centerY:{value:meta.centerY??1.28},tilt:{value:meta.tilt??.777},ratio:{value:meta.height/meta.width}
-  },vertexShader:vert,fragmentShader:frag,defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],windPivot:[0,0,0],windRoot:[0,0,0]}});
+  },vertexShader:vert,fragmentShader:frag,defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],windPivot:[0,0,0],windRoot:[0,0,0],padAtlasOffset:[0,0]}});
+  if(k===0)tris+=copySockets({v,idx,n},m);
   const o=new T.Mesh(g,m);o.name=["Cycles architecture","", "Cycles terrain and lanes","","Live authored canopy","Faceted authored amethyst"][k];
   // True depth for every surface. Static shadows remain stable in the SW
   // cache; native renderer updates animated canopy and crystal lighting.
@@ -360,8 +384,18 @@ export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null
    rank.sort((a,b)=>a[1]-b[1]);
    const selected=new Set(rank.slice(0,18+(spec?.paths?.length??1)*4).map(a=>a[0]));
    const split=new Uint32Array(idx.length);let nearN=0,farN=idx.length;
+   // Grass tufts are a rooted animated mesh; clear low foliage only beneath
+   // the new footprint, leaving the original trees/rock walls and all lanes.
+   // Memoizing by root avoids scanning sockets for each triangle.
+   const rootClear=new Map();
+   const underSocket=(a,key)=>{if(!extraPads.length||Math.abs(vals[a+4]/512)>=1.25)return false;
+    if(rootClear.has(key))return rootClear.get(key);
+    const x=vals[a+3]/512,z=vals[a+5]/512,clear=extraPads.some(p=>Math.hypot(x-p[0],z-p[1])<1.15);
+    rootClear.set(key,clear);return clear;
+   };
    for(let i=0;i<idx.length;i+=3){
     const a=idx[i]*6,key=vals[a+3]+","+vals[a+5],isNear=selected.has(key);
+    if(underSocket(a,key))continue;
     if(cone[idx[i]]&&cone[idx[i+1]]&&cone[idx[i+2]]){
      if(!tips.has(key))tips.set(key,[vals[a+3]/512,vals[a+5]/512,vals[a+4]/512,v[a+3],v[a+4],v[a+5]]);
      continue;

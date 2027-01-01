@@ -31,8 +31,8 @@ export default {
   id: "heart-solo",
   name: "Янтарная лощина",
   nameEn: "Amber Hollow",
-  description: "Длинная извилистая западная дорога огибает янтарный бор и ведёт к единственному мосту над Бездной. 16 площадок, из них 8 открыты.",
-  descriptionEn: "A winding western approach skirts an amber woodland before crossing a single bridge over the Abyss. 16 sites, 8 initially open.",
+  description: "Длинная извилистая западная дорога огибает янтарный бор и ведёт к единственному мосту над Бездной. 24 площадки, из них 12 открыты.",
+  descriptionEn: "A winding western approach skirts an amber woodland before crossing a single bridge over the Abyss. 24 sites, 12 initially open.",
   paths: [route], roads: [route], widths: [1],
   pads: [[
     // Eight initial positions spread from the outer bend to the bridge.
@@ -40,10 +40,13 @@ export default {
     [-10.32,9.80],[-8.23,15.66],[0.05,10.78],[5.79,7.08],
     // Optional purchases occupy alternating spaces along the same route.
     [-19.47,-2.92],[-11.51,-1.43],[-19.28,5.59],[-10.56,6.08],
-    [-12.87,13.87],[-3.75,11.13],[0.99,15.48],[6.08,13.00]
+    [-12.87,13.87],[-3.75,11.13],[0.99,15.48],[6.08,13.00],
+    // Eight additional, terrain-checked original sockets.
+    [-4.25,15.5],[-12.75,8.0],[-12.75,1.5],[-7.5,11.0],[2.75,10.25],[-19.0,-0.5],[4.0,15.0],[-17.25,4.0]
   ]],
+  bakedPads: 16,
   core: [0,0], walls: [], homes: [], props: [],
-  starter: 8, sectors: ["Янтарные врата"],
+  starter: 12, sectors: ["Янтарные врата"],
   merchant: [7.8,-11.4], ogre: [14,.2],
   views: [[-10,5]],
   camera: [0,-1.302,1,.777,22,18],

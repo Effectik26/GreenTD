@@ -115,6 +115,7 @@ export function createBossStage(load, report = (k, e) => console.error("VOIDWARD
     p.action = null;
     p.state = null;
     p.direction = null;
+    for(const {o,original} of p.fade||[]){o.material=original;o.castShadow=true;}
     const bin = free.get(p.kind) || [];
     if (keep && bin.length < kindPool(p.kind)) {
       free.set(p.kind, bin);
@@ -137,8 +138,10 @@ export function createBossStage(load, report = (k, e) => console.error("VOIDWARD
   }
 
   function create(kind) {
-    const old = free.get(kind)?.pop();
-    if (old) return old;
+    return free.get(kind)?.pop() || make(kind);
+  }
+
+  function make(kind) {
     const asset = loaded.get(kind), model = clone(asset.scene), wrapper = new T.Group();
     wrapper.name = abyssArt.get(kind)?.name ?? ("GreenTD Boss " + (kind - 9));
     wrapper.add(model);
@@ -151,12 +154,40 @@ export function createBossStage(load, report = (k, e) => console.error("VOIDWARD
       if (o.frustumCulled && o.isSkinnedMesh)
         o.boundingSphere = new T.Sphere(new T.Vector3(0, 1.2, 0), 3.4);
       o.castShadow = o.receiveShadow = true;
+      if(o.isSkinnedMesh&&!o.skeleton.boneTexture)o.skeleton.computeBoneTexture();
     });
     const back = new T.Object3D();
     back.name = "BonusSatchelAnchor";
     back.position.set(0, 0.98, 0.03);
     wrapper.add(back);
     return { kind, wrapper, model, mixer, actions, back };
+  }
+
+  const warmJobs=new Map(), compiled=new WeakMap();
+  function warm(kind,minimum=1) {
+    minimum=Math.min(kindPool(kind),Math.max(1,minimum|0));
+    let job=warmJobs.get(kind);
+    if(job){job.minimum=Math.max(job.minimum,minimum);return job.promise;}
+    job={minimum};
+    warmJobs.set(kind,job);
+    job.promise=(async()=>{
+      if(!await request(kind))return;
+      const bin=free.get(kind)||[];free.set(kind,bin);
+      while(bin.length<job.minimum){
+        await new Promise(resolve=>setTimeout(resolve,0));
+        if(bin.length<job.minimum)bin.push(make(kind));
+      }
+    })().finally(()=>warmJobs.delete(kind));
+    return job.promise;
+  }
+  async function preparePrograms(renderer,camera,scene,kind) {
+    if(!loaded.has(kind))return;
+    let done=compiled.get(renderer);
+    if(!done)compiled.set(renderer,done=new Set());
+    if(done.has(kind))return;
+    done.add(kind);
+    try{await renderer.compileAsync(loaded.get(kind).scene,camera,scene);}
+    catch(e){done.delete(kind);console.warn("VOIDWARD boss shader prewarm",kind,e);}
   }
 
   function opacityFor(p, alpha, deathTint=null) {
@@ -267,7 +298,7 @@ export function createBossStage(load, report = (k, e) => console.error("VOIDWARD
     return p.back.matrixWorld;
   }
 
-  return { begin, end, reset, request, draw, matrix, status:kind=>loaded.has(kind)?"ready":failed.has(kind)?"failed":"pending" };
+  return { begin, end, reset, request, warm, preparePrograms, draw, matrix, status:kind=>loaded.has(kind)?"ready":failed.has(kind)?"failed":"pending" };
 }
 
 const loader = new GLTFLoader();

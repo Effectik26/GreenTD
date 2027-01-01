@@ -108,9 +108,7 @@ export function prepareTowerPreview(t){
      if(!warmRoots.has(key)){
       // A stale selection can keep geometry cached, but not unlimited roots
       // with per-instance GPU materials and particle buffers.
-      const abandoned=[...warmRoots.keys()].filter(key=>!fieldNames.some(n=>key.startsWith(n+":")));
-      if(abandoned.length>=4){const drop=abandoned[0];disposeModel(warmRoots.get(drop));warmRoots.delete(drop);}
-      warmRoots.set(key,newTower(name,k,variant,asset));
+      rememberPreview(key,newTower(name,k,variant,asset));
      }
      resolve(true);
     }catch(error){console.warn("VOIDWARD tower preview",name,variant,error);resolve(false);}
@@ -136,7 +134,25 @@ function disposeModel(o) {
  removeTowerEffects(o);
  o.removeFromParent();
 }
-function remove(key,o){disposeModel(o);active.delete(key);}
+// Keep a small detached LRU of actual preview roots, not battlefield roots.
+ // Rapid selection of a recently inspected tower then avoids rebuilding its
+ // complex geometry or throwing away material program references on each click.
+function rememberPreview(key,o){
+ const saved=warmRoots.get(key);
+ if(saved&&saved!==o)disposeModel(saved);
+ warmRoots.delete(key);
+ while([...warmRoots.keys()].filter(key=>!fieldNames.some(n=>key.startsWith(n+":"))).length>=4){
+  const drop=[...warmRoots.keys()].find(key=>!fieldNames.some(n=>key.startsWith(n+":")));
+  disposeModel(warmRoots.get(drop));warmRoots.delete(drop);
+ }
+ o.removeFromParent();warmRoots.set(key,o);
+}
+function remove(key,o){
+ active.delete(key);
+ if(key==="tower/atlas"&&o.userData.name!=null&&o.userData.towerVariant!=null)
+  rememberPreview(warmKey(o.userData.name,o.userData.towerVariant),o);
+ else disposeModel(o);
+}
 export function closeTowerStage(){for(const [k,o] of active)if(o.userData.epoch!==epoch)remove(k,o)}
 export function resetTowerStage(){for(const [k,o] of active)remove(k,o);parent=null}
 const sameFamily=(root,k)=>root?.userData.towerFamily===k;

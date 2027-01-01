@@ -125,11 +125,11 @@ export function chaosStage(parent){
       for(const list of [pools.field,pools.citadel])for(const m of list)m.root.visible=false;
     },
     draw(x,y,z,facing,scale,time,charge,age,disabled,quality,preview=false,yaw){
-      if(active>=4)return;
+      if(active>=4)return false;
       const preferred=preview?"citadel":"field";
       loadCitadel(preferred);
       const key=templates.has(preferred)?preferred:preview?"field":"citadel";
-      if(!templates.has(key)){if(preview)loadCitadel("field");return;}
+      if(!templates.has(key)){if(preview)loadCitadel("field");return false;}
       const list=pools[key];
       if(!list[active]){
         const m=createHeart(key);
@@ -143,6 +143,7 @@ export function chaosStage(parent){
         light.intensity=intensity;light.position.set(x,y+2.22*scale,z);
       }
       if(preview&&key==="citadel")document.documentElement.dataset.citadel="ready";
+      return !preview||key==="citadel";
     }
   };
 }

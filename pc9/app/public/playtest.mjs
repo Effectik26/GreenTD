@@ -8,5 +8,5 @@ export const waveCap = mode => mode === "curse" ? CURSE_WAVES : LAST_WAVE;
 export const matchWaves = s => s.training?.total ?? (s.lab?40:waveCap(s.mode));
 export const allowedMap = id => MAP_IDS.includes(id);
 export const defaultMap = n => ({1:"heart-solo",2:"heart-duo",3:"heart-trio",4:"heart"})[n]??"heart";
-export const WIRE = 196;
+export const WIRE = 197;
 export const GAME_KEY = "voidward-heart-qa-v1";

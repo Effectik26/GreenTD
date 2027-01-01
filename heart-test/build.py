@@ -37,7 +37,7 @@ def materialize(app):
                         subprocess.run(['git','-C',str(ROOT),'show','HEAD:pc9/app/'+name],stdout=dst,check=True)
                 else:shutil.copyfile(ROOT/'pc9'/'app'/name,target)
             assert target.stat().st_size==entry['size'] and sha(target)==entry['sha256'],name
-        assert set(z.namelist())=={e['path'] for e in manifest if e['origin']=='bundle'}
+        assert set(z.namelist()) >= {e['path'] for e in manifest if e['origin']=='bundle'}  # Old bundled versions are ignored, never extracted
     bundle.unlink()
     assert sorted(p.relative_to(app).as_posix() for p in app.rglob('*') if p.is_file())==sorted(e['path'] for e in manifest)
     print('Verified exact application manifest:',len(manifest),'files')
