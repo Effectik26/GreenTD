@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble the exact Heart V14 client from checked-in source and pinned Windows runtime."""
 from pathlib import Path, PurePosixPath
-import argparse, hashlib, json, shutil, zipfile
+import argparse, hashlib, json, shutil, zipfile, subprocess
 
 ROOT=Path(__file__).resolve().parent.parent
 HERE=ROOT/'heart-test'
@@ -29,7 +29,13 @@ def materialize(app):
             name=entry['path'];safe(name);target=app/name;target.parent.mkdir(parents=True,exist_ok=True)
             if entry['origin']=='bundle':
                 with z.open(name) as src,target.open('xb') as dst:shutil.copyfileobj(src,dst)
-            else:shutil.copyfile(ROOT/'pc9'/'app'/name,target)
+            else:
+                # Windows checkout may convert LF to CRLF. Read the exact committed blob,
+                # not the working tree, so the released manifest remains byte-exact.
+                if (ROOT/'.git').exists():
+                    with target.open('xb') as dst:
+                        subprocess.run(['git','-C',str(ROOT),'show','HEAD:pc9/app/'+name],stdout=dst,check=True)
+                else:shutil.copyfile(ROOT/'pc9'/'app'/name,target)
             assert target.stat().st_size==entry['size'] and sha(target)==entry['sha256'],name
         assert set(z.namelist())=={e['path'] for e in manifest if e['origin']=='bundle'}
     bundle.unlink()
