@@ -1,6 +1,6 @@
 import { t as tr, getLanguage, localizeStatic } from "./i18n.mjs";
 import { buildAtlas } from "./atlas-registry.mjs";
-import { prepareTowerPreviewAssets, prepareTowerPreview, cancelTowerPreview } from "./imported-towers.mjs";
+import { prepareTowerPreview, cancelTowerPreview } from "./imported-towers.mjs";
 import { warmTowerPortraits } from "./amethyst-variants.mjs";
 import { levels } from "./economy.mjs";
 
@@ -56,7 +56,7 @@ function paintPreview(entry, variant) {
   <div class="atlas-model-actions"><button type="button" data-atlas-action="replay" aria-label="Повторить анимацию" title="Повторить анимацию">↻</button><button type="button" data-atlas-action="minus" aria-label="Отдалить">−</button><button type="button" data-atlas-action="plus" aria-label="Приблизить">+</button></div>
  </div></div>`;
 }
-export function createAtlasUI() {
+export function createAtlasUI({onClose}={}) {
  const root=document.createElement("section");
  root.id="worldAtlas";root.hidden=true;root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-labelledby", "atlas-title");
  root.innerHTML=`<header class="atlas-header"><i>${bookIcon}</i><div><small>Справочник цитадели</small><h1 id="atlas-title">Атлас мира</h1></div><button type="button" class="atlas-close" data-atlas-action="close" aria-label="Закрыть атлас">×</button></header><div class="atlas-layout">
@@ -67,7 +67,7 @@ export function createAtlasUI() {
  document.body.append(root);
  const $=q=>root.querySelector(q);
  const nav=$(".atlas-nav"), rows=$(".atlas-rows"), detail=$(".atlas-detail"), input=$("input"), filter=$("[data-atlas-filter]"), sort=$("[data-atlas-sort]"), difficulty=$("[data-atlas-difficulty]");
- let contents=[], flat=[], selected="", section="", variant=0, preview=null, requestedPreview=null, prevTrigger=null, players=1,inMatch=false,seq=0,live=null;
+ let contents=[], flat=[], selected="", section="", variant=0, preview=null, requestedPreview=null, previewTimer=0, prevTrigger=null, players=1,inMatch=false,seq=0,live=null;
  function viewList() {
    const terms=language(input.value).split(/\s+/).filter(Boolean), global=Boolean(terms.length);
    const source=global ? flat : flat.filter(x=>x.s.id===section);
@@ -119,11 +119,12 @@ export function createAtlasUI() {
     setPreview(render,preserve?{...preserve,previewClip:c?.value??"idle"}:null);
  }
  function clearPreview(){
-    ++seq;cancelTowerPreview();preview=requestedPreview=null;
+    ++seq;clearTimeout(previewTimer);cancelTowerPreview();preview=requestedPreview=null;
     root.removeAttribute("data-preview-pending");delete root.dataset.previewPainted;
  }
  function setPreview(render,preserve=null){
     if(!render){clearPreview();return;}
+    clearTimeout(previewTimer);cancelTowerPreview();
     const token=++seq;
     const next={...render,atlas:true,k:render.j,tab:render.abyss ? 1 : render.tab,abyss:abyssName(render.abyss),zoom:preserve?.zoom??1,previewClip:preserve?.previewClip??"idle",previewSeq:token,requestId:token};
     requestedPreview=next;
@@ -132,9 +133,12 @@ export function createAtlasUI() {
     stage?.setAttribute("data-preview-wait","");
     root.setAttribute("data-preview-pending","");delete root.dataset.previewPainted;
     const tower=next.tab===0;
-    if(!tower)cancelTowerPreview();
-    preview=tower?null:next;
-    if(tower)void (async()=>{
+    preview=null;
+    // The selected portrait and stats update instantly; only the final
+    // stable selection starts costly geometry or actor rendering.
+    previewTimer=setTimeout(async()=>{
+      if(root.hidden||requestedPreview!==next)return;
+      if(!tower){preview=next;return;}
       // A previous same-key request may have been cancelled between A→B→A.
       // Retry once when the still-current selection was not prepared.
       let ok=await prepareTowerPreview(next);
@@ -143,12 +147,17 @@ export function createAtlasUI() {
       if(ok)preview=next;
       else {
         const msg=stage?.querySelector(".atlas-preview-loading span");
-        if(msg)msg.textContent=tr("Не удалось загрузить модель.");
+        if(msg){msg.textContent=tr("Не удалось загрузить модель. Нажмите на карточку ещё раз.");msg.parentElement.dataset.failed="true";}
       }
-    })();
+    },tower?100:65);
  }
  // Only a rendered frame for this exact request may reveal the WebGL canvas.
  // In particular, preparation of geometry is not a paint acknowledgement.
+ document.addEventListener("vale-atlas-context-lost",()=>{
+    if(root.hidden||!requestedPreview)return;
+    root.setAttribute("data-preview-pending","");delete root.dataset.previewPainted;
+    $(".atlas-stage")?.setAttribute("data-preview-wait","");
+ });
  document.addEventListener("vale-atlas-painted",event=>{
     const next=requestedPreview;
     if(root.hidden||!next||event.detail?.requestId!==next.requestId||
@@ -190,13 +199,13 @@ export function createAtlasUI() {
    input.value=""; filter.value=""; sort.value="default"; selected=""; variant=0;
    difficulty.value=Object.hasOwn(levels,requested)?requested:"normal";
    hardRefresh(); paintDetail();input.focus({preventScroll:true});
-   void prepareTowerPreviewAssets();void warmTowerPortraits();return true;
+   void warmTowerPortraits();return true;
  };
  const close = ({restore=true}={}) => {
    if (root.hidden) return;
    clearPreview();root.hidden=true;root.removeAttribute("data-model");document.documentElement.classList.remove("atlas-active");document.querySelector("#ui")?.removeAttribute("inert");
    if(restore)(prevTrigger?.isConnected ? prevTrigger : document.querySelector('[data-a="book"]'))?.focus({preventScroll:true});
-   prevTrigger=live=null;
+   prevTrigger=live=null;onClose?.();
  };
  function updateZoom(delta){if(requestedPreview)requestedPreview.zoom=Math.min(1.8,Math.max(.61,requestedPreview.zoom*delta));}
  root.addEventListener("click",e=>{
@@ -211,7 +220,10 @@ export function createAtlasUI() {
      viewList();paintDetail();[...nav.querySelectorAll("button")].find(x=>x.dataset.atlasSection===section)?.focus();return;
    }
    if (b.dataset.atlasEntry) {
-     if(selected===b.dataset.atlasEntry) return;
+     if(selected===b.dataset.atlasEntry){
+       if(root.hasAttribute("data-preview-pending")&&!preview&&$(".atlas-preview-loading")?.dataset.failed==="true")paintDetail(requestedPreview);
+       return;
+     }
      selected=b.dataset.atlasEntry; variant=0;
      for(const n of rows.querySelectorAll("button"))n.setAttribute("aria-pressed",n===b?"true":"false");
      paintDetail();

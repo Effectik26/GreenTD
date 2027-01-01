@@ -146,7 +146,7 @@
   {
     "path": "package.json",
     "size": 225,
-    "sha256": "6c478f655144611f365c400eec16159be04decb4bedca404171fa6550e4ded65",
+    "sha256": "333f65e98e0c87c4db783bdf8a77d8ecff83cca527e6bb03e0c1c2eb86da41b6",
     "origin": "source"
   },
   {
@@ -817,8 +817,8 @@
   },
   {
     "path": "public/app.mjs",
-    "size": 45669,
-    "sha256": "8e5b473fe94bb7b2120b6e54c9ced177a3f673aa77de487e46b1a892e9f9ca02",
+    "size": 46524,
+    "sha256": "dd8789c7d60bc37e138560209cc337d4e3a354da0ba500563bca853dcda24e02",
     "origin": "source"
   },
   {
@@ -829,14 +829,14 @@
   },
   {
     "path": "public/atlas-ui.mjs",
-    "size": 19763,
-    "sha256": "8f7529c40297ca80685a28cb466f80ddd0a073806cb5fe2ebc3a31e39e4bd7dd",
+    "size": 20540,
+    "sha256": "dbff062112100fe000ed1fe4303ff272a37bf0ccf0047f8f6f467c0da28eea1b",
     "origin": "source"
   },
   {
     "path": "public/atlas.css",
-    "size": 11589,
-    "sha256": "39668362f587488c3336d73e05ace8378ce7ade1d52245cad4553f6709c8b791",
+    "size": 12268,
+    "sha256": "3975c7160f97d0eb8f4fa83327d957d98e4abfbd34a889bb52ec3aa3458677e5",
     "origin": "source"
   },
   {
@@ -1615,8 +1615,8 @@
   },
   {
     "path": "public/heart-family-projection.mjs",
-    "size": 27407,
-    "sha256": "65ed4d75c135d9236e35e3ffc941b196111432bb286480a67ece3a00dcb39567",
+    "size": 27868,
+    "sha256": "eaa4af9c59fa55dfd555ab4a5724f561cdd16ae1ceb4ed7067bd8cdde669108c",
     "origin": "source"
   },
   {
@@ -1627,8 +1627,8 @@
   },
   {
     "path": "public/heart-family-stage.mjs",
-    "size": 27529,
-    "sha256": "ac1efad2c2d02d7957fcf58e8f5ff491dfe421e014b7242725f064762ce84ffd",
+    "size": 27742,
+    "sha256": "95927e3c061c530a557af452c7fa9ba9583f1f39d7209e7fa55efeb789f525f5",
     "origin": "source"
   },
   {
@@ -1638,10 +1638,22 @@
     "origin": "source"
   },
   {
+    "path": "public/heart-finale.mjs",
+    "size": 8783,
+    "sha256": "b5b6fa6272d5afa12107d6fcaedcd18e02d9eefa3ff66b350e8187dc2051277e",
+    "origin": "source"
+  },
+  {
     "path": "public/heart-foliage.webp",
     "size": 4334292,
     "sha256": "6affb3e2ab9c0650d197a72d6e1285132db84535a9d572348e97cc20151b2646",
     "origin": "bundle"
+  },
+  {
+    "path": "public/heart-gates.mjs",
+    "size": 5709,
+    "sha256": "f9bf71a540c90ec65755dcefe32cfa91cd0000eaab2a8b18b2bf03ee3f457e6c",
+    "origin": "source"
   },
   {
     "path": "public/heart-glade.webp",
@@ -1705,8 +1717,8 @@
   },
   {
     "path": "public/heart-stage.mjs",
-    "size": 48360,
-    "sha256": "566c95e2c0e6cbdcfe2ad1d64c9e7a7e106af6884bfd6be9296a8d79b82e4ffb",
+    "size": 49028,
+    "sha256": "31d234c363fabf8de10cf43292559b8a160e40f22af34288a39b2d9843b5725b",
     "origin": "source"
   },
   {
@@ -1866,6 +1878,12 @@
     "origin": "source"
   },
   {
+    "path": "public/hud-reconcile.mjs",
+    "size": 2838,
+    "sha256": "fd2fb79f35856d398fa7e7254ec8672d17eb8f476763d610541b19606287b719",
+    "origin": "source"
+  },
+  {
     "path": "public/i18n-content-en.mjs",
     "size": 63413,
     "sha256": "f326c0460d71e5ce787bf6ccb95321eec04ebf6cf9113344e318c60fa03b9ded",
@@ -1879,14 +1897,14 @@
   },
   {
     "path": "public/imported-towers.mjs",
-    "size": 14225,
-    "sha256": "418404813bea098a94de9f2046b479d3373bbd58497b2c335b69cc52f94a0bfa",
+    "size": 14523,
+    "sha256": "ec50a03d985f8bd6724d0525e39ee45744855ac106ecd658a8f47dc01b2b6df5",
     "origin": "source"
   },
   {
     "path": "public/index.html",
     "size": 10057,
-    "sha256": "8a678f3903719af8ae8b0d745424e0349e7ef76c5c3cda6914e9156463f21fa9",
+    "sha256": "4ec32e466e739bc6f676e77b4c5c90ccb836afeb03dfbb455862551172eb335d",
     "origin": "source"
   },
   {
@@ -2264,7 +2282,7 @@
   {
     "path": "public/overlays.mjs",
     "size": 14594,
-    "sha256": "2e7906b6d006d708d0c11d7c768b3182935e365273a8b6f904d31a2282569537",
+    "sha256": "b8a33773ff795e9561bfcf3840706c71c7d2f9085492bc59d67d696034bf1c5a",
     "origin": "source"
   },
   {
@@ -2347,8 +2365,8 @@
   },
   {
     "path": "public/scene.mjs",
-    "size": 88894,
-    "sha256": "76a2bfc0470764256833e85fca4a40b0e7ff4e72595c91b6df0665945a5b8313",
+    "size": 89521,
+    "sha256": "c3aef6975cef5ebf5b657e71f847ef587523927bc024ce50402818a6e19ce2a4",
     "origin": "source"
   },
   {
@@ -2719,8 +2737,8 @@
   },
   {
     "path": "public/solar.mjs",
-    "size": 16477,
-    "sha256": "6e03aea62df7e2d4e116c76debc410237032f0a5c8d2f002c91e004ebb9a25a0",
+    "size": 16776,
+    "sha256": "b4c0a67c8527702b0f74d508e1136187b95cafbd2c3a1cd71324f8f597152b32",
     "origin": "source"
   },
   {

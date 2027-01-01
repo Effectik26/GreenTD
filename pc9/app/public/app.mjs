@@ -1,3 +1,4 @@
+import { updateHUD, updateInspection } from "./hud-reconcile.mjs";
 import {ownsHeart} from "./chaos.mjs";
 import { keepTowerPortraitNodes, restoreTowerPortraitNodes } from "./amethyst-variants.mjs";
 import { openMatch, cancelLoading, loadingMatch } from "./crystal.mjs";
@@ -219,7 +220,7 @@ const updateTraining = createTrainingGuide(action=>{
 });
 const updateAbyssUI = createAbyssUI(send);
 const merchantUI = createMerchantUI(send);
-const atlasUI = createAtlasUI();
+const atlasUI = createAtlasUI({onClose:()=>queueMicrotask(()=>{if(s&&!atlasUI.isOpen())draw();})});
 const hardcoreUI = createHardcoreUI({send,note,groundAt,projectGround,enemyAt,closeAtlas:()=>atlasUI.close({restore:false}),isAtlasOpen:()=>atlasUI.isOpen()});
 async function leave(message) {
   cancelLoading();
@@ -481,7 +482,7 @@ function draw() {
     const previousFamilyLobby=captureFamilyLobby(ui);
     ui.innerHTML =
       '<div class="menu"><div class="left lobby">' +
-      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · HEART V15 TEST")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й, 20-й и 30-й волн.":"Abyss Gates open after waves 10, 20 and 30."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
+      `<small class="rc-lobby-kicker">${tr("VOIDWARD TD · HEART V16 TEST")}</small><h1>${tr("Совет героев")}</h1><p>${i ? tr("Проверьте условия и подтвердите готовность.") : room.steam ? (getLanguage()==="ru"?"Пригласите друзей через Steam или дождитесь игроков.":"Invite your Steam friends or wait for other players.") : room.lan && room.n > 1 ? tr("Выберите сеть и скопируйте приглашение для друзей.") : tr("Выберите карту и сложность.")}</p>${!room.lan ? `<small>${tr("Одиночная игра · без сети")}</small>${room.mode==="classic" && abyssConfig.enabled ? `<p class="abyss-solo-note">${getLanguage()==="ru"?"Врата бездны доступны после 10-й, 20-й и 30-й волн.":"Abyss Gates open after waves 10, 20 and 30."}</p>` : ''}` : `<div class="lobby-net"><small>${tr("Код комнаты")}</small>${meter()}</div><h2 style="letter-spacing:.24em;color:#ffda82">${room.code}</h2>`}${room.steam ? `<button class="wide" data-a="steamInvite">Steam · ${getLanguage()==="ru"?"Пригласить друзей":"Invite friends"}</button>` : !i && room.n > 1 ? '<div id="invitation"></div>' : ""}` +
       settings(room, i) + hardcoreUI.lobby(room,i) +
       Array.from({ length: room.n }, (_, j) => room.players[j])
         .map(
@@ -524,6 +525,14 @@ function draw() {
       .forEach((d) => d.close());
   refreshBank(room, i, connected && !s.paused);
   refreshGear(room);
+  if(atlasUI.isOpen()){
+    // Keep authority, vote/reward dialogs and match active without rebuilding
+    // the hidden match HUD on every kill and shot.
+    updateAbyssUI(s,room,i,connected);
+    merchantUI.update(s,room,i,connected,ui);
+    if(!loadingMatch())hardcoreUI.update(s,room,i,connected);
+    if(atlasUI.isOpen())return;
+  }
 
   let key = JSON.stringify([
     id,
@@ -580,7 +589,7 @@ function draw() {
     const previousSolar = ui.querySelector(".solar");
     const solarFocused = previousSolar && document.activeElement === previousSolar;
     let scroll = ui.querySelector(".commands")?.scrollTop || 0;
-    ui.innerHTML =
+    const markup =
       `${["lost","won"].includes(s.phase)?"":shell(s,i,wave,room.lan)}
    <aside class="operations">
     ${s.walls.length?`<strong title="${tr("Прочность баррикады")}">${icon("wall")} ${s.walls[i]}</strong>`:""}
@@ -607,11 +616,13 @@ function draw() {
               : !isOpen(s, id)
                 ? lockedCard(s, i, id)
                 : forge(s,i,id,keys,priceOf,selection));
+    const commandIdentity=unit?"unit/"+unit.id:t?"tower/"+id+"/"+t.k+"/"+t.l+"/"+t.branch+"/"+t.aura+"/"+!!t.chaos:"plot/"+id;
+    updateHUD(ui,markup,commandIdentity,getLanguage()!=="ru"?localizeStatic:null);
     // Gold/kill updates recreate other HUD cards. Keep the same day/night dial
     // (and its in-flight progress transition) until phase/effect/locale changes.
     const currentSolar = ui.querySelector(".solar");
     if(previousSolar && currentSolar && previousSolar.dataset.solarKey===currentSolar.dataset.solarKey){
-      currentSolar.replaceWith(previousSolar);
+      if(currentSolar!==previousSolar)currentSolar.replaceWith(previousSolar);
       if(solarFocused)previousSolar.focus({preventScroll:true});
     }
     // Updating gold and wave data recreates the HUD. Keep the backdrop steady.
@@ -620,11 +631,11 @@ function draw() {
     const picker=ui.querySelector("#forgePlot");
     if(picker)picker.onchange=()=>{id=+picker.value;draw()};
     const panel=ui.querySelector(".commands");
-    restoreTowerPortraitNodes(panel,portraitNodes);
+    if(panel!==previousPanel)restoreTowerPortraitNodes(panel,portraitNodes);
     if(panel&&getLanguage()!=="ru")localizeStatic(panel);
     if(panel && !previousPanel && !matchMedia("(prefers-reduced-motion:reduce)").matches)
       panel.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease-out"});
-    if (rank) ui.querySelector(".matchRank").replaceWith(rank);
+    if (rank) {const currentRank=ui.querySelector(".matchRank");if(currentRank&&currentRank!==rank)currentRank.replaceWith(rank);}
     if (s.finale >= 5) ascend(ui, account, room.matchId);
     signal();
     ui.querySelectorAll("#towerCard details").forEach(
@@ -798,7 +809,7 @@ ui.onclick = async (e) => {
     if(selection===j)return;
     selection=j;
     ui.querySelectorAll(".choices button").forEach((b,k)=>b.setAttribute("aria-pressed",k===j));
-    ui.querySelector(".inspection").innerHTML=inspect(s,me.i,j,priceOf(j));
+    updateInspection(ui.querySelector(".inspection"),inspect(s,me.i,j,priceOf(j)),getLanguage()!=="ru"?localizeStatic:null);
     return;
   }
   if (a === "book") {

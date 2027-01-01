@@ -152,3 +152,14 @@ body:is(.title,.game,.collection) #worldAtlas[data-model][data-preview-pending],
 .atlas-stage[data-preview-wait] .atlas-preview-loading{display:grid;place-items:center;position:absolute;inset:0;overflow:hidden;background:radial-gradient(#34273f,#14111c);}
 .atlas-preview-loading span{z-index:1;align-self:end;margin-bottom:24px;padding:4px 8px;border-radius:3px;background:#161721d9;color:#d5c5a5;font-size:11px;}
 .atlas-stage[data-preview-wait] .atlas-preview-placeholder{background:none;}
+
+/* One backdrop for the entire inspection, regardless of title or battle and
+   before/after model paint. Prevent whole-window flashes on quick switching. */
+html.atlas-active:has(#worldAtlas[data-model]) body:is(.title,.game,.collection){
+ background:#12131d!important;
+}
+body:is(.title,.game,.collection) #worldAtlas[data-model][data-preview-pending],
+#worldAtlas[data-model][data-preview-pending]{background:#12131d;}
+.atlas-stage[data-preview-wait] .atlas-preview-loading{background:#12131d;}
+.atlas-stage[data-preview-wait] .atlas-preview-placeholder{inset:8%;width:84%;height:84%;opacity:.85;}
+html.atlas-active:has(#worldAtlas[data-model]) body.game canvas{filter:none;}

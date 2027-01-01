@@ -7,6 +7,7 @@ import {lightState} from "./dusk.mjs";
 import {skyTime} from "./sky.mjs";
 import {casino} from "./casino.mjs";
 import {heartAtmosphere,weatherAt,atmosphere,weatherClock,cloudGLSL} from "./heart-weather.mjs";
+import {createHeartFinale} from "./heart-finale.mjs";
 import {heartStress,createHeartCoreStress} from "./heart-core-v9.mjs";
 import {createHeartMerchantMotion} from "./heart-merchant-v9.mjs";
 import {heartWildlife} from "./heart-wildlife.mjs";
@@ -234,7 +235,8 @@ function build(spec,kit,tex,projectionData){
  const clock={value:0},skyDir={value:new T.Vector3(-.6,.82,-.32).normalize()};
  const pads=spec.pads.flat(),gates=spec.paths.map(p=>p[0]),shopSites=[spec.ogre,spec.merchant];
  const roads=spec.roads??spec.paths,actualTrees=projectionData[0].trees??projectionData[0].treePositions??[];
- const projection=createProjection(projectionData,stat,live,clock,skyDir,tex,spec);
+ const finale=createHeartFinale(live,spec.bridgeAngles);
+ const projection=createProjection(projectionData,stat,live,clock,skyDir,tex,spec,finale);
  const heights=projection.height.image,groundClear=(x,z)=>{
   const X=clamp(Math.round((.5+x/63)*heights.width-.5),0,heights.width-1),Z=clamp(Math.round((.5+z/50)*heights.height-.5),0,heights.height-1);
   const h=heights.data[(Z*heights.width+X)*4]/255*9;return 2.2-3.2*Math.max(0,h-.3);
@@ -264,7 +266,7 @@ function build(spec,kit,tex,projectionData){
  if(gem)projection.decoratePortable(gem,3,tex[8]);
  let crystal=gem;
  if(!crystal){crystal=mesh(new T.OctahedronGeometry(1.04),crystalMat,0,3.62,-.58);crystal.scale.y=1.57;}
- live.add(crystal);const crystalY=crystal.position.y,crystalYaw=crystal.rotation.y;prepareHeartActorLighting(crystal,false,true,.60);
+ live.add(crystal);finale.attachCrystal(crystal);const crystalY=crystal.position.y,crystalYaw=crystal.rotation.y;prepareHeartActorLighting(crystal,false,true,.60);
  const fractured=new Set();crystal.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(!m?.isMeshStandardMaterial||fractured.has(m))continue;fractured.add(m);const old=m.onBeforeCompile,key=m.customProgramCacheKey();
    m.onBeforeCompile=function(s,r){old.call(this,s,r);s.uniforms.hfCoreStress=heartStress;s.fragmentShader="uniform float hfCoreStress;\n"+s.fragmentShader.replace("#include <opaque_fragment>",`
@@ -317,7 +319,8 @@ function build(spec,kit,tex,projectionData){
  function tick(t,s,quality,focus,soft){
   clock.value=t;core.update(t,s?.state,true,quality,soft);
   projection.update(soft,quality);
-  crystal.visible=s?.phase!=="lost";crystal.position.y=crystalY+(.092+.056*heartStress.value)*Math.sin(t*(2.3+heartStress.value));crystal.rotation.y=crystalYaw+.033*Math.sin(t*.85);
+  if(s?.phase!=="lost"){crystal.visible=true;crystal.position.y=crystalY+(.092+.056*heartStress.value)*Math.sin(t*(2.3+heartStress.value));crystal.rotation.y=crystalYaw+.033*Math.sin(t*.85);}
+  finale.update(s?.state,quality,soft);
   // Keep all original casino gestures and settled roll animations in family maps.
   if(s)shop.update(t,s.state?{...s.state,map:"heart"}:null,quality);
   const progress=merchantMotion.update(t,s,true);shopMarket.visible=progress>.02;meadow.visible=progress<.76;
@@ -328,7 +331,7 @@ function build(spec,kit,tex,projectionData){
  }
  function detach(){
   stat.removeFromParent();live.removeFromParent();merchantMotion.update(0,null,false);
-  wildlife.update(0,null,false);weather.update(null,false);core.update(0,null,false);
+  wildlife.update(0,null,false);weather.update(null,false);core.update(0,null,false);finale.reset();
  }
  // Resources cached per field and never disposed while shared kit buffers
  // remain active. Active maps only are attached and counted in draw calls.

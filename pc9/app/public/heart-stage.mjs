@@ -6,6 +6,7 @@ import {skyTime} from "./sky.mjs";
 import lights from "./lamps.mjs";
 import {casino} from "./casino.mjs";
 import {atmosphere,weatherClock,cloudGLSL,heartAtmosphere,weatherAt} from "./heart-weather.mjs";
+import {createHeartFinale,heartCollapse} from "./heart-finale.mjs";
 import {heartStress,marketProgress,createHeartCoreStress} from "./heart-core-v9.mjs";
 import {createHeartMerchantMotion} from "./heart-merchant-v9.mjs";
 import {heartWildlife} from "./heart-wildlife.mjs";
@@ -47,9 +48,9 @@ const vert=`
  attribute vec3 color;
  attribute vec3 windPivot;attribute vec3 windRoot;
  varying vec2 st;varying vec3 p;varying vec3 pigment;varying vec3 vOriginal;
- uniform float clock;uniform float mode;uniform float detail;uniform float marketProgress;
+ uniform float clock;uniform float mode;uniform float detail;uniform float marketProgress;uniform float collapsePiece;
  void main(){
-  vec3 q=position;vec3 o=(modelMatrix*vec4(q,1.)).xyz;
+  vec3 q=position;vec3 o=collapsePiece>.5?q:(modelMatrix*vec4(q,1.)).xyz;
   st=.5+vec2(o.x/63.,((o.y-1.28)*cos(.777)-o.z*sin(.777))/41.);
   vOriginal=o;pigment=color;
   if(mode>7.5&&mode<9.5){
@@ -102,6 +103,7 @@ const vert=`
 const frag=`
  varying vec2 st;varying vec3 p;varying vec3 pigment;varying vec3 vOriginal;
  uniform sampler2D plate;uniform sampler2D fallbackPlate;uniform sampler2D jewelBase;uniform sampler2D rock;uniform sampler2D ground;uniform sampler2D pavement;
+ uniform float heartCollapse;uniform float collapsePiece;
  uniform sampler2D laneCrop;uniform sampler2D pools;uniform sampler2D marketCrop;uniform sampler2D gladeCrop;uniform sampler2D throneCrop;uniform sampler2D torchGrid;uniform sampler2D torchHeight;
  uniform vec4 torchData[70];uniform vec3 cycle;uniform vec3 skyDirection;uniform float clock;uniform float mode;
  uniform float detail;uniform vec4 atmosphere;uniform float weatherClock;uniform float heartStress;
@@ -216,6 +218,7 @@ const frag=`
    float m=(1.-smoothstep(1.42,2.95,abs(p.x)))*smoothstep(7.22,7.50,abs(p.z))*(1.-smoothstep(20.48,21.56,abs(p.z)))*(1.-smoothstep(1.3,2.6,p.y));
    if(m>0.)baked=mix(baked,texture2D(laneCrop,clamp(uvLane,0.,1.)).rgb,m);
   }
+  if(heartCollapse>.01&&collapsePiece<.5&&mode<2.5){float w=(1.-smoothstep(2.7,3.9,abs(p.x)))*(1.-smoothstep(2.5,4.0,abs(p.z+.5)))*(1.-smoothstep(.9,1.5,p.y))*smoothstep(-.3,.1,p.y);baked=mix(baked,pigment*.76,heartCollapse*w);}
   vec3 rgb=baked;
   float nearView=1.-smoothstep(22.,47.,length(cameraPosition-p));
   if(mode<2.5){
@@ -538,7 +541,7 @@ export function heartScene(base,actors){
  glade.name="Temporary wildflower meadow";
  merchant.name="Travelling merchant · visible only during visit";
  actors.add(bazaar,live,merchant,glade);bazaar.visible=false;live.visible=false;merchant.visible=false;glade.visible=false;
- let wildlife,weather,coreStress,merchantMotion;
+ let wildlife,weather,coreStress,merchantMotion;const finale=createHeartFinale(live);
  let loaded=false,request,shop,crystal,sparks,fail,localLights=[],halos=[],pools,lastPool=-1,foliageMesh,highIndex,lowIndex,tipMesh,tipHigh,tipLow,lastLOD=null;
  function build([buf,windBuf,repair,tipBuf,plate,foliage,jewelBase,rock,ground,pavement,marketCrop,torchGrid,torchHeight,gladeCrop,throneCrop,laneCrop]){
   for(const tex of [plate,foliage,jewelBase,rock,ground,pavement,marketCrop,gladeCrop,throneCrop,laneCrop]){tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=12;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;}
@@ -549,7 +552,7 @@ export function heartScene(base,actors){
   const field=document.createElement("canvas");field.width=field.height=256;
   pools=new T.CanvasTexture(field);pools.colorSpace=T.SRGBColorSpace;bakePools(field,0);
   const material=(mode,map)=>new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,
-   uniforms:{plate:{value:map},fallbackPlate:{value:foliage},jewelBase:{value:jewelBase},rock:{value:rock},ground:{value:ground},pavement:{value:pavement},pools:{value:pools},marketCrop:{value:marketCrop},gladeCrop:{value:gladeCrop},throneCrop:{value:throneCrop},laneCrop:{value:laneCrop},torchGrid:{value:torchGrid},torchHeight:{value:torchHeight},torchData:{value:torchData},cycle:lightState,skyDirection:skyDirection,clock:time,mode:{value:mode},detail:liveQuality,atmosphere,weatherClock,heartStress,marketProgress},
+   uniforms:{plate:{value:map},fallbackPlate:{value:foliage},jewelBase:{value:jewelBase},rock:{value:rock},ground:{value:ground},pavement:{value:pavement},pools:{value:pools},marketCrop:{value:marketCrop},gladeCrop:{value:gladeCrop},throneCrop:{value:throneCrop},laneCrop:{value:laneCrop},torchGrid:{value:torchGrid},torchHeight:{value:torchHeight},torchData:{value:torchData},cycle:lightState,skyDirection:skyDirection,clock:time,mode:{value:mode},detail:liveQuality,atmosphere,weatherClock,heartStress,marketProgress,heartCollapse,collapsePiece:{value:0}},
    vertexShader:vert,fragmentShader:frag,defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],windPivot:[0,0,0],windRoot:[0,0,0]}});
   let offset=0;
   while(offset<buf.byteLength){
@@ -585,7 +588,8 @@ export function heartScene(base,actors){
    }
    const m=material(k===7?0:k,k===3||k===4||k===5||k===7?foliage:plate),o=new T.Mesh(g,m);
    o.name=["Static stone","Gilded architecture","Ground and lanes","Heart crystal","Living vegetation","Living mineral","Old flame","Wood and trunks"][k];
-   if(k===3){crystal=o;live.add(o)}
+   if(k===3){crystal=o;live.add(o);finale.attachCrystal(o)}
+   else if(k===0||k===1){g.setIndex(new T.BufferAttribute(finale.split(v,drawIndex,m),1));terrain.add(o)}
    else if(k===4||k===5){live.add(o);if(k===4){
       foliageMesh=o;highIndex=g.index;
       // Small leaves are redundant at overview scale. Retain coherent groups
@@ -715,7 +719,7 @@ export function heartScene(base,actors){
   load(){request??=Promise.all([fetch("./heart.bin").then(r=>{if(!r.ok)throw Error("heart.bin "+r.status);return r.arrayBuffer()}),fetch("./heart-wind.bin").then(r=>{if(!r.ok)throw Error("heart-wind.bin "+r.status);return r.arrayBuffer()}),
    fetch("./heart-repair.json").then(r=>{if(!r.ok)throw Error("heart-repair.json "+r.status);return r.json()}),
    fetch("./heart-tips.bin").then(r=>{if(!r.ok)throw Error("heart-tips.bin "+r.status);return r.arrayBuffer()}),...["heart-cycles.webp","heart-foliage.webp","heart-jewel.png","mossy_rock-Diffuse.webp","aerial_grass_rock-Diffuse.webp","cobblestone_floor_08-Diffuse.webp","heart-market-clean.webp","heart-torch-grid.png","heart-torch-height.png","heart-glade.webp","heart-throne-clean.webp","heart-lane-clean.webp"].map(n=>new T.TextureLoader().loadAsync("./"+n))]).then(build).catch(e=>{fail=e;console.error(e)})},
-  detach(){terrain.removeFromParent();live.visible=false;bazaar.visible=false;merchant.visible=false;glade.visible=false;wildlife?.update(0,null,false);weather?.update(null,false);coreStress?.update(0,null,false);merchantMotion?.update(0,null,false);marketProgress.value=1},
+  detach(){terrain.removeFromParent();live.visible=false;bazaar.visible=false;merchant.visible=false;glade.visible=false;wildlife?.update(0,null,false);weather?.update(null,false);coreStress?.update(0,null,false);merchantMotion?.update(0,null,false);marketProgress.value=1;finale.reset()},
   mount(){if(fail)throw fail;if(!loaded)return false;base.add(terrain);return true},
   tick(on,t,s,quality=2,focus=[0,0],soft=false){
    bazaar.visible=!!s;if(s){if(!shop){shop=casino();bazaar.add(shop.root)}const [x,z]=s.ogre;bazaar.position.set(x,.055,z);bazaar.rotation.y=-Math.sign(x)*.34;bazaar.scale.setScalar(on?1.09:.82);shop.update(t,on?s.state:null,quality)}
@@ -731,7 +735,8 @@ export function heartScene(base,actors){
    const reduced=soft||quality===0;
    if(foliageMesh&&lastLOD!==reduced){foliageMesh.geometry.setIndex(reduced?lowIndex:highIndex);tipMesh.geometry.setIndex(reduced?tipLow:tipHigh);lastLOD=reduced;}
    
-   if(crystal){crystal.visible=s.phase!=="lost";crystal.position.y=(.11+.069*heartStress.value)*Math.sin((2.4+heartStress.value*1.4)*t);crystal.rotation.y=.027*Math.sin(t*.83)+.035*heartStress.value*Math.sin(t*3.1)}
+   if(crystal&&s.phase!=="lost"){crystal.visible=true;crystal.position.y=(.11+.069*heartStress.value)*Math.sin((2.4+heartStress.value*1.4)*t);crystal.rotation.y=.027*Math.sin(t*.83)+.035*heartStress.value*Math.sin(t*3.1)}
+   finale.update(s.state,quality,soft);
    if(Math.floor(t*12)!==lastPool){lastPool=Math.floor(t*12);bakePools(pools.image,t);pools.needsUpdate=true}
    for(let i=0;i<halos.length;i++){const w=torches[i][6],f=.63+.25*Math.sin(t*7.1+i*2.13)+.10*Math.sin(t*11.6+i);halos[i].material.opacity=.12*f;halos[i].scale.setScalar((.78+Math.sqrt(w)*.10)*(.90+.18*f))}
    const p=sparks.geometry.attributes.position;

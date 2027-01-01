@@ -2,7 +2,7 @@ import {isHeartFamily,isNewHeart,heartFooting} from "./heart-family-maps.mjs";
 import {eyeHeight} from "./star-eye.mjs";
 import {falconHeight} from "./falcon.mjs";
 import {starShot,starHit,falconShot,falconHit} from "./star-shot.mjs";
-import {solarSignals} from "./solar.mjs";
+import {solarSignals,solarAuraOpacity} from "./solar.mjs";
 import {perks as solarPerks} from "./progression.mjs";
 import {wingHeight,wingFX} from "./wing.mjs";
 import {spireHeight,spireFX} from "./thunder.mjs";
@@ -12,6 +12,7 @@ import {minePaid} from "./gold-vein.mjs";
 import { chaosStage, loadCitadel } from "./chaos-model.mjs";
 import { chaosEffects, previewAttack } from "./chaos-fx.mjs";
 import { THRONE_BREAK } from "./throne-motion.mjs";
+import { heartCollapse } from "./heart-finale.mjs";
 import { updateCombatJuiceVfx,resetCombatJuiceVfx,combatKillFor,combatHitFor,deathTint,pruneCombatCorpses,
   drawCombatJuiceVfx,drawCombatUnitHit,drawCombatShotFX,combatShake,combatLightPulse } from "./combat-juice-vfx.mjs";
 import { renderCombatJuice,resetCombatJuice } from "./combat-juice-ui.mjs";
@@ -197,6 +198,8 @@ const vista=heartScene(base,actors);
 import {createHeartFamilyScene} from "./heart-family-stage.mjs";
 const familyVista=createHeartFamilyScene(base,actors);
 const currentHeartVista=id=>isNewHeart(id)?familyVista:vista;
+import {createHeartGateStage} from "./heart-gates.mjs";
+const gateStage=createHeartGateStage(actors);
 const signals=solarSignals(actors);
 const cutters=wingFX(actors);
 const stormBolts=spireFX(actors);
@@ -1150,7 +1153,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
   for (const o of built) {
     let [x,z]=o.pos
     const auraRadius=o.k===7?o.range*(1+(solarPerks(s.talents?.[o.i],s.mode).auraRange||0)/100):0
-    const auraOpacity=.50*(focused?(o===focused?1:.075):Math.max(.15,.87/Math.sqrt(Math.max(1,totalLights))))
+    const auraOpacity=solarAuraOpacity(o,focused)
     if(o.slots&&!o.chaos&&totalLights){
       const keys=combatStats(s,o).aura
       const h=[2.17,3.16,3.34,3.46,2.96,2.64,3.19][o.k]||2.84
@@ -1212,6 +1215,7 @@ function combat(s, t, dt, selectedUnit,seat=0,qualityDetail=quality,visualFinale
       d0 = motionStart.get(u.id) ?? u.d;
     let d = soft ? u.d : d0 + (u.d - d0) * alpha,
       [x, z] = point(chosen[u.i], d, s.map) || u.pos;
+    if(isHeartFamily(s.map)&&!u.summon&&d<2.1){const o=gateStage.offset(chosen[u.i],Math.max(0,d));x+=o[0];z+=o[1];}
     let angle = yaw(u),
       hit = Math.max(0, 1 - (t - (hitTimes.get(u.id) ?? -1)) * 6);
     let swinging = u.attack != null;
@@ -1793,6 +1797,9 @@ const finaleClock = createFinaleClock();
 export function setup(state, select) {
   let clock = 0;
   const canvas = r.domElement;
+  canvas.addEventListener("webglcontextlost",()=>{
+    document.dispatchEvent(new Event("vale-atlas-context-lost"));
+  });
   canvas.addEventListener("webglcontextrestored", () => {
     // Rebuild the static depth/colour pass before drawing any actor.
     prevView = "";
@@ -1981,6 +1988,7 @@ export function setup(state, select) {
       prevView="";lastTime=ms*.001;return;
     }
     if (!book && !s) {
+      heartCollapse.value=0;
       // The title is CSS-only. Never toggle the WebGL canvas twice each
       // animation frame: doing so dirties the style tree and compositor even
       // when the visible UI has not changed. Clear battle layers only once
@@ -2051,13 +2059,13 @@ export function setup(state, select) {
         ? (book.atlas ? "album/"+book.requestId+"/"+book.previewSeq : "album")
         : [innerWidth, innerHeight, ...focus, zoom, angle].join();
     if (
-      soft &&
+      (soft || book?.atlas) &&
       view === prevView &&
-      ms - viewTime < (book ? 99 : activeFinale || s.phase === "fight" ||
+      ms - viewTime < (book ? (soft?66:33) : activeFinale || s.phase === "fight" ||
         (s.phase==="prep" && !s.paused && !s.sync && Object.keys(s.built).length) ? 16 : isHeartFamily(s.map)&&!s.paused&&!s.sync&&weatherAt(s).rain>.008 ? 33 : 100) &&
       !drag
     ) {
-      if (s) radar(s, t);
+      if (s&&!atlasOpen) radar(s, t);
       return;
     }
     viewTime = ms;
@@ -2091,7 +2099,7 @@ export function setup(state, select) {
       sun.shadow.normalBias = book ? 0.004 : 0.03;
       prevBook = !!book;
     }
-    if (s && !baked) {
+    if (s && !baked && !book) {
       // Pass-family maps need Veyron's casting. A failed load is safe: the
       // ward uses the existing low-detail sentinel instead of a null mesh.
       if (bakeFailed) { showMapStatus(true); return; }
@@ -2115,7 +2123,7 @@ export function setup(state, select) {
         showMapStatus(true);return;
       }
     }
-    if(s && bakeFailed){showMapStatus(true);return;}
+    if(s && bakeFailed&&!book){showMapStatus(true);return;}
     if (syncSouthThrone(base, s)) prevView = "";
     if(s&&!book){
       // Heart's empty-slot markers are a tiny dynamic batch, not terrain.
@@ -2125,14 +2133,16 @@ export function setup(state, select) {
       if(changed&&!isHeartFamily(s.map))prevStatic=undefined;
       plotArt.show(true);
     }else plotArt.show(false);
-    const heartState=!book&&s?{ogre:fields[s.map].ogre,phase:s.phase,countdown:s.countdown,merchant:activeMerchant(s),elapsed:s.elapsed,visit:s.merchant,state:s}:null;
+    const heartState=!book&&s?{ogre:fields[s.map].ogre,phase:s.phase,countdown:s.countdown,merchant:activeMerchant(s),elapsed:s.elapsed,visit:s.merchant,state:presentation}:null;
     vista.tick(!book&&s?.map==="heart",t,isNewHeart(s?.map)?null:heartState,quality,focus,soft);
     familyVista.tick(!book&&isNewHeart(s?.map),t,isNewHeart(s?.map)?heartState:null,quality,focus,soft);
     merchantStage.update(book||isHeartFamily(s?.map)?null:s);
+    gateStage.update(book?null:s,s?fields[s.map]:null,t,quality,soft);
     let skyKey = daylight(book ? null : presentation, scene, sun, back, hemi, mist);
     if(!book&&isHeartFamily(s?.map)){
       const current=currentHeartVista(s.map);
       skyKey += "/"+current.lightSky(presentation,sun,back,hemi,scene)+"/"+current.weather(presentation,quality,soft);
+      if(s.phase==="lost")skyKey += "/fallen:"+Number(f>THRONE_BREAK+.35);
     }
     setHeartActorLighting(!book&&isHeartFamily(s?.map),lightState.value);
     if (!book && s?.map === "moonfall") {
@@ -2157,7 +2167,7 @@ export function setup(state, select) {
     openStage(actors, t, dt, quality, book ? 7 : zoom);
     hearts.begin();
     attacks.begin();brews.begin();siege.begin();iceStorm.begin();stormBolts.begin();cutters.begin();signals.begin();
-    openTowerStage(actors);
+    openTowerStage(actors,!!book?.atlas);
     bossStage.begin(actors, dt);
     structures(book ? null : s);
     begin(moving);
@@ -2279,7 +2289,7 @@ export function setup(state, select) {
     bossStage.end();
     paint(view + ((soft||isHeartFamily(mapName)) && !book ? skyKey : "")+
       (isHeartFamily(s?.map)&&!book?cam.position.x+","+cam.position.z:""),book);
-    if(book?.atlas&&atlasModelReady&&document.querySelector("#worldAtlas[data-preview-pending]"))
+    if(book?.atlas&&atlasModelReady&&!gl.isContextLost()&&document.querySelector("#worldAtlas[data-preview-pending]"))
       document.dispatchEvent(new CustomEvent("vale-atlas-painted",{detail:{requestId:book.requestId,previewSeq:book.previewSeq}}));
     if(s&&!book&&!towerProgramsReady&&!towerProgramsPending){
       towerProgramsPending=true;

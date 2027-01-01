@@ -304,6 +304,11 @@ export function solarMarker(group,id){
  const o=colored(group,'float r=length(p),a=atan(p.y,p.x);float s='+sigils[id]+';gl_FragColor=vec4(tint*2.6+vec3(.37),u*s);',id,true)
  o.scale.setScalar(.814);return o
 }
+// The ground aura is a selection cue, not a density-dependent brightness.
+ // Keep all inactive auras at 30%, and the selected one at full authored gain.
+export function solarAuraOpacity(tower,selectedTower){
+ return tower?.k===7&&tower===selectedTower?1:.30
+}
 export function createSolar(variant,hi,id=0){
  const v=variant>=8?(variant===8?0:variant===9?1:variant-5):variant
  const key=v+8*Number(!!hi),l=rank(v)
@@ -330,6 +335,7 @@ export function createSolar(variant,hi,id=0){
    light.emissiveIntensity=2.24+.75*pulse
    floor.visible=radius>0
    floor.scale.setScalar(2*radius/.936);update(floor,t,opacity)
+   floor.renderOrder=opacity===1?2:1
   },
   dispose(){for(const m of [light,core.material,glow.material,floor.material])m.dispose()}
  }

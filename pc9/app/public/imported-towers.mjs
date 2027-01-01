@@ -17,7 +17,7 @@ import { attachTowerEffects, animateTowerEffects, removeTowerEffects } from "./t
 const loader = new GLTFLoader(), assets = new Map(), jobs = new Map();
 export let artRevision = 0;
 const active=new Map();
-let parent, epoch=0;
+let parent, epoch=0, atlasStage=false;
 const warmRoots = new Map();
 const warmKey = (name,variant) => name + ":" + variant;
 const fieldNames = ["falcon-field","mortar-field","winter-field","spire-field","brew-field","eye-field","wing-field","solar-field/0","vein-field"];
@@ -120,7 +120,7 @@ export function prepareTowerPreview(t){
  pendingPreview.set(key,work);void work.finally(()=>pendingPreview.delete(key));
  return work;
 }
-export function openTowerStage(group){parent=group;epoch++}
+export function openTowerStage(group,preview=false){parent=group;epoch++;atlasStage=preview}
 function disposeModel(o) {
  o.userData.mine?.dispose();
  o.userData.kettle?.dispose();
@@ -141,7 +141,7 @@ function rememberPreview(key,o){
  const saved=warmRoots.get(key);
  if(saved&&saved!==o)disposeModel(saved);
  warmRoots.delete(key);
- while([...warmRoots.keys()].filter(key=>!fieldNames.some(n=>key.startsWith(n+":"))).length>=4){
+ while([...warmRoots.keys()].filter(key=>!fieldNames.some(n=>key.startsWith(n+":"))).length>=6){
   const drop=[...warmRoots.keys()].find(key=>!fieldNames.some(n=>key.startsWith(n+":")));
   disposeModel(warmRoots.get(drop));warmRoots.delete(drop);
  }
@@ -153,7 +153,12 @@ function remove(key,o){
   rememberPreview(warmKey(o.userData.name,o.userData.towerVariant),o);
  else disposeModel(o);
 }
-export function closeTowerStage(){for(const [k,o] of active)if(o.userData.epoch!==epoch)remove(k,o)}
+export function closeTowerStage(){for(const [k,o] of active)if(o.userData.epoch!==epoch){
+ // Keep live geometry and shader programs while book model is inspected.
+ // Returning to battle refreshes current roots and releases removed ones.
+ if(atlasStage&&k!=="tower/atlas")o.visible=false;
+ else remove(k,o);
+}}
 export function resetTowerStage(){for(const [k,o] of active)remove(k,o);parent=null}
 const sameFamily=(root,k)=>root?.userData.towerFamily===k;
 function place(key,name,k,variant,x,y,z,dir,size){
@@ -163,7 +168,7 @@ function place(key,name,k,variant,x,y,z,dir,size){
  if(!asset){
   // Keep the current imported model through the whole async load. Removing it
   // early used to expose a legacy placeholder for one or more rendered frames.
-  if(!sameFamily(o,k))return null;
+  if(key==="tower/atlas"||!sameFamily(o,k))return null;
  }else if(!o||o.userData.name!==name||o.userData.towerVariant!==variant){
   const keyForWarm=warmKey(name,variant);
   const next=warmRoots.get(keyForWarm)??newTower(name,k,variant,asset);
@@ -175,7 +180,7 @@ function place(key,name,k,variant,x,y,z,dir,size){
   if(o)remove(key,o);
   parent.add(next);active.set(key,next);o=next;
  }
- o.userData.epoch=epoch;o.position.set(x,y,z);o.rotation.y=dir;o.scale.setScalar(size);return o;
+ o.visible=true;o.userData.epoch=epoch;o.position.set(x,y,z);o.rotation.y=dir;o.scale.setScalar(size);return o;
 }
 function id(k){return k===8?"vein-field":null}
 export function readyTower(o) {

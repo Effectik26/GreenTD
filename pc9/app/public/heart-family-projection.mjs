@@ -4,6 +4,7 @@
 import * as T from "./three.js";
 import {lightState} from "./dusk.mjs";
 import {atmosphere,weatherClock,cloudGLSL} from "./heart-weather.mjs";
+import {heartCollapse} from "./heart-finale.mjs";
 import {heartStress} from "./heart-core-v9.mjs";
 const cache=new Map(),GRID=128,BX=31.5,BZ=25;
 const qa=(...v)=>{if(globalThis.__qaCapture)console.log("HFQA",...v);};
@@ -21,9 +22,9 @@ export function loadProjection(spec){
 }
 const vert=`
  attribute vec3 color,windPivot,windRoot;attribute vec2 padAtlasOffset;
- varying vec2 st;varying vec3 p,pigment,vOriginal;uniform float clock,mode,detail,ortho,centerY,tilt,ratio;
+ varying vec2 st;varying vec3 p,pigment,vOriginal;uniform float clock,mode,detail,ortho,centerY,tilt,ratio,collapsePiece;
  void main(){
-  vec3 q=position,o=(modelMatrix*vec4(q,1.)).xyz;
+  vec3 q=position,o=collapsePiece>.5?q:(modelMatrix*vec4(q,1.)).xyz;
   st=.5+vec2((o.x+padAtlasOffset.x)/ortho,((o.y-centerY)*cos(tilt)-(o.z+padAtlasOffset.y)*sin(tilt))/(ortho*ratio));
   pigment=color;vOriginal=q;
   // Portable original Heart assets retain UV in source-local space
@@ -55,7 +56,7 @@ const frag=`
  varying vec2 st;varying vec3 p,pigment,vOriginal;
  uniform sampler2D plate,softwarePlate,rock,ground,pavement,torchGrid,torchHeight;
  uniform vec4 torchData[96];uniform vec3 cycle,skyDirection;
- uniform float clock,mode,detail,weatherClock,heartStress,softwareBlend;
+ uniform float clock,mode,detail,weatherClock,heartStress,softwareBlend,heartCollapse,collapsePiece;
  uniform vec4 atmosphere;
  ${cloudGLSL}
  vec3 trip(sampler2D tex,vec3 q,vec3 n,float s){
@@ -124,6 +125,7 @@ const frag=`
   // Original Heart uses the full atlas to retain distant leaf density
   // when coherent SW foliage LOD is active. Native always uses clean.
   if(mode<2.5&&softwareBlend>.001)baked=mix(baked,texture2D(softwarePlate,clamp(st,0.,1.),.10).rgb,softwareBlend);
+  if(heartCollapse>.01&&collapsePiece<.5&&mode<2.5){float w=(1.-smoothstep(2.7,3.9,abs(p.x)))*(1.-smoothstep(2.5,4.0,abs(p.z+.5)))*(1.-smoothstep(.9,1.5,p.y))*smoothstep(-.3,.1,p.y);baked=mix(baked,pigment*.76,heartCollapse*w);}
   vec3 rgb=baked;
   if(mode<2.5){
    vec3 tex=trip(rock,p,n,.47);
@@ -293,7 +295,7 @@ function makeMeadow(site,mat){
  const m=mat.clone();m.uniforms={...mat.uniforms,mode:{value:4.2}};
  const meadow=new T.Mesh(g,m);meadow.name="Visiting merchant: living wildflower meadow";return meadow;
 }
-export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null){
+export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null,finale=null){
  const [meta,buf,windBuf,full,clean]=data;qa("build",spec?.id);
  if(!(meta.width>0&&meta.height>0&&meta.ortho>0))throw Error("Invalid Cycles atlas camera");
  const parts=[],magic=new DataView(buf).getUint32(0,true),delta=magic===0x34314648,compact=delta||magic===0x33314648;
@@ -362,10 +364,10 @@ export function createProjection(data,stat,live,clock,skyDirection,tex,spec=null
   const m=new T.ShaderMaterial({side:T.DoubleSide,toneMapped:false,uniforms:{
    plate:{value:k===4?full:clean},softwarePlate:{value:full},softwareBlend,rock:{value:tex[3]},ground:{value:tex[0]},pavement:{value:tex[2]},
    torchGrid:{value:torchGrid},torchHeight:{value:height},torchData:{value:torchData},
-   cycle:lightState,skyDirection,clock,mode:{value:k},detail,atmosphere,weatherClock,heartStress,
+   cycle:lightState,skyDirection,clock,mode:{value:k},detail,atmosphere,weatherClock,heartStress,heartCollapse,collapsePiece:{value:0},
    ortho:{value:meta.ortho},centerY:{value:meta.centerY??1.28},tilt:{value:meta.tilt??.777},ratio:{value:meta.height/meta.width}
   },vertexShader:vert,fragmentShader:frag,defaultAttributeValues:{color:[1,1,1],uv:[0,0],uv1:[0,0],windPivot:[0,0,0],windRoot:[0,0,0],padAtlasOffset:[0,0]}});
-  if(k===0)tris+=copySockets({v,idx,n},m);
+  if(k===0){tris+=copySockets({v,idx,n},m);if(finale)g.setIndex(new T.BufferAttribute(finale.split(v,idx,m),1));}
   const o=new T.Mesh(g,m);o.name=["Cycles architecture","", "Cycles terrain and lanes","","Live authored canopy","Faceted authored amethyst"][k];
   // True depth for every surface. Static shadows remain stable in the SW
   // cache; native renderer updates animated canopy and crystal lighting.
